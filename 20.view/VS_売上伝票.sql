@@ -1,0 +1,102 @@
+--*************************************************************
+--****** オブジェクト : ビュー [toho].[VS_売上伝票]
+--****** 更新履歴 　　: 2001/05/22 新規作成 yamamura.
+--****** 更新履歴 　　: Rev 1.0.1 2001/11/15 部門名取得バグ修正 yamamura.
+--****** 更新履歴 　　: Rev 4.4.13 2004/04/13 業者食材名称の取得方法修正 yamamura.
+--****** 更新履歴 　　: Rev 6.7.26 2006/07/26 店舗/地区設定されている食材の場合に業者食材名称が取得できていない不具合に対応 by 安倍
+--****** 
+--*************************************************************
+if exists (select * from sysobjects where id = object_id('VS_売上伝票') and sysstat & 0xf = 2)
+	drop view VS_売上伝票
+GO
+
+CREATE VIEW VS_売上伝票
+
+AS
+
+SELECT 
+	S_売上伝票HF.企業CD,
+	M_企業.企業略称, 
+	S_売上伝票HF.企業伝票番号,
+	S_売上伝票HF.元企業伝票番号,
+	S_売上伝票HF.仕入先企業伝票番号,
+	S_売上伝票HF.店舗CD,
+	M_店舗.店舗名称,
+	S_売上伝票HF.部門CD,
+	M_部門.部門名称, 
+	S_売上伝票HF.仕入先CD, 
+	S_売上伝票HF.仕入先営業所CD, 
+	M_仕入先営業所.営業所名称, 
+	S_売上伝票HF.科目CD, 
+	M_科目.科目名称, 
+	S_売上伝票HF.発注日, 
+	S_売上伝票HF.出荷日,
+	S_売上伝票HF.売上日,
+	S_売上伝票HF.検品区分,
+	S_売上伝票HF.伝票区分,
+	S_売上伝票HF.支払区分,
+	S_売上伝票HF.店舗伝票合計金額, 
+	S_売上伝票HF.店舗伝票外税対象金額, 
+	S_売上伝票HF.店舗伝票外税消費税金額, 
+	S_売上伝票HF.伝票合計金額, 
+	S_売上伝票HF.伝票外税対象金額, 
+	S_売上伝票HF.伝票外税消費税金額, 
+	S_売上伝票HF.確定日時,
+	S_売上伝票HF.伝票発行区分,
+	S_売上伝票MF.行番号,
+	S_売上伝票MF.企業食材CD,
+	S_売上伝票MF.業者食材CD,
+	M_業者企業食材.業者食材名称, 
+	S_売上伝票MF.発注数量,
+	S_売上伝票MF.出荷数量,
+	S_売上伝票MF.売上数量,
+	S_売上伝票MF.店舗売上単価,
+	S_売上伝票MF.店舗売上金額,
+	S_売上伝票MF.売上単価,
+	S_売上伝票MF.売上金額
+FROM (((((((S_売上伝票HF LEFT JOIN S_売上伝票MF
+ON 	S_売上伝票HF.企業CD=S_売上伝票MF.企業CD 
+AND S_売上伝票HF.企業伝票番号=S_売上伝票MF.企業伝票番号)
+LEFT JOIN M_店舗 ON S_売上伝票HF.企業CD = M_店舗.企業CD 
+	AND   S_売上伝票HF.店舗CD = M_店舗.店舗CD)
+LEFT JOIN M_部門 ON S_売上伝票HF.企業CD = M_部門.企業CD 
+	AND   S_売上伝票HF.店舗CD = M_部門.店舗CD
+	AND   S_売上伝票HF.部門CD = M_部門.部門CD)
+LEFT JOIN M_企業 ON S_売上伝票HF.企業CD = M_企業.企業CD)
+LEFT JOIN M_仕入先営業所 ON S_売上伝票HF.仕入先CD = M_仕入先営業所.仕入先CD 
+	AND   S_売上伝票HF.仕入先営業所CD = M_仕入先営業所.営業所CD)
+LEFT JOIN M_科目 ON S_売上伝票HF.企業CD = M_科目.企業CD 
+	AND   S_売上伝票HF.科目CD = M_科目.科目CD)
+LEFT JOIN M_企業食材 ON S_売上伝票MF.企業CD= M_企業食材.企業CD 
+	AND   S_売上伝票MF.企業CD = M_企業食材.企業CD
+	AND   S_売上伝票MF.企業食材CD = M_企業食材.企業食材CD
+/* chg-sta 2006/07/26 by 安倍 */
+left join M_食材店舗単価 on
+	S_売上伝票MF.企業CD = M_食材店舗単価.企業CD
+	and S_売上伝票MF.企業食材CD = M_食材店舗単価.企業食材CD
+	and S_売上伝票HF.店舗CD = M_食材店舗単価.店舗CD
+left join M_食材地区単価 on
+	S_売上伝票MF.企業CD = M_食材地区単価.企業CD
+	and S_売上伝票MF.企業食材CD = M_食材地区単価.企業食材CD
+	and M_店舗.地区CD = M_食材地区単価.地区CD
+LEFT JOIN M_業者企業食材 ON 
+	case when M_食材店舗単価.新仕入先開始日 is not null then
+		case when S_売上伝票HF.売上日 <= M_食材店舗単価.新仕入先開始日 then
+			M_食材店舗単価.旧食材ID else M_食材店舗単価.新食材ID end
+	else
+		case when M_食材地区単価.新仕入先開始日 is not null then
+			case when S_売上伝票HF.売上日 <= M_食材地区単価.新仕入先開始日 then
+				M_食材地区単価.旧食材ID else M_食材地区単価.新食材ID end
+		else
+			case when S_売上伝票HF.売上日 <= M_企業食材.新仕入先開始日 then
+				M_企業食材.旧食材ID else M_企業食材.新食材ID end end end = M_業者企業食材.食材ID
+/*
+LEFT JOIN M_業者企業食材 
+	ON CASE WHEN S_売上伝票HF.売上日<=M_企業食材.新仕入先開始日 THEN M_企業食材.旧食材ID ELSE M_企業食材.新食材ID END=M_業者企業食材.食材ID
+*/
+/* chg-end 2006/07/26 by 安倍 */
+	AND S_売上伝票HF.仕入先CD=M_業者企業食材.業者CD)
+GO
+
+
+

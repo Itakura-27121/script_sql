@@ -1,0 +1,703 @@
+SET QUOTED_IDENTIFIER ON 
+GO
+SET ANSI_NULLS ON 
+GO
+
+DROP PROCEDURE PJ_出荷確定入力
+GO
+
+-- 廃止ファイルということでテスト編集
+--CREATE  PROCEDURE PJ_出荷確定入力
+--	 @SelectKigyoCd int			/* 選択企業CD */
+--	,@KigyoDenpyoNo int			/* 企業伝票番号 */
+--	,@EigyousyoCd   int			/*仕入先営業所CD*/
+--	,@MeisaiCnt int			/*明細カウント*/
+--	,@KenpinKbn int			/*検品区分*/
+--	,@DenpyoDataH varchar(72)		/* 元企業伝票番号(8),店舗CD(4),部門CD(4),仕入先CD(8)
+--							   仕入日(10),精算仕入日(10),伝票区分(1),支払区分(1),仕入先伝票番号(8),科目CD,発注日*/
+--	,@DenpyoKingakuH varchar(109)	/* 追加ﾌﾗｸﾞ(1),合計金額(9),外税対象金額(9),外税消費税金額(9),店舗合計金額(9),店舗外税対象金額(9),店舗外税消費税金額(9)
+--									以下入出荷用 合計金額(9),外税対象金額(9),外税消費税金額(9),店舗合計金額(9),店舗外税対象金額(9),店舗外税消費税金額(9)*/
+--	,@DenpyoDataM varchar(711)		/* 企業食材CD(13),業者食材CD(13),発注数量(10),出荷数量(10),単価(9),店舗単価(9),マスタ単価(9),マスタ店舗単価(9) */
+--	,@DenpyoKingakuM varchar(423)	/* 追加ﾌﾗｸﾞ(1),行番号(2),仕入数量(11),金額(9),店舗金額(9),マスタ金額(9),マスタ店舗金額(9) */
+--	,@UserID varchar(8)			/* ﾕｰｻﾞID */
+--	,@Koushinbi varchar(19)		/*更新日付*/
+--
+--AS
+--
+--
+--/*ΣΣΣΣΣΣΣΣΣΣΣΣΣΣΣΣΣΣΣΣΣΣΣΣΣΣΣΣΣΣΣΣΣΣ
+--//  関数名		: PJ_出荷確定入力						 
+--//  版数		: 5.5.26								 
+--//  機能概要	: S_売上伝票(HF,MF)の追加・更新				 
+--//  引数		: 								 
+--//  戻り値		:								 
+--//  備考		:								 
+--//  更新履歴　	: 2001/03/06 Ver 001 by 山本
+--//				: 2001/04/24 Ver 002 by 山村				 
+--//				: 2001/05/15 Ver 003 by 山村  食材CDのタイプ変更による修正
+--//				: 2002/07/09 Ver 1.2.0 by 山口  新規時科目CDをセット,返品対応
+--//				: 2004/01/06 Ver 4.1.6 by 山村  FC以外は店舗単価=本部単価になるように変更
+--//				: 2004/06/28 Ver 4.6.28 by 山村  更新順序の変更 売上HF⇒入出HF⇒売上MF⇒入出MF を 売上MF⇒売上HF⇒入出MF⇒入出HF
+--//				: 2005/05/26 Ver 5.5.26 by 山村  科目CD更新対応
+--//				: 2005/11/18 Ver 5.11.18 by 山村  トランザクションをASP側で行うよう修正
+--//				: 2006/10/15 Rev 6.10.15 by 安倍 数量0での伝票明細の作成を可能に修正
+--//				: 2007/01/25 Rev 7.1.25 by 山村 廃止
+--//ΣΣΣΣΣΣΣΣΣΣΣΣΣΣΣΣΣΣΣΣΣΣΣΣΣΣΣΣΣΣΣΣΣΣ*/
+--
+--/* 何件処理を行ったかのメッセージを封印 */
+--SET NoCount ON
+--
+--/*------------------*/
+--/*		定義	     */
+--/*------------------*/
+--
+--/* 共通変数 */
+--DECLARE @intLoopCnt		int 				/* ﾙｰﾌﾟｶｳﾝﾀ */
+--DECLARE @intTuikaKbn		int				/* 追加ﾌﾗｸﾞ (0:更新 1:未出荷一覧からの登録 2:出荷確定からの新規登録 9:ﾃﾞｰﾀなし) */
+--DECLARE @varSysDate		varchar(19)			/* ｼｽﾃﾑ日付 */
+--DECLARE @intError			int				/* ｴﾗｰｺｰﾄﾞ */
+--DECLARE @numChkCd		numeric(8,0)			/* ﾏｽﾀ存在ﾁｪｯｸ用CD */
+--DECLARE @R_value			int				/* 戻り値 */
+--
+--/* S_売上伝票HF用変数 */
+--DECLARE @numMotoKigyoDenpyoNo	numeric(8,0)		/* 元企業伝票番号 */
+--DECLARE @numTenpoCd			numeric(4,0)		/* 店舗CD */
+--DECLARE @numShiireCd			numeric(8,0)		/* 仕入先CD */
+--DECLARE @numBumonCd			numeric(4,0)		/* 部門CD */
+--DECLARE @varSyukkaDate			varchar(10)		/* 出荷日 */
+--DECLARE @varUriageDate			varchar(10)		/* 売上日 */
+--DECLARE @intDenpyoKbn			int			/* 伝票区分 */
+--DECLARE @intShiharaiKbn			int			/* 支払区分 */
+--DECLARE @numShiiresakiDnpNo		numeric(8,0)		/*仕入先伝票番号*/
+--DECLARE @numKamokuCd			numeric(8,0)		/*科目CD*/
+--DECLARE @varHattyubi			varchar(10)		/*発注日*/
+--
+--DECLARE @numTotalKingaku		numeric(8,0)		/* 合計金額 */
+--DECLARE @numSotozeiTaisyo		numeric(8,0)		/* 外税対象金額 */
+--DECLARE @numSyohizei			numeric(8,0)		/* 外税消費税金額 */
+--DECLARE @numTenpoTotalKingaku		numeric(8,0)		/* 店舗合計金額 */
+--DECLARE @numTenpoSotozeiTaisyo	numeric(8,0)		/* 店舗外税対象金額 */
+--DECLARE @numTenpoSyohizei		numeric(8,0)		/* 店舗外税消費税金額 */
+--
+--DECLARE @numNyusyukkaTotalKingaku		numeric(8,0)		/* 合計金額 */
+--DECLARE @numNyusyukkaSotozeiTaisyo		numeric(8,0)		/* 外税対象金額 */
+--DECLARE @numNyusyukkaSyohizei			numeric(8,0)		/* 外税消費税金額 */
+--DECLARE @numNyusyukkaTTotalKingaku		numeric(8,0)		/* 店舗合計金額 */
+--DECLARE @numNyusyukkaTSotozeiTaisyo		numeric(8,0)		/* 店舗外税対象金額 */
+--DECLARE @numNyusyukkaTSyohizei			numeric(8,0)		/* 店舗外税消費税金額 */
+--
+--
+--
+--
+--/* S_売上伝票MF用変数 */
+--DECLARE @intStartNo			int	 		/* 開始位置 */
+--DECLARE @intStartNo2			int 			/* 開始位置 */
+--DECLARE @numRowNo			int			/* 行番号 */
+--/*DECLARE @numKigyoSyokuzaiCd		numeric(13,0)*/		/* 企業食材CD */
+--/*DECLARE @numGyotaiSyokuzaiCd		numeric(13,0)*/		/* 業者食材CD */
+--DECLARE @numKigyoSyokuzaiCd		varchar(13)		/* 企業食材CD */
+--DECLARE @numGyotaiSyokuzaiCd		varchar(13)		/* 業者食材CD */
+--DECLARE @numHattyuSu			money			/* 発注数量 */
+--DECLARE @numSyukkaSu			money			/* 出荷数量 */
+--DECLARE @numShiireSu			money			/* 仕入数量 */
+--
+--DECLARE @numTanka			money			/* 単価 */
+--DECLARE @numNyusyukkaTanka			money			/* 単価(入出荷用仕入単価) */
+--DECLARE @numNyusyukkaTTanka			money			/* 単価(入出荷用店舗単価) */
+--
+--
+--DECLARE @intKingaku			numeric(8,0)		/* 金額 */
+--DECLARE @numTenpoTanka			money			/* 店舗単価 */
+--DECLARE @intTenpoKingaku		numeric(8,0)		/* 店舗金額 */
+--DECLARE @intNyusyukkaKingaku numeric(8,0)	--入出荷金額
+--DECLARE @intNyusyukkaTKingaku numeric(8,0)	--入出荷店舗金額
+--
+--
+--DECLARE @intunCnt				int			/* 追加しない明細の数 */
+--DECLARE @intFlg			int			/* 更新ﾌﾗｸﾞ(返品) */
+--DECLARE @intDenpyoFlg			int			/* 伝票発行区分 */
+--
+--/*------------------*/
+--/*	      処理	     */
+--/*------------------*/
+--
+--
+--	/* S_売上伝票HF用変数SET */
+--	SET @numMotoKigyoDenpyoNo=CONVERT(numeric,SUBSTRING(@DenpyoDataH,1,8))		/* 元企業伝票番号 */
+--	SET @numTenpoCd=CONVERT(numeric,SUBSTRING(@DenpyoDataH,9,4))			/* 店舗CD */
+--	SET @numBumonCd=CONVERT(numeric,SUBSTRING(@DenpyoDataH,13,4))			/* 部門CD */
+--	SET @numShiireCd=CONVERT(numeric,SUBSTRING(@DenpyoDataH,17,8))			/* 仕入先CD */
+--	SET @varSyukkaDate=SUBSTRING(@DenpyoDataH,25,10)										/* 出荷日 */
+--	SET @varUriageDate=SUBSTRING(@DenpyoDataH,35,10)										/* 売上日 */
+--	SET @intDenpyoKbn=CONVERT(int,SUBSTRING(@DenpyoDataH,45,1))				/* 伝票区分 */
+--	SET @intShiharaiKbn=CONVERT(int,SUBSTRING(@DenpyoDataH,46,1))				/* 支払区分 */
+--	SET @intTuikaKbn=CONVERT(int,SUBSTRING(@DenpyoKingakuH,1,1))				/* 追加ﾌﾗｸﾞ */
+--		
+--	SET @numShiiresakiDnpNo=CONVERT(numeric,SUBSTRING(@DenpyoDataH,47,8))		/* 仕入先伝票番号 */
+--	SET @numKamokuCd=CONVERT(numeric,SUBSTRING(@DenpyoDataH,55,8))			/* 科目コード */
+--	SET @varHattyubi=REPLACE(SUBSTRING(@DenpyoDataH,63,10),' ','')				/* 発注日 */
+--
+--	SET @numTotalKingaku=CONVERT(numeric,SUBSTRING(@DenpyoKingakuH,2,9))		/* 合計金額 */
+--	SET @numSotozeiTaisyo=CONVERT(numeric,SUBSTRING(@DenpyoKingakuH,11,9))		/* 外税対象金額 */
+--	SET @numSyohizei=CONVERT(numeric,SUBSTRING(@DenpyoKingakuH,20,9))			/* 外税消費税金額 */
+--	SET @numTenpoTotalKingaku=CONVERT(numeric,SUBSTRING(@DenpyoKingakuH,29,9))	/* 合計金額 */
+--	SET @numTenpoSotozeiTaisyo=CONVERT(numeric,SUBSTRING(@DenpyoKingakuH,38,9))	/* 外税対象金額 */
+--	SET @numTenpoSyohizei=CONVERT(numeric,SUBSTRING(@DenpyoKingakuH,47,9))		/* 外税消費税金額 */
+--
+--	SET @numNyusyukkaTotalKingaku=CONVERT(numeric,SUBSTRING(@DenpyoKingakuH,56,9))		/* 合計金額 */
+--	SET @numNyusyukkaSotozeiTaisyo=CONVERT(numeric,SUBSTRING(@DenpyoKingakuH,65,9))		/* 外税対象金額 */
+--	SET @numNyusyukkaSyohizei=CONVERT(numeric,SUBSTRING(@DenpyoKingakuH,74,9))			/* 外税消費税金額 */
+--	SET @numNyusyukkaTTotalKingaku=CONVERT(numeric,SUBSTRING(@DenpyoKingakuH,83,9))		/* 合計金額 */
+--	SET @numNyusyukkaTSotozeiTaisyo=CONVERT(numeric,SUBSTRING(@DenpyoKingakuH,92,9))		/* 外税対象金額 */
+--	SET @numNyusyukkaTSyohizei=CONVERT(numeric,SUBSTRING(@DenpyoKingakuH,101,9))			/* 外税消費税金額 */
+--
+--/* M_企業存在ﾁｪｯｸ */
+--SET @numChkCd = NULL
+--SELECT 
+--	@numChkCd = 企業CD 
+--FROM 
+--	M_企業 
+--WHERE 
+--	企業CD = @SelectKigyoCd 
+--
+--IF @numChkCd IS NULL 
+--	RETURN 200 
+--
+--/* M_部門存在ﾁｪｯｸ */
+--IF @numBumonCd<>0
+--	BEGIN
+--		SET @numChkCd = NULL
+--		SELECT 
+--			@numChkCd = 部門CD 
+--		FROM 
+--			M_部門 
+--		WHERE 
+--			部門CD = @numBumonCd
+--		AND	企業CD = @SelectKigyoCd 
+--		AND 店舗CD = @numTenpoCd
+--		
+--		IF @numChkCd IS NULL 
+--			RETURN 300 
+--	END
+--
+--/* M_店舗存在ﾁｪｯｸ  */
+--SET @numChkCd = NULL
+--SELECT 
+--	@numChkCd = 店舗CD 
+--FROM 
+--	M_店舗 
+--WHERE 
+--	企業CD = @SelectKigyoCd 
+--AND 店舗CD = @numTenpoCd
+--
+--IF @numChkCd IS NULL 
+--	RETURN 400
+--
+--
+--	/* 更新 */
+----	BEGIN TRANSACTION	/* トランザクション */
+--
+--	IF @intTuikaKbn=1 
+--		SELECT @intFlg=更新ﾌﾗｸﾞ,@intDenpyoFlg=伝票発行区分 FROM S_入出荷予定伝票HF WHERE 企業CD = @SelectKigyoCd AND 企業伝票番号 = @KigyoDenpyoNo
+--	ELSE
+--		SET @intFlg = 0
+--
+--	IF @intFlg=9
+--		SET @intDenpyoFlg=1
+----	ELSE
+----		SET @intDenpyoFlg=0
+--
+--	IF @intDenpyoFlg IS NULL
+--		SET @intDenpyoFlg=0
+--
+--	SET @varSysDate=REPLACE(CONVERT(varchar,GETDATE(),120),'-','/')			/* SYSTEM日付取得 */
+--
+--	/* S_売上伝票MF */
+--	SET @intLoopCnt=0
+--	SET @intunCnt=0
+--
+--	WHILE @intLoopCnt<6 
+--
+--	BEGIN
+--
+--		SET @intStartNo = @intLoopCnt * 84 + 1
+--		SET @intStartNo2 = @intLoopCnt * 50 + 1
+--			
+--		/* S_売上伝票MF用変数SET */
+--		SET @intTuikaKbn=CONVERT(int,SUBSTRING(@DenpyoKingakuM,@intStartNo2,1))			/* 追加ﾌﾗｸﾞ */
+--		SET @numRowNo=CONVERT(int,SUBSTRING(@DenpyoKingakuM,@intStartNo2+1,2))-@intunCnt	/* 行番号 */
+--		SET @numShiireSu=CONVERT(numeric,SUBSTRING(@DenpyoKingakuM,@intStartNo2+3,11))/1000	/* 仕入数量 */
+--		SET @intKingaku=CONVERT(numeric,SUBSTRING(@DenpyoKingakuM,@intStartNo2+14,9))		/* 金額 */
+--		SET @intTenpoKingaku=CONVERT(numeric,SUBSTRING(@DenpyoKingakuM,@intStartNo2+23,9))	/* 店舗金額 */
+--		SET @numKigyoSyokuzaiCd=REPLACE(SUBSTRING(@DenpyoDataM,@intStartNo,13),' ','')	/* 企業食材CD */
+--		SET @numGyotaiSyokuzaiCd=REPLACE(SUBSTRING(@DenpyoDataM,@intStartNo+13,13),' ','')	/* 業者食材CD */
+--		SET @numHattyuSu=CONVERT(numeric,SUBSTRING(@DenpyoDataM,@intStartNo+26,11))/1000	/* 発注数量 */
+--		SET @numSyukkaSu=CONVERT(numeric,SUBSTRING(@DenpyoDataM,@intStartNo+37,11))/1000	/* 出荷数量 */
+--		SET @numTanka=CONVERT(numeric,SUBSTRING(@DenpyoDataM,@intStartNo+48,9))/100		/* 単価 */
+--		SET @numTenpoTanka=CONVERT(numeric,SUBSTRING(@DenpyoDataM,@intStartNo+57,9))/100	/* 店舗単価 */
+--
+--		IF @intTuikaKbn=9 BREAK		/*データがない場合*/
+--
+--		
+--		/*新規追加時・明細ボタンでの追加時の処理*/
+--		IF @intTuikaKbn=1 OR @intTuikaKbn=2
+--			BEGIN
+--/* del-sta */
+--				/*新規の明細で出荷数が0の明細は追加しない(もともとあって出荷数0のものは更新対象)*/
+--/*				IF @numSyukkaSu=0 AND @intTuikaKbn=2
+--					SET @intunCnt=@intunCnt+1
+--				ELSE
+--*/				/* 追加 */
+--/*				BEGIN */
+--/* del-end 2006/10/15 */
+--					/*売上伝票MFの追加*/	
+--					SET @intError = 70			/* 実行番号のｾｯﾄ*/
+--					INSERT INTO S_売上伝票MF (
+--								企業CD,
+--								企業伝票番号,
+--								行番号,
+--								企業食材CD,
+--								業者食材CD,
+--								発注数量,
+--								出荷数量,
+--								売上数量,
+--								店舗売上単価,
+--								店舗売上金額,
+--								売上単価,
+--								売上金額,
+--								ﾕｰｻﾞID,
+--								更新日付)
+--					VALUES(
+--								@SelectKigyoCd,
+--								@KigyoDenpyoNo,
+--								@numRowNo,
+--								@numKigyoSyokuzaiCd,
+--								@numGyotaiSyokuzaiCd,
+--								@numHattyuSu,
+--								@numSyukkaSu,
+--								@numSyukkaSu,
+--								@numTenpoTanka,
+--								@intTenpoKingaku,
+--								@numTanka,
+--								@intKingaku,
+--								@UserID,
+--								@varSysDate)
+--					
+--					IF @@error <> 0 GOTO Error_RollBack
+--					
+--/* del-sta 2006/10/15 */
+--/*				END */
+--/* del-end 2006/10/15 */
+--			END
+--		/*更新時の処理*/
+--		ELSE
+--			/* S_売上伝票MFの更新 */
+--			BEGIN
+--			SET @intError = 75			/* 実行番号のｾｯﾄ*/
+--			UPDATE S_売上伝票MF SET 
+--						出荷数量 = @numSyukkaSu,
+--						売上数量 = @numSyukkaSu,
+--						店舗売上単価 = @numTenpoTanka,
+--						店舗売上金額 = @intTenpoKingaku,
+--						売上単価 = @numTanka,
+--						売上金額 = @intKingaku,
+--						ﾕｰｻﾞID = @UserID,
+--						更新日付 = @varSysDate
+--			WHERE		企業CD = @SelectKigyoCd
+--					AND	企業伝票番号 = @KigyoDenpyoNo
+--					AND	行番号 = @numRowNo
+--			
+--			IF @@error <> 0 GOTO Error_RollBack
+--
+--			END
+--
+--		SET @intLoopCnt=@intLoopCnt+1	/* ﾙｰﾌﾟｶｳﾝﾄ */
+--
+--	END
+--
+--	SET @intTuikaKbn=CONVERT(int,SUBSTRING(@DenpyoKingakuH,1,1))				/* 追加ﾌﾗｸﾞ */
+--
+--	/* S_売上伝票HF追加-新規登録時および未出荷からの登録*/
+--	IF @intTuikaKbn=1 or @intTuikaKbn=2
+--		/* 追加 */
+--		BEGIN
+--			/* S_売上伝票HF存在ﾁｪｯｸ */
+--			SET @numChkCd = NULL
+--			SELECT 
+--				@numChkCd = 企業CD 
+--			FROM 
+--				S_売上伝票HF
+--			WHERE 
+--				企業CD = @SelectKigyoCd 
+--			AND 企業伝票番号 = @KigyoDenpyoNo
+--
+--			IF NOT @numChkCd IS NULL 
+--				RETURN 900
+--
+--			SET @intError = 50				/* 実行番号のｾｯﾄ*/
+--			INSERT INTO S_売上伝票HF (
+--						企業CD,
+--						企業伝票番号,
+--						元企業伝票番号,
+--						仕入先企業伝票番号,
+--						店舗CD,
+--						部門CD,
+--						仕入先CD,
+--						仕入先営業所CD,
+--						科目CD,
+--						発注日,
+--						出荷日,
+--						売上日,
+--						検品区分,
+--						伝票区分,
+--						支払区分,
+--						店舗伝票合計金額,
+--						店舗伝票外税対象金額,
+--						店舗伝票外税消費税金額,
+--						伝票合計金額,
+--						伝票外税対象金額,
+--						伝票外税消費税金額,
+--						伝票発行区分,
+--						確定日時,
+--						更新ﾌﾗｸﾞ,
+--						ﾕｰｻﾞID,
+--						更新日付)
+--			VALUES(
+--						@SelectKigyoCd,
+--						@KigyoDenpyoNo,
+--						@numMotoKigyoDenpyoNo,
+--						@numShiiresakiDnpNo,
+--						@numTenpoCd,
+--						@numBumonCd,
+--						@numShiireCd,
+--						@EigyousyoCd,
+--						@numKamokuCd,
+--						@varHattyubi,
+--						@varSyukkaDate,
+--						@varUriageDate,
+--						@KenpinKbn,
+--						@intDenpyoKbn,
+--						@intShiharaiKbn,
+--						@numTenpoTotalKingaku,
+--						@numTenpoSotozeiTaisyo,
+--						@numTenpoSyohizei,
+--						@numTotalKingaku,
+--						@numSotozeiTaisyo,
+--						@numSyohizei,
+--						@intDenpyoFlg,
+--						@varSysDate,
+--						@intFlg,
+--						@UserID,
+--						@varSysDate)
+--		
+--			IF @@error <> 0 GOTO Error_RollBack
+--
+--		END
+--		
+--	ELSE
+--		/* 出荷確定一覧から伝票指定で起動時(追加区分0) */
+--		BEGIN
+--		/* S_売上伝票HF存在ﾁｪｯｸ */
+--		SET @numChkCd = NULL
+--		SELECT 
+--			@numChkCd = 企業CD 
+--		FROM 
+--			S_売上伝票HF
+--		WHERE 
+--			企業CD = @SelectKigyoCd 
+--		AND 企業伝票番号 = @KigyoDenpyoNo
+--		AND 更新日付 = @Koushinbi
+--
+--		IF @numChkCd IS NULL 
+--			RETURN 950
+--
+--		SET @intError = 55		/* 実行番号のｾｯﾄ*/
+--		UPDATE S_売上伝票HF SET 
+--					売上日 = @varUriageDate,
+--					科目CD = @numKamokuCd,
+--					店舗伝票合計金額 = @numTenpoTotalKingaku,
+--					店舗伝票外税対象金額 = @numTenpoSotozeiTaisyo,
+--					店舗伝票外税消費税金額 = @numTenpoSyohizei,
+--					伝票合計金額 = @numTotalKingaku,
+--					伝票外税対象金額 = @numSotozeiTaisyo,
+--					伝票外税消費税金額 = @numSyohizei,
+----					確定日時 = @varSysDate,
+--					ﾕｰｻﾞID = @UserID,
+--					更新日付 = @varSysDate
+--		WHERE		企業CD = @SelectKigyoCd
+--				AND	企業伝票番号 = @KigyoDenpyoNo
+--		
+--		IF @@error <> 0 GOTO Error_RollBack
+--
+--		END
+--
+--	/* S_入出荷予定伝票MF */
+--	SET @intLoopCnt=0
+--	SET @intunCnt=0
+--
+--	WHILE @intLoopCnt<6 
+--
+--	BEGIN
+--
+--		SET @intStartNo = @intLoopCnt * 84 + 1
+--		SET @intStartNo2 = @intLoopCnt * 50 + 1
+--			
+--		/* S_売上伝票MF用変数SET */
+--		SET @intTuikaKbn=CONVERT(int,SUBSTRING(@DenpyoKingakuM,@intStartNo2,1))			/* 追加ﾌﾗｸﾞ */
+--		SET @numRowNo=CONVERT(int,SUBSTRING(@DenpyoKingakuM,@intStartNo2+1,2))-@intunCnt	/* 行番号 */
+--		SET @numShiireSu=CONVERT(numeric,SUBSTRING(@DenpyoKingakuM,@intStartNo2+3,11))/1000	/* 仕入数量 */
+--		SET @intNyusyukkaKingaku=CONVERT(numeric,SUBSTRING(@DenpyoKingakuM,@intStartNo2+32,9))	/* 入出荷金額 */
+--		SET @intNyusyukkaTKingaku=CONVERT(numeric,SUBSTRING(@DenpyoKingakuM,@intStartNo2+41,9))	/* 入出荷店舗金額 */
+--		SET @numKigyoSyokuzaiCd=REPLACE(SUBSTRING(@DenpyoDataM,@intStartNo,13),' ','')	/* 企業食材CD */
+--		SET @numGyotaiSyokuzaiCd=REPLACE(SUBSTRING(@DenpyoDataM,@intStartNo+13,13),' ','')	/* 業者食材CD */
+--		SET @numHattyuSu=CONVERT(numeric,SUBSTRING(@DenpyoDataM,@intStartNo+26,11))/1000	/* 発注数量 */
+--		SET @numSyukkaSu=CONVERT(numeric,SUBSTRING(@DenpyoDataM,@intStartNo+37,11))/1000	/* 出荷数量 */
+--		SET @numNyusyukkaTanka=CONVERT(numeric,SUBSTRING(@DenpyoDataM,@intStartNo+66,9))/100	/* 入出荷単価 */
+--		SET @numNyusyukkaTTanka=CONVERT(numeric,SUBSTRING(@DenpyoDataM,@intStartNo+75,9))/100	/* 入出荷店舗単価 */
+--
+--		IF @intTuikaKbn=9 BREAK		/*データがない場合*/
+--
+--		/*新規追加時・明細ボタンでの追加時の処理*/
+--		IF @intTuikaKbn=1 OR @intTuikaKbn=2
+--			BEGIN
+--/* del-sta 2006/10/15 */
+--				/*新規の明細で出荷数が0の明細は追加しない(もともとあって出荷数0のものは更新対象)*/
+--/*				IF @numSyukkaSu=0 AND @intTuikaKbn=2
+--					SET @intunCnt=@intunCnt+1
+--				ELSE
+--*/				/* 追加 */
+--/*				BEGIN */
+--/* del-end 2006/10/15 */
+--					/*入出荷予定伝票MFの追加(新規登録時のみ)*/
+--					IF @intTuikaKbn=2
+--					BEGIN
+--						SET @intError = 999			/* 実行番号のｾｯﾄ*/
+--						INSERT INTO S_入出荷予定伝票MF (
+--									企業CD,
+--									企業伝票番号,
+--									行番号,
+--									企業食材CD,
+--									業者食材CD,
+--									発注数量,
+--									出荷数量,
+--									仕入数量,
+--									店舗仕入単価,
+--									店舗仕入金額,
+--									仕入単価,
+--									仕入金額,
+--									ﾕｰｻﾞID,
+--									更新日付)
+--						VALUES(
+--									@SelectKigyoCd,
+--									@KigyoDenpyoNo,
+--									@numRowNo,
+--									@numKigyoSyokuzaiCd,
+--									@numGyotaiSyokuzaiCd,
+--									@numHattyuSu,
+--									@numSyukkaSu,
+--									@numSyukkaSu,
+--									@numNyusyukkaTTanka,
+--									@intNyusyukkaTKingaku,
+--									@numNyusyukkaTanka,
+--									@intNyusyukkaKingaku,
+--									@UserID,
+--									@varSysDate)
+--						
+--						IF @@error <> 0 GOTO Error_RollBack			
+--					END
+--					ELSE
+--					BEGIN
+--						SET @intError = 78			/* 実行番号のｾｯﾄ*/
+--						UPDATE S_入出荷予定伝票MF SET 
+--									出荷数量 = @numSyukkaSu,
+--									仕入数量 = @numSyukkaSu,
+--									店舗仕入単価 = @numNyusyukkaTTanka,
+--									店舗仕入金額 = @intNyusyukkaTKingaku,
+--									仕入単価 = @numNyusyukkaTanka,
+--									仕入金額 = @intNyusyukkaKingaku,
+--									ﾕｰｻﾞID = @UserID,
+--									更新日付 = @varSysDate
+--						WHERE		企業CD = @SelectKigyoCd
+--								AND	企業伝票番号 = @KigyoDenpyoNo
+--								AND	行番号 = @numRowNo
+--						
+--						IF @@error <> 0 GOTO Error_RollBack
+--
+--					END
+--/* del-sta 2006/10/15 */
+--/*				END */
+--/* del-end 2006/10/15 */
+--			END
+--		/*更新時の処理*/
+--		ELSE
+--			BEGIN
+--			/*入出荷予定伝票MFの更新*/
+--			SET @intError = 78			/* 実行番号のｾｯﾄ*/
+--			UPDATE S_入出荷予定伝票MF SET 
+--						出荷数量 = @numSyukkaSu,
+--						仕入数量 = @numSyukkaSu,
+--						店舗仕入単価 = @numNyusyukkaTTanka,
+--						店舗仕入金額 = @intNyusyukkaTKingaku,
+--						仕入単価 = @numNyusyukkaTanka,
+--						仕入金額 = @intNyusyukkaKingaku,
+--						ﾕｰｻﾞID = @UserID,
+--						更新日付 = @varSysDate
+--			WHERE		企業CD = @SelectKigyoCd
+--					AND	企業伝票番号 = @KigyoDenpyoNo
+--					AND	行番号 = @numRowNo
+--			
+--			IF @@error <> 0 GOTO Error_RollBack
+--
+--			END
+--
+--		SET @intLoopCnt=@intLoopCnt+1	/* ﾙｰﾌﾟｶｳﾝﾄ */
+--
+--	END
+--
+--	SET @intTuikaKbn=CONVERT(int,SUBSTRING(@DenpyoKingakuH,1,1))				/* 追加ﾌﾗｸﾞ */
+--
+--	/* S_入出荷予定伝票HF追加-新規登録時および未出荷からの登録*/
+--	IF @intTuikaKbn=1 or @intTuikaKbn=2
+--		/* 追加 */
+--		BEGIN
+--
+--		/*出荷確定からの新規登録時のみ(追加区分2)*/
+--		IF  @intTuikaKbn=2			
+--			BEGIN
+--			SET @intError = 53				/* 実行番号のｾｯﾄ*/
+--			INSERT INTO S_入出荷予定伝票HF (
+--						企業CD,
+--						企業伝票番号,
+--						元企業伝票番号,
+--						仕入先伝票番号,
+--						店舗CD,
+--						部門CD,
+--						仕入先CD,
+--						仕入先営業所CD,
+--						科目CD,
+--						発注日,
+--						仕入日,
+--						精算仕入日,
+--						検品区分,
+--						伝票区分,
+--						支払区分,
+--						出荷確定ﾌﾗｸﾞ,
+--						出荷修正ﾌﾗｸﾞ,
+--						検品ﾌﾗｸﾞ,
+--						明細件数,
+--						店舗伝票合計金額,
+--						店舗伝票外税対象金額,
+--						店舗伝票外税消費税金額,
+--						伝票合計金額,
+--						伝票外税対象金額,
+--						伝票外税消費税金額,
+--						伝票発行区分,
+--						検品日時,
+--						ﾕｰｻﾞID,
+--						更新日付)
+--			VALUES(
+--						@SelectKigyoCd,
+--						@KigyoDenpyoNo,
+--						@numMotoKigyoDenpyoNo,
+--						0,
+--						@numTenpoCd,
+--						@numBumonCd,
+--						@numShiireCd,
+--						@EigyousyoCd,
+--						@numKamokuCd,
+--						@varHattyubi,
+--						@varSyukkaDate,
+--						@varUriageDate,
+--						@KenpinKbn,
+--						@intDenpyoKbn,
+--						@intShiharaiKbn,
+--						1,
+--						1,
+--						0,
+--						@MeisaiCnt,
+--						@numNyusyukkaTTotalKingaku,
+--						@numNyusyukkaTSotozeiTaisyo,
+--						@numNyusyukkaTSyohizei,
+--						@numNyusyukkaTotalKingaku,
+--						@numNyusyukkaSotozeiTaisyo,
+--						@numNyusyukkaSyohizei,
+--						0,
+--						'',
+--						@UserID,
+--						@varSysDate)
+--	
+--				IF @@error <> 0 GOTO Error_RollBack
+--				
+--			END
+--			/*未出荷一覧から起動のとき*/
+--			IF @intTuikaKbn=1
+--			BEGIN	
+--			/* 入荷予定伝票HF */
+--				SET @intError = 65				/* 実行番号のｾｯﾄ*/
+--				UPDATE S_入出荷予定伝票HF SET
+--							精算仕入日 = @varUriageDate,
+--							科目CD = @numKamokuCd,
+--							店舗伝票合計金額 = @numNyusyukkaTTotalKingaku,
+--							店舗伝票外税対象金額 = @numNyusyukkaTSotozeiTaisyo,
+--							店舗伝票外税消費税金額 = @numNyusyukkaTSyohizei,
+--							伝票合計金額 = @numNyusyukkaTotalKingaku,
+--							伝票外税対象金額 = @numNyusyukkaSotozeiTaisyo,
+--							伝票外税消費税金額 = @numNyusyukkaSyohizei,
+--							出荷確定ﾌﾗｸﾞ = 1,
+--							出荷修正ﾌﾗｸﾞ=1,
+--							明細件数=@MeisaiCnt,
+--							ﾕｰｻﾞID = @UserID,
+--							更新日付 = @varSysDate
+--				WHERE		企業CD = @SelectKigyoCd
+--						AND	企業伝票番号 = @KigyoDenpyoNo
+--				
+--				IF @@error <> 0 GOTO Error_RollBack
+--			END
+--		END
+--		
+--	ELSE
+--		/* 出荷確定一覧から伝票指定で起動時(追加区分0) */
+--		BEGIN
+--
+--
+--		/*入出荷予定伝票HFの更新*/
+--		SET @intError = 58		/* 実行番号のｾｯﾄ*/
+--		UPDATE S_入出荷予定伝票HF SET 
+--					精算仕入日 = @varUriageDate,
+--					出荷確定ﾌﾗｸﾞ=1,
+--					出荷修正ﾌﾗｸﾞ=1,
+--					明細件数=@MeisaiCnt,
+--					店舗伝票合計金額 = @numNyusyukkaTTotalKingaku,
+--					店舗伝票外税対象金額 = @numNyusyukkaTSotozeiTaisyo,
+--					店舗伝票外税消費税金額 = @numNyusyukkaTSyohizei,
+--					伝票合計金額 = @numNyusyukkaTotalKingaku,
+--					伝票外税対象金額 = @numNyusyukkaSotozeiTaisyo,
+--					伝票外税消費税金額 = @numNyusyukkaSyohizei,
+--					ﾕｰｻﾞID = @UserID,
+--					更新日付 = @varSysDate
+--		WHERE		企業CD = @SelectKigyoCd
+--				AND	企業伝票番号 = @KigyoDenpyoNo
+--		
+--		IF @@error <> 0 GOTO Error_RollBack
+--
+--		END
+--
+--
+----	COMMIT TRANSACTION		/* コミット */
+--	RETURN 0
+--
+--/* エラー時処理 */
+--Error_RollBack:
+----	ROLLBACK TRANSACTION		/* ロールバック */
+--
+--	RETURN @intError
+--
+--
+
+
+GO
+SET QUOTED_IDENTIFIER OFF 
+GO
+SET ANSI_NULLS ON 
+GO
+

@@ -1,0 +1,62 @@
+if exists (select * from dbo.sysobjects where id = object_id(N'[dbo].[VJ_納品明細書_通常伝票]') and OBJECTPROPERTY(id, N'IsView') = 1)
+    drop view [dbo].[VJ_納品明細書_通常伝票]
+GO
+
+SET QUOTED_IDENTIFIER OFF 
+GO
+SET ANSI_NULLS ON 
+GO
+/************************************************************************
+ *  オブジェクト: [VJ_納品明細書_通常伝票]
+ *  備考        : [SVJ_納品明細書_通常伝票]の全項目と、tjr080.xmlでの帳票出力に必要なその他の項目をすべて含む
+ *                [SVJ_納品明細書_通常伝票]の作成日時とSESSIONIDで絞り込んで利用すること。
+ *                ※[SVJ_納品明細書_通常伝票]のテーブル定義に変更があった場合、スクリプトを再実行する必要があることに注意。
+ *  更新履歴    : Rev 19.8.22  No.18_015 軽減税率対応(s-57) by 松尾
+ ************************************************************************/
+
+CREATE     VIEW VJ_納品明細書_通常伝票
+AS
+
+SELECT [SVJ_納品明細書_通常伝票].*
+      ,CASE WHEN [SVJ_納品明細書_通常伝票].[FCｵｰﾅｰ企業優先ﾌﾗｸﾞ] = '1' AND [SVJ_納品明細書_通常伝票].[FCｵｰﾅｰ企業CD] <> '0'
+            THEN [SVJ_納品明細書_通常伝票].[FCｵｰﾅｰ企業CD]
+            ELSE CASE WHEN DATALENGTH(ISNULL([M_取引設定].[企業表示名称], '')) <> 0
+                      THEN 0
+                      ELSE [SVJ_納品明細書_通常伝票].[企業CD]
+                 END
+       END AS 表示企業CD
+      ,CASE WHEN [SVJ_納品明細書_通常伝票].[FCｵｰﾅｰ企業優先ﾌﾗｸﾞ] = '1' AND [SVJ_納品明細書_通常伝票].[FCｵｰﾅｰ企業CD] <> '0'
+            THEN CASE WHEN ISNULL([SVJ_納品明細書_通常伝票].[FCｵｰﾅｰ企業名], '') <> ''
+                      THEN [SVJ_納品明細書_通常伝票].[FCｵｰﾅｰ企業名]
+                      ELSE CASE WHEN DATALENGTH(ISNULL([M_取引設定].[企業表示名称], '')) <> 0
+                                THEN [M_取引設定].[企業表示名称]
+                                ELSE [SVJ_納品明細書_通常伝票].[企業名]
+                           END
+                 END
+            ELSE CASE WHEN DATALENGTH(ISNULL([M_取引設定].[企業表示名称], '')) <> 0
+                      THEN [M_取引設定].[企業表示名称]
+                      ELSE [企業名]
+                 END 
+       END AS 表示企業名
+      ,CASE WHEN DATALENGTH(ISNULL([M_取引設定].[自社表示名称], '')) <> 0
+            THEN 0
+            ELSE [SVJ_納品明細書_通常伝票].[仕入先CD]
+       END AS 表示仕入先CD
+      ,CASE WHEN DATALENGTH(ISNULL([M_取引設定].[自社表示名称], '')) <> 0
+            THEN [M_取引設定].[自社表示名称]
+            ELSE [SVJ_納品明細書_通常伝票].[仕入先名]
+       END AS 表示仕入先名
+      ,ISNULL([M_取引設定].[自社表示区分], 1) AS 自社表示区分
+      ,ISNULL([M_取引設定].[企業表示区分], 1) AS 企業表示区分
+  FROM SVJ_納品明細書_通常伝票 WITH(NOLOCK)
+  LEFT JOIN [M_取引設定] WITH(NOLOCK)
+    ON [M_取引設定].[企業CD]   = [SVJ_納品明細書_通常伝票].[企業CD]
+   AND [M_取引設定].[仕入先CD] = [SVJ_納品明細書_通常伝票].[仕入先CD]
+ WHERE [SVJ_納品明細書_通常伝票].[選択ﾌﾗｸﾞ]  = 1
+
+GO
+SET QUOTED_IDENTIFIER OFF 
+GO
+SET ANSI_NULLS ON 
+GO
+

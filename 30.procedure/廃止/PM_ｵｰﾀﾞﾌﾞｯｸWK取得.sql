@@ -1,0 +1,585 @@
+if exists (select * from dbo.sysobjects where id = object_id(N'[dbo].[PM_ｵｰﾀﾞﾌﾞｯｸWK取得]') and OBJECTPROPERTY(id, N'IsProcedure') = 1)
+drop procedure [dbo].[PM_ｵｰﾀﾞﾌﾞｯｸWK取得]
+GO
+
+--SET QUOTED_IDENTIFIER ON 
+--GO
+--SET ANSI_NULLS ON 
+--GO
+--
+--
+--CREATE      PROCEDURE PM_ｵｰﾀﾞﾌﾞｯｸWK取得
+--	 @KigyouCd int			/* 企業CD */
+--	,@TenpoCd int			/* 店舗CD */
+--	,@HacchuCd int			/* 発注分類 */
+--	,@DaibunruiCd int			/* 大分類CD */
+--	,@ShiiresakiCd int			/* 仕入先CD */
+--	,@PhaseCd int			/* フェイズ */
+--	,@SessionID varchar(20)		/* ｾｯｼｮﾝＩＤ */
+--	,@SysDate varchar(19)		/* 作成日時 */
+--	,@Jyouken int				/* 検索条件(店舗0or業態1) */
+--	,@DispExpire int			/* 終了分表示フラグ (0:非表示 1:表示) */
+--	,@TaisyoDate varchar(19)		/* 検索日時 */
+--	,@Kidou int				/* 起動元判断(0:企業,1:仕入先) */
+--	,@ShokCD_F varchar(13)		/* 食材CD：開始 → 追加 */
+--	,@ShokCD_T varchar(13)		/* 食材CD：終了 → 追加 */
+--	,@ShokNM varchar(52)		   	/* 食材名 → 追加 */
+--	,@Haiso int				/* 検索条件(配送区分) */
+--
+--AS
+--/*⇔⇔⇔⇔⇔⇔⇔⇔⇔⇔⇔⇔⇔⇔⇔⇔⇔⇔⇔⇔⇔⇔⇔⇔⇔⇔⇔⇔⇔⇔⇔⇔⇔⇔
+--//  関数名	: PM_ｵｰﾀﾞﾌﾞｯｸWK取得
+--//  版数	: 001
+--//  機能概要	:  WM_ｵｰﾀﾞﾌﾞｯｸ にデータ更新
+--//  引数	: 	@KigyouCd 		企業CD
+--			@TenpoCd 		店舗CD
+--			@HacchuCd 		発注分類CD
+--			@DaibunruiCd 	大分類CD
+--			@ShiiresakiCd 	仕入先CD
+--			@PhaseCd		ﾌｪｲｽﾞ
+--			@SessionID 		ｾｯｼｮﾝＩＤ
+--			@SysDate		作成日時
+--			@Jyouken		検索条件  by miyagi
+--			@DispExpire		終了分表示フラグ
+--			@TaisyoDate		検索日時  by miyagi
+--			@Kidou		起動元判断(0:企業,1:仕入先)
+--//  戻り値	:
+--//  備考	:
+--//  更新履歴　: 2001/03/14 	Ver 1.0.0 by 大谷
+--//  更新履歴　: 2001/10/01 	Ver 2.0.0 by 山村　検索ﾌﾗｸﾞ追加に伴う修正
+--//  更新履歴　: 2001/11/19 	Ver 2.0.1 by 宮城　検索条件変更に対応 ( "IF(@Jyouken)" 部分)
+--//  更新履歴　: 2001/12/18	Ver 2.0.2 by 宮城　業態検索時のSQL変更
+--//  更新履歴　: 2002/03/11	Ver 2.1.2 by 宮城　仕入先起動時のSQL変更
+--//  更新履歴　: 2002/03/11	Ver 2.2.2 by 宮城　仕入先起動＆業態検索時のSQL変更
+--//  更新履歴　: 2003/12/24	Ver 3.12.24 by toho大森　検索条件項目追加対応＆食材終売日対応
+--//  更新履歴　: 2004/02/13	Ver 4.2.13 by 山村　更新件数を返すように変更
+--//  更新履歴　: 2004/07/05	Ver 4.7.5 by 山村　取扱終了日の判断部修正
+--//  更新履歴　: 2005/05/17	Ver 5.5.17 by 山村　配送部門対応
+--//  更新履歴　: 2006/10/26	Ver 6.10.26 検索条件に取扱終了食材表示追加 by T.Yoshimura
+--//⇔⇔⇔⇔⇔⇔⇔⇔⇔⇔⇔⇔⇔⇔⇔⇔⇔⇔⇔⇔⇔⇔⇔⇔⇔⇔⇔⇔⇔⇔⇔⇔⇔*/
+--
+--SET NoCount ON
+--
+--/*------------------*/
+--/*       定義       	     */
+--/*------------------*/
+--DECLARE @intDaibunruiF int			/* 大分類CDF */
+--DECLARE @intDaibunruiT int			/* 大分類CDT */
+--DECLARE @intShiiresakiF int			/* 仕入先CDF */
+--DECLARE @intShiiresakiT int			/* 仕入先CDT */
+--DECLARE @numChkCd 	 numeric(8,0)		/* 存在チェック用CD */
+--DECLARE @chkDate	varchar(10)			/* 判断日付 */
+--DECLARE @interror  	 int	
+--DECLARE @intCnt     int
+--DECLARE @strSQL  	 nvarchar(4000)
+--/*------------------*/
+--/*       処理      	     */
+--/*------------------*/
+--IF (@Jyouken=0)
+--BEGIN
+--	/*  発注分類存在チェック  */
+--	SET @numChkCd = NULL
+--	SELECT 
+--		@numChkCd = 企業CD 
+--	FROM 
+--		M_発注分類 
+--	WHERE 
+--		企業CD = @KigyouCd
+--	and	店舗CD = @TenpoCd
+--	and	発注分類CD = @HacchuCd
+--	
+--	
+--	IF @numChkCd IS NULL 
+--		RETURN 100
+--END
+--/*---------------------追加2001/11/19------------------------------*/	
+--IF(@Jyouken=1)
+--BEGIN
+--	/*  業態発注分類存在チェック  */
+--	SET @numChkCd = NULL
+--	SELECT 
+--		@numChkCd = 企業CD 
+--	FROM 
+--		M_業態発注分類 
+--	WHERE 
+--		企業CD = @KigyouCd
+--	and	業態CD = @TenpoCd
+--	and	発注分類CD = @HacchuCd
+--	
+--	IF @numChkCd IS NULL 
+--		RETURN 110
+--END 
+--/*------------------------------ここまで------------------------------*/
+--	
+--/* 大分類CDセット */
+--IF (@DaibunruiCd = 0)
+--	BEGIN
+--		SET @intDaibunruiF = 0
+--		SET @intDaibunruiT = 9999
+--	END
+--ELSE
+--
+--	BEGIN
+--
+--		/*  大分類CD存在チェック  */
+--		SET @numChkCd = NULL
+--		SELECT 
+--			@numChkCd = 企業CD 
+--		FROM 
+--			M_大分類 
+--		WHERE 
+--			企業CD    = @KigyouCd
+--		and	大分類CD = @DaibunruiCd
+--
+--			
+--		IF @numChkCd IS NULL 
+--			RETURN 200
+--
+--		IF (@DaibunruiCd = 0)
+--			BEGIN
+--			SET @intDaibunruiF = 0
+--			SET @intDaibunruiT = 9999
+--			END		
+--		ELSE
+--			BEGIN
+--			SET @intDaibunruiF = @DaibunruiCd
+--			SET @intDaibunruiT = @DaibunruiCd
+--			END
+--	END
+--
+--/* 終了食材CDセット → 追加 */
+--IF @ShokCD_T = '0'
+--	SET @ShokCD_T = 'ZZZZZZZZZZZZZ'
+--
+--/* 仕入先CDセット */
+--IF (@ShiiresakiCd = 0)
+--	BEGIN
+--		SET @intShiiresakiF = 0
+--		SET @intShiiresakiT = 99999999
+--	END
+--ELSE
+--
+--	BEGIN
+--		IF(@Jyouken=0 AND @Haiso=0)
+--		BEGIN
+--			/*  仕入先CD存在チェック  */
+--			SET @numChkCd = NULL
+--			SELECT 
+--				@numChkCd = 企業CD 
+--			FROM 
+--				M_店舗仕入先選択 
+--			WHERE 
+--				企業CD    = @KigyouCd
+--			and	店舗CD    = @TenpoCd
+--			and	仕入先CD = @ShiiresakiCd
+--	
+--				
+--			IF @numChkCd IS NULL 
+--				RETURN 300
+--		END
+--		
+--		SET @intShiiresakiF = @ShiiresakiCd
+--		SET @intShiiresakiT = @ShiiresakiCd
+--	END
+--	
+--	IF(@Jyouken=0)
+--	BEGIN
+--	
+--	SET @chkDate = SUBSTRING(@SysDate,1,10)
+--	SET @intError = 0
+--	
+--	/* ワークテーブルにデータ追加 */
+--	INSERT INTO WM_ｵｰﾀﾞﾌﾞｯｸ ( 
+--			SESSIONID,
+--			作成日時,
+--			企業CD,
+--			店舗CD,
+--			発注分類CD,
+--			食材CD,
+--			食材名称,
+--			優先順位,
+--
+--			新優先順位,
+--			大分類CD,
+--			中分類CD,
+--			規格,
+--			選択,
+--			仕入先CD,
+--			配送区分,
+--			検索ﾌﾗｸﾞ,
+--			取扱開始日,
+--			取扱終了日 )		/* 取扱開始終了 → 追加 */
+--
+--	SELECT 
+--			@SessionID,
+--			@SysDate,
+--			VM_企業店舗食材.企業CD, 
+--			VM_企業店舗食材.店舗CD, 
+--			@HacchuCd,
+--			VM_企業店舗食材.企業食材CD, 
+--			VM_企業店舗食材.企業食材名称, 
+--			M_ｵｰﾀﾞﾌﾞｯｸ.優先順位, 
+--			M_ｵｰﾀﾞﾌﾞｯｸ.優先順位, 
+--			VM_企業店舗食材.大分類CD, 
+--			VM_企業店舗食材.中分類CD, 
+--			CASE WHEN 新仕入先開始日 > @chkDate THEN  VM_企業店舗食材.規格 ELSE VM_企業店舗食材.新規格  END, 
+--			CASE 	WHEN 	M_ｵｰﾀﾞﾌﾞｯｸ.発注分類CD IS NULL THEN 0
+--				ELSE 1
+--			END,
+--			CASE WHEN VM_企業店舗食材.配送部門CD <> 0 THEN
+--				VM_企業店舗食材.配送部門CD
+--			ELSE
+--				CASE WHEN VM_企業店舗食材.新仕入先開始日 > @chkDate 
+--					THEN VM_企業店舗食材.仕入先CD
+--					ELSE VM_企業店舗食材.新仕入先CD END
+--			END,
+--			CASE WHEN VM_企業店舗食材.配送部門CD <> 0 THEN 1 ELSE 0 END,
+--			CASE WHEN @PhaseCd = 1 THEN 
+--						(CASE WHEN M_ｵｰﾀﾞﾌﾞｯｸ.発注分類CD IS NULL THEN 0 ELSE 1 END)
+--			ELSE
+--			(CASE WHEN @PhaseCd = 4 THEN
+--						(CASE WHEN ｵｰﾀﾞﾌﾞｯｸ.食材CD IS NULL THEN 1 ELSE 0 END)
+--			ELSE 1 END) END,
+--			CASE WHEN VM_企業店舗食材.新仕入先開始日 >  @chkDate  THEN VM_企業店舗食材.取扱開始日 ELSE VM_企業店舗食材.新取扱開始日 END,
+--			CASE WHEN VM_企業店舗食材.新仕入先開始日 >  @chkDate  THEN VM_企業店舗食材.取扱終了日 ELSE VM_企業店舗食材.新取扱終了日 END 	/* 取扱開始終了 → 追加 */
+--
+--	FROM (SELECT * FROM VM_企業店舗食材 WHERE 企業CD=@KigyouCd AND 店舗CD = @TenpoCd) VM_企業店舗食材
+--		LEFT JOIN M_ｵｰﾀﾞﾌﾞｯｸ
+--		ON 	(VM_企業店舗食材.企業食材CD = M_ｵｰﾀﾞﾌﾞｯｸ.食材CD) 
+--		AND 	(VM_企業店舗食材.企業CD = M_ｵｰﾀﾞﾌﾞｯｸ.企業CD) 
+--		AND 	(VM_企業店舗食材.店舗CD = M_ｵｰﾀﾞﾌﾞｯｸ.店舗CD)
+--		AND    (M_ｵｰﾀﾞﾌﾞｯｸ.発注分類CD = @HacchuCd)
+--		LEFT JOIN (SELECT 食材CD,企業CD,店舗CD FROM M_ｵｰﾀﾞﾌﾞｯｸ GROUP BY 食材CD,企業CD,店舗CD) AS ｵｰﾀﾞﾌﾞｯｸ
+--		ON 	(VM_企業店舗食材.企業食材CD = ｵｰﾀﾞﾌﾞｯｸ.食材CD) 
+--		AND 	(VM_企業店舗食材.企業CD = ｵｰﾀﾞﾌﾞｯｸ.企業CD) 
+--		AND 	(VM_企業店舗食材.店舗CD = ｵｰﾀﾞﾌﾞｯｸ.店舗CD)
+--	WHERE 
+--			VM_企業店舗食材.企業CD = @KigyouCd 
+--		AND 	VM_企業店舗食材.更新日付 >= @TaisyoDate	/*2001/11/20 MIYAGI*/
+--		AND 	VM_企業店舗食材.店舗CD = @TenpoCd 
+--		AND 	VM_企業店舗食材.大分類CD Between @intDaibunruiF And @intDaibunruiT 
+--		AND 	CASE WHEN @Haiso=1 THEN 配送部門CD
+--				ELSE
+--					(CASE WHEN VM_企業店舗食材.新仕入先開始日 > @chkDate 
+--					THEN VM_企業店舗食材.仕入先CD
+--					ELSE VM_企業店舗食材.新仕入先CD END)
+--				END Between @intShiiresakiF And @intShiiresakiT
+--		AND 	VM_企業店舗食材.企業食材CD Between @ShokCD_F And @ShokCD_T 	/* 検索条件 → 追加 */
+--		AND 	VM_企業店舗食材.企業食材名称 like @ShokNM 
+----		AND	VM_企業店舗食材.取扱終了日 >= @chkDate					/* 取扱開始終了 → 追加 */
+----		AND CASE WHEN VM_企業店舗食材.新仕入先開始日 >  @chkDate  THEN VM_企業店舗食材.取扱終了日 ELSE VM_企業店舗食材.新取扱終了日 END >= @chkDate
+--		AND ((@DispExpire = 0 AND (CASE WHEN VM_企業店舗食材.新仕入先開始日>@chkDate THEN VM_企業店舗食材.取扱終了日 ELSE VM_企業店舗食材.新取扱終了日 END) >= @chkDate)
+--		OR @DispExpire = 1
+--		OR (@DispExpire = 2 AND (CASE WHEN VM_企業店舗食材.新仕入先開始日>@chkDate THEN VM_企業店舗食材.取扱終了日 ELSE VM_企業店舗食材.新取扱終了日 END) < @chkDate))
+--
+--	SELECT @interror = @@ERROR,@intCnt = @@ROWCOUNT
+--
+--	IF @interror <> 0 RETURN 999
+--	IF @intCnt= 0 RETURN 99
+-- 
+--	END
+--/*------------------------------追加2001/11/19------------------------------*/
+--IF (@Kidou = 1)
+--BEGIN	
+--	IF(@Jyouken=1)
+--	BEGIN	
+--
+--	SET @chkDate = SUBSTRING(@SysDate,1,10)
+--	SET @intError = 0
+--	
+--	/* ワークテーブルにデータ追加 */
+--	INSERT INTO WM_ｵｰﾀﾞﾌﾞｯｸ ( 
+--			SESSIONID,
+--			作成日時,
+--			企業CD,
+--			店舗CD,
+--			発注分類CD,
+--			食材CD,
+--			食材名称,
+--			優先順位,
+--			新優先順位,
+--			大分類CD,
+--			中分類CD,
+--			規格,
+--			選択,
+--			仕入先CD,
+--			配送区分,
+--			検索ﾌﾗｸﾞ,
+--			取扱開始日,
+--			取扱終了日 )		/* 取扱開始終了 → 追加 */
+--	SELECT 
+--			@SessionID,
+--			@SysDate,
+--			V_企業店舗食材.企業CD, 
+--			V_企業店舗食材.業態CD,
+--			@HacchuCd,
+--			V_企業店舗食材.企業食材CD, 
+--			V_企業店舗食材.企業食材名称, 
+--			M_業態ｵｰﾀﾞﾌﾞｯｸ.優先順位, 
+--			M_業態ｵｰﾀﾞﾌﾞｯｸ.優先順位, 
+--			V_企業店舗食材.大分類CD, 
+--			V_企業店舗食材.中分類CD, 
+--			V_企業店舗食材.規格, 
+--			CASE 	WHEN 	M_業態ｵｰﾀﾞﾌﾞｯｸ.発注分類CD IS NULL THEN 0
+--				ELSE 1
+--			END,
+--			CASE WHEN V_企業店舗食材.配送部門CD <> 0 THEN
+--				V_企業店舗食材.配送部門CD
+--			ELSE
+--				CASE WHEN W_店舗食材.新仕入先開始日 > @chkDate 
+--					THEN W_店舗食材.仕入先CD
+--					ELSE W_店舗食材.新仕入先CD END
+--			END,
+--			CASE WHEN V_企業店舗食材.配送部門CD <> 0 THEN 1 ELSE 0 END,
+--			CASE WHEN @PhaseCd = 1 THEN 
+--						(CASE WHEN M_業態ｵｰﾀﾞﾌﾞｯｸ.発注分類CD IS NULL THEN 0 ELSE 1 END)
+--			ELSE
+--			(CASE WHEN @PhaseCd = 4 THEN
+--						(CASE WHEN M_業態ｵｰﾀﾞﾌﾞｯｸ.食材CD IS NULL THEN 1 ELSE 0 END)
+--			ELSE 1 END) END,
+--			CASE WHEN W_店舗食材.新仕入先開始日 >  @chkDate  THEN W_店舗食材.取扱開始日 ELSE W_店舗食材.新取扱開始日 END,
+--			CASE WHEN W_店舗食材.新仕入先開始日 >  @chkDate  THEN W_店舗食材.取扱終了日 ELSE W_店舗食材.新取扱終了日 END 	/* 取扱開始終了 → 追加 */
+--
+--	FROM 
+--		(SELECT 
+--		企業CD,企業食材CD,企業食材名称,業態CD,
+--		新仕入先開始日,仕入先CD,新仕入先CD,
+--		大分類CD,中分類CD,配送部門CD,
+--		CASE WHEN 新仕入先開始日 > @chkDate THEN 規格 ELSE 新規格 END AS 規格 
+--		,更新日付
+--		FROM VM_企業業態食材 
+--		WHERE 更新日付 >= @TaisyoDate
+--		AND 企業CD = @KigyouCd
+--		AND 業態CD = @TenpoCd
+--		AND 企業食材CD Between @ShokCD_F And @ShokCD_T 	/* 検索条件 → 追加 */
+--		AND 企業食材名称 like @ShokNM 
+----		AND 取扱終了日 >= @chkDate					/* 取扱開始終了 → 追加 */
+----		AND CASE WHEN VM_企業業態食材.新仕入先開始日 >  @chkDate  THEN VM_企業業態食材.取扱終了日 ELSE VM_企業業態食材.新取扱終了日 END >= @chkDate
+--		AND ((@DispExpire = 0 AND (CASE WHEN VM_企業業態食材.新仕入先開始日>@chkDate THEN VM_企業業態食材.取扱終了日 ELSE VM_企業業態食材.新取扱終了日 END) >= @chkDate)
+--		OR @DispExpire = 1
+--		OR (@DispExpire = 2 AND (CASE WHEN VM_企業業態食材.新仕入先開始日>@chkDate THEN VM_企業業態食材.取扱終了日 ELSE VM_企業業態食材.新取扱終了日 END) < @chkDate))
+--		) AS V_企業店舗食材 
+--
+--		LEFT JOIN (SELECT 企業CD,業態CD FROM M_業態 WHERE 業態CD = @TenpoCd) AS 
+--		W_業態 ON
+--		W_業態.企業CD  = V_企業店舗食材.企業CD 
+--		LEFT JOIN M_業態ｵｰﾀﾞﾌﾞｯｸ 
+--		ON 	(V_企業店舗食材.企業食材CD = M_業態ｵｰﾀﾞﾌﾞｯｸ.食材CD) 
+--		AND 	(V_企業店舗食材.企業CD = M_業態ｵｰﾀﾞﾌﾞｯｸ.企業CD) 
+--		AND    (M_業態ｵｰﾀﾞﾌﾞｯｸ.業態CD = V_企業店舗食材.業態CD)
+--		AND    (M_業態ｵｰﾀﾞﾌﾞｯｸ.発注分類CD = @HacchuCd)
+--		
+--		inner join (select M_店舗.企業CD,M_店舗.業態CD,企業食材CD,
+--		VM_企業店舗食材.新仕入先開始日,VM_企業店舗食材.仕入先CD,VM_企業店舗食材.新仕入先CD,
+--		VM_企業店舗食材.取扱開始日,VM_企業店舗食材.新取扱開始日,VM_企業店舗食材.取扱終了日,VM_企業店舗食材.新取扱終了日	/* 取扱開始終了 → 追加 */
+--		from VM_企業店舗食材
+--		Inner Join M_店舗 on VM_企業店舗食材.企業CD = M_店舗.企業CD
+--		and VM_企業店舗食材.店舗CD = M_店舗.店舗CD
+--		and M_店舗.業態CD = @TenpoCd
+--		where VM_企業店舗食材.企業CD = @KigyouCd and VM_企業店舗食材.更新日付 >=  @TaisyoDate
+--		and case when 新仕入先開始日 <= left(REPLACE(CONVERT(varchar,GETDATE(),120),'-','/')	,10)
+--		then VM_企業店舗食材.新仕入先CD  else VM_企業店舗食材.仕入先CD end is not null 
+--			
+--		group by 企業食材CD,M_店舗.企業CD,M_店舗.業態CD,
+--		VM_企業店舗食材.新仕入先開始日,VM_企業店舗食材.仕入先CD,VM_企業店舗食材.新仕入先CD,
+--		VM_企業店舗食材.取扱開始日,VM_企業店舗食材.新取扱開始日,VM_企業店舗食材.取扱終了日,VM_企業店舗食材.新取扱終了日	/* 取扱開始終了 → 追加 */
+--		 ) as W_店舗食材 on
+--		V_企業店舗食材.企業食材CD = W_店舗食材.企業食材CD
+--		and V_企業店舗食材.企業CD = W_店舗食材.企業CD
+--		and V_企業店舗食材.業態CD = W_店舗食材.業態CD
+--		
+--	WHERE 
+--			V_企業店舗食材.企業CD = @KigyouCd 
+--		AND 	V_企業店舗食材.更新日付 >= @TaisyoDate				/*2001/11/20 MIYAGI*/
+--		AND 	V_企業店舗食材.大分類CD Between @intDaibunruiF And @intDaibunruiT 
+--		AND 	(CASE WHEN W_店舗食材.新仕入先開始日 > @chkDate 
+--				THEN W_店舗食材.仕入先CD
+--				ELSE W_店舗食材.新仕入先CD END) Between @intShiiresakiF And @intShiiresakiT
+--
+--	SELECT @interror = @@ERROR,@intCnt = @@ROWCOUNT
+--
+--	IF @interror <> 0 RETURN 999
+--	IF @intCnt= 0 RETURN 99
+--
+--	END
+--END
+--IF (@Kidou =0)
+--BEGIN	
+--	IF(@Jyouken=1)
+--	BEGIN	
+--
+--	SET @chkDate = SUBSTRING(@SysDate,1,10)
+--	SET @intError = 0
+--	
+--	/* ワークテーブルにデータ追加 */
+--	INSERT INTO WM_ｵｰﾀﾞﾌﾞｯｸ ( 
+--			SESSIONID,
+--			作成日時,
+--			企業CD,
+--			店舗CD,
+--			発注分類CD,
+--			食材CD,
+--			食材名称,
+--			優先順位,
+--			新優先順位,
+--			大分類CD,
+--			中分類CD,
+--			規格,
+--			選択,
+--			仕入先CD,
+--			配送区分,
+--			検索ﾌﾗｸﾞ,
+--			取扱開始日,
+--			取扱終了日 )		/* 取扱開始終了 → 追加 */
+--	SELECT 
+--			@SessionID,
+--			@SysDate,
+--			V_企業店舗食材.企業CD, 
+--			W_業態.業態CD,
+--			@HacchuCd,
+--			V_企業店舗食材.企業食材CD, 
+--			V_企業店舗食材.企業食材名称, 
+--			M_業態ｵｰﾀﾞﾌﾞｯｸ.優先順位, 
+--			M_業態ｵｰﾀﾞﾌﾞｯｸ.優先順位, 
+--			V_企業店舗食材.大分類CD, 
+--			V_企業店舗食材.中分類CD, 
+--			V_企業店舗食材.規格, 
+--			CASE 	WHEN 	M_業態ｵｰﾀﾞﾌﾞｯｸ.発注分類CD IS NULL THEN 0
+--				ELSE 1
+--			END,
+--			CASE WHEN V_企業店舗食材.新仕入先開始日 > @chkDate 
+--				THEN V_企業店舗食材.仕入先CD
+--				ELSE V_企業店舗食材.新仕入先CD END,
+--			0,
+--			CASE WHEN @PhaseCd = 1 THEN 
+--						(CASE WHEN M_業態ｵｰﾀﾞﾌﾞｯｸ.発注分類CD IS NULL THEN 0 ELSE 1 END)
+--			ELSE
+--			(CASE WHEN @PhaseCd = 4 THEN
+--						(CASE WHEN M_業態ｵｰﾀﾞﾌﾞｯｸ.食材CD IS NULL THEN 1 ELSE 0 END)
+--			ELSE 1 END) END,
+--			CASE WHEN V_企業店舗食材.新仕入先開始日 >  @chkDate  THEN V_企業店舗食材.取扱開始日 ELSE V_企業店舗食材.新取扱開始日 END,
+--			CASE WHEN V_企業店舗食材.新仕入先開始日 >  @chkDate  THEN V_企業店舗食材.取扱終了日 ELSE V_企業店舗食材.新取扱終了日 END 	/* 取扱開始終了 → 追加 */
+--
+--	FROM 
+--		(SELECT 
+--		企業CD,企業食材CD,企業食材名称,
+--		新仕入先開始日,仕入先CD,新仕入先CD,
+--		大分類CD,中分類CD,配送部門CD,
+--		CASE WHEN 新仕入先開始日 > @chkDate THEN 規格 ELSE 新規格 END AS 規格 
+--		,更新日付
+--		,取扱開始日,新取扱開始日,取扱終了日,新取扱終了日
+--		FROM VM_企業業態食材 
+--		WHERE 更新日付 >= @TaisyoDate
+--		AND 業態CD = @TenpoCd
+--		AND 企業CD = @KigyouCd
+--		AND 企業食材CD Between @ShokCD_F And @ShokCD_T 		/* 検索条件 → 追加 */
+--		AND 企業食材名称 like @ShokNM
+----		AND 取扱終了日 >= @chkDate						/* 取扱開始終了 → 追加 */
+----		AND CASE WHEN VM_企業業態食材.新仕入先開始日 >  @chkDate  THEN VM_企業業態食材.取扱終了日 ELSE VM_企業業態食材.新取扱終了日 END >= @chkDate
+--		AND ((@DispExpire = 0 AND (CASE WHEN VM_企業業態食材.新仕入先開始日>@chkDate THEN VM_企業業態食材.取扱終了日 ELSE VM_企業業態食材.新取扱終了日 END) >= @chkDate)
+--		OR @DispExpire = 1
+--		OR (@DispExpire = 2 AND (CASE WHEN VM_企業業態食材.新仕入先開始日>@chkDate THEN VM_企業業態食材.取扱終了日 ELSE VM_企業業態食材.新取扱終了日 END) < @chkDate))
+--		) AS 
+--		V_企業店舗食材 
+--		LEFT JOIN (SELECT 企業CD,業態CD FROM M_業態 WHERE 業態CD = @TenpoCd) AS 
+--		W_業態 ON
+--		W_業態.企業CD  = V_企業店舗食材.企業CD 
+--		LEFT JOIN M_業態ｵｰﾀﾞﾌﾞｯｸ 
+--		ON 	(V_企業店舗食材.企業食材CD = M_業態ｵｰﾀﾞﾌﾞｯｸ.食材CD) 
+--		AND 	(V_企業店舗食材.企業CD = M_業態ｵｰﾀﾞﾌﾞｯｸ.企業CD) 
+--		AND    (M_業態ｵｰﾀﾞﾌﾞｯｸ.業態CD = @TenpoCd)
+--		AND    (M_業態ｵｰﾀﾞﾌﾞｯｸ.発注分類CD = @HacchuCd)
+--		
+--	
+--	WHERE 
+--			V_企業店舗食材.企業CD = @KigyouCd 
+--		AND 	V_企業店舗食材.更新日付 >= @TaisyoDate	/*2001/11/20 MIYAGI*/
+--		AND 	V_企業店舗食材.大分類CD Between @intDaibunruiF And @intDaibunruiT 
+--		AND 	(CASE WHEN V_企業店舗食材.新仕入先開始日 > @chkDate 
+--				THEN V_企業店舗食材.仕入先CD
+--				ELSE V_企業店舗食材.新仕入先CD END) Between @intShiiresakiF And @intShiiresakiT
+--
+--	SELECT @interror = @@ERROR,@intCnt = @@ROWCOUNT
+--
+--	IF @interror <> 0 RETURN 999
+--	IF @intCnt= 0 RETURN 99
+--
+--	END
+--END
+--/*-------------------------------ここまで-----------------------------------*/
+--
+--	SET @intError = 0
+--	UPDATE
+--		WM_ｵｰﾀﾞﾌﾞｯｸ
+--	SET
+--		WM_ｵｰﾀﾞﾌﾞｯｸ.大分類名称 = M_大分類.大分類名称
+--	FROM
+--		M_大分類
+--	WHERE
+--		WM_ｵｰﾀﾞﾌﾞｯｸ.SESSIONID = @SessionID
+--	and 	WM_ｵｰﾀﾞﾌﾞｯｸ.作成日時   = @SysDate
+--	and 	WM_ｵｰﾀﾞﾌﾞｯｸ.企業CD     = M_大分類.企業CD
+--	and 	WM_ｵｰﾀﾞﾌﾞｯｸ.大分類CD  = M_大分類.大分類CD
+--	SET @interror = @@error
+--	IF @interror <> 0 RETURN 100
+--	SET @intError = 0
+--	UPDATE
+--		WM_ｵｰﾀﾞﾌﾞｯｸ
+--	SET
+--		WM_ｵｰﾀﾞﾌﾞｯｸ.仕入先名称 = VM_企業仕入先.仕入先略称
+--	FROM
+--		VM_企業仕入先
+--	WHERE
+--		WM_ｵｰﾀﾞﾌﾞｯｸ.SESSIONID = @SessionID
+--	and 	WM_ｵｰﾀﾞﾌﾞｯｸ.作成日時   = @SysDate
+--	and 	WM_ｵｰﾀﾞﾌﾞｯｸ.企業CD     = VM_企業仕入先.企業CD
+--	and 	WM_ｵｰﾀﾞﾌﾞｯｸ.仕入先CD  =  VM_企業仕入先.仕入先CD
+--	and  	WM_ｵｰﾀﾞﾌﾞｯｸ.配送区分 = 0   
+--	SET @interror = @@error
+--	IF @interror <> 0 RETURN 100
+--	
+--	UPDATE
+--		WM_ｵｰﾀﾞﾌﾞｯｸ
+--	SET
+--		WM_ｵｰﾀﾞﾌﾞｯｸ.仕入先名称 = M_店舗.店舗名称
+--	FROM
+--		M_店舗
+--	WHERE
+--		WM_ｵｰﾀﾞﾌﾞｯｸ.SESSIONID = @SessionID
+--	and 	WM_ｵｰﾀﾞﾌﾞｯｸ.作成日時   = @SysDate
+--	and 	WM_ｵｰﾀﾞﾌﾞｯｸ.企業CD     = M_店舗.企業CD
+--	and 	WM_ｵｰﾀﾞﾌﾞｯｸ.仕入先CD  =  M_店舗.店舗CD
+--	and  	WM_ｵｰﾀﾞﾌﾞｯｸ.配送区分 = 1   
+--	SET @interror = @@error
+--	IF @interror <> 0 RETURN 100
+--	
+--/*kidou=1jyouken=1のfrom文上のV_～にユニオン?*/
+--/*union
+--select Distinct A.企業CD,A.企業食材CD,企業食材名称,'9999/99/99' as 新仕入先開始日,
+--仕入先CD,新仕入先CD,大分類CD,中分類CD,'' as 規格,A.更新日付
+--from VM_企業店舗食材 as A
+--inner join M_店舗 on
+--A.企業CD = M_店舗.企業CD
+--and A.店舗CD = M_店舗.店舗CD
+--and M_店舗.業態CD = @TenpoCd
+--left join
+--(select 企業CD,企業食材CD FROM VM_企業業態食材 
+--WHERE 更新日付 >=@chkDate AND 業態CD = @TenpoCd)
+--as C on A.企業CD = c.企業CD
+--and A.企業食材CD = c.企業食材CD
+--where A.企業CD = @KigyouCd
+--and A.更新日付 >=  @chkDate
+--and C.企業CD is null
+--group by A.企業CD,A.企業食材CD,企業食材名称,仕入先CD,新仕入先CD,
+--大分類CD,中分類CD,A.更新日付			*/				
+--
+--
+--
+--
+--
+--GO
+--SET QUOTED_IDENTIFIER OFF 
+--GO
+--SET ANSI_NULLS ON 
+--GO
+--

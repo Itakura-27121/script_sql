@@ -1,0 +1,190 @@
+if exists (select * from sysobjects where id = object_id('PK_買掛締') and sysstat & 0xf = 4)
+	drop procedure PK_買掛締
+GO
+
+/*⇔⇔⇔⇔⇔⇔⇔⇔⇔⇔⇔⇔⇔⇔⇔⇔⇔⇔⇔⇔⇔⇔⇔⇔⇔⇔⇔⇔⇔⇔⇔⇔⇔⇔
+//  関数名	: PK_買掛締
+//  版数		: 001
+//  機能概要	: S_買掛締F、S_仕入伝票HF、S_仕入伝票MF作成
+//  引数		: 
+//  戻り値	:
+//  備考		:
+//  更新履歴　	: 2001/04/11 Ver 001 by 中本
+//  更新履歴　	: 2006/03/09 Rev 6.3.9 廃止  by 山村
+//⇔⇔⇔⇔⇔⇔⇔⇔⇔⇔⇔⇔⇔⇔⇔⇔⇔⇔⇔⇔⇔⇔⇔⇔⇔⇔⇔⇔⇔⇔⇔⇔⇔*/
+
+--CREATE PROCEDURE PK_買掛締
+--	@KigyoCd int 							/* 企業CD */
+--	,@ShimeYm varchar(7)					/* 締年月 */
+--	,@ShimeDay varchar(56)					/* 締日 */				
+--	,@ShiiresakiData varchar(2200)			/* 仕入先CD(8), 締日(2), 請求単位計算フラグ(1) */
+--	,@ShiiresakiCnt numeric(4,0)			/* 該当仕入先件数 */
+--	,@ShiiresakiCnt_Seikyu numeric(4,0)		/* 該当仕入先（請求単位計算）件数 */
+--	,@UserID varchar(8)						/* ユーザーＩＤ */
+--
+--AS
+--SET NoCount ON
+--
+--/*------------------------------------------------------------------------*/
+--/*                             ワーク定義                                 */
+--/*------------------------------------------------------------------------*/
+--
+--DECLARE @vcrShiiresakiData_shime varchar(1800)		/* 仕入先CD(8), 請求単位計算フラグ(1) */
+--
+--DECLARE @numShiiresakiCd numeric(8,0)       /* 仕入先CD */
+--DECLARE @vcrShimebi varchar(10)        		/* 締日 */
+--DECLARE @intShimeDayCnt 	int     		/* 締日件数 */
+--DECLARE @numKeisanFlg int       			/* 消費税計算フラグ */
+--
+--DECLARE @numZeinkaiZandaka numeric(10,0)	/* 前回残高 */
+--DECLARE @numShiharaigaku numeric(10,0)		/* 支払額 */
+--DECLARE @numShiiregaku numeric(10,0)		/* 仕入額 */
+--DECLARE @numShouhizeigaku numeric(10,0)		/* 消費税額 */
+--DECLARE @numZandaka numeric(10,0)			/* 当月買掛残高 */
+--
+--DECLARE @dtmShimebi_Before datetime    		/* 締日の1ヶ月前 */
+--
+--DECLARE @numGetsumatsu numeric(2,0)    		/* 締日月末 */
+--SELECT @numGetsumatsu = 99
+--DECLARE @vcrShimeD varchar(2)        		/* 締日 */
+--
+--DECLARE @agstrQuery nvarchar(4000)			/* SQL文 */
+--DECLARE @intIdx 			int				/* ループカウンタ */
+--DECLARE @intIdx2 			int				/* ループカウンタ */
+--DECLARE @intStart 			int				/* 開始文字位置 */
+--DECLARE @intStart_shime 	int				/* 開始文字位置(締日) */
+--DECLARE @varWhere 			varchar(4000)	/* Where句 */
+--
+--DECLARE @intPoorRow			int				/* 空行	*/							
+--
+--DECLARE @numShohizeiChosei	numeric(8,0)	/* 消費税調整 */
+--DECLARE @intRetFlg			int				/* 呼び出したプロシージャの実行結果 */
+--
+--DECLARE @numChkCd 	 		numeric(8,0)	/* 存在チェック用CD */
+--DECLARE @varSysDate			varchar(19)		/* ｼｽﾃﾑ日付 */
+--
+--DECLARE @vcrMsg				nvarchar(255)	/* エラーメッセージ */
+--DECLARE @intErrorNo			int				/* ErrorNumber */
+--
+--/*------------------------------------------------------------------------*/
+--/*       						処理 　　								　*/
+--/*------------------------------------------------------------------------*/
+--
+--/* M_企業存在ﾁｪｯｸ */
+--SET @numChkCd = NULL
+--SELECT 
+--	@numChkCd = 企業CD 
+--FROM 
+--	M_企業 
+--WHERE 
+--	企業CD = @KigyoCd
+--
+--IF @numChkCd IS NULL 
+--	RETURN 0
+--
+--/*------------------------------------------------------------------------*/
+--/* 		    		    	S_買掛締Fに登録 			   		          */
+--/*------------------------------------------------------------------------*/
+--
+--SET @intIdx = 1
+--SET @intStart = 1
+--
+--WHILE @intIdx <= @ShiiresakiCnt
+--BEGIN
+--	SET @numShiiresakiCd = CONVERT(numeric,SUBSTRING(@ShiiresakiData,@intStart,8))			/* 仕入先コード取得 */
+--	SET @vcrShimebi = @ShimeYm + '/' + SUBSTRING(@ShiiresakiData,@intStart + 8,2)			/* 締日取得 */
+--
+--	/* WS_買掛締め管理に処理開始時間、処理ｽﾃｰﾀｽ=1(:処理中)を登録 */
+--	SET @varSysDate=REPLACE(CONVERT(varchar,GETDATE(),120),'-','/')							/* SYSTEM日付取得 */
+--	UPDATE
+--		WS_買掛締め管理 
+--	SET
+--		処理ｽﾃｰﾀｽ = 1,
+--		処理開始日 = @varSysDate,
+--		処理ﾒｯｾｰｼﾞ = '締処理実行中・・・'
+--	WHERE 
+--		企業CD = @KigyoCd AND
+--		仕入先CD = @numShiiresakiCd AND
+--		締年月日 = @vcrShimebi
+--
+--	IF @@error <> 0
+--	BEGIN
+--		RETURN 0	
+--	END
+--		 
+--	/* トランザクション */
+--	BEGIN TRANSACTION	
+--
+--	/* S_買掛締F登録処理 */
+--	SET @intRetFlg = 0
+--	SET @intErrorNo = 0 
+--	SET @vcrShimeD = SUBSTRING(@ShiiresakiData,@intStart + 8,2)
+--	SET @vcrShiiresakiData_shime = SUBSTRING(@ShiiresakiData,@intStart,8) + SUBSTRING(@ShiiresakiData,@intStart + 10,1)
+--
+--	EXECUTE PK_買掛締F作成 @KigyoCd,@ShimeYm,@vcrShimeD,@vcrShiiresakiData_shime,@UserID,@intRetFlg Output,@intErrorNo Output
+--	
+--	IF @intRetFlg <> 0 
+--	BEGIN
+--		/* ロールバック */
+--		ROLLBACK TRANSACTION	
+--
+--		SET @vcrMsg =  	
+--		CASE 
+--			WHEN @intRetFlg = 5 THEN '　前月買掛残高の取得に失敗しました'
+--			WHEN @intRetFlg = 6 THEN '　当月支払高の取得に失敗しました'
+--			WHEN @intRetFlg = 7 THEN '　当月仕入高、当月仕入消費税高の取得に失敗しました'
+--			WHEN @intRetFlg = 8 THEN '　本部当月消費税高、店舗当月消費税高の取得に失敗しました'
+--			WHEN @intRetFlg = 9 THEN '　最新伝票番号の取得に失敗しました'
+--			WHEN @intRetFlg = 10 THEN '　仕入最終伝票番号の更新に失敗しました'
+--			WHEN @intRetFlg = 11 THEN '　S_仕入伝票HFの作成に失敗しました'
+--			WHEN @intRetFlg = 12 THEN '　S_仕入伝票MFの作成に失敗しました'
+--			WHEN @intRetFlg = 13 THEN '　S_買掛締Fの作成に失敗しました'
+--		END
+--		SET @vcrMsg = 'ErrorNumber:' + CONVERT(varchar,@intErrorNo) + @vcrMsg	
+--
+--		/* WS_買掛締め管理に処理終了時間、処理ｽﾃｰﾀｽ=9(:異常終了)を登録 */
+--		SET @varSysDate=REPLACE(CONVERT(varchar,GETDATE(),120),'-','/')								/* SYSTEM日付取得 */
+--		UPDATE
+--			WS_買掛締め管理 
+--		SET
+--			処理ｽﾃｰﾀｽ = 9,
+--			処理終了日 = @varSysDate,
+--			処理ﾒｯｾｰｼﾞ = @vcrMsg
+--		WHERE 
+--			企業CD = @KigyoCd AND
+--			仕入先CD = @numShiiresakiCd AND
+--			締年月日 = @vcrShimebi
+--
+--		IF @@error <> 0
+--			RETURN 300	
+--		ELSE	
+--			RETURN 0
+--	END
+--	
+--	/* コミット */
+--	COMMIT TRANSACTION		
+--
+--	/* WS_買掛締め管理に処理終了時間、処理ｽﾃｰﾀｽ=2(:正常終了)を登録 */
+--	SET @varSysDate=REPLACE(CONVERT(varchar,GETDATE(),120),'-','/')									/* SYSTEM日付取得 */
+--	UPDATE
+--		WS_買掛締め管理 
+--	SET
+--		処理ｽﾃｰﾀｽ = 2,
+--		処理終了日 = @varSysDate,
+--		処理ﾒｯｾｰｼﾞ = '正常に終了しました'
+--	WHERE 
+--		企業CD = @KigyoCd AND
+--		仕入先CD = @numShiiresakiCd AND
+--		締年月日 = @vcrShimebi
+--
+--	IF @@error <> 0
+--		RETURN 300	
+--
+--	SET @intIdx = @intIdx + 1
+--	SET @intStart = @intStart + 11
+--END
+--
+--/*------------------------------------------------------------------------*/
+--/* 		正常終了時の処理												  */
+--/*------------------------------------------------------------------------*/
+--RETURN @intRetFlg

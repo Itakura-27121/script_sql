@@ -1,0 +1,17 @@
+#############################
+#                           #
+#  SQLスクリプトのフォルダ  #
+#                           #
+#############################
+
+# SQLServerタスクの自動生成先フォルダ
+/01.table
+/02.index
+/03.exprop
+/08.ItemClasses
+/09.backup
+
+#最新化用
+/git_pull_script_sql.bat
+/git_pull_script_sql-hard.bat
+

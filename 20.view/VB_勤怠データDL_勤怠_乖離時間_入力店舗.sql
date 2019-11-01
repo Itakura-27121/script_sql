@@ -1,0 +1,307 @@
+if exists (select * from dbo.sysobjects where id = object_id(N'[dbo].[VB_勤怠データDL_勤怠_乖離時間_入力店舗]') and OBJECTPROPERTY(id, N'IsView') = 1)
+    drop view [dbo].[VB_勤怠データDL_勤怠_乖離時間_入力店舗]
+GO
+
+
+SET QUOTED_IDENTIFIER ON
+GO
+SET ANSI_NULLS ON
+GO
+/************************************************************************
+ *  オブジェクト: [VB_勤怠データDL_勤怠_乖離時間_入力店舗]
+ *  備考        : VTB_給与連携DL_勤怠_乖離時間_入力店舗の勤怠DB版
+ *              : 以下の項目はVTB_給与連携DL_勤怠_乖離時間_入力店舗の互換用
+ *              : ・遅刻時間（元々０固定）
+ *              : ・早退時間（元々０固定）
+ *              : ・交通費ｻﾌﾞ（元々０固定）
+ *              : ・月給人件費（人件費に統合された）
+ *              : ・支給額（人件費と同じ）
+ *              : ★メモ★
+ *              : メインテーブルは勤怠ファイル。
+ *              : 社員マスタと年月日をLEFT JOIN。
+ *              : ★注意事項★
+ *              : このViewは原則[VB_勤怠データDL_勤怠_乖離時間]の派生でのみ改修すること。
+ *              : 更新履歴の記録も合わせること。
+ *              : 
+ *  更新履歴    : Rev 18.11.19 No.17_088 勤怠大改修PJ_2次（s-682） 新規作成 by 吉村
+ *              : 
+ ************************************************************************/
+
+
+    CREATE VIEW VB_勤怠データDL_勤怠_乖離時間_入力店舗
+    
+    AS
+    
+    SELECT
+         [WZ_年月日].[作成日時]
+        ,[WZ_年月日].[AspitID]
+        ,[M_企業].[企業CD]
+        ,[M_企業].[企業名称]
+        ,[M_社員].[表示用社員CD] AS 社員CD
+        ,ISNULL([M_社員].[氏名], '') AS 氏名
+        ,[M_社員].[社員区分] AS 社員区分
+        ,CASE [M_社員].[社員区分] WHEN 0 THEN '社員' WHEN 1 THEN 'パート' WHEN 2 THEN 'アルバイト' ELSE '' END AS 社員区分名
+        ,ISNULL([M_社員].[入社年月日], '') AS 入社年月日
+        ,ISNULL([M_社員].[退社年月日], '') AS 退社年月日
+        ,[WZ_年月日].[年月日]
+        ,((DATEPART(w, CAST([WZ_年月日].[年月日] AS DATETIME)) - 1) % 7) AS 曜日区分
+        ,LEFT(DATENAME(w, CAST([WZ_年月日].[年月日] AS DATETIME)), 1) AS 曜日
+        ,CASE WHEN [WZ_年月日].[休日区分] = 3 THEN 1 ELSE 0 END AS 祝日区分
+        ,ISNULL([W_DL_B_勤怠実績F].[店舗CD], ISNULL([W_DL_E_勤怠実績F].[店舗CD], 0)) AS 店舗CD
+        ,ISNULL([M_店舗].[店舗名称], ISNULL(店舗_シフト.[店舗名称], '')) AS 店舗名称
+        ,ISNULL([W_DL_B_勤怠実績F].[部署CD], ISNULL([W_DL_E_勤怠実績F].[部署CD], 0)) AS 部署CD
+        ,ISNULL([M_部署].[部署名称], ISNULL(部署_シフト.[部署名称], '')) AS 部署名称
+        ,ISNULL([W_DL_B_勤怠実績F].[適用区分], 0) AS 適用区分
+        ,ISNULL([W_DL_B_勤怠実績F].[勤務区分], 2) AS 勤務区分
+        ,ISNULL(勤務区分_企業別.[名称], ISNULL(勤務区分_企業固定.[名称], ISNULL(勤務区分_共通.[名称], ''))) AS 勤務区分名称
+        ,ISNULL(勤務区分_企業別.[種別], ISNULL(勤務区分_企業固定.[種別], ISNULL(勤務区分_共通.[種別], 1))) AS 勤務種別
+        ,ISNULL([W_DL_B_勤怠実績F].[打刻出勤時間], '') AS 打刻出勤時間
+        ,ISNULL([W_DL_B_勤怠実績F].[打刻退勤時間], '') AS 打刻退勤時間
+        ,ISNULL([W_DL_B_勤怠実績F].[打刻休憩1開始時間], '') AS 打刻休憩1開始時間
+        ,ISNULL([W_DL_B_勤怠実績F].[打刻休憩1終了時間], '') AS 打刻休憩1終了時間
+        ,ISNULL([W_DL_B_勤怠実績F].[打刻休憩2開始時間], '') AS 打刻休憩2開始時間
+        ,ISNULL([W_DL_B_勤怠実績F].[打刻休憩2終了時間], '') AS 打刻休憩2終了時間
+        ,ISNULL([W_DL_B_勤怠実績F].[打刻休憩3開始時間], '') AS 打刻休憩3開始時間
+        ,ISNULL([W_DL_B_勤怠実績F].[打刻休憩3終了時間], '') AS 打刻休憩3終了時間
+        ,ISNULL([W_DL_B_勤怠実績F].[出勤時間], '') AS 出勤時間
+        ,ISNULL([W_DL_B_勤怠実績F].[退勤時間], '') AS 退勤時間
+        ,ISNULL([W_DL_B_勤怠実績F].[休憩1開始時間], '') AS 休憩1開始時間
+        ,ISNULL([W_DL_B_勤怠実績F].[休憩1終了時間], '') AS 休憩1終了時間
+        ,ISNULL([W_DL_B_勤怠実績F].[休憩2開始時間], '') AS 休憩2開始時間
+        ,ISNULL([W_DL_B_勤怠実績F].[休憩2終了時間], '') AS 休憩2終了時間
+        ,ISNULL([W_DL_B_勤怠実績F].[休憩3開始時間], '') AS 休憩3開始時間
+        ,ISNULL([W_DL_B_勤怠実績F].[休憩3終了時間], '') AS 休憩3終了時間
+        ,ISNULL([W_DL_B_勤怠実績F].[実労働時間], 0) AS 実労働時間
+        ,ISNULL([W_DL_B_勤怠実績F].[単価1時間], 0) AS 単価1時間
+        ,ISNULL([W_DL_B_勤怠実績F].[単価2時間], 0) AS 単価2時間
+        ,ISNULL([W_DL_B_勤怠実績F].[単価3時間], 0) AS 単価3時間
+        ,ISNULL([W_DL_B_勤怠実績F].[単価4時間], 0) AS 単価4時間
+        ,ISNULL([W_DL_B_勤怠実績F].[休憩1時間], 0) AS 休憩1時間
+        ,ISNULL([W_DL_B_勤怠実績F].[休憩2時間], 0) AS 休憩2時間
+        ,ISNULL([W_DL_B_勤怠実績F].[休憩3時間], 0) AS 休憩3時間
+        ,ISNULL([W_DL_B_勤怠実績F].[残業時間], 0) AS 残業時間
+        ,ISNULL([W_DL_B_勤怠実績F].[単価1残業時間], 0) AS 単価1残業時間
+        ,ISNULL([W_DL_B_勤怠実績F].[単価2残業時間], 0) AS 単価2残業時間
+        ,ISNULL([W_DL_B_勤怠実績F].[単価3残業時間], 0) AS 単価3残業時間
+        ,ISNULL([W_DL_B_勤怠実績F].[単価4残業時間], 0) AS 単価4残業時間
+        ,ISNULL([W_DL_B_勤怠実績F].[普通残業時間], 0) AS 普通残業時間
+        ,ISNULL([W_DL_B_勤怠実績F].[深夜時間], 0) AS 深夜時間
+        ,ISNULL([W_DL_B_勤怠実績F].[深夜残業時間], 0) AS 深夜残業時間
+        ,ISNULL(CASE WHEN ISNULL([W_DL_B_勤怠実績F].[勤務区分], 2) = 1 THEN [W_DL_B_勤怠実績F].[深夜残業時間] ELSE 0 END, 0) AS 休出深夜残業時間
+        ,ISNULL(CASE WHEN ISNULL([W_DL_B_勤怠実績F].[勤務区分], 2) = 1 THEN [W_DL_B_勤怠実績F].[残業時間] ELSE 0 END, 0) AS 休出残業時間
+        ,ISNULL([W_DL_B_勤怠実績F].[早出時間], 0) AS 早出時間
+        ,ISNULL([W_DL_B_勤怠実績F].[遅刻早退時間], 0) AS 遅刻早退時間
+        ,ISNULL([W_DL_B_勤怠実績F].[所定内残業時間], 0) AS 所定内残業時間
+        ,ISNULL([W_DL_B_勤怠実績F].[人件費], 0) AS 人件費
+        ,ISNULL([W_DL_B_勤怠実績F].[調整金額1], 0) AS 調整金額1
+        ,ISNULL([W_DL_B_勤怠実績F].[調整金額2], 0) AS 調整金額2
+        ,ISNULL([W_DL_B_勤怠実績F].[調整金額3], 0) AS 調整金額3
+        ,ISNULL([W_DL_B_勤怠実績F].[交通費], 0) AS 交通費
+        ,ISNULL([W_DL_B_勤怠実績F].[人件費], 0) + ISNULL([W_DL_B_勤怠実績F].[交通費], 0) AS 支給総額
+        ,ISNULL([W_DL_B_勤怠実績F].[ｶｳﾝﾄ1], 0) AS ｶｳﾝﾄ1
+        ,ISNULL([W_DL_B_勤怠実績F].[ｶｳﾝﾄ2], 0) AS ｶｳﾝﾄ2
+        ,ISNULL([W_DL_B_勤怠実績F].[ｶｳﾝﾄ3], 0) AS ｶｳﾝﾄ3
+        ,ISNULL([W_DL_B_勤怠実績F].[ｶｳﾝﾄ4], 0) AS ｶｳﾝﾄ4
+        ,ISNULL([W_DL_B_勤怠実績F].[ｶｳﾝﾄ5], 0) AS ｶｳﾝﾄ5
+        ,ISNULL([W_DL_B_勤怠実績F].[ｶｳﾝﾄ金額1], 0) AS ｶｳﾝﾄ金額1
+        ,ISNULL([W_DL_B_勤怠実績F].[ｶｳﾝﾄ金額2], 0) AS ｶｳﾝﾄ金額2
+        ,ISNULL([W_DL_B_勤怠実績F].[ｶｳﾝﾄ金額3], 0) AS ｶｳﾝﾄ金額3
+        ,ISNULL([W_DL_B_勤怠実績F].[ｶｳﾝﾄ金額4], 0) AS ｶｳﾝﾄ金額4
+        ,ISNULL([W_DL_B_勤怠実績F].[ｶｳﾝﾄ金額5], 0) AS ｶｳﾝﾄ金額5
+        ,ISNULL([W_DL_B_勤怠実績F].[ｶｳﾝﾄ金額1], 0) +
+         ISNULL([W_DL_B_勤怠実績F].[ｶｳﾝﾄ金額2], 0) +
+         ISNULL([W_DL_B_勤怠実績F].[ｶｳﾝﾄ金額3], 0) +
+         ISNULL([W_DL_B_勤怠実績F].[ｶｳﾝﾄ金額4], 0) +
+         ISNULL([W_DL_B_勤怠実績F].[ｶｳﾝﾄ金額5], 0) AS ｶｳﾝﾄ金額合計
+        ,ISNULL([W_DL_B_勤怠実績F].[入力店舗CD], 0) AS 入力店舗CD
+        ,ISNULL([W_DL_B_勤怠実績F].[応援ﾌﾗｸﾞ], 0) AS 応援ﾌﾗｸﾞ
+        ,ISNULL([W_DL_B_勤怠実績F].[修正ﾌﾗｸﾞ], 0) AS 修正ﾌﾗｸﾞ
+        ,ISNULL([W_DL_B_勤怠実績F].[打刻なしﾌﾗｸﾞ], 0) AS 打刻なしﾌﾗｸﾞ
+        ,CASE ISNULL([W_DL_B_勤怠実績F].[勤務区分], 2) WHEN 0 THEN 1 ELSE 0 END AS 通常回数
+        ,CASE ISNULL([W_DL_B_勤怠実績F].[勤務区分], 2) WHEN 1 THEN 1 ELSE 0 END AS 休出回数
+        ,CASE WHEN ISNULL(勤務区分_企業別.[種別], ISNULL(勤務区分_企業固定.[種別], ISNULL(勤務区分_共通.[種別], 0))) = 0 THEN 1 ELSE 0 END AS 出勤回数
+        ,CASE ISNULL([W_DL_B_勤怠実績F].[勤務区分], 2) WHEN 2 THEN 1 ELSE 0 END AS 公休回数
+        ,CASE ISNULL([W_DL_B_勤怠実績F].[勤務区分], 2) WHEN 3 THEN 1 ELSE 0 END AS 有休回数
+        ,CASE ISNULL([W_DL_B_勤怠実績F].[勤務区分], 2) WHEN 4 THEN 1 ELSE 0 END AS 代休回数
+        ,CASE ISNULL([W_DL_B_勤怠実績F].[勤務区分], 2) WHEN 5 THEN 1 ELSE 0 END AS 欠勤回数
+        ,CASE ISNULL([W_DL_B_勤怠実績F].[勤務区分], 2) WHEN 6 THEN 1 ELSE 0 END AS 忌引回数
+        ,CASE ISNULL([W_DL_B_勤怠実績F].[勤務区分], 2) WHEN 7 THEN 1 ELSE 0 END AS 勤務区分7回数
+        ,CASE ISNULL([W_DL_B_勤怠実績F].[勤務区分], 2) WHEN 8 THEN 1 ELSE 0 END AS 勤務区分8回数
+        ,CASE ISNULL([W_DL_B_勤怠実績F].[勤務区分], 2) WHEN 9 THEN 1 ELSE 0 END AS 勤務区分9回数
+        ,ISNULL(応援集計.応援回数, 0) AS 応援回数
+        ,ISNULL(応援集計.応援実労働時間, 0) AS 応援実労働時間
+        ,ISNULL(応援集計.応援単価1時間, 0) AS 応援単価1時間
+        ,ISNULL(応援集計.応援単価2時間, 0) AS 応援単価2時間
+        ,ISNULL(応援集計.応援単価3時間, 0) AS 応援単価3時間
+        ,ISNULL(応援集計.応援単価4時間, 0) AS 応援単価4時間
+        ,ISNULL(応援集計.応援残業時間, 0) AS 応援残業時間
+        ,CASE WHEN [W_DL_B_勤怠実績F].[年月日] >= [M_社員].[新単価開始日] THEN [M_社員].[新基本単価] ELSE [M_社員].[基本単価] END AS 基本単価
+        ,CASE WHEN [W_DL_B_勤怠実績F].[年月日] >= [M_社員].[新単価開始日] THEN [M_社員].[新日給] ELSE [M_社員].[日給] END AS 日給
+        ,CASE WHEN [W_DL_B_勤怠実績F].[年月日] >= [M_社員].[新単価開始日] THEN [M_社員].[新月給] ELSE [M_社員].[月給] END AS 月給
+        ,CASE [M_社員].[給与区分]
+         WHEN 0 THEN CASE WHEN [W_DL_B_勤怠実績F].[年月日] >= [M_社員].[新単価開始日] THEN [M_社員].[新月給] ELSE [M_社員].[月給] END
+         WHEN 1 THEN CASE WHEN [W_DL_B_勤怠実績F].[年月日] >= [M_社員].[新単価開始日] THEN [M_社員].[新日給] ELSE [M_社員].[日給] END
+         WHEN 2 THEN CASE WHEN [W_DL_B_勤怠実績F].[年月日] >= [M_社員].[新単価開始日] THEN [M_社員].[新基本単価] ELSE [M_社員].[基本単価] END
+         ELSE NULL
+         END AS 給与額
+        ,ISNULL([W_DL_B_勤怠実績F].[時間帯1単価] * [W_DL_B_勤怠実績F].[単価1時間], 0) AS 単価1金額
+        ,ISNULL([W_DL_B_勤怠実績F].[時間帯2単価] * [W_DL_B_勤怠実績F].[単価2時間], 0) AS 単価2金額
+        ,ISNULL([W_DL_B_勤怠実績F].[時間帯3単価] * [W_DL_B_勤怠実績F].[単価3時間], 0) AS 単価3金額
+        ,ISNULL([W_DL_B_勤怠実績F].[時間帯4単価] * [W_DL_B_勤怠実績F].[単価4時間], 0) AS 単価4金額
+        ,ISNULL([W_DL_B_勤怠実績F].[備考], '') AS 備考
+        ,ISNULL([W_DL_B_勤怠実績F].[更新日付], '') AS 更新日付
+        ,ISNULL([W_DL_E_勤怠実績F].[勤務区分], 2) AS シフト勤務区分
+        ,ISNULL(勤務区分_企業別_シフト.[名称], 勤務区分_共通_シフト.[名称]) AS シフト勤務区分名称
+        ,ISNULL([W_DL_E_勤怠実績F].[出勤時間], '') AS シフト出勤時間
+        ,ISNULL([W_DL_E_勤怠実績F].[退勤時間], '') AS シフト退勤時間
+        ,ISNULL([W_DL_E_勤怠実績F].[休憩1開始時間], '') AS シフト休憩1開始時間
+        ,ISNULL([W_DL_E_勤怠実績F].[休憩1終了時間], '') AS シフト休憩1終了時間
+        ,ISNULL([W_DL_E_勤怠実績F].[休憩2開始時間], '') AS シフト休憩2開始時間
+        ,ISNULL([W_DL_E_勤怠実績F].[休憩2終了時間], '') AS シフト休憩2終了時間
+        ,ISNULL([W_DL_E_勤怠実績F].[休憩3開始時間], '') AS シフト休憩3開始時間
+        ,ISNULL([W_DL_E_勤怠実績F].[休憩3終了時間], '') AS シフト休憩3終了時間
+        ,ISNULL([W_DL_E_勤怠実績F].[実労働時間], 0) AS シフト実労働時間
+        ,ISNULL([W_DL_E_勤怠実績F].[全休憩時間], 0) AS シフト全休憩時間
+        ,ISNULL([W_DL_E_勤怠実績F].[残業時間], 0) AS シフト残業時間
+        ,CASE WHEN ISNULL([W_DL_B_勤怠実績F].[実労働時間], 0) - ISNULL([W_DL_E_勤怠実績F].[実労働時間], 0) < 0
+         THEN 0
+         ELSE ISNULL([W_DL_B_勤怠実績F].[実労働時間], 0) - ISNULL([W_DL_E_勤怠実績F].[実労働時間], 0)
+         END AS 超過時間
+        ,CASE WHEN ISNULL([W_DL_E_勤怠実績F].[実労働時間], 0) - ISNULL([W_DL_B_勤怠実績F].[実労働時間], 0) < 0
+         THEN 0
+         ELSE ISNULL([W_DL_E_勤怠実績F].[実労働時間], 0) - ISNULL([W_DL_B_勤怠実績F].[実労働時間], 0)
+         END AS 不足時間
+        ,ISNULL([W_DL_B_勤怠実績F].[実労働時間], 0) - ISNULL([W_DL_E_勤怠実績F].[実労働時間], 0) AS [乖離時間]
+        ,ISNULL(所属店舗.[店舗CD], 0) AS 所属店舗CD
+        ,ISNULL(所属店舗.[店舗名称], '') AS 所属店舗名称
+        ,ISNULL(所属店舗.[地区CD], 0) AS 地区CD
+        ,ISNULL([M_地区].[地区名称], '') AS 地区名称
+        ,ISNULL(所属店舗.[業態CD], 0) AS 業態CD
+        ,ISNULL([M_業態].[業態名称], '') AS 業態名称
+        ,ISNULL(所属部署.[部署CD], 0) AS 所属部署CD
+        ,ISNULL(所属部署.[部署名称], '') AS 所属部署名称
+        ,[M_社員].[給与区分]
+        ,CASE [M_社員].[給与区分] WHEN 0 THEN '月給' WHEN 1 THEN '日給' WHEN 2 THEN '時給' ELSE '' END AS 給与区分名
+        ,ISNULL([M_社員].[管理区分], 0) AS 管理区分
+        ,ISNULL(管理区分1.[管理区分名称], '') AS 管理区分1名称
+        ,ISNULL([M_社員].[管理区分2], 0) AS 管理区分2
+        ,ISNULL(管理区分2.[管理区分名称], '') AS 管理区分2名称
+        ,ISNULL([M_社員].[管理区分3], 0) AS 管理区分3
+        ,ISNULL(管理区分3.[管理区分名称], '') AS 管理区分3名称
+        --移行データ対応用項目
+        ,0 AS 遅刻時間
+        ,0 AS 早退時間
+        ,0 AS 交通費ｻﾌﾞ
+        ,CASE [M_社員].[給与区分] WHEN 0 THEN ISNULL([W_DL_B_勤怠実績F].[人件費], 0) ELSE 0 END AS 月給人件費
+        ,ISNULL([W_DL_B_勤怠実績F].[人件費], 0) AS 支給額
+    FROM [W_DL_B_勤怠実績F] WITH(NOLOCK)
+    FULL OUTER JOIN [W_DL_E_勤怠実績F]
+      ON [W_DL_E_勤怠実績F].[作成日時] = [W_DL_B_勤怠実績F].[作成日時]
+     AND [W_DL_E_勤怠実績F].[AspitID] = [W_DL_B_勤怠実績F].[AspitID]
+     AND [W_DL_E_勤怠実績F].[企業CD] = [W_DL_B_勤怠実績F].[企業CD]
+     AND [W_DL_E_勤怠実績F].[社員CD] = [W_DL_B_勤怠実績F].[社員CD]
+     AND [W_DL_E_勤怠実績F].[年月日] = [W_DL_B_勤怠実績F].[年月日]
+    LEFT JOIN [M_社員] WITH(NOLOCK)
+      ON [M_社員].[企業CD] = ISNULL([W_DL_B_勤怠実績F].[企業CD], [W_DL_E_勤怠実績F].[企業CD])
+     AND [M_社員].[社員CD] = ISNULL([W_DL_B_勤怠実績F].[社員CD], [W_DL_E_勤怠実績F].[社員CD])
+    LEFT JOIN [WZ_年月日] WITH(NOLOCK)
+      ON [WZ_年月日].[作成日時] = ISNULL([W_DL_B_勤怠実績F].[作成日時], [W_DL_E_勤怠実績F].[作成日時])
+     AND [WZ_年月日].[AspitID] = ISNULL([W_DL_B_勤怠実績F].[AspitID], [W_DL_E_勤怠実績F].[AspitID])
+     AND [WZ_年月日].[年月日] = ISNULL([W_DL_B_勤怠実績F].[年月日], [W_DL_E_勤怠実績F].[年月日])
+    LEFT JOIN [M_企業] WITH(NOLOCK)
+      ON [M_企業].[企業CD] = [M_社員].[企業CD]
+    LEFT JOIN [M_店舗]
+      AS 所属店舗 WITH(NOLOCK)
+      ON 所属店舗.[企業CD] = [M_社員].[企業CD]
+     AND 所属店舗.[店舗CD] = CASE WHEN [WZ_年月日].[年月日] >= [M_社員].[新店舗開始日] THEN [M_社員].[新店舗CD] ELSE [M_社員].[店舗CD] END
+    LEFT JOIN [M_部署]
+      AS 所属部署 WITH(NOLOCK)
+      ON 所属部署.[企業CD] = [M_社員].[企業CD]
+     AND 所属部署.[部署CD] = CASE WHEN [WZ_年月日].[年月日] >= [M_社員].[新店舗開始日] THEN [M_社員].[新部署CD] ELSE [M_社員].[部署CD] END
+    LEFT JOIN [M_地区] WITH(NOLOCK)
+      ON [M_地区].[企業CD] = 所属店舗.[企業CD]
+     AND [M_地区].[地区CD] = 所属店舗.[地区CD]
+    LEFT JOIN [M_業態] WITH(NOLOCK)
+      ON [M_業態].[企業CD] = 所属店舗.[企業CD]
+     AND [M_業態].[業態CD] = 所属店舗.[業態CD]
+    LEFT JOIN [M_管理区分]
+      AS 管理区分1 WITH(NOLOCK)
+      ON 管理区分1.[企業CD]     = [M_社員].[企業CD]
+     AND 管理区分1.[管理区分CD] = [M_社員].[管理区分]
+    LEFT JOIN [M_管理区分]
+      AS 管理区分2 WITH(NOLOCK)
+      ON 管理区分2.[企業CD]     = [M_社員].[企業CD]
+     AND 管理区分2.[管理区分CD] = [M_社員].[管理区分2]
+    LEFT JOIN [M_管理区分]
+      AS 管理区分3 WITH(NOLOCK)
+      ON 管理区分3.[企業CD]     = [M_社員].[企業CD]
+     AND 管理区分3.[管理区分CD] = [M_社員].[管理区分3]
+   -- W_DL_B_勤怠実績F関連テーブル
+    LEFT JOIN [M_店舗] WITH(NOLOCK)
+      ON [M_店舗].[企業CD] = ISNULL([W_DL_B_勤怠実績F].[企業CD], [W_DL_E_勤怠実績F].[企業CD])
+     AND [M_店舗].[店舗CD] = ISNULL([W_DL_B_勤怠実績F].[店舗CD], [W_DL_E_勤怠実績F].[店舗CD])
+    LEFT JOIN [M_部署] WITH(NOLOCK)
+      ON [M_部署].[企業CD] = ISNULL([W_DL_B_勤怠実績F].[企業CD], [W_DL_E_勤怠実績F].[企業CD])
+     AND [M_部署].[部署CD] = ISNULL([W_DL_B_勤怠実績F].[部署CD], [W_DL_E_勤怠実績F].[部署CD])
+    LEFT JOIN [M_企業修正]
+      AS FC判定用企業修正 WITH(NOLOCK)
+      ON FC判定用企業修正.[企業CD] = [M_店舗].[FCｵｰﾅｰ企業CD]
+     AND FC判定用企業修正.FC店舗設定 = 1
+    LEFT JOIN [M_勤怠基本勤務区分設定]
+      AS 勤務区分_企業別 WITH(NOLOCK)
+      ON 勤務区分_企業別.[企業CD] = ISNULL(FC判定用企業修正.[企業CD], [W_DL_B_勤怠実績F].[企業CD])
+     AND 勤務区分_企業別.[区分] = [W_DL_B_勤怠実績F].[勤務区分]
+     AND 勤務区分_企業別.[区分] >= 7
+    LEFT JOIN [M_勤怠基本勤務区分設定_企業固定]
+      AS 勤務区分_企業固定 WITH(NOLOCK)
+      ON 勤務区分_企業固定.[企業CD] = ISNULL(FC判定用企業修正.[企業CD], [W_DL_B_勤怠実績F].[企業CD])
+     AND 勤務区分_企業固定.[区分] = [W_DL_B_勤怠実績F].[勤務区分]
+     AND 勤務区分_企業固定.[区分] <= 6
+    LEFT JOIN [M_勤怠基本勤務区分設定]
+      AS 勤務区分_共通 WITH(NOLOCK)
+      ON 勤務区分_共通.[企業CD] = 0
+     AND 勤務区分_共通.[区分] = ISNULL([W_DL_B_勤怠実績F].[勤務区分], 2)
+    LEFT JOIN
+       (SELECT
+             [企業CD]
+            ,[社員CD]
+            ,[年月日]
+            ,COUNT(*) AS 応援回数
+            ,SUM([実労働時間]) AS 応援実労働時間
+            ,SUM([単価1時間]) AS 応援単価1時間
+            ,SUM([単価2時間]) AS 応援単価2時間
+            ,SUM([単価3時間]) AS 応援単価3時間
+            ,SUM([単価4時間]) AS 応援単価4時間
+            ,SUM([残業時間]) AS 応援残業時間
+        FROM [B_応援実績F] WITH(NOLOCK)
+        GROUP BY
+             [企業CD]
+            ,[社員CD]
+            ,[年月日]
+       ) 応援集計
+      ON 応援集計.[企業CD] = [W_DL_B_勤怠実績F].[企業CD]
+     AND 応援集計.[社員CD] = [W_DL_B_勤怠実績F].[社員CD]
+     AND 応援集計.[年月日] = [W_DL_B_勤怠実績F].[年月日]
+    LEFT JOIN [M_店舗]
+      AS 店舗_シフト WITH(NOLOCK)
+      ON 店舗_シフト.[企業CD] = [W_DL_E_勤怠実績F].[企業CD]
+     AND 店舗_シフト.[店舗CD] = [W_DL_E_勤怠実績F].[店舗CD]
+    LEFT JOIN [M_部署]
+      AS 部署_シフト WITH(NOLOCK)
+      ON 部署_シフト.[企業CD] = [W_DL_E_勤怠実績F].[企業CD]
+     AND 部署_シフト.[部署CD] = [W_DL_E_勤怠実績F].[部署CD]
+    LEFT JOIN [M_勤怠基本勤務区分設定]
+      AS 勤務区分_企業別_シフト WITH(NOLOCK)
+      ON 勤務区分_企業別_シフト.[企業CD] = ISNULL(FC判定用企業修正.[企業CD], [W_DL_E_勤怠実績F].[企業CD])
+     AND 勤務区分_企業別_シフト.[区分]   = [W_DL_E_勤怠実績F].[勤務区分]
+    LEFT JOIN [M_勤怠基本勤務区分設定]
+      AS 勤務区分_共通_シフト WITH(NOLOCK)
+      ON 勤務区分_共通_シフト.[企業CD] = 0
+     AND 勤務区分_共通_シフト.[区分]   = ISNULL([W_DL_E_勤怠実績F].[勤務区分], 2)
+
+GO
+SET QUOTED_IDENTIFIER OFF
+GO
+SET ANSI_NULLS ON
+GO
+
