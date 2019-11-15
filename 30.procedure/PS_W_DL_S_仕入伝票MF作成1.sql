@@ -74,6 +74,7 @@ BEGIN
  *  更新履歴    : Rev 16.6.15   No.16_007 ホンダ開発(#208) 新規作成 by 吉村
  *              : Rev 16.10.7   引数に企業CD追加(レスポンス対応) by 福岡
  *              : Rev 19.7.30   No.18_015 軽減税率対応(s-57) - ③受発注：出力機能 by 石川
+ *              : Rev 19.11.7   help-4835対応 調整伝票の税率は0とする、返品伝票の単価・消費税マイナス化を除去 by 鈴木
  ************************************************************************/
 	
 	-- 事前削除
@@ -160,13 +161,14 @@ BEGIN
 	SET @agstrQuery = @agstrQuery + ',[S_仕入伝票ｻﾌﾞMF].[提供時間CD]'
 	SET @agstrQuery = @agstrQuery + ',[S_仕入伝票ｻﾌﾞMF].[料理名]'
 	SET @agstrQuery = @agstrQuery + ',[S_仕入伝票MF].[消費税区分]'
-	SET @agstrQuery = @agstrQuery + ', CASE WHEN [S_仕入伝票MF].[消費税区分]   = 2 THEN 0'
-	SET @agstrQuery = @agstrQuery + '       WHEN [S_仕入伝票MF].[消費税率区分] = 0 THEN [S_仕入伝票ｻﾌﾞHF].[消費税率_軽減]'
-	SET @agstrQuery = @agstrQuery + '       ELSE [S_仕入伝票ｻﾌﾞHF].[消費税率] END AS [消費税率]'
-	SET @agstrQuery = @agstrQuery + ', CASE WHEN [W_DL_S_仕入伝票HF].[伝票区分]=1 THEN -1 ELSE 1 END *  [S_仕入伝票MF].[税抜単価] AS [仕入税抜単価]'
-	SET @agstrQuery = @agstrQuery + ', CASE WHEN [W_DL_S_仕入伝票HF].[伝票区分]=1 THEN -1 ELSE 1 END *  [S_仕入伝票MF].[店舗税抜単価] AS [店舗仕入税抜単価]'
-	SET @agstrQuery = @agstrQuery + ', CASE WHEN [W_DL_S_仕入伝票HF].[伝票区分]=1 THEN -1 ELSE 1 END *  [S_仕入伝票MF].[単価消費税] AS [仕入単価消費税]'
-	SET @agstrQuery = @agstrQuery + ', CASE WHEN [W_DL_S_仕入伝票HF].[伝票区分]=1 THEN -1 ELSE 1 END *  [S_仕入伝票MF].[店舗単価消費税] AS [店舗仕入単価消費税]'
+	SET @agstrQuery = @agstrQuery + ',CASE WHEN [W_DL_S_仕入伝票HF].[伝票区分] = 2 THEN 0' --消費税調整伝票の場合は0
+	SET @agstrQuery = @agstrQuery + '      WHEN [S_仕入伝票MF].[消費税区分]    = 2 THEN 0'
+	SET @agstrQuery = @agstrQuery + '      WHEN [S_仕入伝票MF].[消費税率区分]  = 0 THEN [S_仕入伝票ｻﾌﾞHF].[消費税率_軽減]'
+	SET @agstrQuery = @agstrQuery + '      ELSE [S_仕入伝票ｻﾌﾞHF].[消費税率] END AS [消費税率]'
+	SET @agstrQuery = @agstrQuery + ',[S_仕入伝票MF].[税抜単価] AS [仕入税抜単価]'
+	SET @agstrQuery = @agstrQuery + ',[S_仕入伝票MF].[店舗税抜単価] AS [店舗仕入税抜単価]'
+	SET @agstrQuery = @agstrQuery + ',[S_仕入伝票MF].[単価消費税] AS [仕入単価消費税]'
+	SET @agstrQuery = @agstrQuery + ',[S_仕入伝票MF].[店舗単価消費税] AS [店舗仕入単価消費税]'
 	SET @agstrQuery = @agstrQuery + ',[S_伝票明細備考].[明細備考]'
 	SET @agstrQuery = @agstrQuery + ' FROM [S_仕入伝票MF] WITH(NOLOCK)'
 	SET @agstrQuery = @agstrQuery + ' INNER JOIN [W_DL_S_仕入伝票HF] WITH(NOLOCK)'
