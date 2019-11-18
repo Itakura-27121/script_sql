@@ -113,18 +113,18 @@ BEGIN
 		ELSE IF NOT @varTargetDateFrom IS NULL AND @varTargetDateTo IS NULL
 		BEGIN
 			--FROMのみ
-			SET @strWhere = @strWhere + ' AND 在庫.[年月] >= @targetDateFrom '
+			SET @strWhere = @strWhere + ' AND LEFT(dbo.fn_GetGetsudoHanni2(在庫.[年月],[M_企業].[決算日],[M_企業].[月度ﾌﾗｸﾞ]),10) >= @targetDateFrom '
 		END
 		ELSE IF @varTargetDateFrom IS NULL AND NOT @varTargetDateTo IS NULL
 		BEGIN
 			--TOのみ
-			SET @strWhere = @strWhere + ' AND 在庫.[年月] <= @targetDateTo '
+			SET @strWhere = @strWhere + ' AND RIGHT(dbo.fn_GetGetsudoHanni2(在庫.[年月],[M_企業].[決算日],[M_企業].[月度ﾌﾗｸﾞ]),10) <= @targetDateTo '
 		END
 		ELSE
 		BEGIN
 			--FROM・TO
-			SET @strWhere = @strWhere + ' AND 在庫.[年月] >= @targetDateFrom '
-			SET @strWhere = @strWhere + ' AND 在庫.[年月] <= @targetDateTo '
+			SET @strWhere = @strWhere + ' AND LEFT(dbo.fn_GetGetsudoHanni2(在庫.[年月],[M_企業].[決算日],[M_企業].[月度ﾌﾗｸﾞ]),10) >= @targetDateFrom '
+			SET @strWhere = @strWhere + ' AND RIGHT(dbo.fn_GetGetsudoHanni2(在庫.[年月],[M_企業].[決算日],[M_企業].[月度ﾌﾗｸﾞ]),10) <= @targetDateTo '
 		END
 	END
 	ELSE	--（タスク起動・パターン指定起動）
@@ -154,18 +154,18 @@ BEGIN
 			ELSE IF NOT @varTargetDateFrom IS NULL AND @varTargetDateTo IS NULL
 			BEGIN
 				--FROMのみ
-				SET @strWhere = @strWhere + ' AND 在庫.[年月] >= @targetDateFrom '
+				SET @strWhere = @strWhere + ' AND LEFT(dbo.fn_GetGetsudoHanni2(在庫.[年月],[M_企業].[決算日],[M_企業].[月度ﾌﾗｸﾞ]),10) >= @targetDateFrom '
 			END
 			ELSE IF @varTargetDateFrom IS NULL AND NOT @varTargetDateTo IS NULL
 			BEGIN
 				--TOのみ
-				SET @strWhere = @strWhere + ' AND 在庫.[年月] <= @targetDateTo '
+				SET @strWhere = @strWhere + ' AND RIGHT(dbo.fn_GetGetsudoHanni2(在庫.[年月],[M_企業].[決算日],[M_企業].[月度ﾌﾗｸﾞ]),10) <= @targetDateTo '
 			END
 			ELSE  
 			BEGIN
 				--FROM・TO
-				SET @strWhere = @strWhere + ' AND 在庫.[年月] >= @targetDateFrom '
-				SET @strWhere = @strWhere + ' AND 在庫.[年月] <= @targetDateTo '
+				SET @strWhere = @strWhere + ' AND LEFT(dbo.fn_GetGetsudoHanni2(在庫.[年月],[M_企業].[決算日],[M_企業].[月度ﾌﾗｸﾞ]),10) >= @targetDateFrom '
+				SET @strWhere = @strWhere + ' AND RIGHT(dbo.fn_GetGetsudoHanni2(在庫.[年月],[M_企業].[決算日],[M_企業].[月度ﾌﾗｸﾞ]),10) <= @targetDateTo '
 			END
 		END
 	END
