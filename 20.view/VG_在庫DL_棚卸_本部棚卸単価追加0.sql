@@ -73,7 +73,7 @@ SELECT
 
 --▽▽▽ 棚卸食材情報取得 ▽▽▽
  INNER JOIN
-       VG_在庫DL_企業店舗食材
+       VG_在庫DL_企業店舗食材 WITH(NOLOCK)
     ON VG_在庫DL_企業店舗食材.企業CD     = WORK.企業CD
    AND VG_在庫DL_企業店舗食材.店舗CD     = WORK.店舗CD
    AND VG_在庫DL_企業店舗食材.企業食材CD = WORK.企業食材CD

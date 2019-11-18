@@ -96,7 +96,7 @@ BEGIN
 		SET @strWhere = @strWhere + ' AND 在庫.[企業CD] = @targetKigyoCode '
 	END
 
-	-- >> 対象店舗
+	-- >> 対象店舗（本部ログイン時は、検索条件で選択した店舗CD。店舗ログオン時は、ログオン店舗CD。）
 	IF @numTargetTenpoCode <> 0
 	BEGIN
 		SET @strWhere = @strWhere + ' AND 在庫.[店舗CD] = @targetTenpoCode '
