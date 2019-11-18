@@ -74,6 +74,21 @@ BEGIN
 	BEGIN 
 		SET @strWhere = @strWhere + ' WHERE ’I‰µ.[Šé‹ÆCD] = @kigyoCode '
 	END
+	ELSE IF @intKinouKubun = 1	-- ¼Ş°
+	BEGIN
+		SET @strWhere = @strWhere + ' LEFT JOIN [M_“X•Ü] WITH(NOLOCK) '
+	    SET @strWhere = @strWhere + '   ON [M_“X•Ü].[Šé‹ÆCD] = ’I‰µ.[Šé‹ÆCD] '
+		SET @strWhere = @strWhere + '  AND [M_“X•Ü].[“X•ÜCD] = ’I‰µ.[“X•ÜCD] '
+		SET @strWhere = @strWhere + ' WHERE [M_“X•Ü].[FCµ°Å°Šé‹ÆCD] = @kigyoCode '
+	END
+	ELSE IF @intKinouKubun = 2	-- »Ş°
+	BEGIN
+		SET @strWhere = @strWhere + ' LEFT JOIN [M_“X•Ü] WITH(NOLOCK) '
+	    SET @strWhere = @strWhere + '   ON [M_“X•Ü].[Šé‹ÆCD] = ’I‰µ.[Šé‹ÆCD] '
+		SET @strWhere = @strWhere + '  AND [M_“X•Ü].[“X•ÜCD] = ’I‰µ.[“X•ÜCD] '
+		SET @strWhere = @strWhere + ' WHERE ( ’I‰µ.[Šé‹ÆCD] = @kigyoCode '
+		SET @strWhere = @strWhere + '         OR [M_“X•Ü].[FC»Ş°Šé‹ÆCD] = @kigyoCode ) '
+	END
 	ELSE IF @intKinouKubun = 3	-- SVR
 	BEGIN
 		SET @strWhere = @strWhere + ' LEFT JOIN [M_SVR’S“–“X•Ü] WITH(NOLOCK) '
@@ -81,13 +96,6 @@ BEGIN
 		SET @strWhere = @strWhere + '  AND [M_SVR’S“–“X•Ü].[“X•ÜCD] = ’I‰µ.[“X•ÜCD] '
 		SET @strWhere = @strWhere + ' WHERE [M_SVR’S“–“X•Ü].[Û¸Ş²İŠé‹ÆCD] = @kigyoCode '
 		SET @strWhere = @strWhere + '   AND [M_SVR’S“–“X•Ü].[Û¸Ş²İÕ°»ŞID] = @userId '
-	END
-	ELSE 						-- ¼Ş° or »Ş°
-	BEGIN
-		SET @strWhere = @strWhere + ' LEFT JOIN [M_“X•Ü] WITH(NOLOCK) '
-	    SET @strWhere = @strWhere + '   ON [M_“X•Ü].[Šé‹ÆCD] = ’I‰µ.[Šé‹ÆCD] '
-		SET @strWhere = @strWhere + '  AND [M_“X•Ü].[“X•ÜCD] = ’I‰µ.[“X•ÜCD] '
-		SET @strWhere = @strWhere + ' WHERE [M_“X•Ü].[FCµ°Å°Šé‹ÆCD] = @kigyoCode '
 	END
 
 	-- >> ‘ÎÛŠé‹Æi¼Ş°E»Ş°ESVRƒƒOƒIƒ“‚É0ˆÈŠO‚É‚È‚è“¾‚éj
@@ -103,7 +111,7 @@ BEGIN
 	END
 
 	-- >> ‘ÎÛŠúŠÔ
-	IF @intStartupType = 0	--i‰æ–Ê‹N“®j
+	IF @intStartupType = 1	--i‰æ–Ê‹N“®j
 	BEGIN
 		IF @varTargetDateFrom IS NULL AND @varTargetDateTo IS NULL
 		BEGIN
