@@ -66,6 +66,21 @@ BEGIN
 	BEGIN 
 		SET @strWhere = @strWhere + ' WHERE 在庫.[企業CD] = @kigyoCode '
 	END
+	ELSE IF @intKinouKubun = 1	-- ｼﾞｰ
+	BEGIN
+		SET @strWhere = @strWhere + ' LEFT JOIN [M_店舗] WITH(NOLOCK) '
+	    SET @strWhere = @strWhere + '   ON [M_店舗].[企業CD] = 在庫.[企業CD] '
+		SET @strWhere = @strWhere + '  AND [M_店舗].[店舗CD] = 在庫.[店舗CD] '
+		SET @strWhere = @strWhere + ' WHERE [M_店舗].[FCｵｰﾅｰ企業CD] = @kigyoCode '
+	END
+	ELSE IF @intKinouKubun = 2	-- ｻﾞｰ
+	BEGIN
+		SET @strWhere = @strWhere + ' LEFT JOIN [M_店舗] WITH(NOLOCK) '
+	    SET @strWhere = @strWhere + '   ON [M_店舗].[企業CD] = 在庫.[企業CD] '
+		SET @strWhere = @strWhere + '  AND [M_店舗].[店舗CD] = 在庫.[店舗CD] '
+		SET @strWhere = @strWhere + ' WHERE ( 在庫.[企業CD] = @kigyoCode '
+		SET @strWhere = @strWhere + '         OR [M_店舗].[FCｻﾞｰ企業CD] = @kigyoCode ) '
+	END
 	ELSE IF @intKinouKubun = 3	-- SVR
 	BEGIN
 		SET @strWhere = @strWhere + ' LEFT JOIN [M_SVR担当店舗] WITH(NOLOCK) '
@@ -74,13 +89,6 @@ BEGIN
 		SET @strWhere = @strWhere + ' WHERE [M_SVR担当店舗].[ﾛｸﾞｲﾝ企業CD] = @kigyoCode '
 		SET @strWhere = @strWhere + '   AND [M_SVR担当店舗].[ﾛｸﾞｲﾝﾕｰｻﾞID] = @userId '
 	END
-	ELSE 						-- ｼﾞｰ or ｻﾞｰ
-	BEGIN
-		SET @strWhere = @strWhere + ' LEFT JOIN [M_店舗] WITH(NOLOCK) '
-	    SET @strWhere = @strWhere + '   ON [M_店舗].[企業CD] = 在庫.[企業CD] '
-		SET @strWhere = @strWhere + '  AND [M_店舗].[店舗CD] = 在庫.[店舗CD] '
-		SET @strWhere = @strWhere + ' WHERE [M_店舗].[FCｵｰﾅｰ企業CD] = @kigyoCode '
-	END
 
 	-- >> 対象企業（ｼﾞｰ・ｻﾞｰ・SVRログオン時に0以外になり得る）
 	IF @numTargetKigyoCode <> 0
@@ -88,14 +96,14 @@ BEGIN
 		SET @strWhere = @strWhere + ' AND 在庫.[企業CD] = @targetKigyoCode '
 	END
 
-	-- >> 対象店舗
+	-- >> 対象店舗（本部ログイン時は、0固定／店舗ログオン時は、ログオン店舗CD）
 	IF @numTargetTenpoCode <> 0
 	BEGIN
 		SET @strWhere = @strWhere + ' AND 在庫.[店舗CD] = @targetTenpoCode '
 	END
 
 		-- >> 対象期間
-	IF @intStartupType = 0	--（画面起動）
+	IF @intStartupType = 1	--（画面起動）
 	BEGIN
 		IF @varTargetDateFrom IS NULL AND @varTargetDateTo IS NULL
 		BEGIN
@@ -105,24 +113,24 @@ BEGIN
 		ELSE IF NOT @varTargetDateFrom IS NULL AND @varTargetDateTo IS NULL
 		BEGIN
 			--FROMのみ
-			SET @strWhere = @strWhere + ' AND 在庫.[年月] >= @targetDateFrom '
+			SET @strWhere = @strWhere + ' AND 在庫.[年月] >= dbo.fn_GetGetsudo(@targetDateFrom,[M_企業].[決算日],[M_企業].[月度ﾌﾗｸﾞ]) '
 		END
 		ELSE IF @varTargetDateFrom IS NULL AND NOT @varTargetDateTo IS NULL
 		BEGIN
 			--TOのみ
-			SET @strWhere = @strWhere + ' AND 在庫.[年月] <= @targetDateTo '
+			SET @strWhere = @strWhere + ' AND 在庫.[年月] <= dbo.fn_GetGetsudo(@targetDateTo,[M_企業].[決算日],[M_企業].[月度ﾌﾗｸﾞ]) '
 		END
 		ELSE
 		BEGIN
 			--FROM・TO
-			SET @strWhere = @strWhere + ' AND 在庫.[年月] >= @targetDateFrom '
-			SET @strWhere = @strWhere + ' AND 在庫.[年月] <= @targetDateTo '
+			SET @strWhere = @strWhere + ' AND 在庫.[年月] >= dbo.fn_GetGetsudo(@targetDateFrom,[M_企業].[決算日],[M_企業].[月度ﾌﾗｸﾞ]) '
+			SET @strWhere = @strWhere + ' AND 在庫.[年月] <= dbo.fn_GetGetsudo(@targetDateTo,[M_企業].[決算日],[M_企業].[月度ﾌﾗｸﾞ]) '
 		END
 	END
 	ELSE	--（タスク起動・パターン指定起動）
 	BEGIN
 
-		SET @strWhere = @strWhere + ' AND 在庫.[年月] >= SUBSTRING(@outputTargetDateFrom, 1, 7) '
+		SET @strWhere = @strWhere + ' AND 在庫.[年月] >= dbo.fn_GetGetsudo(@outputTargetDateFrom,[M_企業].[決算日],[M_企業].[月度ﾌﾗｸﾞ]) '
 
 		IF @intOutputTargetKubun = 1 AND NOT @varTaskSuccessDateTime IS NULL
 		BEGIN
@@ -146,18 +154,18 @@ BEGIN
 			ELSE IF NOT @varTargetDateFrom IS NULL AND @varTargetDateTo IS NULL
 			BEGIN
 				--FROMのみ
-				SET @strWhere = @strWhere + ' AND 在庫.[年月] >= @targetDateFrom '
+				SET @strWhere = @strWhere + ' AND 在庫.[年月] >= dbo.fn_GetGetsudo(@targetDateFrom,[M_企業].[決算日],[M_企業].[月度ﾌﾗｸﾞ]) '
 			END
 			ELSE IF @varTargetDateFrom IS NULL AND NOT @varTargetDateTo IS NULL
 			BEGIN
 				--TOのみ
-				SET @strWhere = @strWhere + ' AND 在庫.[年月] <= @targetDateTo '
+				SET @strWhere = @strWhere + ' AND 在庫.[年月] <= dbo.fn_GetGetsudo(@targetDateTo,[M_企業].[決算日],[M_企業].[月度ﾌﾗｸﾞ]) '
 			END
 			ELSE  
 			BEGIN
 				--FROM・TO
-				SET @strWhere = @strWhere + ' AND 在庫.[年月] >= @targetDateFrom '
-				SET @strWhere = @strWhere + ' AND 在庫.[年月] <= @targetDateTo '
+				SET @strWhere = @strWhere + ' AND 在庫.[年月] >= dbo.fn_GetGetsudo(@targetDateFrom,[M_企業].[決算日],[M_企業].[月度ﾌﾗｸﾞ]) '
+				SET @strWhere = @strWhere + ' AND 在庫.[年月] <= dbo.fn_GetGetsudo(@targetDateTo,[M_企業].[決算日],[M_企業].[月度ﾌﾗｸﾞ]) '
 			END
 		END
 	END
@@ -187,8 +195,7 @@ BEGIN
 	SET @strSQL = @strSQL + '	    , 在庫.[店舗CD] '
 	SET @strSQL = @strSQL + '	    , 在庫.[部門CD] '
 	SET @strSQL = @strSQL + '       , 在庫.[企業食材CD] '
-	SET @strSQL = @strSQL + '       , LEFT(dbo.fn_GetGetsudoHanni2(在庫.[年月],[M_企業].[決算日],[M_企業].[月度ﾌﾗｸﾞ]),10) AS 開始年月日 '
-	SET @strSQL = @strSQL + '       ,RIGHT(dbo.fn_GetGetsudoHanni2(在庫.[年月],[M_企業].[決算日],[M_企業].[月度ﾌﾗｸﾞ]),10) AS 終了年月日 '
+	SET @strSQL = @strSQL + '       , 在庫.[年月] '
 	SET @strSQL = @strSQL + '       , 在庫.[当月末本部最終仕入単価] '
 	SET @strSQL = @strSQL + '       FROM [G_在庫履歴F] AS 在庫 WITH(NOLOCK) '
 	SET @strSQL = @strSQL + '		LEFT JOIN [M_企業] WITH(NOLOCK) '
@@ -200,8 +207,7 @@ BEGIN
 	SET @strSQL = @strSQL + '       , 在庫.[店舗CD] '
 	SET @strSQL = @strSQL + '       , 在庫.[部門CD] '
 	SET @strSQL = @strSQL + '       , 在庫.[企業食材CD] '
-	SET @strSQL = @strSQL + '       , LEFT(dbo.fn_GetGetsudoHanni2(在庫.[年月],[M_企業].[決算日],[M_企業].[月度ﾌﾗｸﾞ]),10) AS 開始年月日 '
-	SET @strSQL = @strSQL + '       ,RIGHT(dbo.fn_GetGetsudoHanni2(在庫.[年月],[M_企業].[決算日],[M_企業].[月度ﾌﾗｸﾞ]),10) AS 終了年月日 '
+	SET @strSQL = @strSQL + '       , 在庫.[年月] '
 	SET @strSQL = @strSQL + '       , 在庫.[当月末本部最終仕入単価] '
 	SET @strSQL = @strSQL + '       FROM [G_在庫F] AS 在庫 WITH(NOLOCK) '
 	SET @strSQL = @strSQL + '		LEFT JOIN [M_企業] WITH(NOLOCK) '
@@ -212,8 +218,7 @@ BEGIN
 	SET @strSQL = @strSQL + '	   AND 在庫F.[店舗CD] = WORK.[店舗CD] '
 	SET @strSQL = @strSQL + '	   AND 在庫F.[部門CD] = WORK.[部門CD] '
 	SET @strSQL = @strSQL + '	   AND 在庫F.[企業食材CD] = WORK.[企業食材CD] '
-	SET @strSQL = @strSQL + '      AND 在庫F.[開始年月日] <= WORK.[年月日] '
-	SET @strSQL = @strSQL + '      AND 在庫F.[終了年月日] >= WORK.[年月日] '
+	SET @strSQL = @strSQL + '      AND 在庫F.[年月] = WORK.[年月] '
 	SET @strSQL = @strSQL + '	  WHERE WORK.[作成日時] = @createDateTime '
 	SET @strSQL = @strSQL + '       AND WORK.[SESSIONID] = @sessionId '
 	SET @strSQL = @strSQL + '       AND WORK.[サーバー名] = @serverName '
@@ -285,8 +290,7 @@ BEGIN
 	SET @strSQL = @strSQL + '	    , 在庫.[店舗CD] '
 	SET @strSQL = @strSQL + '	    , 在庫.[部門CD] '
 	SET @strSQL = @strSQL + '       , 在庫.[企業食材CD] '
-	SET @strSQL = @strSQL + '       , LEFT(dbo.fn_GetGetsudoHanni2(在庫.[年月],[M_企業].[決算日],[M_企業].[月度ﾌﾗｸﾞ]),10) AS 開始年月日 '
-	SET @strSQL = @strSQL + '       ,RIGHT(dbo.fn_GetGetsudoHanni2(在庫.[年月],[M_企業].[決算日],[M_企業].[月度ﾌﾗｸﾞ]),10) AS 終了年月日 '
+	SET @strSQL = @strSQL + '       , 在庫.[年月] '
 	SET @strSQL = @strSQL + '       , 在庫.[当月末本部月別総平均単価] '
 	SET @strSQL = @strSQL + '       FROM [G_在庫履歴F] AS 在庫 WITH(NOLOCK) '
 	SET @strSQL = @strSQL + '		LEFT JOIN [M_企業] WITH(NOLOCK) '
@@ -298,8 +302,7 @@ BEGIN
 	SET @strSQL = @strSQL + '	    , 在庫.[店舗CD] '
 	SET @strSQL = @strSQL + '	    , 在庫.[部門CD] '
 	SET @strSQL = @strSQL + '       , 在庫.[企業食材CD] '
-	SET @strSQL = @strSQL + '       , LEFT(dbo.fn_GetGetsudoHanni2(在庫.[年月],[M_企業].[決算日],[M_企業].[月度ﾌﾗｸﾞ]),10) AS 開始年月日 '
-	SET @strSQL = @strSQL + '       ,RIGHT(dbo.fn_GetGetsudoHanni2(在庫.[年月],[M_企業].[決算日],[M_企業].[月度ﾌﾗｸﾞ]),10) AS 終了年月日 '
+	SET @strSQL = @strSQL + '       , 在庫.[年月] '
 	SET @strSQL = @strSQL + '       , CONVERT( MONEY '
 	SET @strSQL = @strSQL + '                 ,CASE WHEN ( [当月仕入入庫数] + [当月本部移動入庫数] + [当月移動入庫数] - [当月移動出庫数] + [当月生産入庫数] <= 0 ) '
 	SET @strSQL = @strSQL + '						  OR ( [当月仕入入庫数] + [当月本部移動入庫数] + [当月移動入庫数] - [当月移動出庫数] + [当月生産入庫数] + [前月末棚卸数] = 0 ) '
@@ -318,8 +321,7 @@ BEGIN
 	SET @strSQL = @strSQL + '	   AND 在庫F.[店舗CD] = WORK.[店舗CD] '
 	SET @strSQL = @strSQL + '	   AND 在庫F.[部門CD] = WORK.[部門CD] '
 	SET @strSQL = @strSQL + '	   AND 在庫F.[企業食材CD] = WORK.[企業食材CD] '
-	SET @strSQL = @strSQL + '      AND 在庫F.[開始年月日] <= WORK.[年月日] '
-	SET @strSQL = @strSQL + '      AND 在庫F.[終了年月日] >= WORK.[年月日] '
+	SET @strSQL = @strSQL + '      AND 在庫F.[年月] = WORK.[年月] '
 	SET @strSQL = @strSQL + '	  WHERE WORK.[作成日時] = @createDateTime '
 	SET @strSQL = @strSQL + '       AND WORK.[SESSIONID] = @sessionId '
 	SET @strSQL = @strSQL + '       AND WORK.[サーバー名] = @serverName '

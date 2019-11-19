@@ -74,6 +74,21 @@ BEGIN
 	BEGIN 
 		SET @strWhere = @strWhere + ' WHERE ’I‰µ.[Šé‹ÆCD] = @kigyoCode '
 	END
+	ELSE IF @intKinouKubun = 1	-- ¼Ş°
+	BEGIN
+		SET @strWhere = @strWhere + ' LEFT JOIN [M_“X•Ü] WITH(NOLOCK) '
+	    SET @strWhere = @strWhere + '   ON [M_“X•Ü].[Šé‹ÆCD] = ’I‰µ.[Šé‹ÆCD] '
+		SET @strWhere = @strWhere + '  AND [M_“X•Ü].[“X•ÜCD] = ’I‰µ.[“X•ÜCD] '
+		SET @strWhere = @strWhere + ' WHERE [M_“X•Ü].[FCµ°Å°Šé‹ÆCD] = @kigyoCode '
+	END
+	ELSE IF @intKinouKubun = 2	-- »Ş°
+	BEGIN
+		SET @strWhere = @strWhere + ' LEFT JOIN [M_“X•Ü] WITH(NOLOCK) '
+	    SET @strWhere = @strWhere + '   ON [M_“X•Ü].[Šé‹ÆCD] = ’I‰µ.[Šé‹ÆCD] '
+		SET @strWhere = @strWhere + '  AND [M_“X•Ü].[“X•ÜCD] = ’I‰µ.[“X•ÜCD] '
+		SET @strWhere = @strWhere + ' WHERE ( ’I‰µ.[Šé‹ÆCD] = @kigyoCode '
+		SET @strWhere = @strWhere + '         OR [M_“X•Ü].[FC»Ş°Šé‹ÆCD] = @kigyoCode ) '
+	END
 	ELSE IF @intKinouKubun = 3	-- SVR
 	BEGIN
 		SET @strWhere = @strWhere + ' LEFT JOIN [M_SVR’S“–“X•Ü] WITH(NOLOCK) '
@@ -82,13 +97,6 @@ BEGIN
 		SET @strWhere = @strWhere + ' WHERE [M_SVR’S“–“X•Ü].[Û¸Ş²İŠé‹ÆCD] = @kigyoCode '
 		SET @strWhere = @strWhere + '   AND [M_SVR’S“–“X•Ü].[Û¸Ş²İÕ°»ŞID] = @userId '
 	END
-	ELSE 						-- ¼Ş° or »Ş°
-	BEGIN
-		SET @strWhere = @strWhere + ' LEFT JOIN [M_“X•Ü] WITH(NOLOCK) '
-	    SET @strWhere = @strWhere + '   ON [M_“X•Ü].[Šé‹ÆCD] = ’I‰µ.[Šé‹ÆCD] '
-		SET @strWhere = @strWhere + '  AND [M_“X•Ü].[“X•ÜCD] = ’I‰µ.[“X•ÜCD] '
-		SET @strWhere = @strWhere + ' WHERE [M_“X•Ü].[FCµ°Å°Šé‹ÆCD] = @kigyoCode '
-	END
 
 	-- >> ‘ÎÛŠé‹Æi¼Ş°E»Ş°ESVRƒƒOƒIƒ“‚É0ˆÈŠO‚É‚È‚è“¾‚éj
 	IF @numTargetKigyoCode <> 0
@@ -96,14 +104,14 @@ BEGIN
 		SET @strWhere = @strWhere + ' AND ’I‰µ.[Šé‹ÆCD] = @targetKigyoCode '
 	END
 
-	-- >> ‘ÎÛ“X•Ü
+	-- >> ‘ÎÛ“X•Üi–{•”ƒƒOƒCƒ“‚ÍA0ŒÅ’è^“X•ÜƒƒOƒIƒ“‚ÍAƒƒOƒIƒ““X•ÜCDj
 	IF @numTargetTenpoCode <> 0
 	BEGIN
 		SET @strWhere = @strWhere + ' AND ’I‰µ.[“X•ÜCD] = @targetTenpoCode '
 	END
 
 	-- >> ‘ÎÛŠúŠÔ
-	IF @intStartupType = 0	--i‰æ–Ê‹N“®j
+	IF @intStartupType = 1	--i‰æ–Ê‹N“®j
 	BEGIN
 		IF @varTargetDateFrom IS NULL AND @varTargetDateTo IS NULL
 		BEGIN
@@ -182,6 +190,7 @@ BEGIN
 	SET @strSQL = @strSQL + ' ,[“X•ÜCD] '
 	SET @strSQL = @strSQL + ' ,[•”–åCD] '
 	SET @strSQL = @strSQL + ' ,[”NŒ“ú] '
+	SET @strSQL = @strSQL + ' ,[”NŒ] '
 	SET @strSQL = @strSQL + ' ,[Šé‹ÆHŞCD] '
 	SET @strSQL = @strSQL + ' ,[’I‰µ”—Ê] '
 	SET @strSQL = @strSQL + ' ,[’I‰µ‹àŠz] '
@@ -200,6 +209,7 @@ BEGIN
 	SET @strSQL = @strSQL + ' ,’I‰µF.[“X•ÜCD] '
 	SET @strSQL = @strSQL + ' ,’I‰µF.[•”–åCD] '
 	SET @strSQL = @strSQL + ' ,’I‰µF.[”NŒ“ú] '
+	SET @strSQL = @strSQL + ' ,dbo.fn_GetGetsudo(’I‰µF.[”NŒ“ú],[M_Šé‹Æ].[ŒˆZ“ú],[M_Šé‹Æ].[Œ“xÌ×¸Ş]) AS ”NŒ '
 	SET @strSQL = @strSQL + ' ,’I‰µF.[Šé‹ÆHŞCD] '
 	SET @strSQL = @strSQL + ' ,’I‰µF.[’I‰µ”—Ê] '
 	SET @strSQL = @strSQL + ' ,’I‰µF.[’I‰µ‹àŠz] '
@@ -258,6 +268,8 @@ BEGIN
 
 	SET @strSQL = @strSQL + ' ) AS ’I‰µF'
 	SET @strSQL = @strSQL + ''
+	SET @strSQL = @strSQL + ' LEFT JOIN [M_Šé‹Æ] WITH(NOLOCK) '
+	SET @strSQL = @strSQL + '   ON [M_Šé‹Æ].[Šé‹ÆCD] = ’I‰µF.[Šé‹ÆCD] '
 	SET @strSQL = @strSQL + ' LEFT JOIN [M_İŒÉºİÄÛ°Ù] WITH(NOLOCK) '
 	SET @strSQL = @strSQL + '   ON [M_İŒÉºİÄÛ°Ù].[Šé‹ÆCD] = ’I‰µF.[Šé‹ÆCD] '
 

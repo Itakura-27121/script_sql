@@ -52,12 +52,14 @@ SELECT
             WHEN 2 THEN WORK.マスタ単価		 
                    ELSE 0 
        END, 0) AS 本部棚卸単価 
-     , ISNULL(CASE WORK.単価計算区分 
+     , ROUND(ISNULL(
+            CASE WORK.単価計算区分 
             WHEN 0 THEN WORK.当月末本部最終仕入単価
             WHEN 1 THEN WORK.当月末本部月別総平均単価
             WHEN 2 THEN WORK.マスタ単価		 
                    ELSE 0 
-       END, 0) * WORK.棚卸数量 AS 本部棚卸金額
+            END
+       , 0) * WORK.棚卸数量, 0) AS 本部棚卸金額
      , WORK.更新日付
 
 /*****************************************************
@@ -71,7 +73,7 @@ SELECT
 
 --▽▽▽ 棚卸食材情報取得 ▽▽▽
  INNER JOIN
-       VG_在庫DL_企業店舗食材
+       VG_在庫DL_企業店舗食材 WITH(NOLOCK)
     ON VG_在庫DL_企業店舗食材.企業CD     = WORK.企業CD
    AND VG_在庫DL_企業店舗食材.店舗CD     = WORK.店舗CD
    AND VG_在庫DL_企業店舗食材.企業食材CD = WORK.企業食材CD
