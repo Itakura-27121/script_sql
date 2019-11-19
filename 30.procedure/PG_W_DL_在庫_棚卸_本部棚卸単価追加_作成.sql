@@ -190,6 +190,7 @@ BEGIN
 	SET @strSQL = @strSQL + ' ,[“X•ÜCD] '
 	SET @strSQL = @strSQL + ' ,[•”–åCD] '
 	SET @strSQL = @strSQL + ' ,[”NŒ“ú] '
+	SET @strSQL = @strSQL + ' ,[”NŒ] '
 	SET @strSQL = @strSQL + ' ,[Šé‹ÆHŞCD] '
 	SET @strSQL = @strSQL + ' ,[’I‰µ”—Ê] '
 	SET @strSQL = @strSQL + ' ,[’I‰µ‹àŠz] '
@@ -208,6 +209,7 @@ BEGIN
 	SET @strSQL = @strSQL + ' ,’I‰µF.[“X•ÜCD] '
 	SET @strSQL = @strSQL + ' ,’I‰µF.[•”–åCD] '
 	SET @strSQL = @strSQL + ' ,’I‰µF.[”NŒ“ú] '
+	SET @strSQL = @strSQL + ' ,dbo.fn_GetGetsudo(’I‰µF.[”NŒ“ú],[M_Šé‹Æ].[ŒˆZ“ú],[M_Šé‹Æ].[Œ“xÌ×¸Ş]) AS ”NŒ '
 	SET @strSQL = @strSQL + ' ,’I‰µF.[Šé‹ÆHŞCD] '
 	SET @strSQL = @strSQL + ' ,’I‰µF.[’I‰µ”—Ê] '
 	SET @strSQL = @strSQL + ' ,’I‰µF.[’I‰µ‹àŠz] '
@@ -266,6 +268,8 @@ BEGIN
 
 	SET @strSQL = @strSQL + ' ) AS ’I‰µF'
 	SET @strSQL = @strSQL + ''
+	SET @strSQL = @strSQL + ' LEFT JOIN [M_Šé‹Æ] WITH(NOLOCK) '
+	SET @strSQL = @strSQL + '   ON [M_Šé‹Æ].[Šé‹ÆCD] = ’I‰µF.[Šé‹ÆCD] '
 	SET @strSQL = @strSQL + ' LEFT JOIN [M_İŒÉºİÄÛ°Ù] WITH(NOLOCK) '
 	SET @strSQL = @strSQL + '   ON [M_İŒÉºİÄÛ°Ù].[Šé‹ÆCD] = ’I‰µF.[Šé‹ÆCD] '
 
