@@ -86,10 +86,14 @@ BEGIN
 		select @numCnt  = COUNT(*)
                      FROM TMP_入出荷予定伝票_即受追加HF WITH(NOLOCK)
                      WHERE FTP処理ﾌﾗｸﾞ = 0
-                     AND 作成日時 <= (
-                     SELECT MAX(処理終了時間)
-                     FROM TMP_H_締対象店舗F WITH(NOLOCK)
-                     )
+AND EXISTS (
+SELECT 企業CD, 仕入先CD, MAX(処理終了時間)
+FROM TMP_H_締対象店舗F WITH(NOLOCK)
+GROUP BY 企業CD, 仕入先CD
+HAVING TMP_H_締対象店舗F.企業CD = TMP_入出荷予定伝票_即受追加HF.企業CD
+AND TMP_H_締対象店舗F.仕入先CD = TMP_入出荷予定伝票_即受追加HF.仕入先CD
+AND MAX(処理終了時間) >= TMP_入出荷予定伝票_即受追加HF.作成日時
+)
 		
 		IF @numCnt > 0
 		BEGIN
