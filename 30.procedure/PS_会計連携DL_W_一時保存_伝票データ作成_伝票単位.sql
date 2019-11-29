@@ -29,6 +29,13 @@ SET NoCount ON
 
 DECLARE @intError int	/* エラーコード */
 
+/* 事前削除 */
+DELETE FROM [W_一時保存_伝票データ]
+ WHERE [作成日時]   = @createDateTime
+   AND [SESSIONID]  = @aspitId
+   AND [サーバー名] = @serverName
+
+/* 登録 */
 INSERT INTO [W_一時保存_伝票データ]
      ( [作成日時]
 	  ,[SESSIONID]
