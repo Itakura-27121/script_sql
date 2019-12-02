@@ -124,7 +124,7 @@ SELECT @createDateTime		AS █Л░╛⌠З▌·
 	  ,╩лчHF.[▐а■О░е≈╕_▄y▄╦]
 	  ,1	AS █s■т█├
   FROM [S_▌d⌠Э⌠`∙[HF] AS HF
- INNER JOIN [S_▌d⌠Э⌠`∙[╩лчHF] AS ╩лчHF
+  LEFT JOIN [S_▌d⌠Э⌠`∙[╩лчHF] AS ╩лчHF
     ON HF.[┼И▀фCD]       = ╩лчHF.[┼И▀фCD]
    AND HF.[┼И▀ф⌠`∙[■т█├] = ╩лчHF.[┼И▀ф⌠`∙[■т█├]
  WHERE HF.[┼И▀фCD]     = @kigyoCode
