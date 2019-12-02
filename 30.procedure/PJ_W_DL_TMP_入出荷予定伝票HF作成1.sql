@@ -64,6 +64,7 @@ BEGIN
  *  更新履歴    : Rev 18.2.27  No.17_069  受注データダウンロードの機能追加(s-743) 新規作成 by 松尾
  *              : Rev 18.5.29  No.18_029 【ウオクニ様対応含む】使用日対応(s-856)・THP300から参照できるように修正・[送信先FAX番号]、[店舗FAX番号]を追加 by 吉村
  *              : Rev 19.7.8   No.18_015 軽減税率対応(s-57) - ②受発注 by 鈴木
+ *              : Rev 19.12.2  【保守対応】 即受けで２重受注する（help-4915） by 川村
  ************************************************************************/
     
     -- 事前削除
@@ -398,7 +399,10 @@ BEGIN
     SET @agstrQuery = @agstrQuery + '           AND TMP_入出荷予定伝票_即受追加HF.' + @varDateColName + ' <= ''' + @varTargetDateTo + ''' '
     BEGIN
         IF @numFTPShoriFlag = 0
+		BEGIN
+			SET @agstrQuery = @agstrQuery + '           AND TMP_入出荷予定伝票_即受追加HF.作成日時 < ''' + @varTargetDateFrom + ' ' + @varTargetShimeTimeFrom + ':00'' '
             SET @agstrQuery = @agstrQuery + '           AND TMP_入出荷予定伝票_即受追加HF.FTP処理ﾌﾗｸﾞ = 0 '
+		END
         ELSE
         BEGIN
             IF @numStartup = 2 OR @numStartup = 4
