@@ -29,13 +29,6 @@ SET NoCount ON
 
 DECLARE @intError int	/* エラーコード */
 
-/* 事前削除 */
-DELETE FROM [W_一時保存_伝票データ]
- WHERE [作成日時]   = @createDateTime
-   AND [SESSIONID]  = @aspitId
-   AND [サーバー名] = @serverName
-
-/* 登録 */
 INSERT INTO [W_一時保存_伝票データ]
      ( [作成日時]
 	  ,[SESSIONID]
@@ -131,7 +124,7 @@ SELECT @createDateTime		AS 作成日時
 	  ,ｻﾌﾞHF.[消費税率_軽減]
 	  ,1	AS 行番号
   FROM [S_仕入伝票HF] AS HF
- INNER JOIN [S_仕入伝票ｻﾌﾞHF] AS ｻﾌﾞHF
+  LEFT JOIN [S_仕入伝票ｻﾌﾞHF] AS ｻﾌﾞHF
     ON HF.[企業CD]       = ｻﾌﾞHF.[企業CD]
    AND HF.[企業伝票番号] = ｻﾌﾞHF.[企業伝票番号]
  WHERE HF.[企業CD]     = @kigyoCode
