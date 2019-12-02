@@ -400,7 +400,7 @@ BEGIN
     BEGIN
         IF @numFTPShoriFlag = 0
 		BEGIN
-			SET @agstrQuery = @agstrQuery + '           AND TMP_“üo‰×—\’è“`•[_‘¦Žó’Ç‰ÁHF.ì¬“úŽž < ''' + @varTargetDateFrom + ' ' + @varTargetShimeTimeFrom + ':00'' '
+			SET @agstrQuery = @agstrQuery + '           AND TMP_“üo‰×—\’è“`•[_‘¦Žó’Ç‰ÁHF.ì¬“úŽž < ''' + CONVERT(VARCHAR, GETDATE(), 111) + ' ' + @varTargetShimeTimeFrom + ':00'' '
             SET @agstrQuery = @agstrQuery + '           AND TMP_“üo‰×—\’è“`•[_‘¦Žó’Ç‰ÁHF.FTPˆ—Ì×¸Þ = 0 '
 		END
         ELSE
