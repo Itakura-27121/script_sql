@@ -24,6 +24,7 @@ GO
 //              : Rev.17.1.30  No.17_073 センターフィー伝票の作成処理を削除 by 松尾
 //              : Rev.18.3.16 【保守対応】伝票取得処理に行ロックとトランザクション処理を追加  by 末永
 //              : Rev.19.5.29  No.18_015 軽減税率対応(s-57)  by 白水
+//              : Rev.19.12.9  help-4989 前月繰越残高の計算式修正 by 鈴木
 //⇔⇔⇔⇔⇔⇔⇔⇔⇔⇔⇔⇔⇔⇔⇔⇔⇔⇔⇔⇔⇔⇔⇔⇔⇔⇔⇔⇔⇔⇔⇔⇔⇔*/
 
 CREATE PROCEDURE PK_買掛締F作成
@@ -80,6 +81,8 @@ DECLARE @numEigyoshoCd          numeric(3,0)        /* 仕入先営業所CD */
 
 DECLARE @numTogetuShiire        numeric(10,0)       /* 当月仕入高(企業) */
 DECLARE @numTogetuShiireSyohizei numeric(10,0)      /* 当月仕入消費税(企業) */
+DECLARE @numTogetuShiireSotozeiSyohizei numeric(10,0)      /* 当月仕入消費税(企業) */
+
 DECLARE @numSyoninkbn           numeric(1,0)        /* 買掛締承認区分 */
 DECLARE @numSyoninFlg           numeric(1,0)        /* 承認ﾌﾗｸﾞ(S_買掛仮締F登録用) */
 DECLARE @numDenpyoShouhizeiTaisyo_Honbu numeric(10,0)       /* 本部外税対象金額 */
@@ -319,8 +322,9 @@ END
 
 --W_消費税計算_買掛締より当月仕入高、当月仕入消費税高を取得
 SELECT
-    @numTogetuShiire = OUT_当月仕入金額,
-	@numTogetuShiireSyohizei = OUT_当月仕入消費税金額
+    @numTogetuShiire = OUT_当月仕入金額
+    , @numTogetuShiireSyohizei = OUT_当月仕入消費税金額
+    , @numTogetuShiireSotozeiSyohizei = OUT_当月仕入外税消費税金額
 FROM 
     W_消費税計算_買掛締
 WHERE 
@@ -657,8 +661,8 @@ ELSE
     SET @numSyoninFlg=9
 
 
-/* 当月買掛残高 = 前月買掛残高 - 当月支払高 + 当月仕入高 + 当月仕入消費税高 */
-SET @numZandaka = @numZeinkaiZandaka - @numShiharaigaku + @numTogetuShiire + @numTogetuShiireSyohizei
+/* 当月買掛残高 = 前月買掛残高 - 当月支払高 + 当月仕入高 + 当月仕入外税消費税 */
+SET @numZandaka = @numZeinkaiZandaka - @numShiharaigaku + @numTogetuShiire + @numTogetuShiireSotozeiSyohizei
 
 
 /*------------------------------------------------------*/
