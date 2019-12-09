@@ -81,7 +81,7 @@ DECLARE @numEigyoshoCd          numeric(3,0)        /* 仕入先営業所CD */
 
 DECLARE @numTogetuShiire        numeric(10,0)       /* 当月仕入高(企業) */
 DECLARE @numTogetuShiireSyohizei numeric(10,0)      /* 当月仕入消費税(企業) */
-DECLARE @numTogetuShiireSotozeiSyohizei numeric(10,0)      /* 当月仕入消費税(企業) */
+DECLARE @numTogetuShiireSotozeiSyohizei numeric(10,0)      /* 当月仕入外税消費税(企業) */
 
 DECLARE @numSyoninkbn           numeric(1,0)        /* 買掛締承認区分 */
 DECLARE @numSyoninFlg           numeric(1,0)        /* 承認ﾌﾗｸﾞ(S_買掛仮締F登録用) */
