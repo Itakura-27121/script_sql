@@ -35,7 +35,6 @@ BEGIN
     SET @strQuery = @strQuery + 'CREATE PROCEDURE [dbo].[PM_食材中間データ作成]' + CHAR(13) + CHAR(10)
     SET @strQuery = @strQuery + '    @numKigyoCd    numeric(8,0)    /* 企業CD */' + CHAR(13) + CHAR(10)
     SET @strQuery = @strQuery + '   ,@numTenpoCd    numeric(4,0)    /* 店舗CD */' + CHAR(13) + CHAR(10)
-    SET @strQuery = @strQuery + 'BEGIN' + CHAR(13) + CHAR(10)
     SET @strQuery = @strQuery + 'AS' + CHAR(13) + CHAR(10)
     SET @strQuery = @strQuery + 'BEGIN' + CHAR(13) + CHAR(10)
     SET @strQuery = @strQuery + '' + CHAR(13) + CHAR(10)
