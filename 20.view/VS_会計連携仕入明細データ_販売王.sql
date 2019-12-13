@@ -99,8 +99,12 @@ FROM
     AND W_一時保存_伝票データ.仕入先CD = M_企業仕入先.仕入先CD 
   INNER JOIN ( 
     SELECT
-      TMP_仕入伝票HF.企業CD
+      TMP_仕入伝票HF.作成日時
+      , TMP_仕入伝票HF.SESSIONID
+      , TMP_仕入伝票HF.サーバー名
+      , TMP_仕入伝票HF.企業CD
       , TMP_仕入伝票HF.企業伝票番号
+      , TMP_仕入伝票HF.行番号
       , 
       LEFT ( 
         CONVERT( 
@@ -129,8 +133,12 @@ FROM
         ON TMP_仕入伝票HF.企業CD = TMP_企業仕入先.企業CD 
         AND TMP_仕入伝票HF.仕入先CD = TMP_企業仕入先.仕入先CD
   ) AS TMP_仕入日 
-    ON W_一時保存_伝票データ.企業CD = TMP_仕入日.企業CD 
+    ON W_一時保存_伝票データ.作成日時 = TMP_仕入日.作成日時 
+    AND W_一時保存_伝票データ.SESSIONID = TMP_仕入日.SESSIONID 
+    AND W_一時保存_伝票データ.サーバー名 = TMP_仕入日.サーバー名 
+    AND W_一時保存_伝票データ.企業CD = TMP_仕入日.企業CD 
     AND W_一時保存_伝票データ.企業伝票番号 = TMP_仕入日.企業伝票番号 
+    AND W_一時保存_伝票データ.行番号 = TMP_仕入日.行番号 
   LEFT OUTER JOIN M_企業 
     ON W_一時保存_伝票データ.企業CD = M_企業.企業CD 
   LEFT OUTER JOIN M_店舗 
