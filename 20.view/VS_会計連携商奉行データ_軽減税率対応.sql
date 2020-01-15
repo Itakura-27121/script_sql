@@ -122,12 +122,12 @@ SELECT W_一時保存_伝票データ.作成日時
 	 , CASE WHEN W_一時保存_伝票データ.消費税区分 = 1 THEN 2 ELSE 1 END AS 商奉行_税込区分
      , CASE W_一時保存_伝票データ.支払区分 WHEN 1 THEN 1 ELSE 0 END AS 商奉行_伝票区分
      , CASE W_一時保存_伝票データ.伝票区分 WHEN 1 THEN 1 WHEN 2 THEN 7 ELSE 0 END AS 商奉行_売上区分
-     , CASE WHEN W_一時保存_伝票データ.行番号 = (SELECT MIN(行番号) FROM W_一時保存_伝票データ M WHERE M.企業CD=W_一時保存_伝票データ.企業CD AND M.企業伝票番号=W_一時保存_伝票データ.企業伝票番号) THEN
+     , CASE WHEN W_一時保存_伝票データ.行番号 = 1 THEN
 	        CASE WHEN W_一時保存_伝票データ.伝票区分 <> 1
             THEN W_一時保存_伝票データ.伝票外税消費税金額 
 			ELSE W_一時保存_伝票データ.伝票外税消費税金額 * -1 END 
 	   ELSE 0 END AS 伝票外税消費税金額
-     , CASE WHEN W_一時保存_伝票データ.行番号 = (SELECT MIN(行番号) FROM W_一時保存_伝票データ M WHERE M.企業CD=W_一時保存_伝票データ.企業CD AND M.企業伝票番号=W_一時保存_伝票データ.企業伝票番号) THEN
+     , CASE WHEN W_一時保存_伝票データ.行番号 = 1 THEN
 	        CASE WHEN W_一時保存_伝票データ.伝票区分 <> 1
             THEN W_一時保存_伝票データ.店舗伝票外税消費税金額 
 			ELSE W_一時保存_伝票データ.店舗伝票外税消費税金額 * -1 END 	 
@@ -135,7 +135,7 @@ SELECT W_一時保存_伝票データ.作成日時
 	 , CASE WHEN W_一時保存_伝票データ.消費税区分 = 2 THEN 2 ELSE 1 END AS 商奉行_課税区分
 	 , CASE WHEN W_一時保存_伝票データ.消費税率区分 = 0 THEN 1 ELSE 0 END AS 商奉行_税率種別
 	 , CASE WHEN W_一時保存_伝票データ.消費税区分 = 2 THEN 0 ELSE CASE WHEN W_一時保存_伝票データ.消費税率区分 = 0 THEN W_一時保存_伝票データ.消費税率_軽減 ELSE W_一時保存_伝票データ.消費税率 END END AS 商奉行_税率
-	 , CASE WHEN W_一時保存_伝票データ.行番号 = (SELECT MIN(行番号) FROM W_一時保存_伝票データ M WHERE M.企業CD=W_一時保存_伝票データ.企業CD AND M.企業伝票番号=W_一時保存_伝票データ.企業伝票番号) THEN
+	 , CASE WHEN W_一時保存_伝票データ.行番号 = 1 THEN
 	        CASE WHEN W_一時保存_伝票データ.伝票区分 <> 1
             THEN W_一時保存_伝票データ.店舗伝票内税消費税金額 
 			ELSE W_一時保存_伝票データ.店舗伝票内税消費税金額 * -1 END 	 
