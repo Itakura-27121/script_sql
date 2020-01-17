@@ -94,6 +94,12 @@ LEFT JOIN M_業者企業食材 ON
     AND   S_売上伝票HF.仕入先CD=M_業者企業食材.業者CD)
 LEFT JOIN M_企業仕入先 ON S_売上伝票HF.企業CD = M_企業仕入先.企業CD
     AND   S_売上伝票HF.仕入先CD = M_企業仕入先.仕入先CD
+
+
+GO
+SET QUOTED_IDENTIFIER OFF
+GO
+SET ANSI_NULLS ON
 GO
 
 

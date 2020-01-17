@@ -136,6 +136,7 @@ LEFT JOIN M_企業仕入先 ON S_売上伝票HF.企業CD = M_企業仕入先.企
     AND   S_売上伝票HF.仕入先CD = M_企業仕入先.仕入先CD
 LEFT JOIN M_企業 WM_FCｵｰﾅｰ企業 ON M_店舗.FCｵｰﾅｰ企業CD = WM_FCｵｰﾅｰ企業.企業CD
 
+
 GO
 SET QUOTED_IDENTIFIER OFF 
 GO
