@@ -1,20 +1,22 @@
-if exists (select * from dbo.sysobjects where id = object_id(N'[dbo].[VS_売上伝票_返品ﾏｲﾅｽFC項目追加_軽減税率]') and OBJECTPROPERTY(id, N'IsView') = 1)
-drop view [dbo].[VS_売上伝票_返品ﾏｲﾅｽFC項目追加_軽減税率]
+IF EXISTS (SELECT * FROM dbo.sysobjects WHERE id = object_id(N'[dbo].[VS_売上伝票_返品ﾏｲﾅｽFC項目追加_軽減税率]') AND OBJECTPROPERTY(id, N'IsView') = 1)
+    DROP VIEW [dbo].[VS_売上伝票_返品ﾏｲﾅｽFC項目追加_軽減税率]
 GO
 
 
-SET QUOTED_IDENTIFIER ON 
+SET QUOTED_IDENTIFIER ON
 GO
-SET ANSI_NULLS ON 
+SET ANSI_NULLS ON
 GO
---*************************************************************
---****** オブジェクト : [VS_売上伝票_返品ﾏｲﾅｽFC項目追加_軽減税率]
---****** 更新履歴     : Rev 19.8.20  No.18_015 軽減税率対応(s-57) by 岩武
---*************************************************************
+
 
 CREATE VIEW VS_売上伝票_返品ﾏｲﾅｽFC項目追加_軽減税率
-
 AS
+/************************************************************************
+ *  オブジェクト: [VS_売上伝票_返品ﾏｲﾅｽFC項目追加_軽減税率]
+ *  備考        : 
+ *  更新履歴    : Rev 19.8.20  No.18_015 軽減税率対応(s-57) by 岩武
+ *              : Rev 20.1.14  No.34 店舗価格、本部価格の表示の改修（s-1014）by 川村
+ ************************************************************************/
 
 SELECT 
 	S_売上伝票HF.企業CD,

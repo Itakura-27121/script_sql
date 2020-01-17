@@ -1,15 +1,22 @@
---*************************************************************
---****** オブジェクト : ビュー [toho].[VS_検品伝票]
---****** 更新履歴 　　: 2012/04/16 新規作成 by 土井
---****** 
---*************************************************************
-if exists (select * from sysobjects where id = object_id('VS_検品伝票') and sysstat & 0xf = 2)
-	drop view VS_検品伝票
+IF EXISTS (SELECT * FROM dbo.sysobjects WHERE id = object_id(N'[dbo].[VS_検品伝票]') AND OBJECTPROPERTY(id, N'IsView') = 1)
+    DROP VIEW [dbo].[VS_検品伝票]
 GO
 
-CREATE VIEW VS_検品伝票
 
+SET QUOTED_IDENTIFIER ON
+GO
+SET ANSI_NULLS ON
+GO
+
+
+CREATE VIEW VS_検品伝票
 AS
+/************************************************************************
+ *  オブジェクト: [VS_検品伝票]
+ *  備考        : 
+ *  更新履歴    : 2012/04/16 新規作成 by 土井
+ *              : Rev 20.1.14  No.34 店舗価格、本部価格の表示の改修（s-1014）by 川村
+ ************************************************************************/
 
 SELECT 
 	S_仕入伝票HF.企業CD,

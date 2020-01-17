@@ -1,21 +1,21 @@
-if exists (select * from dbo.sysobjects where id = object_id(N'[dbo].[VS_仕入店舗_軽減税率]') and OBJECTPROPERTY(id, N'IsView') = 1)
-drop view [dbo].[VS_仕入店舗_軽減税率]
+IF EXISTS (SELECT * FROM dbo.sysobjects WHERE id = object_id(N'[dbo].[VS_仕入店舗_軽減税率]') AND OBJECTPROPERTY(id, N'IsView') = 1)
+    DROP VIEW [dbo].[VS_仕入店舗_軽減税率]
 GO
 
 
-SET QUOTED_IDENTIFIER ON 
+SET QUOTED_IDENTIFIER ON
 GO
-SET ANSI_NULLS ON 
+SET ANSI_NULLS ON
 GO
+
+
+CREATE VIEW VS_仕入店舗_軽減税率
+AS
 /************************************************************************
  *  オブジェクト: [VS_仕入店舗_軽減税率]
  *  備考        : [VS_仕入_軽減税率]から、本部価格を削除した店舗ログオン用のビュー。
  *  更新履歴    : Rev 20.1.14  No.34 店舗価格、本部価格の表示の改修（s-1014）by 川村
  ************************************************************************/
-
-CREATE VIEW VS_仕入店舗_軽減税率
-
-AS
 
 SELECT 
     S_仕入伝票HF.企業CD,
