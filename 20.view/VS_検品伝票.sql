@@ -1,91 +1,103 @@
---*************************************************************
---****** �I�u�W�F�N�g : �r���[ [toho].[VS_���i�`�[]
---****** �X�V���� �@�@: 2012/04/16 �V�K�쐬 by �y��
---****** 
---*************************************************************
-if exists (select * from sysobjects where id = object_id('VS_���i�`�[') and sysstat & 0xf = 2)
-	drop view VS_���i�`�[
+IF EXISTS (SELECT * FROM dbo.sysobjects WHERE id = object_id(N'[dbo].[VS_検品伝票]') AND OBJECTPROPERTY(id, N'IsView') = 1)
+    DROP VIEW [dbo].[VS_検品伝票]
 GO
 
-CREATE VIEW VS_���i�`�[
 
+SET QUOTED_IDENTIFIER ON
+GO
+SET ANSI_NULLS ON
+GO
+
+
+CREATE VIEW VS_検品伝票
 AS
+/************************************************************************
+ *  オブジェクト: [VS_検品伝票]
+ *  備考        : 
+ *  更新履歴    : 2012/04/16 新規作成 by 土井
+ *              : Rev 20.1.14  No.34 店舗価格、本部価格の表示の改修（s-1014）by 川村
+ ************************************************************************/
 
 SELECT 
-	S_�d���`�[HF.���CD,
-	M_���.��Ɨ���, 
-	S_�d���`�[HF.��Ɠ`�[�ԍ�,
-	S_�d���`�[HF.����Ɠ`�[�ԍ�,
-	S_�d���`�[HF.�d����`�[�ԍ�,
-	S_�d���`�[HF.�X��CD,
-	M_�X��.�X�ܖ���,
-	S_�d���`�[HF.����CD,
-	M_����.���喼��, 
-	S_�d���`�[HF.�d����CD, 
-	S_�d���`�[HF.�d����c�Ə�CD �c�Ə�CD, 
-	M_�d����c�Ə�.�c�Ə�����, 
-	S_�d���`�[HF.�Ȗ�CD, 
-	M_�Ȗ�.�Ȗږ���, 
-	S_�d���`�[HF.������, 
-	S_�d���`�[HF.�d����,
-	S_�d���`�[HF.���Z�d����,
-	S_�d���`�[HF.���i�敪,
-	S_�d���`�[HF.�`�[�敪,
-	S_�d���`�[HF.�x���敪,
-	CASE WHEN S_�d���`�[HF.�`�[�敪 = 1 THEN -S_�d���`�[HF.�X�ܓ`�[���v���z ELSE S_�d���`�[HF.�X�ܓ`�[���v���z END �X�ܓ`�[���v���z, 
-	CASE WHEN S_�d���`�[HF.�`�[�敪 = 1 THEN -S_�d���`�[HF.�X�ܓ`�[�O�őΏۋ��z ELSE S_�d���`�[HF.�X�ܓ`�[�O�őΏۋ��z END �X�ܓ`�[�O�őΏۋ��z, 
-	CASE WHEN S_�d���`�[HF.�`�[�敪 = 1 THEN -S_�d���`�[HF.�X�ܓ`�[�O�ŏ���ŋ��z ELSE S_�d���`�[HF.�X�ܓ`�[�O�ŏ���ŋ��z END �X�ܓ`�[�O�ŏ���ŋ��z, 
-	CASE WHEN S_�d���`�[HF.�`�[�敪 = 1 THEN -S_�d���`�[HF.�`�[���v���z ELSE S_�d���`�[HF.�`�[���v���z END �`�[���v���z, 
-	CASE WHEN S_�d���`�[HF.�`�[�敪 = 1 THEN -S_�d���`�[HF.�`�[�O�őΏۋ��z ELSE S_�d���`�[HF.�`�[�O�őΏۋ��z END �`�[�O�őΏۋ��z, 
-	CASE WHEN S_�d���`�[HF.�`�[�敪 = 1 THEN -S_�d���`�[HF.�`�[�O�ŏ���ŋ��z ELSE S_�d���`�[HF.�`�[�O�ŏ���ŋ��z END �`�[�O�ŏ���ŋ��z, 
-	S_�d���`�[HF.���i����,
-	S_�d���`�[HF.�`�[���s�敪,
-	S_�d���`�[MF.�s�ԍ�,
-	S_�d���`�[MF.��ƐH��CD,
-	S_�d���`�[MF.�ƎҐH��CD,
-	M_�ƎҊ�ƐH��.�ƎҐH�ޖ���, 
-	CASE WHEN S_�d���`�[HF.�`�[�敪 = 1 THEN -S_�d���`�[MF.�������� ELSE S_�d���`�[MF.�������� END ��������,
-	CASE WHEN S_�d���`�[HF.�`�[�敪 = 1 THEN -S_�d���`�[MF.�o�א��� ELSE S_�d���`�[MF.�o�א��� END �o�א���,
-	CASE WHEN S_�d���`�[HF.�`�[�敪 = 1 THEN -S_�d���`�[MF.�d������ ELSE S_�d���`�[MF.�d������ END �d������,
-	S_�d���`�[MF.�X�܎d���P��,
-	CASE WHEN S_�d���`�[HF.�`�[�敪 = 1 THEN -S_�d���`�[MF.�X�܎d�����z ELSE S_�d���`�[MF.�X�܎d�����z END �X�܎d�����z,
-	S_�d���`�[MF.�d���P��,
-	CASE WHEN S_�d���`�[HF.�`�[�敪 = 1 THEN -S_�d���`�[MF.�d�����z ELSE S_�d���`�[MF.�d�����z END �d�����z
-FROM (((((((S_�d���`�[HF LEFT JOIN S_�d���`�[MF
-ON 	S_�d���`�[HF.���CD=S_�d���`�[MF.���CD 
-AND S_�d���`�[HF.��Ɠ`�[�ԍ�=S_�d���`�[MF.��Ɠ`�[�ԍ�)
-LEFT JOIN M_�X�� ON S_�d���`�[HF.���CD = M_�X��.���CD 
-	AND   S_�d���`�[HF.�X��CD = M_�X��.�X��CD)
-LEFT JOIN M_���� ON S_�d���`�[HF.���CD = M_����.���CD 
-	AND   S_�d���`�[HF.�X��CD = M_����.�X��CD
-	AND   S_�d���`�[HF.����CD = M_����.����CD)
-LEFT JOIN M_��� ON S_�d���`�[HF.���CD = M_���.���CD)
-LEFT JOIN M_�d����c�Ə� ON S_�d���`�[HF.�d����CD = M_�d����c�Ə�.�d����CD 
-	AND   S_�d���`�[HF.�d����c�Ə�CD = M_�d����c�Ə�.�c�Ə�CD)
-LEFT JOIN M_�Ȗ� ON S_�d���`�[HF.���CD = M_�Ȗ�.���CD 
-	AND   S_�d���`�[HF.�Ȗ�CD = M_�Ȗ�.�Ȗ�CD)
-LEFT JOIN M_��ƐH�� ON S_�d���`�[MF.���CD= M_��ƐH��.���CD 
-	AND   S_�d���`�[MF.���CD = M_��ƐH��.���CD
-	AND   S_�d���`�[MF.��ƐH��CD = M_��ƐH��.��ƐH��CD
-LEFT JOIN M_�H�ޓX�ܒP�� ON
-	S_�d���`�[MF.���CD = M_�H�ޓX�ܒP��.���CD
-	AND S_�d���`�[MF.��ƐH��CD = M_�H�ޓX�ܒP��.��ƐH��CD
-	AND S_�d���`�[HF.�X��CD = M_�H�ޓX�ܒP��.�X��CD
-LEFT JOIN M_�H�ޒn��P�� ON
-	S_�d���`�[MF.���CD = M_�H�ޒn��P��.���CD
-	AND S_�d���`�[MF.��ƐH��CD = M_�H�ޒn��P��.��ƐH��CD
-	AND M_�X��.�n��CD = M_�H�ޒn��P��.�n��CD
-LEFT JOIN M_�ƎҊ�ƐH�� ON 
-	CASE WHEN M_�H�ޓX�ܒP��.�V�d����J�n�� IS NOT NULL THEN
-		CASE WHEN S_�d���`�[HF.���Z�d���� <= M_�H�ޓX�ܒP��.�V�d����J�n�� THEN
-			M_�H�ޓX�ܒP��.���H��ID ELSE M_�H�ޓX�ܒP��.�V�H��ID END
-	ELSE
-		CASE WHEN M_�H�ޒn��P��.�V�d����J�n�� IS NOT NULL THEN
-			CASE WHEN S_�d���`�[HF.���Z�d���� <= M_�H�ޒn��P��.�V�d����J�n�� THEN
-				M_�H�ޒn��P��.���H��ID ELSE M_�H�ޒn��P��.�V�H��ID END
-		ELSE
-			CASE WHEN S_�d���`�[HF.���Z�d���� <= M_��ƐH��.�V�d����J�n�� THEN
-				M_��ƐH��.���H��ID ELSE M_��ƐH��.�V�H��ID END END END = M_�ƎҊ�ƐH��.�H��ID
-	 AND S_�d���`�[HF.�d����CD=M_�ƎҊ�ƐH��.�Ǝ�CD)
+    S_仕入伝票HF.企業CD,
+    M_企業.企業略称, 
+    S_仕入伝票HF.企業伝票番号,
+    S_仕入伝票HF.元企業伝票番号,
+    S_仕入伝票HF.仕入先伝票番号,
+    S_仕入伝票HF.店舗CD,
+    M_店舗.店舗名称,
+    S_仕入伝票HF.部門CD,
+    M_部門.部門名称, 
+    S_仕入伝票HF.仕入先CD, 
+    S_仕入伝票HF.仕入先営業所CD 営業所CD, 
+    M_仕入先営業所.営業所名称, 
+    S_仕入伝票HF.科目CD, 
+    M_科目.科目名称, 
+    S_仕入伝票HF.発注日, 
+    S_仕入伝票HF.仕入日,
+    S_仕入伝票HF.精算仕入日,
+    S_仕入伝票HF.検品区分,
+    S_仕入伝票HF.伝票区分,
+    S_仕入伝票HF.支払区分,
+    CASE WHEN M_企業仕入先.店舗仕入単価設定区分 = 1 THEN NULL ELSE CASE WHEN S_仕入伝票HF.伝票区分 = 1 THEN -S_仕入伝票HF.店舗伝票合計金額 ELSE S_仕入伝票HF.店舗伝票合計金額 END END AS 店舗伝票合計金額, 
+    CASE WHEN M_企業仕入先.店舗仕入単価設定区分 = 1 THEN NULL ELSE CASE WHEN S_仕入伝票HF.伝票区分 = 1 THEN -S_仕入伝票HF.店舗伝票外税対象金額 ELSE S_仕入伝票HF.店舗伝票外税対象金額 END END AS 店舗伝票外税対象金額, 
+    CASE WHEN M_企業仕入先.店舗仕入単価設定区分 = 1 THEN NULL ELSE CASE WHEN S_仕入伝票HF.伝票区分 = 1 THEN -S_仕入伝票HF.店舗伝票外税消費税金額 ELSE S_仕入伝票HF.店舗伝票外税消費税金額 END END AS 店舗伝票外税消費税金額, 
+    CASE WHEN S_仕入伝票HF.伝票区分 = 1 THEN -S_仕入伝票HF.伝票合計金額 ELSE S_仕入伝票HF.伝票合計金額 END 伝票合計金額, 
+    CASE WHEN S_仕入伝票HF.伝票区分 = 1 THEN -S_仕入伝票HF.伝票外税対象金額 ELSE S_仕入伝票HF.伝票外税対象金額 END 伝票外税対象金額, 
+    CASE WHEN S_仕入伝票HF.伝票区分 = 1 THEN -S_仕入伝票HF.伝票外税消費税金額 ELSE S_仕入伝票HF.伝票外税消費税金額 END 伝票外税消費税金額, 
+    S_仕入伝票HF.検品日時,
+    S_仕入伝票HF.伝票発行区分,
+    S_仕入伝票MF.行番号,
+    S_仕入伝票MF.企業食材CD,
+    S_仕入伝票MF.業者食材CD,
+    M_業者企業食材.業者食材名称, 
+    CASE WHEN S_仕入伝票HF.伝票区分 = 1 THEN -S_仕入伝票MF.発注数量 ELSE S_仕入伝票MF.発注数量 END 発注数量,
+    CASE WHEN S_仕入伝票HF.伝票区分 = 1 THEN -S_仕入伝票MF.出荷数量 ELSE S_仕入伝票MF.出荷数量 END 出荷数量,
+    CASE WHEN S_仕入伝票HF.伝票区分 = 1 THEN -S_仕入伝票MF.仕入数量 ELSE S_仕入伝票MF.仕入数量 END 仕入数量,
+    CASE WHEN M_企業仕入先.店舗仕入単価設定区分 = 1 THEN NULL ELSE S_仕入伝票MF.店舗仕入単価 END AS 店舗仕入単価,
+    CASE WHEN M_企業仕入先.店舗仕入単価設定区分 = 1 THEN NULL ELSE CASE WHEN S_仕入伝票HF.伝票区分 = 1 THEN -S_仕入伝票MF.店舗仕入金額 ELSE S_仕入伝票MF.店舗仕入金額 END END AS 店舗仕入金額,
+    S_仕入伝票MF.仕入単価,
+    CASE WHEN S_仕入伝票HF.伝票区分 = 1 THEN -S_仕入伝票MF.仕入金額 ELSE S_仕入伝票MF.仕入金額 END 仕入金額
+FROM (((((((S_仕入伝票HF LEFT JOIN S_仕入伝票MF
+ON  S_仕入伝票HF.企業CD=S_仕入伝票MF.企業CD 
+AND S_仕入伝票HF.企業伝票番号=S_仕入伝票MF.企業伝票番号)
+LEFT JOIN M_店舗 ON S_仕入伝票HF.企業CD = M_店舗.企業CD 
+    AND   S_仕入伝票HF.店舗CD = M_店舗.店舗CD)
+LEFT JOIN M_部門 ON S_仕入伝票HF.企業CD = M_部門.企業CD 
+    AND   S_仕入伝票HF.店舗CD = M_部門.店舗CD
+    AND   S_仕入伝票HF.部門CD = M_部門.部門CD)
+LEFT JOIN M_企業 ON S_仕入伝票HF.企業CD = M_企業.企業CD)
+LEFT JOIN M_仕入先営業所 ON S_仕入伝票HF.仕入先CD = M_仕入先営業所.仕入先CD 
+    AND   S_仕入伝票HF.仕入先営業所CD = M_仕入先営業所.営業所CD)
+LEFT JOIN M_科目 ON S_仕入伝票HF.企業CD = M_科目.企業CD 
+    AND   S_仕入伝票HF.科目CD = M_科目.科目CD)
+LEFT JOIN M_企業食材 ON S_仕入伝票MF.企業CD= M_企業食材.企業CD 
+    AND   S_仕入伝票MF.企業CD = M_企業食材.企業CD
+    AND   S_仕入伝票MF.企業食材CD = M_企業食材.企業食材CD
+LEFT JOIN M_食材店舗単価 ON S_仕入伝票MF.企業CD = M_食材店舗単価.企業CD
+    AND   S_仕入伝票MF.企業食材CD = M_食材店舗単価.企業食材CD
+    AND   S_仕入伝票HF.店舗CD = M_食材店舗単価.店舗CD
+LEFT JOIN M_食材地区単価 ON S_仕入伝票MF.企業CD = M_食材地区単価.企業CD
+    AND   S_仕入伝票MF.企業食材CD = M_食材地区単価.企業食材CD
+    AND   M_店舗.地区CD = M_食材地区単価.地区CD
+LEFT JOIN M_業者企業食材 ON 
+    CASE WHEN M_食材店舗単価.新仕入先開始日 IS NOT NULL THEN
+        CASE WHEN S_仕入伝票HF.精算仕入日 <= M_食材店舗単価.新仕入先開始日 THEN
+            M_食材店舗単価.旧食材ID ELSE M_食材店舗単価.新食材ID END
+    ELSE
+        CASE WHEN M_食材地区単価.新仕入先開始日 IS NOT NULL THEN
+            CASE WHEN S_仕入伝票HF.精算仕入日 <= M_食材地区単価.新仕入先開始日 THEN
+                M_食材地区単価.旧食材ID ELSE M_食材地区単価.新食材ID END
+        ELSE
+            CASE WHEN S_仕入伝票HF.精算仕入日 <= M_企業食材.新仕入先開始日 THEN
+                M_企業食材.旧食材ID ELSE M_企業食材.新食材ID END END END = M_業者企業食材.食材ID
+    AND   S_仕入伝票HF.仕入先CD=M_業者企業食材.業者CD)
+LEFT JOIN M_企業仕入先 ON S_仕入伝票HF.企業CD = M_企業仕入先.企業CD
+    AND   S_仕入伝票HF.仕入先CD = M_企業仕入先.仕入先CD
 
+
+GO
+SET QUOTED_IDENTIFIER OFF
+GO
+SET ANSI_NULLS ON
 GO
