@@ -25,7 +25,8 @@ BEGIN
  *              :   ・W_消費税計算_伝票単位MF
  *  更新履歴    : Rev 19.4.3   No.18_015 軽減税率対応(s-57) 新規作成 by 松尾
  *              : Rev 19.10.29 help-4787 伝票金額が計算できていない場合に自動リトライ by 鈴木
- *              : Rev 19.10.29 No.61 伝票金額が0円になる事象への対応(help-5029) by 鈴木
+ *              : Rev 20.1.15  No.61 伝票金額が0円になる事象への対応(help-5029) by 鈴木
+ *              : Rev 20.1.28  デッドロック発生時に自動リトライ by 鈴木
  ************************************************************************/
     DECLARE @strSQL                     NVARCHAR(MAX)   -- SQL文
 	DECLARE @strParam                   NVARCHAR(MAX)   -- パラメータ
@@ -757,6 +758,14 @@ Retry_Point:
 
 /* エラー時処理 */
 Error_Back:
+	--リトライ判定
+	IF @errorCode = 1205
+	BEGIN
+		--デッドロックの場合はリトライ実施、ただし最大２回まで
+		SET @retryCount = @retryCount + 1
+		IF @retryCount <= 2 GOTO Retry_Point
+	END
+	--エラー終了
 	IF @errorCode = 1205 RETURN 2003	--デッドロック
 	IF @errorCode = -2   RETURN 2002	--タイムアウト
 	RETURN 2001							--その他エラー
