@@ -1451,11 +1451,7 @@ AS
     LEFT JOIN [M_月別所定時間所定日数設定]
       AS 月所定時間_店舗 With(NOLOCK)
       ON 月所定時間_店舗.[企業CD]  = 勤怠実績締集計メイン.[企業CD]
-     AND 月所定時間_店舗.[店舗CD]  = (
-       CASE WHEN 勤怠実績締集計メイン.[店舗CD] = 0 
-       THEN [M_社員].[店舗CD]
-       ELSE 勤怠実績締集計メイン.[店舗CD]
-       END)
+     AND 月所定時間_店舗.[店舗CD]  = (CASE WHEN 勤怠実績締集計メイン.[店舗CD] = 0 THEN [M_社員].[店舗CD] ELSE 勤怠実績締集計メイン.[店舗CD] END)
      AND 月所定時間_店舗.[年月]    = 勤怠実績締集計メイン.[年月]
 
     LEFT JOIN [M_企業修正]
