@@ -23,8 +23,8 @@ AS
  *              : 既存互換のため、適用区分は「基本・土曜・日祝・SP1・SP2・SP3」の６個固定。
  *              : 2019/12/27 現在項目数は889。SQLSERVERの上限は1024。
  *  更新履歴    : Rev 19.12.24 No.19_042 勤怠データダウンロードパターンの追加（s-1012） 新規作成 by 田中
+ *              : Rev 20.3.17  No.19_042 勤怠データダウンロードパターンの追加（s-1012） [M_月別所定時間所定日数設定]などの[年月]条件指定を年度/月度に修正 by 力久
  ************************************************************************/
-    
         SELECT
          勤怠実績締集計メイン.[作成日時]
         ,勤怠実績締集計メイン.[AspitID]
@@ -1372,6 +1372,13 @@ AS
       AS 管理区分3 WITH(NOLOCK)
       ON 管理区分3.[企業CD]     = [M_社員].[企業CD]
      AND 管理区分3.[管理区分CD] = [M_社員].[管理区分3]
+    LEFT JOIN [M_企業修正]
+      AS FC判定用企業修正_FCｼﾞｰ WITH(NOLOCK)
+      ON FC判定用企業修正_FCｼﾞｰ.[企業CD] = [M_店舗].[FCｵｰﾅｰ企業CD]
+     AND FC判定用企業修正_FCｼﾞｰ.FC店舗設定 = 1
+    LEFT JOIN [M_勤怠基本] 
+      AS FC加味勤怠マスタ WITH(NOLOCK)
+      ON FC加味勤怠マスタ.[企業CD] = ISNULL(FC判定用企業修正_FCｼﾞｰ.[企業CD], 勤怠実績締集計メイン.[企業CD])
     LEFT JOIN [W_DL_M_店舗別勤務区分設定]
       AS 店舗別勤務区分設定 WITH(NOLOCK)
       ON 店舗別勤務区分設定.[作成日時] = 勤怠実績締集計メイン.[作成日時]
@@ -1455,38 +1462,60 @@ AS
       AS 月所定時間_従業員 With(NOLOCK)
       ON 月所定時間_従業員.[企業CD]  = 勤怠実績締集計メイン.[企業CD]
      AND 月所定時間_従業員.[社員CD]  = 勤怠実績締集計メイン.[社員CD]
-     AND 月所定時間_従業員.[年月]    = 勤怠実績締集計メイン.[年月]
-
+     AND 月所定時間_従業員.[年月]    = CONVERT(VARCHAR, dbo.fn_GetNendo(勤怠実績締集計メイン.[年月]
+	                                                                  , RIGHT('00' + CONVERT(VARCHAR,DATEPART(Month, DATEADD(Month, -1, '2000/' + CONVERT(VARCHAR,CASE WHEN [M_社員].[社員区分] = 0 THEN FC加味勤怠マスタ.[人件費累計開始日] ELSE FC加味勤怠マスタ.[人件費累計開始日PA] END) + '/01'))), 2)
+	                                                                  , CASE WHEN [M_社員].[社員区分] = 0 THEN FC加味勤怠マスタ.[締日] ELSE FC加味勤怠マスタ.[締日PA] END
+	                                                                  , M_企業.[年度ﾌﾗｸﾞ]
+	                                                                  , CASE WHEN [M_社員].[社員区分] = 0 THEN FC加味勤怠マスタ.[月度ﾌﾗｸﾞ] ELSE FC加味勤怠マスタ.[月度ﾌﾗｸﾞPA] END)
+	                                                                   ) + '/' + RIGHT(勤怠実績締集計メイン.[年月], 2) 
+	                                                                            
     LEFT JOIN [M_月別所定時間所定日数設定] -- 締時にM_社員の新旧移行は行われるので、M_社員.(旧)店舗CDを使用すればよい
       AS 月所定時間_店舗 With(NOLOCK)
       ON 月所定時間_店舗.[企業CD]  = 勤怠実績締集計メイン.[企業CD]
      AND 月所定時間_店舗.[店舗CD]  = (CASE WHEN 勤怠実績締集計メイン.[店舗CD] = 0 THEN [M_社員].[店舗CD] ELSE 勤怠実績締集計メイン.[店舗CD] END)
-     AND 月所定時間_店舗.[年月]    = 勤怠実績締集計メイン.[年月]
+     AND 月所定時間_店舗.[年月]    = CONVERT(VARCHAR, dbo.fn_GetNendo(勤怠実績締集計メイン.[年月]
+	                                                                  , RIGHT('00' + CONVERT(VARCHAR,DATEPART(Month, DATEADD(Month, -1, '2000/' + CONVERT(VARCHAR,CASE WHEN [M_社員].[社員区分] = 0 THEN FC加味勤怠マスタ.[人件費累計開始日] ELSE FC加味勤怠マスタ.[人件費累計開始日PA] END) + '/01'))), 2)
+	                                                                  , CASE WHEN [M_社員].[社員区分] = 0 THEN FC加味勤怠マスタ.[締日] ELSE FC加味勤怠マスタ.[締日PA] END
+	                                                                  , M_企業.[年度ﾌﾗｸﾞ]
+	                                                                  , CASE WHEN [M_社員].[社員区分] = 0 THEN FC加味勤怠マスタ.[月度ﾌﾗｸﾞ] ELSE FC加味勤怠マスタ.[月度ﾌﾗｸﾞPA] END)
+	                                                                   ) + '/' + RIGHT(勤怠実績締集計メイン.[年月], 2) 
 
-    LEFT JOIN [M_企業修正]
-      AS FC判定用企業修正_FCｼﾞｰ WITH(NOLOCK)
-      ON FC判定用企業修正_FCｼﾞｰ.[企業CD] = [M_店舗].[FCｵｰﾅｰ企業CD]
-     AND FC判定用企業修正_FCｼﾞｰ.FC店舗設定 = 1
     LEFT JOIN [M_月別所定時間所定日数設定]
       AS 月所定時間_FCｼﾞｰ With(NOLOCK)
       ON 月所定時間_FCｼﾞｰ.[企業CD]   = [FC判定用企業修正_FCｼﾞｰ].[企業CD]
-     AND 月所定時間_FCｼﾞｰ.[年月]     = 勤怠実績締集計メイン.[年月]
      AND 月所定時間_FCｼﾞｰ.[業態CD]   = 0
      AND 月所定時間_FCｼﾞｰ.[店舗CD]   = 0
+     AND 月所定時間_FCｼﾞｰ.[年月]     = CONVERT(VARCHAR, dbo.fn_GetNendo(勤怠実績締集計メイン.[年月]
+	                                                                  , RIGHT('00' + CONVERT(VARCHAR,DATEPART(Month, DATEADD(Month, -1, '2000/' + CONVERT(VARCHAR,CASE WHEN [M_社員].[社員区分] = 0 THEN FC加味勤怠マスタ.[人件費累計開始日] ELSE FC加味勤怠マスタ.[人件費累計開始日PA] END) + '/01'))), 2)
+	                                                                  , CASE WHEN [M_社員].[社員区分] = 0 THEN FC加味勤怠マスタ.[締日] ELSE FC加味勤怠マスタ.[締日PA] END
+	                                                                  , M_企業.[年度ﾌﾗｸﾞ]
+	                                                                  , CASE WHEN [M_社員].[社員区分] = 0 THEN FC加味勤怠マスタ.[月度ﾌﾗｸﾞ] ELSE FC加味勤怠マスタ.[月度ﾌﾗｸﾞPA] END)
+	                                                                   ) + '/' + RIGHT(勤怠実績締集計メイン.[年月], 2) 
 
     LEFT JOIN [M_月別所定時間所定日数設定]
       AS 月所定時間_業態 With(NOLOCK)
       ON 月所定時間_業態.[企業CD]   = 勤怠実績締集計メイン.[企業CD]
      AND 月所定時間_業態.[業態CD]   = [M_業態].[業態CD]
      AND 月所定時間_業態.[店舗CD]   = 0
-     AND 月所定時間_業態.[年月]     = 勤怠実績締集計メイン.[年月]
+     AND 月所定時間_業態.[年月]     = CONVERT(VARCHAR, dbo.fn_GetNendo(勤怠実績締集計メイン.[年月]
+	                                                                  , RIGHT('00' + CONVERT(VARCHAR,DATEPART(Month, DATEADD(Month, -1, '2000/' + CONVERT(VARCHAR,CASE WHEN [M_社員].[社員区分] = 0 THEN FC加味勤怠マスタ.[人件費累計開始日] ELSE FC加味勤怠マスタ.[人件費累計開始日PA] END) + '/01'))), 2)
+	                                                                  , CASE WHEN [M_社員].[社員区分] = 0 THEN FC加味勤怠マスタ.[締日] ELSE FC加味勤怠マスタ.[締日PA] END
+	                                                                  , M_企業.[年度ﾌﾗｸﾞ]
+	                                                                  , CASE WHEN [M_社員].[社員区分] = 0 THEN FC加味勤怠マスタ.[月度ﾌﾗｸﾞ] ELSE FC加味勤怠マスタ.[月度ﾌﾗｸﾞPA] END)
+	                                                                   ) + '/' + RIGHT(勤怠実績締集計メイン.[年月], 2) 
 
     LEFT JOIN [M_月別所定時間所定日数設定]
       AS 月所定時間_企業 With(NOLOCK)
       ON 月所定時間_企業.[企業CD]   = 勤怠実績締集計メイン.[企業CD]
      AND 月所定時間_企業.[業態CD]   = 0
      AND 月所定時間_企業.[店舗CD]   = 0
-     AND 月所定時間_企業.[年月]   = 勤怠実績締集計メイン.[年月]
+     AND 月所定時間_企業.[年月]     = CONVERT(VARCHAR, dbo.fn_GetNendo(勤怠実績締集計メイン.[年月]
+	                                                                  , RIGHT('00' + CONVERT(VARCHAR,DATEPART(Month, DATEADD(Month, -1, '2000/' + CONVERT(VARCHAR,CASE WHEN [M_社員].[社員区分] = 0 THEN FC加味勤怠マスタ.[人件費累計開始日] ELSE FC加味勤怠マスタ.[人件費累計開始日PA] END) + '/01'))), 2)
+	                                                                  , CASE WHEN [M_社員].[社員区分] = 0 THEN FC加味勤怠マスタ.[締日] ELSE FC加味勤怠マスタ.[締日PA] END
+	                                                                  , M_企業.[年度ﾌﾗｸﾞ]
+	                                                                  , CASE WHEN [M_社員].[社員区分] = 0 THEN FC加味勤怠マスタ.[月度ﾌﾗｸﾞ] ELSE FC加味勤怠マスタ.[月度ﾌﾗｸﾞPA] END)
+	                                                                   ) + '/' + RIGHT(勤怠実績締集計メイン.[年月], 2) 
+
 
 
     
@@ -1496,3 +1525,4 @@ GO
 SET ANSI_NULLS ON
 GO
 
+    
