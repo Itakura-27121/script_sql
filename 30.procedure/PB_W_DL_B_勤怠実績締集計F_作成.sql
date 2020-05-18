@@ -61,11 +61,64 @@ BEGIN
  *  更新履歴    : Rev 18.11.19 No.17_088 勤怠大改修PJ_2次（s-682） 新規作成 by 吉村
  *              : Rev 19.3.22  No.17_089 勤怠大改修PJ_3次（s-682） [店舗CD]を追加 by 吉村
  *              : Rev 19.10.17 No.19_030 勤怠データダウンロードレスポンス対応の件(s-1000) by 力久
+ *              : Rev 20.05.18 No.149 勤怠データダウンロードのタイムアウトエラー対応(help-5549) by 吉村み
  ************************************************************************/
     DECLARE @sqlQuery               NVARCHAR(MAX)   -- SQL文
+	DECLARE @sqlQueryLogInsert      NVARCHAR(MAX)   -- SQL文(ログ登録用)
+	DECLARE @sqlQueryLogDelete      NVARCHAR(MAX)   -- SQL文(ログ削除用)
     DECLARE @sqlParmDef             NVARCHAR(MAX)   -- SQLパラメータ定義
+	DECLARE @sqlParmDefLogInsert    NVARCHAR(MAX)   -- SQLパラメータ定義(ログ登録用)
+	DECLARE @sqlParmDefLogDelete    NVARCHAR(MAX)   -- SQLパラメータ定義(ログ削除用)
     DECLARE @varEmployeeNameLike    NVARCHAR(22)    -- 氏名(LIKE検索用)
-    
+	DECLARE @varProcedureName		VARCHAR(1000)   -- プロシージャ名(補足情報用)
+    SET @varProcedureName = 'PB_W_DL_B_勤怠実績締集計F_作成'
+
+	--**************************************************************
+	--調査用のログ登録用
+    -- SQL構築（L_エラーＳＱＬ情報Fへ登録）
+    SET @sqlQueryLogInsert = ''
+    SET @sqlQueryLogInsert = @sqlQueryLogInsert + ' INSERT INTO [L_エラーＳＱＬ情報F]('
+    SET @sqlQueryLogInsert = @sqlQueryLogInsert + ' [発生日時]'
+    SET @sqlQueryLogInsert = @sqlQueryLogInsert + ' , [処理SQL]'
+	SET @sqlQueryLogInsert = @sqlQueryLogInsert + ' , [補足情報]'
+	SET @sqlQueryLogInsert = @sqlQueryLogInsert + ' )'
+	SET @sqlQueryLogInsert = @sqlQueryLogInsert + ' VALUES('
+	SET @sqlQueryLogInsert = @sqlQueryLogInsert + ' @varCreateDate'
+	SET @sqlQueryLogInsert = @sqlQueryLogInsert + ' , @sqlQuery'
+	SET @sqlQueryLogInsert = @sqlQueryLogInsert + ' , @varProcedureName'
+	SET @sqlQueryLogInsert = @sqlQueryLogInsert + ' )'
+
+    -- SQLパラメータ定義
+    SET @sqlParmDefLogInsert = N'@varCreateDate varchar(19)'
+    SET @sqlParmDefLogInsert = @sqlParmDefLogInsert + N', @sqlQuery varchar(8000)'
+	SET @sqlParmDefLogInsert = @sqlParmDefLogInsert + N', @varProcedureName varchar(1000)'
+
+    --SELECT @sqlQueryLogInsert,
+    --    @sqlParmDefLogInsert
+    --    @varCreateDate,
+	--    @sqlQuery,
+    --    @varProcedureName
+	--**************************************************************
+
+	--**************************************************************
+	--調査用のログ削除用
+	-- SQL構築（L_エラーＳＱＬ情報Fを削除）
+	SET @sqlQueryLogDelete = ''
+	SET @sqlQueryLogDelete = @sqlQueryLogDelete + ' DELETE FROM [L_エラーＳＱＬ情報F]'
+	SET @sqlQueryLogDelete = @sqlQueryLogDelete + ' WHERE [発生日時] = @varCreateDate'
+	SET @sqlQueryLogDelete = @sqlQueryLogDelete + ' AND [補足情報] = @varProcedureName'
+
+	-- SQLパラメータ定義
+	SET @sqlParmDefLogDelete = N'@varCreateDate varchar(19)'
+	SET @sqlParmDefLogDelete = @sqlParmDefLogDelete + N', @varProcedureName varchar(1000)'
+
+	--SELECT @sqlQueryLogDelete,
+	--    @sqlParmDefLogDelete,
+	--    @varCreateDate,
+	--    @varProcedureName
+	--**************************************************************
+
+
     -- 事前削除
     DELETE FROM [W_DL_B_勤怠実績締集計F]
      WHERE [作成日時] = @varCreateDate
@@ -512,6 +565,16 @@ BEGIN
     --    @numKanriKubunCode_2,
     --    @numKanriKubunCode_3
     
+	--**************************************************************
+	--調査用のログ登録（L_エラーＳＱＬ情報Fへ登録）
+    -- SQL呼び出し
+    EXEC sp_executesql @sqlQueryLoginsert,
+        @sqlParmDefLogInsert,
+        @varCreateDate,
+        @sqlQuery,
+        @varProcedureName
+	--**************************************************************
+
     -- SQL呼び出し
     EXEC sp_executesql @sqlQuery,
         @sqlParmDef,
@@ -531,10 +594,19 @@ BEGIN
         @numKanriKubunCode_1,
         @numKanriKubunCode_2,
         @numKanriKubunCode_3
-    
+
     IF @@error = 0
     BEGIN
-    
+
+		--**************************************************************
+		--調査用のログ削除（L_エラーＳＱＬ情報Fを削除）
+		-- SQL呼び出し
+		EXEC sp_executesql @sqlQueryLogDelete,
+			@sqlParmDefLogDelete,
+			@varCreateDate,
+			@varProcedureName
+		--**************************************************************
+
 	    SET @sqlQuery = ''
 	    SET @sqlQuery = @sqlQuery + 'UPDATE [W_DL_B_勤怠実績締集計F] '
 	    SET @sqlQuery = @sqlQuery + ' SET '
@@ -627,7 +699,6 @@ BEGIN
 	    SET @sqlQuery = @sqlQuery + ' WHERE  [作成日時] = @varCreateDate '
 	    SET @sqlQuery = @sqlQuery + '   AND  [AspitID] = @varAspitID '
 	    
-	    
 	    -- SQLパラメータ定義
 	    SET @sqlParmDef = N'@varCreateDate varchar(26)'
 	    SET @sqlParmDef = @sqlParmDef + N', @varAspitID nvarchar(60)'
@@ -637,15 +708,34 @@ BEGIN
 	    --    @varCreateDate,
 	    --    @varAspitID
     
+		--**************************************************************
+		--調査用のログ登録（L_エラーＳＱＬ情報Fへ登録）
+		-- SQL呼び出し
+		EXEC sp_executesql @sqlQueryLoginsert,
+			@sqlParmDefLogInsert,
+			@varCreateDate,
+			@sqlQuery,
+			@varProcedureName
+		--**************************************************************
+
 	    -- SQL呼び出し
 	    EXEC sp_executesql @sqlQuery,
 	        @sqlParmDef,
 	        @varCreateDate,
 	        @varAspitID
 	     
-    
 	    IF @@error = 0
 	    BEGIN
+
+			--**************************************************************
+			--調査用のログ削除（L_エラーＳＱＬ情報Fを削除）
+			-- SQL呼び出し
+			EXEC sp_executesql @sqlQueryLogDelete,
+				@sqlParmDefLogDelete,
+				@varCreateDate,
+				@varProcedureName
+			--**************************************************************
+
 	        RETURN 0
 	    END
 	    ELSE
