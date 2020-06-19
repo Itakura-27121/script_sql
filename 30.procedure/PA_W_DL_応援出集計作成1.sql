@@ -1,5 +1,5 @@
-if exists (select * from dbo.sysobjects where id = object_id(N'[dbo].[PA_W_DL_応援入集計作成1]') and OBJECTPROPERTY(id, N'IsProcedure') = 1)
-drop procedure [dbo].[PA_W_DL_応援入集計作成1]
+if exists (select * from dbo.sysobjects where id = object_id(N'[dbo].[PA_W_DL_応援出集計作成1]') and OBJECTPROPERTY(id, N'IsProcedure') = 1)
+    drop procedure [dbo].[PA_W_DL_応援出集計作成1]
 GO
 
 SET QUOTED_IDENTIFIER ON
@@ -9,7 +9,7 @@ GO
 
 
 
-ALTER  PROCEDURE [dbo].[PA_W_DL_応援出集計作成1]
+CREATE PROCEDURE PA_W_DL_応援出集計作成1
 	 @varSessionId				varchar(20)
 	,@varCreateDate				varchar(19)
 	,@varServerName				varchar(20)
