@@ -62,6 +62,7 @@ BEGIN
  *              : Rev 19.3.22  No.17_089 勤怠大改修PJ_3次（s-682） [店舗CD]を追加 by 吉村
  *              : Rev 19.10.17 No.19_030 勤怠データダウンロードレスポンス対応の件(s-1000) by 力久
  *              : Rev 20.05.18 No.149 勤怠データダウンロードのタイムアウトエラー対応(help-5549) by 吉村み
+ *              : Rev 20.06.30 No.169 勤怠データダウンロードのタイムアウトエラー対応(help-5549) by 吉村み
  ************************************************************************/
     DECLARE @sqlQuery               NVARCHAR(MAX)   -- SQL文
 	DECLARE @sqlQueryLogInsert      NVARCHAR(MAX)   -- SQL文(ログ登録用)
@@ -428,7 +429,7 @@ BEGIN
     SET @sqlQuery = @sqlQuery + '    ,勤怠集計.[ｶｳﾝﾄ金額5応援]'
     SET @sqlQuery = @sqlQuery + '    ,勤怠集計.[ﾕｰｻﾞID]'
     SET @sqlQuery = @sqlQuery + '    ,勤怠集計.[更新日付]'
-    SET @sqlQuery = @sqlQuery + ' FROM [B_勤怠実績締集計F] AS 勤怠集計 WITH(NOLOCK)'
+    SET @sqlQuery = @sqlQuery + ' FROM [B_勤怠実績締集計F] AS 勤怠集計 WITH(NOLOCK,INDEX(IDX_B_勤怠実績締集計F1))'
     SET @sqlQuery = @sqlQuery + ' INNER JOIN [M_社員] WITH(NOLOCK)'
     SET @sqlQuery = @sqlQuery + '    ON [M_社員].[企業CD] = 勤怠集計.[企業CD]'
     SET @sqlQuery = @sqlQuery + '   AND [M_社員].[社員CD] = 勤怠集計.[社員CD]'
