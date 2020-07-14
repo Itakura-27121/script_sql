@@ -8,11 +8,11 @@ SET ANSI_NULLS ON
 GO
 
 
-
 CREATE PROCEDURE PWUM_K支社マスタ
 	 @varProcessId varchar(10)			/* プロセスID */
 	,@varCreateDate varchar(19)			/* 作成日時 */
 	,@varShiiresakiCd numeric(8,0)		/* 仕入先CD */
+	,@varSplitFileName varchar(10)		/* 分割ファイル名 */
 AS
 BEGIN
 
@@ -27,6 +27,7 @@ BEGIN
  *	備考		: 
  *	更新履歴	: Rev 11.9.9 新規作成 by 吉村
  *				: Rev 12.11.27 トランザクションをプロシージャの外へ by 吉村
+ *              : Rev 20.7.14 No.148 商品情報検索機能の税率項目追加とデータ連携仕様改修（s-1064） by 鈴木
  ************************************************************************/
 DECLARE @varUserId		varchar(10)		/* 更新ﾕｰｻﾞID */
 DECLARE @varUpdateDate	varchar(19)		/* 更新日付 */
@@ -44,9 +45,19 @@ DECLARE @return_value	int
 	-- UM_K支社マスタ
 	---------------------------------------------------------
 	-- 削除処理
---	DELETE FROM [UM_K支社マスタ] 
---	WHERE [UM_K支社マスタ].[仕入先CD] = @varShiiresakiCd
-	TRUNCATE TABLE [UM_K支社マスタ]
+	DELETE
+	  FROM UM_K支社マスタ
+	 WHERE 仕入先CD = @varShiiresakiCd
+	   AND EXISTS
+	       (SELECT 'X'
+	          FROM MNT_連携ファイル名グループコード関連
+	          LEFT JOIN
+	               UM_K会計単位マスタ
+	            ON UM_K会計単位マスタ.仕入先CD = @varShiiresakiCd
+	           AND UM_K会計単位マスタ.グループコード = MNT_連携ファイル名グループコード関連.グループコード
+	         WHERE MNT_連携ファイル名グループコード関連.連携ファイル名 = @varSplitFileName
+	           AND UM_K会計単位マスタ.会計単位 = UM_K支社マスタ.会計単位
+	       )
 	
 	IF @@error <> 0 GOTO Error_RollBack
 	
@@ -66,12 +77,6 @@ DECLARE @return_value	int
 		,@varUserId
 		,@varUpdateDate
 	FROM [WUM_K支社マスタ]
---	WHERE NOT EXISTS (
---		SELECT 'X' FROM [UM_K支社マスタ]
---		WHERE [UM_K支社マスタ].[仕入先CD] = @varShiiresakiCd
---		  AND [UM_K支社マスタ].[会計単位] = dbo.fn_Trim([WUM_K支社マスタ].[会計単位])
---		  AND [UM_K支社マスタ].[支社コード] = dbo.fn_Trim([WUM_K支社マスタ].[支社コード])
---	)
 	
 	IF @@error <> 0 GOTO Error_RollBack
 	

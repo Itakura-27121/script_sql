@@ -29,7 +29,9 @@ BEGIN
  *	更新履歴    : Rev 13.9.20 [リニューアル日]、[売場部門]、[酒類分類コード大]、[酒類分類コード中]、[酒類分類コード小] 、
  *	            :             [新メーカー希望小売価格適用開始日]、[新メーカー希望小売価格]、[旧メーカー希望小売価格] 項目追加
  *	            :             [ＰＢ商品] 条件変更  by tamura
-'*              : Rev 16.11.16 No.16_037 国分商品検索画面改修(発売日 項目追加) by 藤本 
+ *              : Rev 16.11.16 No.16_037 国分商品検索画面改修(発売日 項目追加) by 藤本
+ *              : Rev 20.7.14  No.148 商品情報検索機能の税率項目追加とデータ連携仕様改修（s-1064） by 鈴木
+ *              :              M_DFS_U商品情報_検索にキー項目として「グループコード」を追加。
  ************************************************************************/
 	
 	--＝＝＝＝＝＝＝＝＝＝＝＝＝＝＝＝＝＝＝＝＝＝＝＝＝＝＝--
@@ -126,8 +128,10 @@ BEGIN
 		,[ﾕｰｻﾞID] = @varUserId
 		,[更新日付] = @varUpdateDate
 	FROM [WM_DFS商品情報_検索更新]
+		CROSS JOIN (SELECT DISTINCT グループコード FROM UM_K会計単位マスタ) AS WK_グループコード
 		LEFT JOIN [UM_K商品マスタ基本属性部]
-		  ON [UM_K商品マスタ基本属性部].[JIコード] = [WM_DFS商品情報_検索更新].[JIコード]
+		  ON [UM_K商品マスタ基本属性部].[グループコード] = [WK_グループコード].[グループコード]
+		 AND [UM_K商品マスタ基本属性部].[JIコード] = [WM_DFS商品情報_検索更新].[JIコード]
 		LEFT JOIN [UM_K商品マスタ営業用属性部]
 		  ON [UM_K商品マスタ営業用属性部].[JIコード] = [WM_DFS商品情報_検索更新].[JIコード]
 		LEFT JOIN [M_DFS商品情報_基本]
@@ -148,13 +152,15 @@ BEGIN
 		  ON [M_DFS商品情報_ITF].[JIコード] = [WM_DFS商品情報_検索更新].[JIコード]
 	WHERE [WM_DFS商品情報_検索更新].[PROCESSID] = @varProcessId
 	  AND [WM_DFS商品情報_検索更新].[作成日時] = @varCreateDate
+	  AND [M_DFS_U商品情報_検索].[グループコード] = [WK_グループコード].[グループコード]
 	  AND [M_DFS_U商品情報_検索].[JIコード] = [WM_DFS商品情報_検索更新].[JIコード]
 	
 	IF @@error <> 0 RETURN 99
 	
 	-- 登録処理
 	INSERT INTO [M_DFS_U商品情報_検索]
-		([JIコード]
+		([グループコード]
+		,[JIコード]
 		,[企業区分]
 		,[企業CD]
 		,[自社商品コード]
@@ -232,7 +238,9 @@ BEGIN
 		,[ﾕｰｻﾞID]
 		,[更新日付])
 	SELECT
-		 [WM_DFS商品情報_検索更新].[JIコード]
+		--基本属性部が存在しない（営業属性部は存在しKK商品コード無し）の場合、グループコードは空文字とする
+		 CASE WHEN [UM_K商品マスタ基本属性部].[JIコード] IS NULL THEN '' ELSE [UM_K商品マスタ基本属性部].[グループコード] END
+		,[WM_DFS商品情報_検索更新].[JIコード]
 		,0 AS [企業区分]
 		,0 AS [企業CD]
 		,CASE WHEN [UM_K商品マスタ基本属性部].[JIコード] IS NULL THEN '' ELSE [UM_K商品マスタ基本属性部].[国分商品コード] END
@@ -319,8 +327,10 @@ BEGIN
 		,@varUserId
 		,@varUpdateDate
 	FROM [WM_DFS商品情報_検索更新]
+		CROSS JOIN (SELECT DISTINCT グループコード FROM UM_K会計単位マスタ) AS WK_グループコード
 		LEFT JOIN [UM_K商品マスタ基本属性部]
-		  ON [UM_K商品マスタ基本属性部].[JIコード] = [WM_DFS商品情報_検索更新].[JIコード]
+		  ON [UM_K商品マスタ基本属性部].[グループコード] = [WK_グループコード].[グループコード]
+		 AND [UM_K商品マスタ基本属性部].[JIコード] = [WM_DFS商品情報_検索更新].[JIコード]
 		LEFT JOIN [UM_K商品マスタ営業用属性部]
 		  ON [UM_K商品マスタ営業用属性部].[JIコード] = [WM_DFS商品情報_検索更新].[JIコード]
 		LEFT JOIN [M_DFS商品情報_基本]
@@ -343,7 +353,8 @@ BEGIN
 	  AND [WM_DFS商品情報_検索更新].[作成日時] = @varCreateDate
 	  AND NOT EXISTS (
 		SELECT 'X' FROM [M_DFS_U商品情報_検索]
-		WHERE [M_DFS_U商品情報_検索].[JIコード] = [WM_DFS商品情報_検索更新].[JIコード]
+		WHERE [M_DFS_U商品情報_検索].[グループコード] = [WK_グループコード].[グループコード]
+		  AND [M_DFS_U商品情報_検索].[JIコード] = [WM_DFS商品情報_検索更新].[JIコード]
 	)
 	
 	IF @@error <> 0 RETURN 99

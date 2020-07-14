@@ -12,6 +12,7 @@ CREATE PROCEDURE PWUM_K販売実績
 	 @varProcessId varchar(10)			/* プロセスID */
 	,@varCreateDate varchar(19)			/* 作成日時 */
 	,@varShiiresakiCd numeric(8,0)		/* 仕入先CD */
+	,@varSplitFileName varchar(10)		/* 分割ファイル名 */
 AS
 BEGIN
 
@@ -22,10 +23,12 @@ BEGIN
  *	引数		: varProcessId		: プロセスID
  *				: varCreateDate		: 作成日時
  *				: varShiiresakiCd	: 仕入先CD
+ *				: varSplitFileName	: 分割ファイル名
  *	戻値		: なし
  *	備考		: 
  *	更新履歴	: Rev 11.9.9 新規作成 by 吉村
  *				: Rev 12.11.27 トランザクションをプロシージャの外へ by 吉村
+ *              : Rev 20.7.14 No.148 商品情報検索機能の税率項目追加とデータ連携仕様改修（s-1064） by 鈴木
  ************************************************************************/
 DECLARE @varUserId		varchar(10)		/* 更新ﾕｰｻﾞID */
 DECLARE @varUpdateDate	varchar(19)		/* 更新日付 */
@@ -43,9 +46,19 @@ DECLARE @return_value	int
 	-- UM_K販売実績
 	---------------------------------------------------------
 	-- 削除処理
---	DELETE FROM [UM_K販売実績] 
---	WHERE [UM_K販売実績].[仕入先CD] = @varShiiresakiCd
-	TRUNCATE TABLE [UM_K販売実績] 
+	DELETE
+	  FROM UM_K販売実績
+	 WHERE 仕入先CD = @varShiiresakiCd
+	   AND EXISTS
+	       (SELECT 'X'
+	          FROM MNT_連携ファイル名グループコード関連
+	          LEFT JOIN
+	               UM_K会計単位マスタ
+	            ON UM_K会計単位マスタ.仕入先CD = @varShiiresakiCd
+	           AND UM_K会計単位マスタ.グループコード = MNT_連携ファイル名グループコード関連.グループコード
+	         WHERE MNT_連携ファイル名グループコード関連.連携ファイル名 = @varSplitFileName
+	           AND UM_K会計単位マスタ.会計単位 = UM_K販売実績.会計単位
+	       )
 	
 	IF @@error <> 0 GOTO Error_RollBack
 	
@@ -71,14 +84,6 @@ DECLARE @return_value	int
 		,@varUserId
 		,@varUpdateDate
 	FROM [WUM_K販売実績]
---	WHERE NOT EXISTS (
---		SELECT 'X' FROM [UM_K販売実績]
---		WHERE [UM_K販売実績].[仕入先CD] = @varShiiresakiCd
---		  AND [UM_K販売実績].[商流年月] = dbo.fn_Trim([WUM_K販売実績].[商流年月])
---		  AND [UM_K販売実績].[会計単位] = dbo.fn_Trim([WUM_K販売実績].[会計単位])
---		  AND [UM_K販売実績].[支社コード] = dbo.fn_Trim([WUM_K販売実績].[支社コード])
---		  AND [UM_K販売実績].[商品コード] = dbo.fn_Trim([WUM_K販売実績].[商品コード])
---	)
 	
 	IF @@error <> 0 GOTO Error_RollBack
 	
@@ -86,8 +91,6 @@ DECLARE @return_value	int
 	-- UM_K販売実績出力期間
 	---------------------------------------------------------
 	-- 削除処理
---	DELETE FROM [UM_K販売実績出力期間] 
---	WHERE [UM_K販売実績出力期間].[仕入先CD] = @varShiiresakiCd
 	TRUNCATE TABLE [UM_K販売実績出力期間] 
 	
 	IF @@error <> 0 GOTO Error_RollBack

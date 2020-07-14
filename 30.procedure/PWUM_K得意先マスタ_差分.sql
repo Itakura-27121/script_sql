@@ -12,6 +12,7 @@ CREATE PROCEDURE PWUM_K得意先マスタ_差分
 	 @varProcessId varchar(10)			/* プロセスID */
 	,@varCreateDate varchar(19)			/* 作成日時 */
 	,@varShiiresakiCd numeric(8,0)		/* 仕入先CD */
+	,@varSplitFileName varchar(10)		/* 分割ファイル名 */
 AS
 BEGIN
 
@@ -22,9 +23,11 @@ BEGIN
  *	引数		: varProcessId		: プロセスID
  *				: varCreateDate		: 作成日時
  *				: varShiiresakiCd	: 仕入先CD
+ *				: varSplitFileName	: 分割ファイル名
  *	戻値		: なし
  *	備考		: ストアド内でのトランザクションは行わない（ストアド自体の時間切れ対策）
  *	更新履歴	: Rev 12.11.21 新規作成 by 山村
+ *              : Rev 20.7.14 No.148 商品情報検索機能の税率項目追加とデータ連携仕様改修（s-1064） by 鈴木
  ************************************************************************/
 DECLARE @varUserId		varchar(10)		/* 更新ﾕｰｻﾞID */
 DECLARE @varUpdateDate	varchar(19)		/* 更新日付 */
@@ -42,14 +45,16 @@ DECLARE @return_value	int
 	-- UM_K得意先マスタ
 	---------------------------------------------------------
 	-- 削除処理
-	DELETE FROM [UM_K得意先マスタ] 
-	WHERE [UM_K得意先マスタ].[仕入先CD] = @varShiiresakiCd
-	AND EXISTS (
-		SELECT 'X' FROM [WUM_K得意先マスタ]
-		WHERE [UM_K得意先マスタ].[仕入先CD] = @varShiiresakiCd
-		  AND [UM_K得意先マスタ].[会計単位] = dbo.fn_Trim([WUM_K得意先マスタ].[会計単位])
-		  AND [UM_K得意先マスタ].[得意先コード] = dbo.fn_Trim([WUM_K得意先マスタ].[得意先コード])
-	)
+	DELETE
+	  FROM [UM_K得意先マスタ] 
+	 WHERE [UM_K得意先マスタ].[仕入先CD] = @varShiiresakiCd
+	   AND EXISTS
+	       (SELECT 'X'
+	          FROM [WUM_K得意先マスタ]
+	         WHERE [UM_K得意先マスタ].[仕入先CD] = @varShiiresakiCd
+	           AND [UM_K得意先マスタ].[会計単位] = dbo.fn_Trim([WUM_K得意先マスタ].[会計単位])
+	           AND [UM_K得意先マスタ].[得意先コード] = dbo.fn_Trim([WUM_K得意先マスタ].[得意先コード])
+	       )
 	
 	IF @@error <> 0 GOTO Error_RollBack
 	
