@@ -59,22 +59,44 @@ DECLARE @return_value	int
 	
 	IF @@error <> 0 GOTO Error_RollBack
 	
-	-- 登録処理
-	INSERT INTO [UM_K会計単位マスタ]
-		([仕入先CD]
-		,[会計単位]
-		,[会計単位名]
-		,[予備エリア１]
-		,[ﾕｰｻﾞID]
-		,[更新日付])
-	SELECT
-		 @varShiiresakiCd
-		,dbo.fn_Trim([会計単位])
-		,dbo.fn_Trim([会計単位名])
-		,dbo.fn_Trim([予備エリア１])
-		,@varUserId
-		,@varUpdateDate
-	FROM [WUM_K会計単位マスタ]
+	-- 登録処理（グループコード変更によるキー重複を防ぐためMERGEとする）
+	MERGE INTO UM_K会計単位マスタ
+	USING (SELECT @varShiiresakiCd              AS 仕入先CD
+	            , dbo.fn_Trim([会計単位])       AS 会計単位
+	            , dbo.fn_Trim([会計単位名])     AS 会計単位名
+	            , dbo.fn_Trim([予備エリア１])   AS 予備エリア１
+	            , dbo.fn_Trim([グループコード]) AS グループコード
+	            , @varUserId                    AS ﾕｰｻﾞID
+	            , @varUpdateDate                AS 更新日付
+	         FROM [WUM_K会計単位マスタ]
+	      ) AS WUM
+	   ON WUM.仕入先CD = UM_K会計単位マスタ.仕入先CD
+	  AND WUM.会計単位 = UM_K会計単位マスタ.会計単位
+	 WHEN MATCHED THEN UPDATE
+	  SET 会計単位名     = WUM.会計単位名
+	    , 予備エリア１   = WUM.予備エリア１
+	    , グループコード = WUM.グループコード
+	    , ﾕｰｻﾞID         = WUM.ﾕｰｻﾞID
+	    , 更新日付       = WUM.更新日付
+	 WHEN NOT MATCHED THEN INSERT
+	    ( 仕入先CD
+	    , 会計単位
+	    , 会計単位名
+	    , 予備エリア１
+	    , グループコード
+	    , ﾕｰｻﾞID
+	    , 更新日付
+	    )
+	    VALUES
+	    ( WUM.仕入先CD
+	    , WUM.会計単位
+	    , WUM.会計単位名
+	    , WUM.予備エリア１
+	    , WUM.グループコード
+	    , WUM.ﾕｰｻﾞID
+	    , WUM.更新日付
+	    )
+	;
 	
 	IF @@error <> 0 GOTO Error_RollBack
 	

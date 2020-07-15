@@ -44,7 +44,7 @@ DECLARE @return_value	int
 	---------------------------------------------------------
 	-- UM_K得意先マスタ
 	---------------------------------------------------------
-	-- 削除処理
+	-- 削除処理（登録対象グループコードに所属する全ての会計単位）
 	DELETE
 	  FROM UM_K得意先マスタ
 	 WHERE 仕入先CD = @varShiiresakiCd
@@ -60,6 +60,21 @@ DECLARE @return_value	int
 	       )
 	
 	IF @@error <> 0 GOTO Error_RollBack
+	
+	
+	-- 削除処理（会計単位マスタが存在しないデータ）
+	DELETE
+	  FROM UM_K得意先マスタ
+	 WHERE 仕入先CD = @varShiiresakiCd
+	   AND NOT EXISTS
+	       (SELECT 'X'
+	          FROM UM_K会計単位マスタ
+	         WHERE UM_K会計単位マスタ.仕入先CD = @varShiiresakiCd
+	           AND UM_K会計単位マスタ.会計単位 = UM_K得意先マスタ.会計単位
+	       )
+	
+	IF @@error <> 0 GOTO Error_RollBack
+	
 	
 	-- 登録処理
 	INSERT INTO [UM_K得意先マスタ]
