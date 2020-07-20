@@ -23,6 +23,7 @@ BEGIN
  *	引数		: varProcessId		: プロセスID
  *				: varCreateDate		: 作成日時
  *				: varShiiresakiCd	: 仕入先CD
+ *				: varSplitFileName	: 分割ファイル名
  *	戻値		: なし
  *	備考		: 
  *	更新履歴	: Rev 11.9.9 新規作成 by 吉村
