@@ -28,6 +28,7 @@ BEGIN
  *				: Rev 12.11.27 トランザクションをプロシージャの外へ by 吉村
  *				: Rev 13.10.24 画像情報更新リスト登録追加 by tamura
  *				: Rev 18.1.26 No.17_083 商品情報システム 画像連携改修 画像path判定条件から外れるため、更新リスト登録を除去 by 鈴木
+ *				: Rev 20.7.14 No.148 商品情報検索機能の税率項目追加とデータ連携仕様改修（s-1064） by 鈴木 
  ************************************************************************/
 DECLARE @varUserId		varchar(10)		/* 更新ﾕｰｻﾞID */
 DECLARE @varUpdateDate	varchar(19)		/* 更新日付 */
@@ -225,6 +226,7 @@ DECLARE @return_value	int
 		,[更新日付] = @varUpdateDate
 	FROM [WUM_K商品マスタ基本属性部]
 	WHERE [UM_K商品マスタ基本属性部].[仕入先CD] = @varShiiresakiCd
+	  AND [UM_K商品マスタ基本属性部].[グループコード] = [WUM_K商品マスタ基本属性部].[グループコード]
 	  AND [UM_K商品マスタ基本属性部].[JIコード] = [WUM_K商品マスタ基本属性部].[JIコード]
 	  AND [WUM_K商品マスタ基本属性部].[PROCESSID] = @varProcessId
 	  AND [WUM_K商品マスタ基本属性部].[作成日時] = @varCreateDate
@@ -234,6 +236,7 @@ DECLARE @return_value	int
 	-- 登録処理
 	INSERT INTO [UM_K商品マスタ基本属性部]
 		([仕入先CD]
+		,[グループコード]
 		,[JIコード]
 		,[国分商品コード]
 		,[正式商品名カナ]
@@ -414,6 +417,7 @@ DECLARE @return_value	int
 		,[更新日付])
 	SELECT
 		 @varShiiresakiCd
+		,[グループコード]
 		,[JIコード]
 		,[国分商品コード]
 		,[正式商品名カナ]
@@ -598,6 +602,7 @@ DECLARE @return_value	int
 	  AND NOT EXISTS (
 		SELECT 'X' FROM [UM_K商品マスタ基本属性部]
 		WHERE [UM_K商品マスタ基本属性部].[仕入先CD] = @varShiiresakiCd
+		  AND [UM_K商品マスタ基本属性部].[グループコード] = [WUM_K商品マスタ基本属性部].[グループコード]
 		  AND [UM_K商品マスタ基本属性部].[JIコード] = [WUM_K商品マスタ基本属性部].[JIコード]
 	)
 	
@@ -614,7 +619,7 @@ DECLARE @return_value	int
 		,[作成日時]
 		,[JIコード]
 		,[自社商品コード])
-	SELECT
+	SELECT DISTINCT
 		 @varProcessId
 		,@varCreateDate
 		,[WUM_K商品マスタ基本属性部].[JIコード]
