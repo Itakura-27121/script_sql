@@ -11,12 +11,13 @@ GO
 
 
 CREATE PROCEDURE PM_K商品情報_会計単位属性
-	@varBaseDate varchar(10)		/* 基準日 	*/
+	@varBaseDate varchar(10)			/* 基準日 	*/
 	,@varShiiresakiCd numeric(8,0)		/* 仕入先コード */
-	,@varJICode varchar(2000)		/* JIコード 	*/
-	,@varSessionID varchar(20)		/* セッションID */
+	,@varGroupCd varchar(3)				/* グループコード 	*/
+	,@varJICode varchar(2000)			/* JIコード 	*/
+	,@varSessionID varchar(20)			/* セッションID */
 	,@varWorkDateTime varchar(19)		/* 作成日時 	*/
-	,@varKaikeiUnit varchar(2)		/* 会計単位 	*/
+	,@varKaikeiUnit varchar(2)			/* 会計単位 	*/
 AS
 BEGIN
 
@@ -25,11 +26,12 @@ BEGIN
  *	関数名		: dbo.
  *	機能概要	: 商品情報詳細で使用するプロシージャ（国分用会計情報）
  *	引数		: varBaseDate		: 基準日
- *			: varShiiresakiCd	: 仕入先コード
- *			: varJICode		: JIコード
- *			: varSessionID		: セッションID
- *			: varWorkDateTime	: 作成日時
- *			: varKaikeiUnit		: 会計単位
+ *				: varShiiresakiCd	: 仕入先コード
+ *				: varGroupCd		: グループコード
+ *				: varJICode			: JIコード
+ *				: varSessionID		: セッションID
+ *				: varWorkDateTime	: 作成日時
+ *				: varKaikeiUnit		: 会計単位
  *	戻値		: 取得データ
  *	備考		: 
  *	更新履歴	: Rev 11.10.11 新規作成 by 土井
@@ -38,6 +40,7 @@ BEGIN
  *              : Rev 16.11.16 No.16_037 国分商品検索画面改修 by 藤本
  *              : Rev 17.10.5 No.17_050 ｵｰﾌﾟﾝ価格表示対応 by 松尾
  *  			: Rev 19.01.31 No.18_050 国分様商品情報検索機能改修(s-892) by 松尾み
+ *              : Rev 20.7.31  No.148 商品情報検索機能の税率項目追加とデータ連携仕様改修（s-1064） by 鈴木
  ************************************************************************/
 IF @varJICode = ''
 	BEGIN
@@ -144,8 +147,11 @@ IF @varJICode = ''
 		LEFT JOIN M_DFS商品情報_基本 ON
 			(M_DFS商品情報_基本.JIコード = WM_DFS検索結果.JIコード)
 
-		LEFT JOIN (select * from UM_K商品マスタ基本属性部 WHERE 仕入先CD = @varShiiresakiCd) UM_K商品マスタ基本属性部 ON
-			(UM_K商品マスタ基本属性部.JIコード = WM_DFS検索結果.JIコード)
+		LEFT JOIN
+			UM_K商品マスタ基本属性部
+			ON  UM_K商品マスタ基本属性部.仕入先CD       = @varShiiresakiCd
+			AND UM_K商品マスタ基本属性部.グループコード = @varGroupCd
+			AND UM_K商品マスタ基本属性部.JIコード       = WM_DFS検索結果.JIコード
 
 		LEFT JOIN MNT_DFS画像PATH ON
 			MNT_DFS画像PATH.仕入先CD = @varShiiresakiCd
@@ -296,8 +302,11 @@ ELSE
 		LEFT JOIN M_DFS商品情報_基本 ON
 			(M_DFS商品情報_基本.JIコード = WM_DFS検索結果.JIコード)
 
-		LEFT JOIN (select * from UM_K商品マスタ基本属性部 WHERE 仕入先CD = @varShiiresakiCd) UM_K商品マスタ基本属性部 ON
-			(UM_K商品マスタ基本属性部.JIコード = WM_DFS検索結果.JIコード)
+		LEFT JOIN
+			UM_K商品マスタ基本属性部
+			ON  UM_K商品マスタ基本属性部.仕入先CD       = @varShiiresakiCd
+			AND UM_K商品マスタ基本属性部.グループコード = @varGroupCd
+			AND UM_K商品マスタ基本属性部.JIコード       = WM_DFS検索結果.JIコード
 
 		LEFT JOIN MNT_DFS画像PATH ON
 			MNT_DFS画像PATH.仕入先CD = @varShiiresakiCd

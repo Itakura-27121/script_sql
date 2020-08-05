@@ -11,12 +11,13 @@ GO
 
 
 CREATE PROCEDURE PM_K商品情報_デフォルト
-	@varBaseDate varchar(10)		/* 基準日 	*/
+	@varBaseDate varchar(10)			/* 基準日 	*/
 	,@varShiiresakiCd numeric(8,0)		/* 仕入先コード */
-	,@varJICode varchar(2000)		/* JIコード 	*/
-	,@varSessionID varchar(20)		/* セッションID */
+	,@varGroupCd varchar(3)				/* グループコード 	*/
+	,@varJICode varchar(2000)			/* JIコード 	*/
+	,@varSessionID varchar(20)			/* セッションID */
 	,@varWorkDateTime varchar(19)		/* 作成日時 	*/
-	,@varKaikeiUnit varchar(2)		/* 会計単位 	*/
+	,@varKaikeiUnit varchar(2)			/* 会計単位 	*/
 AS
 BEGIN
 
@@ -26,7 +27,8 @@ BEGIN
  *	機能概要	: 商品情報詳細で使用するプロシージャ（国分用商品デフォルト）
  *	引数		: varBaseDate		: 基準日
  *				: varShiiresakiCd	: 仕入先コード
- *				: varJICode		: JIコード
+ *				: varGroupCd		: グループコード
+ *				: varJICode			: JIコード
  *				: varSessionID		: セッションID
  *				: varWorkDateTime	: 作成日時
  *				: varKaikeiUnit		: 会計単位
@@ -37,7 +39,8 @@ BEGIN
  *              : Rev 16.11.16 No.16_037 国分商品検索画面改修(PBサインの文言変更) by 藤本
  *              : Rev 17.10.5 No.17_050 ｵｰﾌﾟﾝ価格表示対応 by 松尾
  *              : Rev 17.11.27 No.16_065 国分商品検索画面改修_2次 by 矢俣
- *  			: Rev 19.01.31 No.18_050 国分様商品情報検索機能改修(s-892) by 松尾み
+ *              : Rev 19.01.31 No.18_050 国分様商品情報検索機能改修(s-892) by 松尾み
+ *              : Rev 20.7.31  No.148 商品情報検索機能の税率項目追加とデータ連携仕様改修（s-1064） by 鈴木
  ************************************************************************/
 BEGIN
 SELECT
@@ -212,8 +215,11 @@ FROM (SELECT * FROM WM_DFS検索結果 WHERE WM_DFS検索結果.SESSIONID = @varSessionI
 	LEFT JOIN M_DFS商品情報_基本 ON
 		(M_DFS商品情報_基本.JIコード = WM_DFS検索結果.JIコード)
 
-	LEFT JOIN (select * from UM_K商品マスタ基本属性部 WHERE 仕入先CD = @varShiiresakiCd) UM_K商品マスタ基本属性部 ON
-		(UM_K商品マスタ基本属性部.JIコード = WM_DFS検索結果.JIコード)
+	LEFT JOIN
+		UM_K商品マスタ基本属性部
+		ON  UM_K商品マスタ基本属性部.仕入先CD       = @varShiiresakiCd
+		AND UM_K商品マスタ基本属性部.グループコード = @varGroupCd
+		AND UM_K商品マスタ基本属性部.JIコード       = WM_DFS検索結果.JIコード
 
 	LEFT JOIN M_DFS商品情報_その他 ON
 		(M_DFS商品情報_その他.JIコード = WM_DFS検索結果.JIコード)
@@ -251,21 +257,29 @@ FROM (SELECT * FROM WM_DFS検索結果 WHERE WM_DFS検索結果.SESSIONID = @varSessionI
 		AND MNT_DFS商品カテゴリ.カテゴリコード_中 = CASE WHEN UM_K商品マスタ基本属性部.JIコード IS NULL THEN M_DFS商品情報_基本.[カテゴリーコード_中] ELSE UM_K商品マスタ基本属性部.カテゴリーコード中 END
 		AND MNT_DFS商品カテゴリ.カテゴリコード_小 = CASE WHEN UM_K商品マスタ基本属性部.JIコード IS NULL THEN M_DFS商品情報_基本.[カテゴリーコード_小] ELSE UM_K商品マスタ基本属性部.カテゴリーコード小 END)
 
-	LEFT JOIN UM_K統計マスタ ON
-		(UM_K統計マスタ.仕入先CD = UM_K商品マスタ基本属性部.仕入先CD
-		AND UM_K統計マスタ.統計コード = UM_K商品マスタ基本属性部.統計コード)
+	LEFT JOIN
+		UM_K統計マスタ
+		ON  UM_K統計マスタ.仕入先CD       = UM_K商品マスタ基本属性部.仕入先CD
+		AND UM_K統計マスタ.グループコード = UM_K商品マスタ基本属性部.グループコード
+		AND UM_K統計マスタ.統計コード     = UM_K商品マスタ基本属性部.統計コード
 
-	LEFT JOIN UM_K予算マスタ ON
-		(UM_K予算マスタ.仕入先CD = UM_K統計マスタ.仕入先CD
-		AND UM_K予算マスタ.予算コード = UM_K統計マスタ.予算コード)
+	LEFT JOIN
+		UM_K予算マスタ
+		ON  UM_K予算マスタ.仕入先CD       = UM_K統計マスタ.仕入先CD
+		AND UM_K予算マスタ.グループコード = UM_K統計マスタ.グループコード
+		AND UM_K予算マスタ.予算コード     = UM_K統計マスタ.予算コード
 
-	LEFT JOIN UM_K予算グループマスタ ON
-		(UM_K予算グループマスタ.仕入先CD = UM_K予算マスタ.仕入先CD
-		AND UM_K予算グループマスタ.予算グループコード = UM_K予算マスタ.予算グループコード)
+	LEFT JOIN
+		UM_K予算グループマスタ
+		ON  UM_K予算グループマスタ.仕入先CD           = UM_K予算マスタ.仕入先CD
+		AND UM_K予算グループマスタ.グループコード     = UM_K予算マスタ.グループコード
+		AND UM_K予算グループマスタ.予算グループコード = UM_K予算マスタ.予算グループコード
 
-	LEFT JOIN UM_K予算管理マスタ ON
-		(UM_K予算管理マスタ.仕入先CD = UM_K予算マスタ.仕入先CD
-		AND UM_K予算管理マスタ.予算管理コード = UM_K予算マスタ.予算管理コード)
+	LEFT JOIN
+		UM_K予算管理マスタ
+		ON  UM_K予算管理マスタ.仕入先CD       = UM_K予算マスタ.仕入先CD
+		AND UM_K予算管理マスタ.グループコード = UM_K予算マスタ.グループコード
+		AND UM_K予算管理マスタ.予算管理コード = UM_K予算マスタ.予算管理コード
 
 	LEFT JOIN UM_Kメーカーマスタ ON
 		(UM_Kメーカーマスタ.仕入先CD = UM_K商品マスタ基本属性部.仕入先CD

@@ -11,12 +11,13 @@ GO
 
 
 CREATE PROCEDURE PM_K商品情報_ITF属性
-	@varBaseDate varchar(10)		/* 基準日 	*/
+	@varBaseDate varchar(10)			/* 基準日 	*/
 	,@varShiiresakiCd numeric(8,0)		/* 仕入先コード */
-	,@varJICode varchar(2000)		/* JIコード 	*/
-	,@varSessionID varchar(20)		/* セッションID */
+	,@varGroupCd varchar(3)				/* グループコード 	*/
+	,@varJICode varchar(2000)			/* JIコード 	*/
+	,@varSessionID varchar(20)			/* セッションID */
 	,@varWorkDateTime varchar(19)		/* 作成日時 	*/
-	,@varKaikeiUnit varchar(2)		/* 会計単位 	*/
+	,@varKaikeiUnit varchar(2)			/* 会計単位 	*/
 AS
 BEGIN
 
@@ -77,8 +78,11 @@ IF @varJICode = ''
 		LEFT JOIN M_DFS商品情報_基本 ON
 			(M_DFS商品情報_基本.JIコード = WM_DFS検索結果.JIコード)
 
-		LEFT JOIN (select * from UM_K商品マスタ基本属性部 WHERE 仕入先CD = @varShiiresakiCd) UM_K商品マスタ基本属性部 ON
-			(UM_K商品マスタ基本属性部.JIコード = WM_DFS検索結果.JIコード)
+		LEFT JOIN
+			UM_K商品マスタ基本属性部
+			ON  UM_K商品マスタ基本属性部.仕入先CD       = @varShiiresakiCd
+			AND UM_K商品マスタ基本属性部.グループコード = @varGroupCd
+			AND UM_K商品マスタ基本属性部.JIコード       = WM_DFS検索結果.JIコード
 
 		LEFT JOIN MNT_DFS画像PATH ON
 			MNT_DFS画像PATH.仕入先CD = @varShiiresakiCd
@@ -142,8 +146,11 @@ ELSE
 		LEFT JOIN M_DFS商品情報_基本 ON
 			(M_DFS商品情報_基本.JIコード = WM_DFS検索結果.JIコード)
 
-		LEFT JOIN (select * from UM_K商品マスタ基本属性部 WHERE 仕入先CD = @varShiiresakiCd) UM_K商品マスタ基本属性部 ON
-			(UM_K商品マスタ基本属性部.JIコード = WM_DFS検索結果.JIコード)
+		LEFT JOIN
+			UM_K商品マスタ基本属性部
+			ON  UM_K商品マスタ基本属性部.仕入先CD       = @varShiiresakiCd
+			AND UM_K商品マスタ基本属性部.グループコード = @varGroupCd
+			AND UM_K商品マスタ基本属性部.JIコード       = WM_DFS検索結果.JIコード
 
 		LEFT JOIN MNT_DFS画像PATH ON
 			MNT_DFS画像PATH.仕入先CD = @varShiiresakiCd
