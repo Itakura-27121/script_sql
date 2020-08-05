@@ -26,16 +26,18 @@ BEGIN
  *	関数名		: dbo.PM_K商品情報_ITF属性
  *	機能概要	: 商品情報詳細で使用するプロシージャ（国分用ITF属性）
  *	引数		: varBaseDate		: 基準日
- *			: varShiiresakiCd	: 仕入先コード
- *			: varJICode		: JIコード
- *			: varSessionID		: セッションID
- *			: varWorkDateTime	: 作成日時
- *			: varKaikeiUnit		: 会計単位
+ *				: varShiiresakiCd	: 仕入先コード
+ *				: varGroupCd		: グループコード
+ *				: varJICode			: JIコード
+ *				: varSessionID		: セッションID
+ *				: varWorkDateTime	: 作成日時
+ *				: varKaikeiUnit		: 会計単位
  *	戻値		: 取得データ
  *	備考		: 
  *	更新履歴	: Rev 11.10.11 新規作成 by 土井
  *				: Rev 13.10.31 画像ファイル名 取得方法変更 by tamura
  *              : Rev 16.11.16 No.16_037 国分商品検索画面改修 by 藤本
+ *              : Rev 20.7.31  No.148 商品情報検索機能の税率項目追加とデータ連携仕様改修（s-1064） by 鈴木
  ************************************************************************/
 IF @varJICode = ''
 	BEGIN
