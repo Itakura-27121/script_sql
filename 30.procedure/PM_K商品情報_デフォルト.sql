@@ -207,7 +207,13 @@ SELECT
 	,CASE WHEN [UM_K商品マスタ基本属性部].[JIコード] IS NULL THEN [M_DFS商品情報_ITF].[ケース_外装_重量] ELSE [UM_K商品マスタ基本属性部].[ケース重量] END	AS [ケースサイズ：重量]
 	,CASE WHEN [UM_K商品マスタ基本属性部].[JIコード] IS NULL THEN [M_DFS商品情報_基本].[総重量] ELSE [UM_K商品マスタ基本属性部].[バラ重量] END	AS [バラサイズ：重量]
 	,CASE WHEN [UM_K商品マスタ基本属性部].[JIコード] IS NULL THEN [M_DFS商品情報_ITF].[パック_中装_重量] ELSE [UM_K商品マスタ基本属性部].[ボール重量] END	AS [ボールサイズ：重量]
-
+	/* 20.7.31追加 */
+	,IsNull([UM_K商品マスタ基本属性部].[予備エリア（１０）], '') + (CASE WHEN [KK消費税課税区分].[名称] IS NULL THEN '' ELSE '：' + [KK消費税課税区分].[名称] END)	AS [KK消費税課税区分]
+	,CASE WHEN [UM_K商品マスタ基本属性部].[消費税率] IS NULL 
+	      THEN ''
+	      ELSE Format(CASE WHEN [UM_K商品マスタ基本属性部].[消費税率開始年月日] <= Replace(@varBaseDate,'/','') THEN [UM_K商品マスタ基本属性部].[消費税率] ELSE [UM_K商品マスタ基本属性部].[旧消費税率] END, '#.#') + '%'
+	  END AS [消費税率]
+	
 FROM (SELECT * FROM WM_DFS検索結果 WHERE WM_DFS検索結果.SESSIONID = @varSessionID 
 		AND WM_DFS検索結果.作成日時 = @varWorkDateTime 
 		AND WM_DFS検索結果.JIコード  = @varJICode) WM_DFS検索結果
@@ -356,6 +362,12 @@ FROM (SELECT * FROM WM_DFS検索結果 WHERE WM_DFS検索結果.SESSIONID = @varSessionI
 		AND 酒類度数.識別CD = 0
 		AND 酒類度数.項目番号 = 111
 		AND 酒類度数.コード = UM_K商品マスタ基本属性部.酒類種別コード + UM_K商品マスタ基本属性部.酒類度数コード)
+
+	LEFT JOIN MNT_DFSマスタコードリスト AS KK消費税課税区分 ON
+		(KK消費税課税区分.システム識別 = 'K'
+		AND KK消費税課税区分.識別CD = 0
+		AND KK消費税課税区分.項目番号 = 301
+		AND KK消費税課税区分.コード = UM_K商品マスタ基本属性部.[予備エリア（１０）])
 
 	LEFT JOIN MNT_DFS画像PATH ON
 		MNT_DFS画像PATH.仕入先CD = @varShiiresakiCd
