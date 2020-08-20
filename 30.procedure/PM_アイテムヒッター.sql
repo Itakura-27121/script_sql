@@ -38,9 +38,11 @@ BEGIN
  *                : Rev 17.10.5  No.17_050　品質管理表示期間の単位修正・ｵｰﾌﾟﾝ価格表示対応 by 松尾
  *                : Rev 18.3.1   No.17_083 商品情報システム 画像連携改修（s-815） by 鈴木
  *  			  : Rev 19.01.31 No.18_050 国分様商品情報検索機能改修(s-892) by 松尾み
+ *                : Rev 20.8.19  No.148 商品情報検索機能の税率項目追加とデータ連携仕様改修（s-1064） グループコード対応、消費税項目追加 by 鈴木
  ************************************************************************/
 DECLARE @return_value		int
 DECLARE @varKaikeiTaniNm	varchar(40)
+DECLARE @varGroupCd			varchar(3)
 	
 	-- PWUM_K商品SPスペックリスト作成 呼び出し
 	EXEC @return_value = [dbo].[PWUM_K商品SPスペックリスト作成] @varSessionID, @varCreateDate, @varShiiresakiCd
@@ -48,11 +50,11 @@ DECLARE @varKaikeiTaniNm	varchar(40)
 	IF @return_value <> 0 GOTO Error_Exit
 	IF @@error <> 0 GOTO Error_Exit
 	
-	SELECT
-		@varKaikeiTaniNm = [会計単位名]
-	FROM [UM_K会計単位マスタ]
-	WHERE [仕入先CD]= @varShiiresakiCd
-	  AND [会計単位] = @varKaikeiTani
+	SELECT @varKaikeiTaniNm = [会計単位名]
+	     , @varGroupCd = [グループコード]
+	  FROM [UM_K会計単位マスタ]
+	 WHERE [仕入先CD]= @varShiiresakiCd
+	   AND [会計単位] = @varKaikeiTani
 	
 	IF @return_value <> 0 GOTO Error_Exit
 	IF @@error <> 0 GOTO Error_Exit
@@ -303,8 +305,9 @@ DECLARE @varKaikeiTaniNm	varchar(40)
 		
 	FROM [WM_DFS検索結果]
 		LEFT JOIN [UM_K商品マスタ基本属性部]
-			   ON [UM_K商品マスタ基本属性部].[JIコード] = [WM_DFS検索結果].[JIコード]
-			  AND [UM_K商品マスタ基本属性部].[仕入先CD] = @varShiiresakiCd
+			   ON [UM_K商品マスタ基本属性部].[仕入先CD] = @varShiiresakiCd
+			  AND [UM_K商品マスタ基本属性部].[グループコード] = @varGroupCd
+			  AND [UM_K商品マスタ基本属性部].[JIコード] = [WM_DFS検索結果].[JIコード]
 		LEFT JOIN [UM_K商品マスタ営業用属性部]
 			   ON [UM_K商品マスタ営業用属性部].[JIコード] = [WM_DFS検索結果].[JIコード]
 			  AND [UM_K商品マスタ営業用属性部].[仕入先CD] = @varShiiresakiCd
@@ -317,8 +320,9 @@ DECLARE @varKaikeiTaniNm	varchar(40)
 			  AND [UM_K商品マスタ仕入先別属性部].[会計単位] = @varKaikeiTani
 			  AND [UM_K商品マスタ仕入先別属性部].[仕入先CD] = @varShiiresakiCd
 		LEFT JOIN [UM_K統計マスタ]
-			   ON [UM_K統計マスタ].[統計コード] = [UM_K商品マスタ基本属性部].[統計コード]
-			  AND [UM_K統計マスタ].[仕入先CD] = @varShiiresakiCd
+			   ON [UM_K統計マスタ].[仕入先CD]       = [UM_K商品マスタ基本属性部].[仕入先CD]
+			  AND [UM_K統計マスタ].[グループコード] = [UM_K商品マスタ基本属性部].[グループコード]
+			  AND [UM_K統計マスタ].[統計コード]     = [UM_K商品マスタ基本属性部].[統計コード]
 		LEFT JOIN [UM_Kメーカーマスタ]
 			   ON [UM_Kメーカーマスタ].[メーカーコード] = [UM_K商品マスタ基本属性部].[メーカーコード]
 			  AND [UM_Kメーカーマスタ].[仕入先CD] = @varShiiresakiCd
