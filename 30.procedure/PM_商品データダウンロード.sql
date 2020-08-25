@@ -42,9 +42,11 @@ BEGIN
  *				  : Rev 18.1.10  No.17_065 項目追加 by 鈴木
  *                : Rev 18.3.1   No.17_083 商品情報システム 画像連携改修（s-815） by 鈴木
  *     			  : Rev 19.01.31 No.18_050 国分様商品情報検索機能改修(s-892) by 松尾み
+ *                : Rev 20.8.19  No.148 商品情報検索機能の税率項目追加とデータ連携仕様改修（s-1064） グループコード対応、消費税項目追加 by 鈴木
  ************************************************************************/
 DECLARE @return_value		int
 DECLARE @varKaikeiTaniNm	varchar(40)
+DECLARE @varGroupCd			varchar(3)
 	
 	-- PWUM_K商品SPスペックリスト作成 呼び出し
 	EXEC @return_value = [dbo].[PWUM_K商品SPスペックリスト作成] @varSessionID, @varCreateDate, @varShiiresakiCd
@@ -52,11 +54,11 @@ DECLARE @varKaikeiTaniNm	varchar(40)
 	IF @return_value <> 0 GOTO Error_Exit
 	IF @@error <> 0 GOTO Error_Exit
 	
-	SELECT
-		@varKaikeiTaniNm = [会計単位名]
-	FROM [UM_K会計単位マスタ]
-	WHERE [仕入先CD]= @varShiiresakiCd
-	  AND [会計単位] = @varKaikeiTani
+	SELECT @varKaikeiTaniNm = [会計単位名]
+	     , @varGroupCd = [グループコード]
+	  FROM [UM_K会計単位マスタ] WITH(NOLOCK)
+	 WHERE [仕入先CD]= @varShiiresakiCd
+	   AND [会計単位] = @varKaikeiTani
 	
 	IF @return_value <> 0 GOTO Error_Exit
 	IF @@error <> 0 GOTO Error_Exit
@@ -738,6 +740,14 @@ DECLARE @varKaikeiTaniNm	varchar(40)
 		,CASE WHEN [UM_K商品マスタ基本属性部].[JIコード] IS NULL THEN [M_DFS商品情報_ITF].[パック_中装_サイズ_縦] ELSE [UM_K商品マスタ基本属性部].[ボール縦寸法] END ボールサイズ_縦
 		,CASE WHEN [UM_K商品マスタ基本属性部].[JIコード] IS NULL THEN [M_DFS商品情報_ITF].[パック_中装_サイズ_横] ELSE [UM_K商品マスタ基本属性部].[ボール横寸法] END ボールサイズ_横
 		,CASE WHEN [UM_K商品マスタ基本属性部].[JIコード] IS NULL THEN [M_DFS商品情報_ITF].[パック_中装_サイズ_高さ] ELSE [UM_K商品マスタ基本属性部].[ボール高さ寸法] END ボールサイズ_高さ
+		--消費税関係項目（Rev 20.8.19 追加）
+		,(SELECT コード + ' ' + 名称 FROM MNT_DFSマスタコードリスト WHERE システム識別='K' AND 識別CD=0 AND 項目番号=301 AND コード = [UM_K商品マスタ基本属性部].[予備エリア（１０）]) AS KK消費税課税区分
+		,(SELECT コード              FROM MNT_DFSマスタコードリスト WHERE システム識別='K' AND 識別CD=0 AND 項目番号=301 AND コード = [UM_K商品マスタ基本属性部].[予備エリア（１０）]) AS KK消費税課税区分コード
+		,(SELECT 名称                FROM MNT_DFSマスタコードリスト WHERE システム識別='K' AND 識別CD=0 AND 項目番号=301 AND コード = [UM_K商品マスタ基本属性部].[予備エリア（１０）]) AS KK消費税課税区分名称
+		,CASE WHEN [UM_K商品マスタ基本属性部].[消費税率] IS NULL 
+	          THEN ''
+	          ELSE Format(CASE WHEN [UM_K商品マスタ基本属性部].[消費税率開始年月日] <= Replace(@varKijunbi,'/','') THEN [UM_K商品マスタ基本属性部].[消費税率] ELSE [UM_K商品マスタ基本属性部].[旧消費税率] END, '#.#') + '%'
+	       END AS 消費税率
 		--見積情報専用項目
 		,CASE WHEN [UM_K商品マスタ基本属性部].[JIコード] IS NULL THEN [ブランド名_漢字] + ' ' + [M_DFS商品情報_基本].[商品名_長] ELSE [UM_K商品マスタ基本属性部].[商品名漢字] END AS 商品名称
 		,CASE WHEN [UM_K商品マスタ基本属性部].[JIコード] IS NULL THEN [M_DFS商品情報_基本].[規格_漢字] ELSE [UM_K商品マスタ基本属性部].[規格漢字] END AS 規格
@@ -760,8 +770,9 @@ DECLARE @varKaikeiTaniNm	varchar(40)
 
 	FROM [WM_DFS検索結果]
 		LEFT JOIN [UM_K商品マスタ基本属性部]
-			   ON [UM_K商品マスタ基本属性部].[JIコード] = [WM_DFS検索結果].[JIコード]
-			  AND [UM_K商品マスタ基本属性部].[仕入先CD] = @varShiiresakiCd
+			   ON [UM_K商品マスタ基本属性部].[仕入先CD] = @varShiiresakiCd
+			  AND [UM_K商品マスタ基本属性部].[グループコード] = @varGroupCd
+			  AND [UM_K商品マスタ基本属性部].[JIコード] = [WM_DFS検索結果].[JIコード]
 		LEFT JOIN [MNT_DFS画像PATH]
 			   ON [MNT_DFS画像PATH].[仕入先CD] = @varShiiresakiCd
 			  AND [MNT_DFS画像PATH].[JIコード] = [WM_DFS検索結果].[JIコード]
@@ -777,16 +788,20 @@ DECLARE @varKaikeiTaniNm	varchar(40)
 			  AND [UM_K商品マスタ仕入先別属性部].[会計単位] = @varKaikeiTani
 			  AND [UM_K商品マスタ仕入先別属性部].[仕入先CD] = @varShiiresakiCd
 		LEFT JOIN [UM_K統計マスタ]
-			   ON [UM_K統計マスタ].[統計コード] = [UM_K商品マスタ基本属性部].[統計コード]
-			  AND [UM_K統計マスタ].[仕入先CD] = @varShiiresakiCd
+			   ON [UM_K統計マスタ].[仕入先CD]       = [UM_K商品マスタ基本属性部].[仕入先CD]
+			  AND [UM_K統計マスタ].[グループコード] = [UM_K商品マスタ基本属性部].[グループコード]
+			  AND [UM_K統計マスタ].[統計コード]     = [UM_K商品マスタ基本属性部].[統計コード]
 		LEFT JOIN [UM_K予算マスタ]
-			   ON [UM_K予算マスタ].[仕入先CD]   = [UM_K統計マスタ].[仕入先CD]
-			  AND [UM_K予算マスタ].[予算コード] = [UM_K統計マスタ].[予算コード]
+			   ON [UM_K予算マスタ].[仕入先CD]       = [UM_K統計マスタ].[仕入先CD]
+			  AND [UM_K予算マスタ].[グループコード] = [UM_K統計マスタ].[グループコード]
+			  AND [UM_K予算マスタ].[予算コード]     = [UM_K統計マスタ].[予算コード]
 		LEFT JOIN [UM_K予算管理マスタ]
 			   ON [UM_K予算管理マスタ].[仕入先CD]       = [UM_K予算マスタ].[仕入先CD]
+			  AND [UM_K予算管理マスタ].[グループコード] = [UM_K予算マスタ].[グループコード]
 			  AND [UM_K予算管理マスタ].[予算管理コード] = [UM_K予算マスタ].[予算管理コード]
 		LEFT JOIN [UM_K予算グループマスタ]
 			   ON [UM_K予算グループマスタ].[仕入先CD]           = [UM_K予算マスタ].[仕入先CD]
+			  AND [UM_K予算グループマスタ].[グループコード]     = [UM_K予算マスタ].[グループコード]
 			  AND [UM_K予算グループマスタ].[予算グループコード] = [UM_K予算マスタ].[予算グループコード]
 		LEFT JOIN [UM_Kメーカーマスタ]
 			   ON [UM_Kメーカーマスタ].[メーカーコード] = [UM_K商品マスタ基本属性部].[メーカーコード]

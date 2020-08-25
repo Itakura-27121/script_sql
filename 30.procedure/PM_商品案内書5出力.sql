@@ -37,6 +37,7 @@ BEGIN
  *				: Rev 17.10.5 No.17_050 ｵｰﾌﾟﾝ価格表示対応 by 松尾
  *  			: Rev 17.11.21 No.17_065 商品情報検索システム改修_2次 by 矢俣
  *  			: Rev 19.01.31 No.18_050 国分様商品情報検索機能改修(s-892) by 松尾み
+ *              : Rev 20.8.21  No.148 商品情報検索機能の税率項目追加とデータ連携仕様改修（s-1064） グループコード対応 by 鈴木
  ************************************************************************/
 
 	SELECT
@@ -106,10 +107,19 @@ BEGIN
 				ELSE CASE WHEN [M_DFS商品情報_酒類_調理_価格].[オープン価格サイン] = '1' THEN '' ELSE '円' END
 			END
 		 END AS [定番売価単位]
+		,(SELECT コード + ' ' + 名称 FROM MNT_DFSマスタコードリスト WHERE システム識別='K' AND 識別CD=0 AND 項目番号=301 AND コード = [UM_K商品マスタ基本属性部].[予備エリア（１０）]) AS KK消費税課税区分
+		,CASE WHEN [UM_K商品マスタ基本属性部].[消費税率] IS NULL 
+	          THEN ''
+	          ELSE Format(CASE WHEN [UM_K商品マスタ基本属性部].[消費税率開始年月日] <= Replace(@varKijunbi,'/','') THEN [UM_K商品マスタ基本属性部].[消費税率] ELSE [UM_K商品マスタ基本属性部].[旧消費税率] END, '#.#') + '%'
+	       END AS 消費税率
 	FROM [WM_DFS検索結果]
+		LEFT JOIN [UM_K会計単位マスタ] 
+			   ON [UM_K会計単位マスタ].[仕入先CD] = @varShiiresakiCd
+			  AND [UM_K会計単位マスタ].[会計単位] = @varKaikeiTani
 		LEFT JOIN [UM_K商品マスタ基本属性部]
-			   ON [UM_K商品マスタ基本属性部].[JIコード] = [WM_DFS検索結果].[JIコード]
-			  AND [UM_K商品マスタ基本属性部].[仕入先CD] = @varShiiresakiCd
+			   ON [UM_K商品マスタ基本属性部].[仕入先CD] = @varShiiresakiCd
+			  AND [UM_K商品マスタ基本属性部].[グループコード] = [UM_K会計単位マスタ].[グループコード]
+			  AND [UM_K商品マスタ基本属性部].[JIコード] = [WM_DFS検索結果].[JIコード]
 		LEFT JOIN [UM_K商品マスタ営業用属性部]
 			   ON [UM_K商品マスタ営業用属性部].[JIコード] = [WM_DFS検索結果].[JIコード]
 			  AND [UM_K商品マスタ営業用属性部].[仕入先CD] = @varShiiresakiCd
