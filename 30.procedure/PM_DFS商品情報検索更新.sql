@@ -128,12 +128,14 @@ BEGIN
 		,[ﾕｰｻﾞID] = @varUserId
 		,[更新日付] = @varUpdateDate
 	FROM [WM_DFS商品情報_検索更新]
-		CROSS JOIN (SELECT DISTINCT グループコード FROM UM_K会計単位マスタ) AS WK_グループコード
+		CROSS JOIN (SELECT DISTINCT 仕入先CD, グループコード FROM UM_K会計単位マスタ) AS WK_グループコード
 		LEFT JOIN [UM_K商品マスタ基本属性部]
-		  ON [UM_K商品マスタ基本属性部].[グループコード] = [WK_グループコード].[グループコード]
+		  ON [UM_K商品マスタ基本属性部].[仕入先CD] = [WK_グループコード].[仕入先CD]
+		 AND [UM_K商品マスタ基本属性部].[グループコード] = [WK_グループコード].[グループコード]
 		 AND [UM_K商品マスタ基本属性部].[JIコード] = [WM_DFS商品情報_検索更新].[JIコード]
 		LEFT JOIN [UM_K商品マスタ営業用属性部]
-		  ON [UM_K商品マスタ営業用属性部].[JIコード] = [WM_DFS商品情報_検索更新].[JIコード]
+		  ON [UM_K商品マスタ営業用属性部].[仕入先CD] = [WK_グループコード].[仕入先CD]
+		 AND [UM_K商品マスタ営業用属性部].[JIコード] = [WM_DFS商品情報_検索更新].[JIコード]
 		LEFT JOIN [M_DFS商品情報_基本]
 		  ON [M_DFS商品情報_基本].[JIコード] = [WM_DFS商品情報_検索更新].[JIコード]
 		LEFT JOIN [M_DFS商品情報_酒類_調理_価格]
@@ -326,12 +328,14 @@ BEGIN
 		,@varUserId
 		,@varUpdateDate
 	FROM [WM_DFS商品情報_検索更新]
-		CROSS JOIN (SELECT DISTINCT グループコード FROM UM_K会計単位マスタ) AS WK_グループコード
+		CROSS JOIN (SELECT DISTINCT 仕入先CD, グループコード FROM UM_K会計単位マスタ) AS WK_グループコード
 		LEFT JOIN [UM_K商品マスタ基本属性部]
-		  ON [UM_K商品マスタ基本属性部].[グループコード] = [WK_グループコード].[グループコード]
+		  ON [UM_K商品マスタ基本属性部].[仕入先CD] = [WK_グループコード].[仕入先CD]
+		 AND [UM_K商品マスタ基本属性部].[グループコード] = [WK_グループコード].[グループコード]
 		 AND [UM_K商品マスタ基本属性部].[JIコード] = [WM_DFS商品情報_検索更新].[JIコード]
 		LEFT JOIN [UM_K商品マスタ営業用属性部]
-		  ON [UM_K商品マスタ営業用属性部].[JIコード] = [WM_DFS商品情報_検索更新].[JIコード]
+		  ON [UM_K商品マスタ営業用属性部].[仕入先CD] = [WK_グループコード].[仕入先CD]
+		 AND [UM_K商品マスタ営業用属性部].[JIコード] = [WM_DFS商品情報_検索更新].[JIコード]
 		LEFT JOIN [M_DFS商品情報_基本]
 		  ON [M_DFS商品情報_基本].[JIコード] = [WM_DFS商品情報_検索更新].[JIコード]
 		LEFT JOIN [M_DFS商品情報_酒類_調理_価格]
