@@ -43,7 +43,7 @@ DECLARE @return_value	int
 	---------------------------------------------------------
 	-- UM_K仕入先マスタ（データ量が多いため一括だとタイムアウトするので会計単位毎に処理実行）
 	---------------------------------------------------------
-	DECLARE CUR_KAIKEI CURSOR FOR
+	DECLARE CUR_KAIKEI CURSOR LOCAL FOR
 	SELECT 会計単位
 	  FROM UM_K会計単位マスタ WITH(NOLOCK)
 	 WHERE 仕入先CD = @varShiiresakiCd
