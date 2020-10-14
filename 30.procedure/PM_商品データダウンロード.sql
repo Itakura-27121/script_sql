@@ -215,17 +215,23 @@ DECLARE @varGroupCd			varchar(3)
 		    THEN [M_DFS商品情報_基本].[ＰＢ／ＮＢ分類コード] + ' ' +
 		         (CASE [M_DFS商品情報_基本].[ＰＢ／ＮＢ分類コード]
 			         WHEN '1' THEN 'ＮＢ'
-					 WHEN '2' THEN 'ＰＢ'
-					 WHEN '3' THEN '留型手印'
-					 WHEN '9' THEN '企業ＰＢ'
+					 WHEN '2' THEN '国分オリジナル商品'
+					 WHEN '3' THEN '留型'
+					 WHEN '4' THEN '手印'
+					 WHEN '7' THEN 'FS用商品'
+					 WHEN '8' THEN '物流受託用PB'
+					 WHEN '9' THEN 'PB（企業PB）'
 					 ELSE ''
 				  END)
 		    ELSE [UM_K商品マスタ基本属性部].[PBサイン] + ' ' +
 		         (CASE [UM_K商品マスタ基本属性部].[PBサイン]
 			         WHEN '1' THEN 'ＮＢ'
-					 WHEN '2' THEN 'ＰＢ'
-					 WHEN '3' THEN '留型手印'
-					 WHEN '9' THEN '企業ＰＢ'
+					 WHEN '2' THEN '国分オリジナル商品'
+					 WHEN '3' THEN '留型'
+					 WHEN '4' THEN '手印'
+					 WHEN '7' THEN 'FS用商品'
+					 WHEN '8' THEN '物流受託用PB'
+					 WHEN '9' THEN 'PB（企業PB）'
 					 ELSE ''
 				  END)
 		 END AS PBサイン
@@ -236,16 +242,22 @@ DECLARE @varGroupCd			varchar(3)
 		,CASE WHEN [UM_K商品マスタ基本属性部].[JIコード] IS NULL
 		    THEN (CASE [M_DFS商品情報_基本].[ＰＢ／ＮＢ分類コード]
 			         WHEN '1' THEN 'ＮＢ'
-					 WHEN '2' THEN 'ＰＢ'
-					 WHEN '3' THEN '留型手印'
-					 WHEN '9' THEN '企業ＰＢ'
+					 WHEN '2' THEN '国分オリジナル商品'
+					 WHEN '3' THEN '留型'
+					 WHEN '4' THEN '手印'
+					 WHEN '7' THEN 'FS用商品'
+					 WHEN '8' THEN '物流受託用PB'
+					 WHEN '9' THEN 'PB（企業PB）'
 					 ELSE ''
 				  END)
 		    ELSE (CASE [UM_K商品マスタ基本属性部].[PBサイン]
 			         WHEN '1' THEN 'ＮＢ'
-					 WHEN '2' THEN 'ＰＢ'
-					 WHEN '3' THEN '留型手印'
-					 WHEN '9' THEN '企業ＰＢ'
+					 WHEN '2' THEN '国分オリジナル商品'
+					 WHEN '3' THEN '留型'
+					 WHEN '4' THEN '手印'
+					 WHEN '7' THEN 'FS用商品'
+					 WHEN '8' THEN '物流受託用PB'
+					 WHEN '9' THEN 'PB（企業PB）'
 					 ELSE ''
 				  END)
 		 END AS PBサイン名称
