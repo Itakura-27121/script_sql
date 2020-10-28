@@ -27,6 +27,7 @@ AS
 ■            :  2017/06/26   No.16_077 売上取込エラー改善（POSCUBE) by 吉村み
 ■            :  2018/07/05   No.18_034 売上データダウンロード項目追加の件② by 八太
 ■            :  Rev 19.8.22  No.18_015 軽減税率対応(s-57) - ⑥売上管理 by 吉村み
+■            :  Rev 20.10.19 No.182 POSCUBE日報とASPIT日報の差異解消の改修（s-1077） by 松尾
 ■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■
 */
 DECLARE @Kigyo int
@@ -103,6 +104,7 @@ DECLARE @Kigyo int
 	OR DELETED.[ﾏｽﾀﾃﾞｰﾀ連携済ﾌﾗｸﾞ]           <> INSERTED.[ﾏｽﾀﾃﾞｰﾀ連携済ﾌﾗｸﾞ]
     OR DELETED.[ﾕｰｻﾞID]                      <> INSERTED.[ﾕｰｻﾞID]
     OR DELETED.[更新日付]                    <> INSERTED.[更新日付] 
+    OR DELETED.[売上日判断基準日時]          <> INSERTED.[売上日判断基準日時]
    	OR INSERTED.[企業CD] IS NULL 
   IF @Kigyo IS NOT Null
   BEGIN
@@ -171,6 +173,7 @@ DECLARE @Kigyo int
 	  ,[ﾏｽﾀﾃﾞｰﾀ連携済ﾌﾗｸﾞ]
       ,[ﾕｰｻﾞID]
       ,[更新日付]
+      ,[売上日判断基準日時]
     )
     SELECT
        [企業CD]
@@ -237,6 +240,7 @@ DECLARE @Kigyo int
 	  ,[ﾏｽﾀﾃﾞｰﾀ連携済ﾌﾗｸﾞ]
       ,[ﾕｰｻﾞID]
       ,[更新日付]
+      ,[売上日判断基準日時]
     FROM DELETED
   END
 GO
