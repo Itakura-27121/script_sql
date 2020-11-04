@@ -18,7 +18,7 @@ AS
 SELECT [äÈã∆CD]
       ,[é–àıCD]
       ,[KeyCD]
-  FROM [M_ê√ñ‰]
+  FROM [M_ê√ñ‰] WITH (NOLOCK) 
 
  GO
 SET QUOTED_IDENTIFIER OFF
