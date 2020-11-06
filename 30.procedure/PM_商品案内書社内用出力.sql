@@ -363,8 +363,8 @@ DECLARE @varKaikeiTaniNm	varchar(40)
 					 WHEN '2' THEN '国分オリジナル商品'
 					 WHEN '3' THEN '留型'
 					 WHEN '4' THEN '手印'
-					 WHEN '7' THEN 'FS用商品'
-					 WHEN '8' THEN '物流受託用PB'
+					 WHEN '7' THEN 'ＮＢ'
+					 WHEN '8' THEN 'ＮＢ'
 					 WHEN '9' THEN 'PB（企業PB）'
 					 ELSE ''
 				  END)
@@ -373,8 +373,8 @@ DECLARE @varKaikeiTaniNm	varchar(40)
 					 WHEN '2' THEN '国分オリジナル商品'
 					 WHEN '3' THEN '留型'
 					 WHEN '4' THEN '手印'
-					 WHEN '7' THEN 'FS用商品'
-					 WHEN '8' THEN '物流受託用PB'
+					 WHEN '7' THEN 'ＮＢ'
+					 WHEN '8' THEN 'ＮＢ'
 					 WHEN '9' THEN 'PB（企業PB）'
 					 ELSE ''
 				  END)
