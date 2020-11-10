@@ -24,6 +24,7 @@ GO
  *              : 
  *  更新履歴    : Rev 18.11.19 No.17_088 勤怠大改修PJ_2次（s-682） 新規作成 by 吉村
  *              : Rev 19.6.6 「ｶｳﾝﾄ金額応援合計」追加 by 高木
+ *              : Rev 20.11.10 No.108 勤怠データダウンロードのパターン項目追加（s-1035） by 松尾
  ************************************************************************/
 
 
@@ -303,10 +304,55 @@ GO
         ,ISNULL([M_社員].[管理区分3], 0) AS 管理区分3
         ,ISNULL(管理区分3.[管理区分名称], '') AS 管理区分3名称
         ,ISNULL([M_社員].[所定時間], 0) AS 所定時間
+        ,CASE WHEN [W_DL_B_勤怠実績締集計F].[時間外区分] = 3
+              THEN CASE WHEN SUM([W_DL_B_勤怠実績締集計F].[実労働時間]) >= [W_DL_B_勤怠実績締集計F].[定額残業時間]
+                        THEN SUM([W_DL_B_勤怠実績締集計F].[実労働時間]) - [W_DL_B_勤怠実績締集計F].[定額残業時間]
+                        ELSE 0
+                   END
+              ELSE 0
+         END AS 定額残業超過時間
+        ,CASE WHEN [W_DL_B_勤怠実績締集計F].[変形労働種別] = 3
+              THEN CASE WHEN SUM([W_DL_B_勤怠実績締集計F].[実労働時間]) >= [W_DL_B_勤怠実績締集計F].[月所定時間]
+                        THEN SUM([W_DL_B_勤怠実績締集計F].[実労働時間]) - [W_DL_B_勤怠実績締集計F].[月所定時間]
+                        ELSE 0
+                   END
+              ELSE 0
+         END AS 変形労働時間超過時間
+        ,CASE WHEN [W_DL_B_勤怠実績締集計社員別F].[週40時間超過ﾌﾗｸﾞ] = 1
+              THEN CASE WHEN MAX(  CASE WHEN [W_DL_B_勤怠実績締集計社員別F].[第1週所定時間内労働] >= 40 THEN [W_DL_B_勤怠実績締集計社員別F].[第1週所定時間内労働] - 40 ELSE 0 END
+                                 + CASE WHEN [W_DL_B_勤怠実績締集計社員別F].[第1週所定時間内労働] >= 40 THEN [W_DL_B_勤怠実績締集計社員別F].[第2週所定時間内労働] - 40 ELSE 0 END
+                                 + CASE WHEN [W_DL_B_勤怠実績締集計社員別F].[第1週所定時間内労働] >= 40 THEN [W_DL_B_勤怠実績締集計社員別F].[第3週所定時間内労働] - 40 ELSE 0 END
+                                 + CASE WHEN [W_DL_B_勤怠実績締集計社員別F].[第1週所定時間内労働] >= 40 THEN [W_DL_B_勤怠実績締集計社員別F].[第4週所定時間内労働] - 40 ELSE 0 END
+                                 + CASE WHEN [W_DL_B_勤怠実績締集計社員別F].[第1週所定時間内労働] >= 40 THEN [W_DL_B_勤怠実績締集計社員別F].[第5週所定時間内労働] - 40 ELSE 0 END
+                                ) >= 0
+                        THEN MAX(  CASE WHEN [W_DL_B_勤怠実績締集計社員別F].[第1週所定時間内労働] >= 40 THEN [W_DL_B_勤怠実績締集計社員別F].[第1週所定時間内労働] - 40 ELSE 0 END
+                                 + CASE WHEN [W_DL_B_勤怠実績締集計社員別F].[第1週所定時間内労働] >= 40 THEN [W_DL_B_勤怠実績締集計社員別F].[第2週所定時間内労働] - 40 ELSE 0 END
+                                 + CASE WHEN [W_DL_B_勤怠実績締集計社員別F].[第1週所定時間内労働] >= 40 THEN [W_DL_B_勤怠実績締集計社員別F].[第3週所定時間内労働] - 40 ELSE 0 END
+                                 + CASE WHEN [W_DL_B_勤怠実績締集計社員別F].[第1週所定時間内労働] >= 40 THEN [W_DL_B_勤怠実績締集計社員別F].[第4週所定時間内労働] - 40 ELSE 0 END
+                                 + CASE WHEN [W_DL_B_勤怠実績締集計社員別F].[第1週所定時間内労働] >= 40 THEN [W_DL_B_勤怠実績締集計社員別F].[第5週所定時間内労働] - 40 ELSE 0 END
+                                )
+                        ELSE 0
+                   END
+              ELSE 0
+         END AS 週40時間超過時間
+        ,CASE WHEN [W_DL_B_勤怠実績締集計F].[月度内研修者区分] = 1
+              THEN SUM([W_DL_B_勤怠実績締集計F].[研修時間])
+              ELSE 0
+         END AS 研修時間
+        ,CASE WHEN [W_DL_B_勤怠実績締集計F].[月度内研修者区分] = 1
+              THEN SUM([W_DL_B_勤怠実績締集計F].[実労働時間]) - SUM([W_DL_B_勤怠実績締集計F].[研修時間])
+              ELSE 0
+         END AS 研修後労働時間
         --移行データ対応用項目
         ,0 AS 遅刻時間
         ,0 AS 早退時間
     FROM [W_DL_B_勤怠実績締集計F] WITH(NOLOCK)
+   INNER JOIN [W_DL_B_勤怠実績締集計社員別F] WITH(NOLOCK)
+      ON [W_DL_B_勤怠実績締集計社員別F].[作成日時] = [W_DL_B_勤怠実績締集計F].[作成日時]
+     AND [W_DL_B_勤怠実績締集計社員別F].[AspitID]  = [W_DL_B_勤怠実績締集計F].[AspitID]
+     AND [W_DL_B_勤怠実績締集計社員別F].[企業CD]   = [W_DL_B_勤怠実績締集計F].[企業CD]
+     AND [W_DL_B_勤怠実績締集計社員別F].[年月]     = [W_DL_B_勤怠実績締集計F].[年月]
+     AND [W_DL_B_勤怠実績締集計社員別F].[社員CD]   = [W_DL_B_勤怠実績締集計F].[社員CD]
    INNER JOIN [M_企業] WITH(NOLOCK)
       ON [M_企業].[企業CD] = [W_DL_B_勤怠実績締集計F].[企業CD]
    INNER JOIN [M_社員] WITH(NOLOCK)
@@ -424,6 +470,12 @@ GO
         ,店舗変形詳細.[労基限度_社員労働時間_週_月年換算]
         ,店舗変形詳細.[労基限度_PA労働時間_週_月年換算]
         ,勤怠実績締集計_累計.[人件費累計]
+        ,[W_DL_B_勤怠実績締集計F].[時間外区分]
+        ,[W_DL_B_勤怠実績締集計F].[定額残業時間]
+        ,[W_DL_B_勤怠実績締集計F].[変形労働種別]
+        ,[W_DL_B_勤怠実績締集計F].[月所定時間]
+        ,[W_DL_B_勤怠実績締集計社員別F].[週40時間超過ﾌﾗｸﾞ]
+        ,[W_DL_B_勤怠実績締集計F].[月度内研修者区分]
 
 GO
 SET QUOTED_IDENTIFIER OFF

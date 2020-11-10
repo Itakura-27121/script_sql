@@ -15,6 +15,7 @@ GO
  *              : 
  *  更新履歴    : Rev 19.3.22  No.17_089 勤怠大改修PJ_3次（s-682） 新規作成 by 吉村
  *              : Rev 19.6.6 「ｶｳﾝﾄ金額応援合計」追加 by 高木
+ *              : Rev 20.11.10 No.108 勤怠データダウンロードのパターン項目追加（s-1035） by 松尾
  ************************************************************************/
 
 
@@ -198,6 +199,11 @@ SELECT
     ,CONVERT(numeric(2,0), 0) AS 管理区分3
     ,CONVERT(varchar(50), '') AS 管理区分3名称
     ,CONVERT(numeric(19,4), 0) AS 所定時間
+    ,CONVERT(numeric(19,4), 0) AS 定額残業超過時間
+    ,CONVERT(numeric(19,4), 0) AS 変形労働時間超過時間
+    ,CONVERT(numeric(19,4), 0) AS 週40時間超過時間
+    ,CONVERT(numeric(19,4), 0) AS 研修時間
+    ,CONVERT(numeric(19,4), 0) AS 研修後労働時間
 
 
 GO
