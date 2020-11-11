@@ -305,8 +305,8 @@ GO
         ,ISNULL(管理区分3.[管理区分名称], '') AS 管理区分3名称
         ,ISNULL([M_社員].[所定時間], 0) AS 所定時間
         ,CASE WHEN [W_DL_B_勤怠実績締集計F].[時間外区分] = 3
-              THEN CASE WHEN SUM([W_DL_B_勤怠実績締集計F].[実労働時間]) >= [W_DL_B_勤怠実績締集計F].[定額残業時間]
-                        THEN SUM([W_DL_B_勤怠実績締集計F].[実労働時間]) - [W_DL_B_勤怠実績締集計F].[定額残業時間]
+              THEN CASE WHEN SUM([W_DL_B_勤怠実績締集計F].[残業時間]) >= [W_DL_B_勤怠実績締集計F].[定額残業時間]
+                        THEN SUM([W_DL_B_勤怠実績締集計F].[残業時間]) - [W_DL_B_勤怠実績締集計F].[定額残業時間]
                         ELSE 0
                    END
               ELSE 0
@@ -319,20 +319,11 @@ GO
               ELSE 0
          END AS 変形労働時間超過時間
         ,CASE WHEN [W_DL_B_勤怠実績締集計社員別F].[週40時間超過ﾌﾗｸﾞ] = 1
-              THEN CASE WHEN MAX(  CASE WHEN [W_DL_B_勤怠実績締集計社員別F].[第1週所定時間内労働] >= 40 THEN [W_DL_B_勤怠実績締集計社員別F].[第1週所定時間内労働] - 40 ELSE 0 END
-                                 + CASE WHEN [W_DL_B_勤怠実績締集計社員別F].[第1週所定時間内労働] >= 40 THEN [W_DL_B_勤怠実績締集計社員別F].[第2週所定時間内労働] - 40 ELSE 0 END
-                                 + CASE WHEN [W_DL_B_勤怠実績締集計社員別F].[第1週所定時間内労働] >= 40 THEN [W_DL_B_勤怠実績締集計社員別F].[第3週所定時間内労働] - 40 ELSE 0 END
-                                 + CASE WHEN [W_DL_B_勤怠実績締集計社員別F].[第1週所定時間内労働] >= 40 THEN [W_DL_B_勤怠実績締集計社員別F].[第4週所定時間内労働] - 40 ELSE 0 END
-                                 + CASE WHEN [W_DL_B_勤怠実績締集計社員別F].[第1週所定時間内労働] >= 40 THEN [W_DL_B_勤怠実績締集計社員別F].[第5週所定時間内労働] - 40 ELSE 0 END
-                                ) >= 0
-                        THEN MAX(  CASE WHEN [W_DL_B_勤怠実績締集計社員別F].[第1週所定時間内労働] >= 40 THEN [W_DL_B_勤怠実績締集計社員別F].[第1週所定時間内労働] - 40 ELSE 0 END
-                                 + CASE WHEN [W_DL_B_勤怠実績締集計社員別F].[第1週所定時間内労働] >= 40 THEN [W_DL_B_勤怠実績締集計社員別F].[第2週所定時間内労働] - 40 ELSE 0 END
-                                 + CASE WHEN [W_DL_B_勤怠実績締集計社員別F].[第1週所定時間内労働] >= 40 THEN [W_DL_B_勤怠実績締集計社員別F].[第3週所定時間内労働] - 40 ELSE 0 END
-                                 + CASE WHEN [W_DL_B_勤怠実績締集計社員別F].[第1週所定時間内労働] >= 40 THEN [W_DL_B_勤怠実績締集計社員別F].[第4週所定時間内労働] - 40 ELSE 0 END
-                                 + CASE WHEN [W_DL_B_勤怠実績締集計社員別F].[第1週所定時間内労働] >= 40 THEN [W_DL_B_勤怠実績締集計社員別F].[第5週所定時間内労働] - 40 ELSE 0 END
-                                )
-                        ELSE 0
-                   END
+              THEN MAX(  CASE WHEN [W_DL_B_勤怠実績締集計社員別F].[第1週所定時間内労働] >= 40 THEN [W_DL_B_勤怠実績締集計社員別F].[第1週所定時間内労働] - 40 ELSE 0 END
+                       + CASE WHEN [W_DL_B_勤怠実績締集計社員別F].[第2週所定時間内労働] >= 40 THEN [W_DL_B_勤怠実績締集計社員別F].[第2週所定時間内労働] - 40 ELSE 0 END
+                       + CASE WHEN [W_DL_B_勤怠実績締集計社員別F].[第3週所定時間内労働] >= 40 THEN [W_DL_B_勤怠実績締集計社員別F].[第3週所定時間内労働] - 40 ELSE 0 END
+                       + CASE WHEN [W_DL_B_勤怠実績締集計社員別F].[第4週所定時間内労働] >= 40 THEN [W_DL_B_勤怠実績締集計社員別F].[第4週所定時間内労働] - 40 ELSE 0 END
+                       + CASE WHEN [W_DL_B_勤怠実績締集計社員別F].[第5週所定時間内労働] >= 40 THEN [W_DL_B_勤怠実績締集計社員別F].[第5週所定時間内労働] - 40 ELSE 0 END)
               ELSE 0
          END AS 週40時間超過時間
         ,CASE WHEN [W_DL_B_勤怠実績締集計F].[月度内研修者区分] = 1
