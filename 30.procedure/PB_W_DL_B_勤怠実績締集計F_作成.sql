@@ -63,6 +63,7 @@ BEGIN
  *              : Rev 19.10.17 No.19_030 勤怠データダウンロードレスポンス対応の件(s-1000) by 力久
  *              : Rev 20.05.18 No.149 勤怠データダウンロードのタイムアウトエラー対応(help-5549) by 吉村み
  *              : Rev 20.06.30 No.169 勤怠データダウンロードのタイムアウトエラー対応(help-5549) by 吉村み
+ *              : Rev 20.11.10 No.108 勤怠データダウンロードのパターン項目追加（s-1035） by 松尾
  ************************************************************************/
     DECLARE @sqlQuery               NVARCHAR(MAX)   -- SQL文
 	DECLARE @sqlQueryLogInsert      NVARCHAR(MAX)   -- SQL文(ログ登録用)
@@ -276,6 +277,13 @@ BEGIN
     SET @sqlQuery = @sqlQuery + '    ,[ｶｳﾝﾄ金額3応援]'
     SET @sqlQuery = @sqlQuery + '    ,[ｶｳﾝﾄ金額4応援]'
     SET @sqlQuery = @sqlQuery + '    ,[ｶｳﾝﾄ金額5応援]'
+    SET @sqlQuery = @sqlQuery + '    ,[時間外区分]'
+    SET @sqlQuery = @sqlQuery + '    ,[定額残業時間]'
+    SET @sqlQuery = @sqlQuery + '    ,[変形労働種別]'
+    SET @sqlQuery = @sqlQuery + '    ,[月所定時間]'
+    SET @sqlQuery = @sqlQuery + '    ,[月度内研修者区分]'
+    SET @sqlQuery = @sqlQuery + '    ,[研修時間]'
+    SET @sqlQuery = @sqlQuery + '    ,[研修後労働時間]'
     SET @sqlQuery = @sqlQuery + '    ,[ﾕｰｻﾞID]'
     SET @sqlQuery = @sqlQuery + '    ,[更新日付]'
     SET @sqlQuery = @sqlQuery + ') '
@@ -427,6 +435,13 @@ BEGIN
     SET @sqlQuery = @sqlQuery + '    ,勤怠集計.[ｶｳﾝﾄ金額3応援]'
     SET @sqlQuery = @sqlQuery + '    ,勤怠集計.[ｶｳﾝﾄ金額4応援]'
     SET @sqlQuery = @sqlQuery + '    ,勤怠集計.[ｶｳﾝﾄ金額5応援]'
+    SET @sqlQuery = @sqlQuery + '    ,勤怠集計.[時間外区分]'
+    SET @sqlQuery = @sqlQuery + '    ,勤怠集計.[定額残業時間]'
+    SET @sqlQuery = @sqlQuery + '    ,勤怠集計.[変形労働種別]'
+    SET @sqlQuery = @sqlQuery + '    ,勤怠集計.[月所定時間]'
+    SET @sqlQuery = @sqlQuery + '    ,勤怠集計.[月度内研修者区分]'
+    SET @sqlQuery = @sqlQuery + '    ,勤怠集計.[研修時間]'
+    SET @sqlQuery = @sqlQuery + '    ,勤怠集計.[研修後労働時間]'
     SET @sqlQuery = @sqlQuery + '    ,勤怠集計.[ﾕｰｻﾞID]'
     SET @sqlQuery = @sqlQuery + '    ,勤怠集計.[更新日付]'
     SET @sqlQuery = @sqlQuery + ' FROM [B_勤怠実績締集計F] AS 勤怠集計 WITH(NOLOCK,INDEX(IDX_B_勤怠実績締集計F1))'
