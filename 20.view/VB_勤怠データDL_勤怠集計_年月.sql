@@ -338,7 +338,7 @@ GO
         ,0 AS 遅刻時間
         ,0 AS 早退時間
     FROM [W_DL_B_勤怠実績締集計F] WITH(NOLOCK)
-   INNER JOIN [W_DL_B_勤怠実績締集計社員別F] WITH(NOLOCK)
+    LEFT JOIN [W_DL_B_勤怠実績締集計社員別F] WITH(NOLOCK)
       ON [W_DL_B_勤怠実績締集計社員別F].[作成日時] = [W_DL_B_勤怠実績締集計F].[作成日時]
      AND [W_DL_B_勤怠実績締集計社員別F].[AspitID]  = [W_DL_B_勤怠実績締集計F].[AspitID]
      AND [W_DL_B_勤怠実績締集計社員別F].[企業CD]   = [W_DL_B_勤怠実績締集計F].[企業CD]

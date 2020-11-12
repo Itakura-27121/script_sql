@@ -1336,7 +1336,7 @@ GO
             ,[更新日付]
         FROM [W_DL_B_勤怠実績締集計F] WITH(NOLOCK)
     ) AS 勤怠実績締集計メイン
-   INNER JOIN [W_DL_B_勤怠実績締集計社員別F] WITH(NOLOCK)
+    LEFT JOIN [W_DL_B_勤怠実績締集計社員別F] WITH(NOLOCK)
       ON [W_DL_B_勤怠実績締集計社員別F].[作成日時] = 勤怠実績締集計メイン.[作成日時]
      AND [W_DL_B_勤怠実績締集計社員別F].[AspitID]  = 勤怠実績締集計メイン.[AspitID]
      AND [W_DL_B_勤怠実績締集計社員別F].[企業CD]   = 勤怠実績締集計メイン.[企業CD]
