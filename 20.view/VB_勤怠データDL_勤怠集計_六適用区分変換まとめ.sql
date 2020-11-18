@@ -176,6 +176,11 @@ SELECT
     ,CONVERT(numeric(19,4), 0) AS ¶³ÝÄ‹àŠz4‰ž‰‡
     ,CONVERT(numeric(19,4), 0) AS ¶³ÝÄ‹àŠz5‰ž‰‡
     ,CONVERT(numeric(19,4), 0) AS ¶³ÝÄ‹àŠz‰ž‰‡‡Œv
+    ,CONVERT(numeric(19,4), 0) AS ’èŠzŽc‹Æ’´‰ßŽžŠÔ
+    ,CONVERT(numeric(19,4), 0) AS •ÏŒ`˜J“­ŽžŠÔ’´‰ßŽžŠÔ
+    ,CONVERT(numeric(19,4), 0) AS T40ŽžŠÔ’´‰ßŽžŠÔ
+    ,CONVERT(numeric(19,4), 0) AS Œ¤CŽžŠÔ
+    ,CONVERT(numeric(19,4), 0) AS Œ¤CŒã˜J“­ŽžŠÔ
     ,CONVERT(varchar(19), '') AS XV“ú•t
     ,CONVERT(varchar(10), '') AS ”NŒŽ“ú
     ,CONVERT(numeric(4,0), 0) AS “X•ÜCD
@@ -199,11 +204,6 @@ SELECT
     ,CONVERT(numeric(2,0), 0) AS ŠÇ—‹æ•ª3
     ,CONVERT(varchar(50), '') AS ŠÇ—‹æ•ª3–¼Ì
     ,CONVERT(numeric(19,4), 0) AS Š’èŽžŠÔ
-    ,CONVERT(numeric(19,4), 0) AS ’èŠzŽc‹Æ’´‰ßŽžŠÔ
-    ,CONVERT(numeric(19,4), 0) AS •ÏŒ`˜J“­ŽžŠÔ’´‰ßŽžŠÔ
-    ,CONVERT(numeric(19,4), 0) AS T40ŽžŠÔ’´‰ßŽžŠÔ
-    ,CONVERT(numeric(19,4), 0) AS Œ¤CŽžŠÔ
-    ,CONVERT(numeric(19,4), 0) AS Œ¤CŒã˜J“­ŽžŠÔ
 
 
 GO

@@ -41,7 +41,7 @@ BEGIN
  *              : @varTargetDateShain_To    : 対象期間(社員)To
  *              : @varTargetDatePA_From     : 対象期間(PA)From
  *              : @varTargetDatePA_To       : 対象期間(PA)To
- *              : @intDisplayTenpoKubun     : 表示対象店舗（1:現在の所属の店舗、2:入力実績の店舗）
+ *              : @intDisplayTenpoKubun     : 表示対象店舗（1:現在の所属の店舗）
  *              : @bitEmploeeKubun_Shain    : 従業員区分_社員
  *              : @bitEmploeeKubun_PartTime : 従業員区分_パート
  *              : @bitEmploeeKubun_Arbeit   : 従業員区分_アルバイト
