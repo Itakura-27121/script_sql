@@ -282,28 +282,6 @@ GO
              ISNULL([W_DL_B_勤怠実績締集計F].[ｶｳﾝﾄ金額3応援], 0) + 
              ISNULL([W_DL_B_勤怠実績締集計F].[ｶｳﾝﾄ金額4応援], 0) + 
              ISNULL([W_DL_B_勤怠実績締集計F].[ｶｳﾝﾄ金額5応援], 0)) AS ｶｳﾝﾄ金額応援合計
-        ,[W_DL_B_勤怠実績締集計F].[年月] + '/01' AS 年月日
-        ,ISNULL([M_社員].[店舗CD], 0) AS 店舗CD
-        ,ISNULL([M_店舗].[店舗名称], '') AS 店舗名称
-        ,ISNULL([M_社員].[部署CD], 0) AS 部署CD
-        ,ISNULL([M_部署].[部署名称], '') AS 部署名称
-        ,ISNULL([M_社員].[店舗CD], 0) AS 所属店舗CD
-        ,ISNULL([M_店舗].[店舗名称], '') AS 所属店舗名称
-        ,ISNULL([M_店舗].[地区CD], 0) AS 地区CD
-        ,ISNULL([M_地区].[地区名称], '') AS 地区名称
-        ,ISNULL([M_店舗].[業態CD], 0) AS 業態CD
-        ,ISNULL([M_業態].[業態名称], '') AS 業態名称
-        ,ISNULL([M_社員].[部署CD], 0) AS 所属部署CD
-        ,ISNULL([M_部署].[部署名称], '') AS 所属部署名称
-        ,[M_社員].[給与区分]
-        ,CASE [M_社員].[給与区分] WHEN 0 THEN '月給' WHEN 1 THEN '日給' WHEN 2 THEN '時給' ELSE '' END AS 給与区分名
-        ,ISNULL([M_社員].[管理区分], 0) AS 管理区分
-        ,ISNULL(管理区分1.[管理区分名称], '') AS 管理区分1名称
-        ,ISNULL([M_社員].[管理区分2], 0) AS 管理区分2
-        ,ISNULL(管理区分2.[管理区分名称], '') AS 管理区分2名称
-        ,ISNULL([M_社員].[管理区分3], 0) AS 管理区分3
-        ,ISNULL(管理区分3.[管理区分名称], '') AS 管理区分3名称
-        ,ISNULL([M_社員].[所定時間], 0) AS 所定時間
         ,CASE WHEN [W_DL_B_勤怠実績締集計F].[時間外区分] = 3
               THEN CASE WHEN SUM([W_DL_B_勤怠実績締集計F].[残業時間]) >= [W_DL_B_勤怠実績締集計F].[定額残業時間]
                         THEN SUM([W_DL_B_勤怠実績締集計F].[残業時間]) - [W_DL_B_勤怠実績締集計F].[定額残業時間]
@@ -334,6 +312,28 @@ GO
               THEN SUM([W_DL_B_勤怠実績締集計F].[実労働時間]) - SUM([W_DL_B_勤怠実績締集計F].[研修時間])
               ELSE 0
          END AS 研修後労働時間
+        ,[W_DL_B_勤怠実績締集計F].[年月] + '/01' AS 年月日
+        ,ISNULL([M_社員].[店舗CD], 0) AS 店舗CD
+        ,ISNULL([M_店舗].[店舗名称], '') AS 店舗名称
+        ,ISNULL([M_社員].[部署CD], 0) AS 部署CD
+        ,ISNULL([M_部署].[部署名称], '') AS 部署名称
+        ,ISNULL([M_社員].[店舗CD], 0) AS 所属店舗CD
+        ,ISNULL([M_店舗].[店舗名称], '') AS 所属店舗名称
+        ,ISNULL([M_店舗].[地区CD], 0) AS 地区CD
+        ,ISNULL([M_地区].[地区名称], '') AS 地区名称
+        ,ISNULL([M_店舗].[業態CD], 0) AS 業態CD
+        ,ISNULL([M_業態].[業態名称], '') AS 業態名称
+        ,ISNULL([M_社員].[部署CD], 0) AS 所属部署CD
+        ,ISNULL([M_部署].[部署名称], '') AS 所属部署名称
+        ,[M_社員].[給与区分]
+        ,CASE [M_社員].[給与区分] WHEN 0 THEN '月給' WHEN 1 THEN '日給' WHEN 2 THEN '時給' ELSE '' END AS 給与区分名
+        ,ISNULL([M_社員].[管理区分], 0) AS 管理区分
+        ,ISNULL(管理区分1.[管理区分名称], '') AS 管理区分1名称
+        ,ISNULL([M_社員].[管理区分2], 0) AS 管理区分2
+        ,ISNULL(管理区分2.[管理区分名称], '') AS 管理区分2名称
+        ,ISNULL([M_社員].[管理区分3], 0) AS 管理区分3
+        ,ISNULL(管理区分3.[管理区分名称], '') AS 管理区分3名称
+        ,ISNULL([M_社員].[所定時間], 0) AS 所定時間
         --移行データ対応用項目
         ,0 AS 遅刻時間
         ,0 AS 早退時間
