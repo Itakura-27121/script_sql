@@ -16,6 +16,7 @@ GO
  *              : 
  *  更新履歴    : Rev 18.11.19 No.17_088 勤怠大改修PJ_2次（s-682） 新規作成 by 吉村
  *              : Rev 19.6.6 「ｶｳﾝﾄ金額応援合計」追加 by 高木
+ *              : Rev 20.11.10 No.108 勤怠データダウンロードのパターン項目追加（s-1035） by 松尾
  ************************************************************************/
 
 
@@ -178,6 +179,11 @@ SELECT
     ,CONVERT(numeric(19,4), 0) AS ｶｳﾝﾄ金額4応援
     ,CONVERT(numeric(19,4), 0) AS ｶｳﾝﾄ金額5応援
     ,CONVERT(numeric(19,4), 0) AS ｶｳﾝﾄ金額応援合計
+    ,CONVERT(numeric(19,4), 0) AS 定額残業超過時間
+    ,CONVERT(numeric(19,4), 0) AS 変形労働時間超過時間
+    ,CONVERT(numeric(19,4), 0) AS 週40時間超過時間
+    ,CONVERT(numeric(19,4), 0) AS 研修時間
+    ,CONVERT(numeric(19,4), 0) AS 研修後労働時間
     ,CONVERT(varchar(19), '') AS 更新日付
     ,CONVERT(varchar(10), '') AS 年月日
     ,CONVERT(numeric(4,0), 0) AS 店舗CD
