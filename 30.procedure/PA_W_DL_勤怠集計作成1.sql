@@ -29,6 +29,7 @@ BEGIN
  *  備考        : 
  *  更新履歴    : Rev 16.8.2   No.16_021 売上データダウンロードの汎用項目追加（#218） 新規作成 吉村
  *              : Rev 19.2.5   No.17_088 勤怠大改修PJ_2次（s-682） 勤怠2018対応 by 吉村
+ *              : Rev 20.11.24 No.194 売上データDLの労働時間集計の正常化（s-1082） by 鈴木
  ************************************************************************/
 	
 	-- 事前削除
@@ -93,7 +94,7 @@ BEGIN
 	    ,SUM(CASE WHEN [M_社員].[社員区分] <> 0 THEN [B_勤怠F].[人件費]+[B_勤怠ｻﾌﾞF].[月給人件費] ELSE 0 END) AS ＰＡ人件費
 	    ,SUM([B_勤怠F].[人件費]+[B_勤怠ｻﾌﾞF].[月給人件費]) AS 人件費
 	    ,SUM([B_勤怠ｻﾌﾞF].[交通費]) AS 自店交通費金額
-	    ,SUM(CASE WHEN [B_応援F].[交通費支払元] = 0 THEN [B_応援F].[応援交通費] ELSE 0 END) AS 応援元負担交通費
+	    ,SUM([B_応援F].[応援元負担交通費]) AS 応援元負担交通費
 	    ,SUM([B_勤怠ｻﾌﾞF].[ｶｳﾝﾄ金額1]) AS ｶｳﾝﾄ1金額
 	    ,SUM([B_勤怠ｻﾌﾞF].[ｶｳﾝﾄ金額2]) AS ｶｳﾝﾄ2金額
 	    ,SUM([B_勤怠ｻﾌﾞF].[ｶｳﾝﾄ金額3]) AS ｶｳﾝﾄ3金額
@@ -105,7 +106,17 @@ BEGIN
 	  ON [B_勤怠ｻﾌﾞF].[企業CD] = [B_勤怠F].[企業CD]
 	  AND [B_勤怠ｻﾌﾞF].[社員CD] = [B_勤怠F].[社員CD]
 	  AND [B_勤怠ｻﾌﾞF].[年月日] = [B_勤怠F].[年月日]
-	  LEFT JOIN [B_応援F] WITH(NOLOCK)
+	  LEFT JOIN
+           (SELECT 企業CD
+                 , 社員CD
+                 , 年月日
+                 , SUM(CASE WHEN 交通費支払元 = 0 THEN 応援交通費 ELSE 0 END) AS 応援元負担交通費
+              FROM B_応援F WITH(NOLOCK)
+             GROUP BY
+                   企業CD
+                 , 社員CD
+                 , 年月日
+	       ) B_応援F
 	  ON [B_応援F].[企業CD] = [B_勤怠F].[企業CD]
 	  AND [B_応援F].[社員CD] = [B_勤怠F].[社員CD]
 	  AND [B_応援F].[年月日] = [B_勤怠F].[年月日]
@@ -129,7 +140,7 @@ BEGIN
 	    ,SUM(CASE WHEN [M_社員].[社員区分] <> 0 THEN [B_勤怠実績F].[人件費] ELSE 0 END) AS ＰＡ人件費
 	    ,SUM([B_勤怠実績F].[人件費]) AS 人件費
 	    ,SUM([B_勤怠実績F].[交通費]) AS 自店交通費金額
-	    ,SUM(CASE WHEN [B_応援実績F].[交通費支払元] = 0 THEN [B_応援実績F].[応援交通費] ELSE 0 END) AS 応援元負担交通費
+	    ,SUM([B_応援実績F].[応援元負担交通費]) AS 応援元負担交通費
 	    ,SUM([B_勤怠実績F].[ｶｳﾝﾄ金額1]+ISNULL([B_応援実績F].[ｶｳﾝﾄ金額1],0)) AS ｶｳﾝﾄ1金額
 	    ,SUM([B_勤怠実績F].[ｶｳﾝﾄ金額2]+ISNULL([B_応援実績F].[ｶｳﾝﾄ金額2],0)) AS ｶｳﾝﾄ2金額
 	    ,SUM([B_勤怠実績F].[ｶｳﾝﾄ金額3]+ISNULL([B_応援実績F].[ｶｳﾝﾄ金額3],0)) AS ｶｳﾝﾄ3金額
@@ -139,7 +150,22 @@ BEGIN
 	  INNER JOIN [M_社員] WITH(NOLOCK)
 	  ON [M_社員].[企業CD] = [B_勤怠実績F].[企業CD]
 	  AND [M_社員].[社員CD] = [B_勤怠実績F].[社員CD]
-	  LEFT JOIN [B_応援実績F] WITH(NOLOCK)
+	  LEFT JOIN
+           (SELECT 企業CD
+                 , 社員CD
+                 , 年月日
+                 , SUM(CASE WHEN 交通費支払元 = 0 THEN 応援交通費 ELSE 0 END) AS 応援元負担交通費
+                 , SUM(ISNULL(ｶｳﾝﾄ金額1,0)) AS ｶｳﾝﾄ金額1
+                 , SUM(ISNULL(ｶｳﾝﾄ金額2,0)) AS ｶｳﾝﾄ金額2
+                 , SUM(ISNULL(ｶｳﾝﾄ金額3,0)) AS ｶｳﾝﾄ金額3
+                 , SUM(ISNULL(ｶｳﾝﾄ金額4,0)) AS ｶｳﾝﾄ金額4
+                 , SUM(ISNULL(ｶｳﾝﾄ金額5,0)) AS ｶｳﾝﾄ金額5
+              FROM B_応援実績F WITH(NOLOCK)
+             GROUP BY
+                   企業CD
+                 , 社員CD
+                 , 年月日
+	       ) B_応援実績F
 	  ON [B_応援実績F].[企業CD] = [B_勤怠実績F].[企業CD]
 	  AND [B_応援実績F].[社員CD] = [B_勤怠実績F].[社員CD]
 	  AND [B_応援実績F].[年月日] = [B_勤怠実績F].[年月日]
