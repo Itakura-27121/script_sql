@@ -289,7 +289,7 @@ GO
                    END
               ELSE 0
          END AS 定額残業超過時間
-        ,CASE WHEN [W_DL_B_勤怠実績締集計F].[変形労働種別] = 3
+        ,CASE WHEN [W_DL_B_勤怠実績締集計F].[変形労働種別] = 3 AND [W_DL_B_勤怠実績締集計F].[月所定時間] > 0
               THEN CASE WHEN SUM([W_DL_B_勤怠実績締集計F].[実労働時間]) >= [W_DL_B_勤怠実績締集計F].[月所定時間]
                         THEN SUM([W_DL_B_勤怠実績締集計F].[実労働時間]) - [W_DL_B_勤怠実績締集計F].[月所定時間]
                         ELSE 0
