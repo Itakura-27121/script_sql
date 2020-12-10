@@ -176,10 +176,10 @@ SELECT
     ,CONVERT(numeric(19,4), 0) AS ｶｳﾝﾄ金額4応援
     ,CONVERT(numeric(19,4), 0) AS ｶｳﾝﾄ金額5応援
     ,CONVERT(numeric(19,4), 0) AS ｶｳﾝﾄ金額応援合計
-    ,CONVERT(numeric(19,4), 0) AS 定額残業超過時間
-    ,CONVERT(numeric(19,4), 0) AS 変形労働時間超過時間
-    ,CONVERT(numeric(19,4), 0) AS 週40時間超過時間
-    ,CONVERT(numeric(19,4), 0) AS 研修時間
+    ,CONVERT(numeric(19,4), 0) AS 定額残業超過残業時間
+    ,CONVERT(numeric(19,4), 0) AS 月変形超過労働時間
+    ,CONVERT(numeric(19,4), 0) AS 週40時間超過所定内労働時間
+    ,CONVERT(numeric(19,4), 0) AS 研修労働時間
     ,CONVERT(numeric(19,4), 0) AS 研修後労働時間
     ,CONVERT(varchar(19), '') AS 更新日付
     ,CONVERT(varchar(10), '') AS 年月日
