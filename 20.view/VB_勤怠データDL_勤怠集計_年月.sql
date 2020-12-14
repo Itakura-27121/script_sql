@@ -396,33 +396,45 @@ GO
      AND 店舗変形詳細.[店舗CD] = [M_社員].[店舗CD]
     LEFT JOIN 
     (SELECT
-         BASE_TBL.[企業CD]
+         BASE_TBL.[作成日時]
+        ,BASE_TBL.[AspitID]
+        ,BASE_TBL.[企業CD]
         ,BASE_TBL.[年月]
         ,BASE_TBL.[社員CD]
         ,SUM(ISNULL(SUM_TBL.人件費, 0)) AS 人件費累計
-     FROM (SELECT DISTINCT [企業CD],[年月],[社員CD] FROM [W_DL_B_勤怠実績締集計F] WITH(NOLOCK)) AS BASE_TBL
+     FROM (SELECT DISTINCT [作成日時], [AspitID], [企業CD],[年月],[社員CD] FROM [W_DL_B_勤怠実績締集計F] WITH(NOLOCK)) AS BASE_TBL
      LEFT JOIN
         (SELECT
-               [企業CD]
+               [作成日時]
+              ,[AspitID]
+              ,[企業CD]
               ,[年月]
               ,[社員CD]
               ,SUM([人件費]) AS 人件費
           FROM [W_DL_B_勤怠実績締集計F] WITH(NOLOCK)
          GROUP BY
-               [企業CD]
+               [作成日時]
+			  ,[AspitID]
+			  ,[企業CD]
               ,[年月]
               ,[社員CD]
         ) AS SUM_TBL
-          ON SUM_TBL.[企業CD] = BASE_TBL.[企業CD]
+          ON SUM_TBL.作成日時 = BASE_TBL.作成日時
+		 AND SUM_TBL.AspitID = BASE_TBL.AspitID
+		 AND SUM_TBL.[企業CD] = BASE_TBL.[企業CD]
          AND SUM_TBL.[年月] >= LEFT(BASE_TBL.[年月], 4) + '/01'
          AND SUM_TBL.[年月] <= BASE_TBL.[年月]
          AND SUM_TBL.[社員CD] = BASE_TBL.[社員CD]
      GROUP BY
-         BASE_TBL.[企業CD]
+         BASE_TBL.[作成日時]
+		,BASE_TBL.[AspitID]
+		,BASE_TBL.[企業CD]
         ,BASE_TBL.[年月]
         ,BASE_TBL.[社員CD]
     ) AS 勤怠実績締集計_累計
-    ON 勤怠実績締集計_累計.[企業CD] = [W_DL_B_勤怠実績締集計F].[企業CD]
+    ON 勤怠実績締集計_累計.[作成日時] = [W_DL_B_勤怠実績締集計F].[作成日時]
+	AND 勤怠実績締集計_累計.[AspitID] = [W_DL_B_勤怠実績締集計F].[AspitID]
+	AND 勤怠実績締集計_累計.[企業CD] = [W_DL_B_勤怠実績締集計F].[企業CD]
     AND 勤怠実績締集計_累計.[年月] = [W_DL_B_勤怠実績締集計F].[年月]
     AND 勤怠実績締集計_累計.[社員CD] = [W_DL_B_勤怠実績締集計F].[社員CD]
     GROUP BY
