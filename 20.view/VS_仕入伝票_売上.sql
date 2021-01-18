@@ -2,6 +2,7 @@
 --****** オブジェクト : ビュー [VS_仕入伝票_売上]
 --****** 更新履歴 　　: 2011/08/12 Rev 11.8.12 新規作成 橋本
 --******              : Rev 17.9.5 【保守対応】(20170810 返品伝票加算調査)仕入金額の返品伝票加算不具合対応（help-1384） by 藤本
+--******              : Rev 21.1.18  No.223 売上モジュールにおける仕入価格表示の改修（s-1097） by 鈴木
 --*************************************************************
 
 if exists (select * from dbo.sysobjects where id = object_id(N'[dbo].[VS_仕入伝票_売上]') and OBJECTPROPERTY(id, N'IsView') = 1)
@@ -31,6 +32,10 @@ SELECT S_仕入伝票HF.企業CD
      , CASE WHEN IsNull(A_日別売上F.純売上, 0) = 0 THEN 0 ELSE A_日別売上F.純売上 END AS 仕入率純売_分母
      , CASE WHEN IsNull(A_日別売上F.総売上, 0) = 0 THEN 0 ELSE SUM(case when 伝票区分=1 then -伝票合計金額 else 伝票合計金額 end) END AS 仕入率総売_分子
      , CASE WHEN IsNull(A_日別売上F.総売上, 0) = 0 THEN 0 ELSE A_日別売上F.総売上 END AS 仕入率総売_分母
+     , CASE WHEN IsNull(A_日別売上F.純売上, 0) = 0 THEN 0 ELSE SUM(case when 伝票区分=1 then -店舗伝票合計金額 else 店舗伝票合計金額 end) / A_日別売上F.純売上 END AS 店舗仕入率純売
+     , CASE WHEN IsNull(A_日別売上F.総売上, 0) = 0 THEN 0 ELSE SUM(case when 伝票区分=1 then -店舗伝票合計金額 else 店舗伝票合計金額 end) / A_日別売上F.総売上 END AS 店舗仕入率総売
+     , CASE WHEN IsNull(A_日別売上F.純売上, 0) = 0 THEN 0 ELSE SUM(case when 伝票区分=1 then -店舗伝票合計金額 else 店舗伝票合計金額 end) END AS 店舗仕入率純売_分子
+     , CASE WHEN IsNull(A_日別売上F.総売上, 0) = 0 THEN 0 ELSE SUM(case when 伝票区分=1 then -店舗伝票合計金額 else 店舗伝票合計金額 end) END AS 店舗仕入率総売_分子
   FROM S_仕入伝票HF
   LEFT JOIN
        A_日別売上F
