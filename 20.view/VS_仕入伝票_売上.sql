@@ -35,7 +35,9 @@ SELECT S_Žd“ü“`•[HF.Šé‹ÆCD
      , CASE WHEN IsNull(A_“ú•Ê”„ãF.ƒ”„ã, 0) = 0 THEN 0 ELSE SUM(case when “`•[‹æ•ª=1 then -“X•Ü“`•[‡Œv‹àŠz else “X•Ü“`•[‡Œv‹àŠz end) / A_“ú•Ê”„ãF.ƒ”„ã END AS “X•ÜŽd“ü—¦ƒ”„
      , CASE WHEN IsNull(A_“ú•Ê”„ãF.‘”„ã, 0) = 0 THEN 0 ELSE SUM(case when “`•[‹æ•ª=1 then -“X•Ü“`•[‡Œv‹àŠz else “X•Ü“`•[‡Œv‹àŠz end) / A_“ú•Ê”„ãF.‘”„ã END AS “X•ÜŽd“ü—¦‘”„
      , CASE WHEN IsNull(A_“ú•Ê”„ãF.ƒ”„ã, 0) = 0 THEN 0 ELSE SUM(case when “`•[‹æ•ª=1 then -“X•Ü“`•[‡Œv‹àŠz else “X•Ü“`•[‡Œv‹àŠz end) END AS “X•ÜŽd“ü—¦ƒ”„_•ªŽq
+     , CASE WHEN IsNull(A_“ú•Ê”„ãF.ƒ”„ã, 0) = 0 THEN 0 ELSE A_“ú•Ê”„ãF.ƒ”„ã END AS “X•ÜŽd“ü—¦ƒ”„_•ª•ê
      , CASE WHEN IsNull(A_“ú•Ê”„ãF.‘”„ã, 0) = 0 THEN 0 ELSE SUM(case when “`•[‹æ•ª=1 then -“X•Ü“`•[‡Œv‹àŠz else “X•Ü“`•[‡Œv‹àŠz end) END AS “X•ÜŽd“ü—¦‘”„_•ªŽq
+     , CASE WHEN IsNull(A_“ú•Ê”„ãF.‘”„ã, 0) = 0 THEN 0 ELSE A_“ú•Ê”„ãF.‘”„ã END AS “X•ÜŽd“ü—¦‘”„_•ª•ê
   FROM S_Žd“ü“`•[HF
   LEFT JOIN
        A_“ú•Ê”„ãF
