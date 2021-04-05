@@ -23,6 +23,7 @@ AS
 ¡	XV—š—ğ	: 2001/10/09 	“üo‰×—\’è“`•[MFíœE“üo‰×—\’è“`•[HFíœ‚ÌğŒ‚É
 ¡						uo‰×Šm’èÌ×¸Ş<>0 AND ŒŸ•iÌ×¸Ş<>0v‚É•ÏX by RŒû
 ¡	XV—š—ğ	: 2010/02/14 	H_”­’F,H_ÒÆ­°—\‘ªF,H_ÒÆ­°—\‘ª’ù³F‚ğíœ‘ÎÛ‚©‚çŠO‚·B by yamamura
+¡	XV—š—ğ	: 2021/04/05 	y•Ûç‘Î‰z“üo‰×—\’è“`•[»ÌŞHFA»ÌŞMFíœ’Ç‰Á(help-6534) by tamura
 ¡¡¡¡¡¡¡¡¡¡¡¡¡¡¡¡¡¡¡¡¡¡¡¡¡¡¡¡¡¡¡¡¡¡
 */
 
@@ -76,6 +77,28 @@ BEGIN TRANSACTION	/* ƒgƒ‰ƒ“ƒUƒNƒVƒ‡ƒ“ */
 */
 	-- “üo‰×—\’è“`•[MFíœ
 	SET @varDelTime=LEFT(REPLACE(CONVERT(varchar,DATEADD(DAY,@numNyuka*(-1),GETDATE()),120),'-','/'),10)
+
+	SET @agstrQuery = 'DELETE FROM S_“üo‰×—\’è“`•[»ÌŞMF '
+	SET @agstrQuery = @agstrQuery + ' WHERE EXISTS ( '
+	SET @agstrQuery = @agstrQuery + ' SELECT * FROM S_“üo‰×—\’è“`•[HF '
+	SET @agstrQuery = @agstrQuery + ' WHERE S_“üo‰×—\’è“`•[HF.d“ü“ú < ''' + @varDelTime + ''' '
+	SET @agstrQuery = @agstrQuery + ' AND S_“üo‰×—\’è“`•[HF.o‰×Šm’èÌ×¸Ş<>0 AND S_“üo‰×—\’è“`•[HF.ŒŸ•iÌ×¸Ş<>0 '
+	SET @agstrQuery = @agstrQuery + ' AND S_“üo‰×—\’è“`•[HF.Šé‹ÆCD = S_“üo‰×—\’è“`•[»ÌŞMF.Šé‹ÆCD '
+	SET @agstrQuery = @agstrQuery + ' AND S_“üo‰×—\’è“`•[HF.Šé‹Æ“`•[”Ô† = S_“üo‰×—\’è“`•[»ÌŞMF.Šé‹Æ“`•[”Ô† '
+	SET @agstrQuery = @agstrQuery + ')'
+	exec(@agstrQuery)
+	IF @@error <> 0 GOTO Error_RollBack
+
+	SET @agstrQuery = 'DELETE FROM S_“üo‰×—\’è“`•[»ÌŞHF '
+	SET @agstrQuery = @agstrQuery + ' WHERE EXISTS ( '
+	SET @agstrQuery = @agstrQuery + ' SELECT * FROM S_“üo‰×—\’è“`•[HF '
+	SET @agstrQuery = @agstrQuery + ' WHERE S_“üo‰×—\’è“`•[HF.d“ü“ú < ''' + @varDelTime + ''' '
+	SET @agstrQuery = @agstrQuery + ' AND S_“üo‰×—\’è“`•[HF.o‰×Šm’èÌ×¸Ş<>0 AND S_“üo‰×—\’è“`•[HF.ŒŸ•iÌ×¸Ş<>0 '
+	SET @agstrQuery = @agstrQuery + ' AND S_“üo‰×—\’è“`•[HF.Šé‹ÆCD = S_“üo‰×—\’è“`•[»ÌŞHF.Šé‹ÆCD '
+	SET @agstrQuery = @agstrQuery + ' AND S_“üo‰×—\’è“`•[HF.Šé‹Æ“`•[”Ô† = S_“üo‰×—\’è“`•[»ÌŞHF.Šé‹Æ“`•[”Ô† '
+	SET @agstrQuery = @agstrQuery + ')'
+	exec(@agstrQuery)
+	IF @@error <> 0 GOTO Error_RollBack
 
 	SET @agstrQuery = 'DELETE S_“üo‰×—\’è“`•[MF '
 	SET @agstrQuery = @agstrQuery + 'FROM S_“üo‰×—\’è“`•[HF INNER JOIN S_“üo‰×—\’è“`•[MF ON '
