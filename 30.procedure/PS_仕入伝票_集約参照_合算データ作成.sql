@@ -119,7 +119,7 @@ SELECT @CreateDateTime
                ) SUB_店舗リスト
          INNER JOIN
                M_企業
-            ON M_企業.企業CD = SUB_店舗リスト.合算企業CD
+            ON M_企業.企業CD = SUB_店舗リスト.企業CD
         --▲▲▲▲▲ 抽出対象店舗サブクエリ ▲▲▲▲▲
        ) AS SUB_対象店舗情報
  INNER JOIN
