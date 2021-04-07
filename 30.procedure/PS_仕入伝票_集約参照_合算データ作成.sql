@@ -9,7 +9,7 @@ GO
 CREATE  PROCEDURE PS_仕入伝票_集約参照_合算データ作成
       @CreateDateTime   varchar(26)      -- 作成日時
     , @AspitId          nvarchar(60)     -- AspitID
-    , @JyokenDateKbn    numeric(1, 0)    -- 日付条件の区分（1:日付範囲指定、2:月指定、3:月指定（前後7日も含む））
+    , @JyokenDateKbn    numeric(1, 0)    -- 日付条件の区分（1:日付範囲指定、2:月指定、3:月指定（前後6日も含む））
     , @JyokenDate       nvarchar(20)     -- 日付範囲指定の場合にセットされる。（YYYY/MM/DDYYYY/MM/DD）※前半10文字がFrom日付、後半10文字がTo日付
     , @JyokenGetsudo    nvarchar(7)      -- 月度の場合にセットされる。（YYYY/MM）
 AS
@@ -84,38 +84,38 @@ SELECT @CreateDateTime
              , CASE @JyokenDateKbn
                     WHEN 1 THEN LEFT(@JyokenDate, 10)
                     WHEN 2 THEN LEFT([dbo].[fn_GetGetsudoHanni2](@JyokenGetsudo, M_企業.締日, M_企業.月度ﾌﾗｸﾞ), 10)
-                    WHEN 3 THEN FORMAT(DATEADD(DAY, -7, LEFT([dbo].[fn_GetGetsudoHanni2](@JyokenGetsudo, M_企業.締日, M_企業.月度ﾌﾗｸﾞ), 10)), 'yyyy/MM/dd')
+                    WHEN 3 THEN FORMAT(DATEADD(DAY, -6, LEFT([dbo].[fn_GetGetsudoHanni2](@JyokenGetsudo, M_企業.締日, M_企業.月度ﾌﾗｸﾞ), 10)), 'yyyy/MM/dd')
                 END AS 日付From
              , CASE @JyokenDateKbn
                     WHEN 1 THEN RIGHT(@JyokenDate, 10)
                     WHEN 2 THEN RIGHT([dbo].[fn_GetGetsudoHanni2](@JyokenGetsudo, M_企業.締日, M_企業.月度ﾌﾗｸﾞ), 10)
-                    WHEN 3 THEN FORMAT(DATEADD(DAY, 7, RIGHT([dbo].[fn_GetGetsudoHanni2](@JyokenGetsudo, M_企業.締日, M_企業.月度ﾌﾗｸﾞ), 10)), 'yyyy/MM/dd')
+                    WHEN 3 THEN FORMAT(DATEADD(DAY, 6, RIGHT([dbo].[fn_GetGetsudoHanni2](@JyokenGetsudo, M_企業.締日, M_企業.月度ﾌﾗｸﾞ), 10)), 'yyyy/MM/dd')
                 END AS 日付To
-          FROM (SELECT W_抽出条件_選択店舗.企業CD
-                     , W_抽出条件_選択店舗.店舗CD
-                     , W_抽出条件_選択店舗.企業CD AS 合算企業CD
-                     , W_抽出条件_選択店舗.店舗CD AS 合算店舗CD
+          FROM (SELECT W_バッチ連携抽出条件_選択店舗.企業CD
+                     , W_バッチ連携抽出条件_選択店舗.店舗CD
+                     , W_バッチ連携抽出条件_選択店舗.企業CD AS 合算企業CD
+                     , W_バッチ連携抽出条件_選択店舗.店舗CD AS 合算店舗CD
                      , 0 AS 伝票価格区分 --0:伝票と同じ、1:常に本部金額、2:常に店舗金額
-                  FROM W_抽出条件_選択店舗
-                 WHERE W_抽出条件_選択店舗.作成日時 = @CreateDateTime
-                   AND W_抽出条件_選択店舗.AspitID  = @AspitId
+                  FROM W_バッチ連携抽出条件_選択店舗
+                 WHERE W_バッチ連携抽出条件_選択店舗.作成日時 = @CreateDateTime
+                   AND W_バッチ連携抽出条件_選択店舗.AspitID  = @AspitId
                  UNION 
-                SELECT W_抽出条件_選択店舗.企業CD
-                     , W_抽出条件_選択店舗.店舗CD
+                SELECT W_バッチ連携抽出条件_選択店舗.企業CD
+                     , W_バッチ連携抽出条件_選択店舗.店舗CD
                      , MNT_仕入伝票_集約参照_合算設定.合算企業CD
                      , MNT_仕入伝票_集約参照_合算設定.合算店舗CD
                      , CASE WHEN M_店舗.FC区分 = 1 THEN 2 ELSE 1 END AS 伝票価格区分 --0:伝票と同じ、1:常に本部金額、2:常に店舗金額
-                  FROM W_抽出条件_選択店舗
+                  FROM W_バッチ連携抽出条件_選択店舗
                  INNER JOIN
                        MNT_仕入伝票_集約参照_合算設定
-                    ON W_抽出条件_選択店舗.企業CD = MNT_仕入伝票_集約参照_合算設定.集約企業CD
-                   AND W_抽出条件_選択店舗.店舗CD = MNT_仕入伝票_集約参照_合算設定.集約店舗CD
+                    ON W_バッチ連携抽出条件_選択店舗.企業CD = MNT_仕入伝票_集約参照_合算設定.集約企業CD
+                   AND W_バッチ連携抽出条件_選択店舗.店舗CD = MNT_仕入伝票_集約参照_合算設定.集約店舗CD
                  INNER JOIN
                        M_店舗
                     ON M_店舗.企業CD = MNT_仕入伝票_集約参照_合算設定.合算企業CD
                    AND M_店舗.店舗CD = MNT_仕入伝票_集約参照_合算設定.合算店舗CD
-                 WHERE W_抽出条件_選択店舗.作成日時 = @CreateDateTime
-                   AND W_抽出条件_選択店舗.AspitID  = @AspitId
+                 WHERE W_バッチ連携抽出条件_選択店舗.作成日時 = @CreateDateTime
+                   AND W_バッチ連携抽出条件_選択店舗.AspitID  = @AspitId
                ) SUB_店舗リスト
          INNER JOIN
                M_企業
@@ -134,14 +134,10 @@ SELECT @CreateDateTime
    AND M_科目.科目CD = S_仕入伝票HF.科目CD
 
 --エラーの場合、エラーコードを返却
-IF @@error <> 0
-BEGIN
-   RETURN @@error;
-   GO
-END
+IF @@error <> 0 RETURN @@error
 
+--正常終了
 RETURN 0;
-
 
 SET QUOTED_IDENTIFIER OFF 
 GO
