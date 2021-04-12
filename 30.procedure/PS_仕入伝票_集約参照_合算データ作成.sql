@@ -107,18 +107,18 @@ SELECT @CreateDateTime
                      , CASE WHEN M_店舗.FC区分 = 1 THEN 2 ELSE 1 END AS 伝票価格区分 --0:伝票と同じ、1:常に本部金額、2:常に店舗金額
                   FROM W_バッチ連携抽出条件_選択店舗
                  INNER JOIN
-                       MNT_仕入伝票_集約参照_合算設定
+                       MNT_仕入伝票_集約参照_合算設定 WITH(NOLOCK)
                     ON W_バッチ連携抽出条件_選択店舗.企業CD = MNT_仕入伝票_集約参照_合算設定.集約企業CD
                    AND W_バッチ連携抽出条件_選択店舗.店舗CD = MNT_仕入伝票_集約参照_合算設定.集約店舗CD
                  INNER JOIN
-                       M_店舗
+                       M_店舗 WITH(NOLOCK)
                     ON M_店舗.企業CD = MNT_仕入伝票_集約参照_合算設定.合算企業CD
                    AND M_店舗.店舗CD = MNT_仕入伝票_集約参照_合算設定.合算店舗CD
                  WHERE W_バッチ連携抽出条件_選択店舗.作成日時 = @CreateDateTime
                    AND W_バッチ連携抽出条件_選択店舗.AspitID  = @AspitId
                ) SUB_店舗リスト
          INNER JOIN
-               M_企業
+               M_企業 WITH(NOLOCK)
             ON M_企業.企業CD = SUB_店舗リスト.企業CD
         --▲▲▲▲▲ 抽出対象店舗サブクエリ ▲▲▲▲▲
        ) AS SUB_対象店舗情報
