@@ -169,18 +169,18 @@ LEFT  JOIN (SELECT 企業CD,仕入先CD,店舗CD,当日納品区分,発注締時間,配送ﾊﾟﾀｰﾝCD FR
 where
 IsNull(WK_店舗日付.発注締時間,
        IsNull(WK_店舗日付全.発注締時間,
-	   IsNull(WK_営業所日付.発注締時間,
-	   IsNull(WK_営業所日付全.発注締時間,
-	   IsNull(WK_全企営業所日付.発注締時間,
-	   IsNull(WK_全企営業所日付全.発注締時間,
-	   IsNull(WK_企業日付.発注締時間,
+       IsNull(WK_営業所日付.発注締時間,
+       IsNull(WK_営業所日付全.発注締時間,
+       IsNull(WK_全企営業所日付.発注締時間,
+       IsNull(WK_全企営業所日付全.発注締時間,
+       IsNull(WK_企業日付.発注締時間,
        IsNull(WK_企業日付全.発注締時間,
-	   IsNull(WK_仕入先日付.発注締時間,
-	   IsNull(WK_仕入先日付全.発注締時間,
+       IsNull(WK_仕入先日付.発注締時間,
+       IsNull(WK_仕入先日付全.発注締時間,
        IsNull(WK_店舗曜日.発注締時間,
-	   IsNull(WK_営業所曜日.発注締時間,
-	   IsNull(WK_企業曜日.発注締時間,
-	   WK_ﾒｲﾝ.発注締時間))))))))))))) =@apstrSyoriTime
+       IsNull(WK_営業所曜日.発注締時間,
+       IsNull(WK_企業曜日.発注締時間,
+       WK_ﾒｲﾝ.発注締時間))))))))))))) =@apstrSyoriTime
 ORDER BY 
 WK_ﾒｲﾝ.企業CD,
 WK_ﾒｲﾝ.店舗CD,
