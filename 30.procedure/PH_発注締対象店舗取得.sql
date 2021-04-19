@@ -10,7 +10,7 @@ GO
 CREATE             PROCEDURE PH_発注締対象店舗取得
 			@apstrSyoriTime			VARCHAR(5)						--処理起動時間
 			,@apintYoubiKbn			VARCHAR(1)						--発注曜日区分
-			,@apstrHattyuDay			VARCHAR(10)						--発注日
+			,@apstrHattyuDay			VARCHAR(10)					--発注日
 AS
 
 --************************************************************************
@@ -167,11 +167,20 @@ LEFT  JOIN (SELECT 企業CD,仕入先CD,店舗CD,当日納品区分,発注締時間,配送ﾊﾟﾀｰﾝCD FR
 	AND WK_ﾒｲﾝ.区分 = WK_店舗日付.当日納品区分
 	AND WK_ﾒｲﾝ.配送ﾊﾟﾀｰﾝCD = WK_店舗日付.配送ﾊﾟﾀｰﾝCD 
 where
-IsNull(WK_店舗日付.発注締時間,IsNull(WK_店舗日付全.発注締時間,IsNull(WK_全企営業所日付.発注締時間,IsNull(WK_全企営業所日付全.発注締時間,
-IsNull(WK_営業所日付.発注締時間,IsNull(WK_営業所日付全.発注締時間,IsNull(WK_全営業所日付.発注締時間,IsNull(WK_全営業所日付全.発注締時間,
-IsNull(WK_企業日付全.発注締時間,IsNull(WK_仕入先日付.発注締時間,IsNull(WK_仕入先日付全.発注締時間
-,IsNull(WK_店舗曜日.発注締時間,IsNull(WK_営業所曜日.発注締時間,IsNull(WK_企業曜日.発注締時間,WK_ﾒｲﾝ.発注締時間)))))))))))))) =@apstrSyoriTime
-
+IsNull(WK_店舗日付.発注締時間,
+       IsNull(WK_店舗日付全.発注締時間,
+       IsNull(WK_営業所日付.発注締時間,
+       IsNull(WK_営業所日付全.発注締時間,
+       IsNull(WK_全企営業所日付.発注締時間,
+       IsNull(WK_全企営業所日付全.発注締時間,
+       IsNull(WK_企業日付.発注締時間,
+       IsNull(WK_企業日付全.発注締時間,
+       IsNull(WK_仕入先日付.発注締時間,
+       IsNull(WK_仕入先日付全.発注締時間,
+       IsNull(WK_店舗曜日.発注締時間,
+       IsNull(WK_営業所曜日.発注締時間,
+       IsNull(WK_企業曜日.発注締時間,
+       WK_ﾒｲﾝ.発注締時間))))))))))))) =@apstrSyoriTime
 ORDER BY 
 WK_ﾒｲﾝ.企業CD,
 WK_ﾒｲﾝ.店舗CD,
