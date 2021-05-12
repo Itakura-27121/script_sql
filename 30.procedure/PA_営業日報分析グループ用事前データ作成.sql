@@ -8,7 +8,6 @@ SET ANSI_NULLS ON
 GO
 
 
-
 CREATE PROCEDURE PA_‰c‹Æ“ú•ñ•ªÍƒOƒ‹[ƒv—p–‘Oƒf[ƒ^ì¬
 	 @varSessionID varchar(20)			/* ¾¯¼®İID */
 	,@varCreateDate varchar(19)			/* ì¬“ú */
@@ -24,6 +23,7 @@ BEGIN
  *	–ß’l		: ”N“x4Œ…•¶š—ñ
  *	”õl		: 
  *	XV—š—ğ	: Rev 19.9.6   No.19_010@‰c‹Æ“ú•ñ”„ã‚ÆAƒƒjƒ…[ƒOƒ‹[ƒv‚Ì·ˆÙ‰ğÁ(s-891) V‹Kì¬ by ì‘º
+ *              : Rev 21.5.12  No.175 FC‹@”\‚Ì‹­‰»iFCƒU[‚ÆFCƒW[ŠÔƒf[ƒ^‚Ì‡Z‚Æ‰{——Œ ŒÀİ’è‚ğİ‚¯‚éjis-1075j by —é–Ø
  ************************************************************************/
 
 	DECLARE @agstrQuery				NVARCHAR(MAX)	-- SQL•¶
@@ -88,6 +88,14 @@ BEGIN
 	-- ‘O”NŒŠJn“ú
 	SET @zennenGatsuBegin = 'CONVERT(varchar(10), DateAdd(day, DateDiff(day, '''+@targetDate+''', ' + @getsudoBegin + '), '''+@lastYearDate+'''), 111)'
 	
+	--d“üW–ñƒvƒƒV[ƒWƒƒÀs
+	DECLARE @tempDate varchar(20)
+	--Ë“`•[{“úŸÀÑA‘ÎÛŒ“xŠJn“ú`‘ÎÛ“ú
+	SET @tempDate = @getsudoBegin + @targetDate
+	EXEC [dbo].[PS_d“ü“`•[_W–ñQÆ_‡Zƒf[ƒ^ì¬] @varCreateDate, @varSessionID, 1, @tempDate, '', 3
+	--Ë“`•[‚Ì‚İA‘ÎÛ‘O”NŒ“xŠJn“ú`‘ÎÛ‘O”N“ú
+	SET @tempDate = @zennenGatsuBegin + @lastYearDate
+	EXEC [dbo].[PS_d“ü“`•[_W–ñQÆ_‡Zƒf[ƒ^ì¬] @varCreateDate, @varSessionID, 1, @tempDate, '', 1
 	
 	-- [WTA_‰c‹Æ“ú•ñŠî–{]‚Öƒ[ƒNƒf[ƒ^“o˜^
 	SET @agstrQuery = ''
@@ -896,52 +904,68 @@ BEGIN
 	SET @agstrQuery = @agstrQuery + '  ON Œo”ïÀÑ.[Šé‹ÆCD] = [WZ_ÊŞ¯Áˆ—Êß×Ò°À].[Šé‹ÆCD]'
 	SET @agstrQuery = @agstrQuery + ' AND Œo”ïÀÑ.[“X•ÜCD] = [WZ_ÊŞ¯Áˆ—Êß×Ò°À].[“X•ÜCD]'
 	SET @agstrQuery = @agstrQuery + ' AND Œo”ïÀÑ.[”NŒ“ú] = '''+@targetDate+''''
-	SET @agstrQuery = @agstrQuery + ' LEFT JOIN (SELECT S_d“ü“`•[HF.[Šé‹ÆCD],[“X•ÜCD],[¸Zd“ü“ú],SUM(CASE WHEN [“`•[‹æ•ª] = 1 THEN -1 ELSE 1 END * [“X•Ü“`•[‡Œv‹àŠz]) AS “X•Ü“`•[‡Œv‹àŠz,SUM(CASE WHEN [“`•[‹æ•ª] = 1 THEN -1 ELSE 1 END * [“X•Ü“`•[ŠOÅÁ”ïÅ‹àŠz]) AS “X•Ü“`•[ŠOÅÁ”ïÅ‹àŠz,SUM(CASE WHEN [“`•[‹æ•ª] = 1 THEN -1 ELSE 1 END * [“X•Ü“`•[“àÅÁ”ïÅ‹àŠz]) AS “X•Ü“`•[“àÅÁ”ïÅ‹àŠz'
-	SET @agstrQuery = @agstrQuery + ' FROM ' + dbo.fn_GetJissekiDataSubQuery('S_d“ü“`•[HF',@targetDate,@targetDate,@strKigyoCdList,'','')
-	SET @agstrQuery = @agstrQuery + ' LEFT JOIN ' + dbo.fn_GetJissekiDataSubQuery('S_d“ü“`•[»ÌŞHF',@targetDate,@targetDate,@strKigyoCdList,'','')
-	SET @agstrQuery = @agstrQuery + ' ON S_d“ü“`•[»ÌŞHF.[Šé‹ÆCD] = S_d“ü“`•[HF.[Šé‹ÆCD]'
-	SET @agstrQuery = @agstrQuery + ' AND S_d“ü“`•[»ÌŞHF.[Šé‹Æ“`•[”Ô†] = S_d“ü“`•[HF.[Šé‹Æ“`•[”Ô†]'
-	SET @agstrQuery = @agstrQuery + ' WHERE EXISTS (SELECT ''X'' FROM [M_‰È–Ú] WHERE [M_‰È–Ú].[Šé‹ÆCD]=[S_d“ü“`•[HF].[Šé‹ÆCD] AND [M_‰È–Ú].[‰È–ÚCD]=[S_d“ü“`•[HF].[‰È–ÚCD] AND [Œo”ï‹æ•ª] = 0)'
-	SET @agstrQuery = @agstrQuery + ' GROUP BY S_d“ü“`•[HF.[Šé‹ÆCD],[“X•ÜCD],[¸Zd“ü“ú]'
-	SET @agstrQuery = @agstrQuery + ') AS HŞÀÑ'
-	SET @agstrQuery = @agstrQuery + '  ON HŞÀÑ.[Šé‹ÆCD] = [WZ_ÊŞ¯Áˆ—Êß×Ò°À].[Šé‹ÆCD]'
-	SET @agstrQuery = @agstrQuery + ' AND HŞÀÑ.[“X•ÜCD] = [WZ_ÊŞ¯Áˆ—Êß×Ò°À].[“X•ÜCD]'
-	SET @agstrQuery = @agstrQuery + ' AND HŞÀÑ.[¸Zd“ü“ú] = '''+@targetDate+''''
-	SET @agstrQuery = @agstrQuery + ' LEFT JOIN (SELECT S_d“ü“`•[HF.[Šé‹ÆCD],[“X•ÜCD],[¸Zd“ü“ú],SUM(CASE WHEN [“`•[‹æ•ª] = 1 THEN -1 ELSE 1 END * [“X•Ü“`•[‡Œv‹àŠz]) AS “X•Ü“`•[‡Œv‹àŠz,SUM(CASE WHEN [“`•[‹æ•ª] = 1 THEN -1 ELSE 1 END * [“X•Ü“`•[ŠOÅÁ”ïÅ‹àŠz]) AS “X•Ü“`•[ŠOÅÁ”ïÅ‹àŠz,SUM(CASE WHEN [“`•[‹æ•ª] = 1 THEN -1 ELSE 1 END * [“X•Ü“`•[“àÅÁ”ïÅ‹àŠz]) AS “X•Ü“`•[“àÅÁ”ïÅ‹àŠz'
-	SET @agstrQuery = @agstrQuery + ' FROM ' + dbo.fn_GetJissekiDataSubQuery('S_d“ü“`•[HF',@lastYearDate,@lastYearDate,@strKigyoCdList,'','')
-	SET @agstrQuery = @agstrQuery + ' LEFT JOIN ' + dbo.fn_GetJissekiDataSubQuery('S_d“ü“`•[»ÌŞHF',@lastYearDate,@lastYearDate,@strKigyoCdList,'','')
-	SET @agstrQuery = @agstrQuery + ' ON S_d“ü“`•[»ÌŞHF.[Šé‹ÆCD] = S_d“ü“`•[HF.[Šé‹ÆCD]'
-	SET @agstrQuery = @agstrQuery + ' AND S_d“ü“`•[»ÌŞHF.[Šé‹Æ“`•[”Ô†] = S_d“ü“`•[HF.[Šé‹Æ“`•[”Ô†]'
-	SET @agstrQuery = @agstrQuery + ' WHERE EXISTS (SELECT ''X'' FROM [M_‰È–Ú] WHERE [M_‰È–Ú].[Šé‹ÆCD]=[S_d“ü“`•[HF].[Šé‹ÆCD] AND [M_‰È–Ú].[‰È–ÚCD]=[S_d“ü“`•[HF].[‰È–ÚCD] AND [Œo”ï‹æ•ª] = 0)'
-	SET @agstrQuery = @agstrQuery + ' GROUP BY S_d“ü“`•[HF.[Šé‹ÆCD],[“X•ÜCD],[¸Zd“ü“ú]'
-	SET @agstrQuery = @agstrQuery + ') AS ‘O”NHŞÀÑ'
-	SET @agstrQuery = @agstrQuery + '  ON ‘O”NHŞÀÑ.[Šé‹ÆCD] = [WZ_ÊŞ¯Áˆ—Êß×Ò°À].[Šé‹ÆCD]'
-	SET @agstrQuery = @agstrQuery + ' AND ‘O”NHŞÀÑ.[“X•ÜCD] = [WZ_ÊŞ¯Áˆ—Êß×Ò°À].[“X•ÜCD]'
-	SET @agstrQuery = @agstrQuery + ' AND ‘O”NHŞÀÑ.[¸Zd“ü“ú] = '''+@lastYearDate+''''
-	SET @agstrQuery = @agstrQuery + ' LEFT JOIN (SELECT [S_d“ü“`•[HF].[Šé‹ÆCD],[“X•ÜCD],SUM(CASE WHEN [“`•[‹æ•ª] = 1 THEN -1 ELSE 1 END * [“X•Ü“`•[‡Œv‹àŠz]) AS “X•Ü“`•[‡Œv‹àŠz,SUM(CASE WHEN [“`•[‹æ•ª] = 1 THEN -1 ELSE 1 END * [“X•Ü“`•[ŠOÅÁ”ïÅ‹àŠz]) AS “X•Ü“`•[ŠOÅÁ”ïÅ‹àŠz,SUM(CASE WHEN [“`•[‹æ•ª] = 1 THEN -1 ELSE 1 END * [“X•Ü“`•[“àÅÁ”ïÅ‹àŠz]) AS “X•Ü“`•[“àÅÁ”ïÅ‹àŠz'
-	SET @agstrQuery = @agstrQuery + ' FROM ' + dbo.fn_GetJissekiDataSubQuery('S_d“ü“`•[HF',@beginMinDate,@targetDate,@strKigyoCdList,'','')
-	SET @agstrQuery = @agstrQuery + ' LEFT JOIN ' + dbo.fn_GetJissekiDataSubQuery('S_d“ü“`•[»ÌŞHF',@beginMinDate,@targetDate,@strKigyoCdList,'','')
-	SET @agstrQuery = @agstrQuery + ' ON S_d“ü“`•[»ÌŞHF.[Šé‹ÆCD] = S_d“ü“`•[HF.[Šé‹ÆCD]'
-	SET @agstrQuery = @agstrQuery + ' AND S_d“ü“`•[»ÌŞHF.[Šé‹Æ“`•[”Ô†] = S_d“ü“`•[HF.[Šé‹Æ“`•[”Ô†]'
-	SET @agstrQuery = @agstrQuery + ' LEFT JOIN [M_Šé‹Æ] ON [S_d“ü“`•[HF].[Šé‹ÆCD]=[M_Šé‹Æ].[Šé‹ÆCD]'
-	SET @agstrQuery = @agstrQuery + ' WHERE EXISTS (SELECT ''X'' FROM [M_‰È–Ú] WHERE [M_‰È–Ú].[Šé‹ÆCD]=[S_d“ü“`•[HF].[Šé‹ÆCD] AND [M_‰È–Ú].[‰È–ÚCD]=[S_d“ü“`•[HF].[‰È–ÚCD] AND [Œo”ï‹æ•ª] = 0)'
-	SET @agstrQuery = @agstrQuery + ' AND [¸Zd“ü“ú] >= ' + @getsudoBegin + ' AND [¸Zd“ü“ú] <= '''+@targetDate+''''
-	SET @agstrQuery = @agstrQuery + ' GROUP BY [S_d“ü“`•[HF].[Šé‹ÆCD],[“X•ÜCD]'
-	SET @agstrQuery = @agstrQuery + ') AS —İŒvHŞÀÑ'
-	SET @agstrQuery = @agstrQuery + '  ON —İŒvHŞÀÑ.[Šé‹ÆCD] = [WZ_ÊŞ¯Áˆ—Êß×Ò°À].[Šé‹ÆCD]'
-	SET @agstrQuery = @agstrQuery + ' AND —İŒvHŞÀÑ.[“X•ÜCD] = [WZ_ÊŞ¯Áˆ—Êß×Ò°À].[“X•ÜCD]'
-	SET @agstrQuery = @agstrQuery + ' LEFT JOIN (SELECT [S_d“ü“`•[HF].[Šé‹ÆCD],[“X•ÜCD],SUM(CASE WHEN [“`•[‹æ•ª] = 1 THEN -1 ELSE 1 END * [“X•Ü“`•[‡Œv‹àŠz]) AS “X•Ü“`•[‡Œv‹àŠz,SUM(CASE WHEN [“`•[‹æ•ª] = 1 THEN -1 ELSE 1 END * [“X•Ü“`•[ŠOÅÁ”ïÅ‹àŠz]) AS “X•Ü“`•[ŠOÅÁ”ïÅ‹àŠz,SUM(CASE WHEN [“`•[‹æ•ª] = 1 THEN -1 ELSE 1 END * [“X•Ü“`•[“àÅÁ”ïÅ‹àŠz]) AS “X•Ü“`•[“àÅÁ”ïÅ‹àŠz'
-	SET @agstrQuery = @agstrQuery + ' FROM ' + dbo.fn_GetJissekiDataSubQuery('S_d“ü“`•[HF',@lastYearBeginMinDate,@lastYearDate,@strKigyoCdList,'','')
-	SET @agstrQuery = @agstrQuery + ' LEFT JOIN ' + dbo.fn_GetJissekiDataSubQuery('S_d“ü“`•[»ÌŞHF',@lastYearBeginMinDate,@lastYearDate,@strKigyoCdList,'','')
-	SET @agstrQuery = @agstrQuery + ' ON S_d“ü“`•[»ÌŞHF.[Šé‹ÆCD] = S_d“ü“`•[HF.[Šé‹ÆCD]'
-	SET @agstrQuery = @agstrQuery + ' AND S_d“ü“`•[»ÌŞHF.[Šé‹Æ“`•[”Ô†] = S_d“ü“`•[HF.[Šé‹Æ“`•[”Ô†]'
-	SET @agstrQuery = @agstrQuery + ' LEFT JOIN [M_Šé‹Æ] ON [S_d“ü“`•[HF].[Šé‹ÆCD]=[M_Šé‹Æ].[Šé‹ÆCD]'
-	SET @agstrQuery = @agstrQuery + ' WHERE EXISTS (SELECT ''X'' FROM [M_‰È–Ú] WHERE [M_‰È–Ú].[Šé‹ÆCD]=[S_d“ü“`•[HF].[Šé‹ÆCD] AND [M_‰È–Ú].[‰È–ÚCD]=[S_d“ü“`•[HF].[‰È–ÚCD] AND [Œo”ï‹æ•ª] = 0)'
-	SET @agstrQuery = @agstrQuery + ' AND [¸Zd“ü“ú] >= ' + @zennenGatsuBegin + ' AND [¸Zd“ü“ú] <= '''+@lastYearDate+''''
-	SET @agstrQuery = @agstrQuery + ' GROUP BY [S_d“ü“`•[HF].[Šé‹ÆCD],[“X•ÜCD]'
-	SET @agstrQuery = @agstrQuery + ') AS ‘O”N—İŒvHŞÀÑ'
-	SET @agstrQuery = @agstrQuery + '  ON ‘O”N—İŒvHŞÀÑ.[Šé‹ÆCD] = [WZ_ÊŞ¯Áˆ—Êß×Ò°À].[Šé‹ÆCD]'
-	SET @agstrQuery = @agstrQuery + ' AND ‘O”N—İŒvHŞÀÑ.[“X•ÜCD] = [WZ_ÊŞ¯Áˆ—Êß×Ò°À].[“X•ÜCD]'
+	SET @agstrQuery = @agstrQuery + ' LEFT JOIN'
+	SET @agstrQuery = @agstrQuery + '      (SELECT [Šé‹ÆCD], [“X•ÜCD]'
+	SET @agstrQuery = @agstrQuery + '            , SUM(CASE WHEN [“`•[‹æ•ª] = 1 THEN -1 ELSE 1 END * [“X•Ü“`•[‡Œv‹àŠz]) AS “X•Ü“`•[‡Œv‹àŠz'
+	SET @agstrQuery = @agstrQuery + '            , SUM(CASE WHEN [“`•[‹æ•ª] = 1 THEN -1 ELSE 1 END * [“X•Ü“`•[ŠOÅÁ”ïÅ‹àŠz]) AS “X•Ü“`•[ŠOÅÁ”ïÅ‹àŠz'
+	SET @agstrQuery = @agstrQuery + '            , SUM(CASE WHEN [“`•[‹æ•ª] = 1 THEN -1 ELSE 1 END * [“X•Ü“`•[“àÅÁ”ïÅ‹àŠz]) AS “X•Ü“`•[“àÅÁ”ïÅ‹àŠz'
+	SET @agstrQuery = @agstrQuery + '         FROM W_S_d“ü“`•[HF_W–ñQÆ_‡Zƒf[ƒ^ WITH(NOLOCK)'
+	SET @agstrQuery = @agstrQuery + '        WHERE ì¬“ú = ''' + @varCreateDate + ''''
+	SET @agstrQuery = @agstrQuery + '          AND AspitID = ''' + @varSessionID + ''''
+	SET @agstrQuery = @agstrQuery + '          AND Œo”ï‹æ•ª = 0'
+	SET @agstrQuery = @agstrQuery + '          AND ¸Zd“ü“ú = '''+@targetDate+''''
+	SET @agstrQuery = @agstrQuery + '        GROUP BY'
+	SET @agstrQuery = @agstrQuery + '              [Šé‹ÆCD], [“X•ÜCD]'
+	SET @agstrQuery = @agstrQuery + '      ) AS HŞÀÑ'
+	SET @agstrQuery = @agstrQuery + '   ON HŞÀÑ.[Šé‹ÆCD] = [WZ_ÊŞ¯Áˆ—Êß×Ò°À].[Šé‹ÆCD]'
+	SET @agstrQuery = @agstrQuery + '  AND HŞÀÑ.[“X•ÜCD] = [WZ_ÊŞ¯Áˆ—Êß×Ò°À].[“X•ÜCD]'
+	SET @agstrQuery = @agstrQuery + ' LEFT JOIN'
+	SET @agstrQuery = @agstrQuery + '      (SELECT [Šé‹ÆCD], [“X•ÜCD]'
+	SET @agstrQuery = @agstrQuery + '            , SUM(CASE WHEN [“`•[‹æ•ª] = 1 THEN -1 ELSE 1 END * [“X•Ü“`•[‡Œv‹àŠz]) AS “X•Ü“`•[‡Œv‹àŠz'
+	SET @agstrQuery = @agstrQuery + '            , SUM(CASE WHEN [“`•[‹æ•ª] = 1 THEN -1 ELSE 1 END * [“X•Ü“`•[ŠOÅÁ”ïÅ‹àŠz]) AS “X•Ü“`•[ŠOÅÁ”ïÅ‹àŠz'
+	SET @agstrQuery = @agstrQuery + '            , SUM(CASE WHEN [“`•[‹æ•ª] = 1 THEN -1 ELSE 1 END * [“X•Ü“`•[“àÅÁ”ïÅ‹àŠz]) AS “X•Ü“`•[“àÅÁ”ïÅ‹àŠz'
+	SET @agstrQuery = @agstrQuery + '         FROM W_S_d“ü“`•[HF_W–ñQÆ_‡Zƒf[ƒ^ WITH(NOLOCK)'
+	SET @agstrQuery = @agstrQuery + '        WHERE ì¬“ú = ''' + @varCreateDate + ''''
+	SET @agstrQuery = @agstrQuery + '          AND AspitID = ''' + @varSessionID + ''''
+	SET @agstrQuery = @agstrQuery + '          AND Œo”ï‹æ•ª = 0'
+	SET @agstrQuery = @agstrQuery + '          AND ¸Zd“ü“ú = ''' + @lastYearDate + ''''
+	SET @agstrQuery = @agstrQuery + '        GROUP BY'
+	SET @agstrQuery = @agstrQuery + '              [Šé‹ÆCD], [“X•ÜCD]'
+	SET @agstrQuery = @agstrQuery + '      ) AS ‘O”NHŞÀÑ'
+	SET @agstrQuery = @agstrQuery + '   ON ‘O”NHŞÀÑ.[Šé‹ÆCD] = [WZ_ÊŞ¯Áˆ—Êß×Ò°À].[Šé‹ÆCD]'
+	SET @agstrQuery = @agstrQuery + '  AND ‘O”NHŞÀÑ.[“X•ÜCD] = [WZ_ÊŞ¯Áˆ—Êß×Ò°À].[“X•ÜCD]'
+	SET @agstrQuery = @agstrQuery + ' LEFT JOIN'
+	SET @agstrQuery = @agstrQuery + '      (SELECT [Šé‹ÆCD], [“X•ÜCD]'
+	SET @agstrQuery = @agstrQuery + '            , SUM(CASE WHEN [“`•[‹æ•ª] = 1 THEN -1 ELSE 1 END * [“X•Ü“`•[‡Œv‹àŠz]) AS “X•Ü“`•[‡Œv‹àŠz'
+	SET @agstrQuery = @agstrQuery + '            , SUM(CASE WHEN [“`•[‹æ•ª] = 1 THEN -1 ELSE 1 END * [“X•Ü“`•[ŠOÅÁ”ïÅ‹àŠz]) AS “X•Ü“`•[ŠOÅÁ”ïÅ‹àŠz'
+	SET @agstrQuery = @agstrQuery + '            , SUM(CASE WHEN [“`•[‹æ•ª] = 1 THEN -1 ELSE 1 END * [“X•Ü“`•[“àÅÁ”ïÅ‹àŠz]) AS “X•Ü“`•[“àÅÁ”ïÅ‹àŠz'
+	SET @agstrQuery = @agstrQuery + '         FROM W_S_d“ü“`•[HF_W–ñQÆ_‡Zƒf[ƒ^ WITH(NOLOCK)'
+	SET @agstrQuery = @agstrQuery + '        WHERE ì¬“ú = ''' + @varCreateDate + ''''
+	SET @agstrQuery = @agstrQuery + '          AND AspitID = ''' + @varSessionID + ''''
+	SET @agstrQuery = @agstrQuery + '          AND Œo”ï‹æ•ª = 0'
+	SET @agstrQuery = @agstrQuery + '          AND ¸Zd“ü“ú >= ''' + @getsudoBegin + ''''
+	SET @agstrQuery = @agstrQuery + '          AND ¸Zd“ü“ú <= ''' + @targetDate + ''''
+	SET @agstrQuery = @agstrQuery + '       GROUP BY'
+	SET @agstrQuery = @agstrQuery + '             [Šé‹ÆCD], [“X•ÜCD]'
+	SET @agstrQuery = @agstrQuery + '      ) AS —İŒvHŞÀÑ'
+	SET @agstrQuery = @agstrQuery + '   ON —İŒvHŞÀÑ.[Šé‹ÆCD] = [WZ_ÊŞ¯Áˆ—Êß×Ò°À].[Šé‹ÆCD]'
+	SET @agstrQuery = @agstrQuery + '  AND —İŒvHŞÀÑ.[“X•ÜCD] = [WZ_ÊŞ¯Áˆ—Êß×Ò°À].[“X•ÜCD]'
+	SET @agstrQuery = @agstrQuery + ' LEFT JOIN'
+	SET @agstrQuery = @agstrQuery + '      (SELECT [Šé‹ÆCD], [“X•ÜCD]'
+	SET @agstrQuery = @agstrQuery + '            , SUM(CASE WHEN [“`•[‹æ•ª] = 1 THEN -1 ELSE 1 END * [“X•Ü“`•[‡Œv‹àŠz]) AS “X•Ü“`•[‡Œv‹àŠz'
+	SET @agstrQuery = @agstrQuery + '            , SUM(CASE WHEN [“`•[‹æ•ª] = 1 THEN -1 ELSE 1 END * [“X•Ü“`•[ŠOÅÁ”ïÅ‹àŠz]) AS “X•Ü“`•[ŠOÅÁ”ïÅ‹àŠz'
+	SET @agstrQuery = @agstrQuery + '            , SUM(CASE WHEN [“`•[‹æ•ª] = 1 THEN -1 ELSE 1 END * [“X•Ü“`•[“àÅÁ”ïÅ‹àŠz]) AS “X•Ü“`•[“àÅÁ”ïÅ‹àŠz'
+	SET @agstrQuery = @agstrQuery + '         FROM W_S_d“ü“`•[HF_W–ñQÆ_‡Zƒf[ƒ^ WITH(NOLOCK)'
+	SET @agstrQuery = @agstrQuery + '        WHERE ì¬“ú = ''' + @varCreateDate + ''''
+	SET @agstrQuery = @agstrQuery + '          AND AspitID = ''' + @varSessionID + ''''
+	SET @agstrQuery = @agstrQuery + '          AND Œo”ï‹æ•ª = 0'
+	SET @agstrQuery = @agstrQuery + '          AND ¸Zd“ü“ú >= ''' + @zennenGatsuBegin + ''''
+	SET @agstrQuery = @agstrQuery + '          AND ¸Zd“ü“ú <= ''' + @lastYearDate + ''''
+	SET @agstrQuery = @agstrQuery + '        GROUP BY'
+	SET @agstrQuery = @agstrQuery + '              [Šé‹ÆCD], [“X•ÜCD]'
+	SET @agstrQuery = @agstrQuery + '      ) AS ‘O”N—İŒvHŞÀÑ'
+	SET @agstrQuery = @agstrQuery + '   ON ‘O”N—İŒvHŞÀÑ.[Šé‹ÆCD] = [WZ_ÊŞ¯Áˆ—Êß×Ò°À].[Šé‹ÆCD]'
+	SET @agstrQuery = @agstrQuery + '  AND ‘O”N—İŒvHŞÀÑ.[“X•ÜCD] = [WZ_ÊŞ¯Áˆ—Êß×Ò°À].[“X•ÜCD]'
 	-- ¬Œû“ü‹à“–“úA¬Œû“ü‹à‘O“úcAF_¬ŒûŒ»‹ào‹àFA¬Œûo‹à‘O“úc
 	SET @agstrQuery = @agstrQuery + ' LEFT JOIN (SELECT [Šé‹ÆCD],[“X•ÜCD],[”NŒ“ú],[‹àŠz] FROM ' + dbo.fn_GetJissekiDataSubQuery('F_¬ŒûŒ»‹à“ü‹àF',@targetDate,@targetDate,@strKigyoCdList,'','')
 	SET @agstrQuery = @agstrQuery + ') AS ¬Œû“ü‹à“–“ú'
@@ -1365,33 +1389,50 @@ BEGIN
   	SET @agstrQuery = @agstrQuery + ' ,[ÀÑ—İŒv]'
 	SET @agstrQuery = @agstrQuery + ' '
 	SET @agstrQuery = @agstrQuery + ' FROM [WZ_ÊŞ¯Áˆ—Êß×Ò°À]'
-	SET @agstrQuery = @agstrQuery + ' LEFT JOIN (SELECT S_d“ü“úŸÀÑF.[Šé‹ÆCD],[“X•ÜCD],[M_Šé‹ÆHŞ].[‘å•ª—ŞCD],[‘å•ª—Ş–¼Ì],SUM([Å”²“X•Üd“üÀÑ‹àŠz]) AS ÀÑ—İŒv'
-	SET @agstrQuery = @agstrQuery + ' FROM ' + dbo.fn_GetJissekiDataSubQuery('S_d“ü“úŸÀÑF',@beginMinDate,@targetDate,@strKigyoCdList,'','')
-	SET @agstrQuery = @agstrQuery + ' LEFT JOIN [M_Šé‹Æ] ON S_d“ü“úŸÀÑF.[Šé‹ÆCD] = [M_Šé‹Æ].[Šé‹ÆCD]'
-	SET @agstrQuery = @agstrQuery + ' LEFT JOIN [M_Šé‹ÆHŞ]'
-	SET @agstrQuery = @agstrQuery + ' ON S_d“ü“úŸÀÑF.[Šé‹ÆCD] = [M_Šé‹ÆHŞ].[Šé‹ÆCD]'
-	SET @agstrQuery = @agstrQuery + ' AND S_d“ü“úŸÀÑF.[Šé‹ÆHŞCD] = [M_Šé‹ÆHŞ].[Šé‹ÆHŞCD]'
-	SET @agstrQuery = @agstrQuery + ' LEFT JOIN [M_‘å•ª—Ş]'
-	SET @agstrQuery = @agstrQuery + ' ON [M_Šé‹ÆHŞ].[Šé‹ÆCD] = [M_‘å•ª—Ş].[Šé‹ÆCD]'
-	SET @agstrQuery = @agstrQuery + ' AND [M_Šé‹ÆHŞ].[‘å•ª—ŞCD] = [M_‘å•ª—Ş].[‘å•ª—ŞCD]'
-	SET @agstrQuery = @agstrQuery + ' WHERE EXISTS (SELECT ''X'' FROM [M_‰È–Ú] WHERE [M_‰È–Ú].[Šé‹ÆCD]=[S_d“ü“úŸÀÑF].[Šé‹ÆCD] AND [M_‰È–Ú].[‰È–ÚCD]=[S_d“ü“úŸÀÑF].[‰È–ÚCD] AND [Œo”ï‹æ•ª] = 0)'
-	SET @agstrQuery = @agstrQuery + ' AND [d“ü“ú] >= ' + @getsudoBegin + ' AND [d“ü“ú] <= '''+@targetDate+''''
-	SET @agstrQuery = @agstrQuery + ' GROUP BY S_d“ü“úŸÀÑF.[Šé‹ÆCD],[“X•ÜCD],[M_Šé‹ÆHŞ].[‘å•ª—ŞCD],[‘å•ª—Ş–¼Ì]'
-	SET @agstrQuery = @agstrQuery + ') AS d“üŒŸÀÑ'
-	SET @agstrQuery = @agstrQuery + ' ON [WZ_ÊŞ¯Áˆ—Êß×Ò°À].[Šé‹ÆCD] = [d“üŒŸÀÑ].[Šé‹ÆCD]'
-	SET @agstrQuery = @agstrQuery + ' AND [WZ_ÊŞ¯Áˆ—Êß×Ò°À].[“X•ÜCD] = [d“üŒŸÀÑ].[“X•ÜCD]'
-  	SET @agstrQuery = @agstrQuery + ' LEFT JOIN (SELECT S_d“ü“úŸÀÑF.[Šé‹ÆCD],[“X•ÜCD],[d“ü“ú],[M_Šé‹ÆHŞ].[‘å•ª—ŞCD],SUM([Å”²“X•Üd“üÀÑ‹àŠz]) AS ÀÑ‹àŠz'
-	SET @agstrQuery = @agstrQuery + ' FROM ' + dbo.fn_GetJissekiDataSubQuery('S_d“ü“úŸÀÑF',@targetDate,@targetDate,@strKigyoCdList,'','')
-	SET @agstrQuery = @agstrQuery + ' LEFT JOIN [M_Šé‹ÆHŞ]'
-	SET @agstrQuery = @agstrQuery + ' ON S_d“ü“úŸÀÑF.[Šé‹ÆCD] = [M_Šé‹ÆHŞ].[Šé‹ÆCD]'
-	SET @agstrQuery = @agstrQuery + ' AND S_d“ü“úŸÀÑF.[Šé‹ÆHŞCD] = [M_Šé‹ÆHŞ].[Šé‹ÆHŞCD]'
-	SET @agstrQuery = @agstrQuery + ' WHERE EXISTS (SELECT ''X'' FROM [M_‰È–Ú] WHERE [M_‰È–Ú].[Šé‹ÆCD]=[S_d“ü“úŸÀÑF].[Šé‹ÆCD] AND [M_‰È–Ú].[‰È–ÚCD]=[S_d“ü“úŸÀÑF].[‰È–ÚCD] AND [Œo”ï‹æ•ª] = 0)'
-	SET @agstrQuery = @agstrQuery + ' GROUP BY S_d“ü“úŸÀÑF.[Šé‹ÆCD],[“X•ÜCD],[d“ü“ú],[M_Šé‹ÆHŞ].[‘å•ª—ŞCD]'
-	SET @agstrQuery = @agstrQuery + ') AS d“ü“úŸÀÑ'
-	SET @agstrQuery = @agstrQuery + ' ON [d“ü“úŸÀÑ].[Šé‹ÆCD] = [d“üŒŸÀÑ].[Šé‹ÆCD]'
-	SET @agstrQuery = @agstrQuery + ' AND [d“ü“úŸÀÑ].[“X•ÜCD] = [d“üŒŸÀÑ].[“X•ÜCD]'
-	SET @agstrQuery = @agstrQuery + ' AND [d“ü“úŸÀÑ].[‘å•ª—ŞCD] = [d“üŒŸÀÑ].[‘å•ª—ŞCD]'
-	SET @agstrQuery = @agstrQuery + ' AND [d“ü“úŸÀÑ].[d“ü“ú] = '''+@targetDate+''''
+	SET @agstrQuery = @agstrQuery + ' LEFT JOIN'
+	SET @agstrQuery = @agstrQuery + '      (SELECT WK.[Šé‹ÆCD], WK.[“X•ÜCD], [M_Šé‹ÆHŞ].[‘å•ª—ŞCD], [‘å•ª—Ş–¼Ì]'
+	SET @agstrQuery = @agstrQuery + '            , SUM([Å”²“X•Üd“üÀÑ‹àŠz]) AS ÀÑ—İŒv'
+	SET @agstrQuery = @agstrQuery + '         FROM W_S_d“ü“úŸÀÑF_W–ñQÆ_‡Zƒf[ƒ^ AS WK WITH(NOLOCK)'
+	SET @agstrQuery = @agstrQuery + '         LEFT JOIN'
+	SET @agstrQuery = @agstrQuery + '              [M_Šé‹ÆHŞ] WITH(NOLOCK)'
+	SET @agstrQuery = @agstrQuery + '           ON [M_Šé‹ÆHŞ].[Šé‹ÆCD] = WK.[‡ZŠé‹ÆCD]' --‡ZŠé‹Æ‚Æ•R•t‚¯
+	SET @agstrQuery = @agstrQuery + '          AND [M_Šé‹ÆHŞ].[Šé‹ÆHŞCD] = WK.[Šé‹ÆHŞCD]'
+	SET @agstrQuery = @agstrQuery + '         LEFT JOIN [M_‘å•ª—Ş]'
+	SET @agstrQuery = @agstrQuery + '              [M_‘å•ª—Ş] WITH(NOLOCK)'
+	SET @agstrQuery = @agstrQuery + '           ON [M_‘å•ª—Ş].[Šé‹ÆCD] = [M_Šé‹ÆHŞ].[Šé‹ÆCD]'
+	SET @agstrQuery = @agstrQuery + '          AND [M_‘å•ª—Ş].[‘å•ª—ŞCD] = [M_Šé‹ÆHŞ].[‘å•ª—ŞCD]'
+	SET @agstrQuery = @agstrQuery + '        WHERE WK.ì¬“ú = ''' + @varCreateDate + ''''
+	SET @agstrQuery = @agstrQuery + '          AND WK.AspitID = ''' + @varSessionID + ''''
+	SET @agstrQuery = @agstrQuery + '          AND WK.Œo”ï‹æ•ª = 0'
+	SET @agstrQuery = @agstrQuery + '          AND WK.[d“ü“ú] >= ''' + @getsudoBegin + ''''
+	SET @agstrQuery = @agstrQuery + '          AND WK.[d“ü“ú] <= ''' + @targetDate + ''''
+	SET @agstrQuery = @agstrQuery + '        GROUP BY'
+	SET @agstrQuery = @agstrQuery + '              WK.[Šé‹ÆCD], WK.[“X•ÜCD], [M_Šé‹ÆHŞ].[‘å•ª—ŞCD], [‘å•ª—Ş–¼Ì]'
+	SET @agstrQuery = @agstrQuery + '      ) AS d“üŒŸÀÑ'
+	SET @agstrQuery = @agstrQuery + '   ON [WZ_ÊŞ¯Áˆ—Êß×Ò°À].[Šé‹ÆCD] = [d“üŒŸÀÑ].[Šé‹ÆCD]'
+	SET @agstrQuery = @agstrQuery + '  AND [WZ_ÊŞ¯Áˆ—Êß×Ò°À].[“X•ÜCD] = [d“üŒŸÀÑ].[“X•ÜCD]'
+  	SET @agstrQuery = @agstrQuery + ' LEFT JOIN'
+  	SET @agstrQuery = @agstrQuery + '      (SELECT WK.[Šé‹ÆCD], WK.[“X•ÜCD], [M_Šé‹ÆHŞ].[‘å•ª—ŞCD]'
+  	SET @agstrQuery = @agstrQuery + '            , SUM([Å”²“X•Üd“üÀÑ‹àŠz]) AS ÀÑ‹àŠz'
+	SET @agstrQuery = @agstrQuery + '         FROM W_S_d“ü“úŸÀÑF_W–ñQÆ_‡Zƒf[ƒ^ AS WK WITH(NOLOCK)'
+	SET @agstrQuery = @agstrQuery + '         LEFT JOIN'
+	SET @agstrQuery = @agstrQuery + '              [M_Šé‹ÆHŞ] WITH(NOLOCK)'
+	SET @agstrQuery = @agstrQuery + '           ON [M_Šé‹ÆHŞ].[Šé‹ÆCD] = WK.[‡ZŠé‹ÆCD]' --‡ZŠé‹Æ‚Æ•R•t‚¯
+	SET @agstrQuery = @agstrQuery + '          AND [M_Šé‹ÆHŞ].[Šé‹ÆHŞCD] = WK.[Šé‹ÆHŞCD]'
+	SET @agstrQuery = @agstrQuery + '         LEFT JOIN [M_‘å•ª—Ş]'
+	SET @agstrQuery = @agstrQuery + '              [M_‘å•ª—Ş] WITH(NOLOCK)'
+	SET @agstrQuery = @agstrQuery + '           ON [M_‘å•ª—Ş].[Šé‹ÆCD] = [M_Šé‹ÆHŞ].[Šé‹ÆCD]'
+	SET @agstrQuery = @agstrQuery + '          AND [M_‘å•ª—Ş].[‘å•ª—ŞCD] = [M_Šé‹ÆHŞ].[‘å•ª—ŞCD]'
+	SET @agstrQuery = @agstrQuery + '        WHERE WK.ì¬“ú = ''' + @varCreateDate + ''''
+	SET @agstrQuery = @agstrQuery + '          AND WK.AspitID = ''' + @varSessionID + ''''
+	SET @agstrQuery = @agstrQuery + '          AND WK.Œo”ï‹æ•ª = 0'
+	SET @agstrQuery = @agstrQuery + '          AND WK.[d“ü“ú] = ''' + @targetDate + ''''
+	SET @agstrQuery = @agstrQuery + '        GROUP BY'
+	SET @agstrQuery = @agstrQuery + '              WK.[Šé‹ÆCD], WK.[“X•ÜCD], [M_Šé‹ÆHŞ].[‘å•ª—ŞCD]'
+	SET @agstrQuery = @agstrQuery + '      ) AS d“ü“úŸÀÑ'
+	SET @agstrQuery = @agstrQuery + '   ON [d“ü“úŸÀÑ].[Šé‹ÆCD] = [d“üŒŸÀÑ].[Šé‹ÆCD]'
+	SET @agstrQuery = @agstrQuery + '  AND [d“ü“úŸÀÑ].[“X•ÜCD] = [d“üŒŸÀÑ].[“X•ÜCD]'
+	SET @agstrQuery = @agstrQuery + '  AND [d“ü“úŸÀÑ].[‘å•ª—ŞCD] = [d“üŒŸÀÑ].[‘å•ª—ŞCD]'
 	SET @agstrQuery = @agstrQuery + ' WHERE [SESSIONID] = '''+@varSessionID+''''
 	SET @agstrQuery = @agstrQuery + '   AND [ì¬“ú] = '''+@varCreateDate+''''
 	SET @agstrQuery = @agstrQuery + '   AND [d“üŒŸÀÑ].[‘å•ª—ŞCD] IS NOT NULL'
