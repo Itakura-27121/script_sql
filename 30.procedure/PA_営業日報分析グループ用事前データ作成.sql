@@ -1397,7 +1397,7 @@ BEGIN
 	SET @agstrQuery = @agstrQuery + '              [M_企業食材] WITH(NOLOCK)'
 	SET @agstrQuery = @agstrQuery + '           ON [M_企業食材].[企業CD] = WK.[合算企業CD]' --合算企業と紐付け
 	SET @agstrQuery = @agstrQuery + '          AND [M_企業食材].[企業食材CD] = WK.[企業食材CD]'
-	SET @agstrQuery = @agstrQuery + '         LEFT JOIN [M_大分類]'
+	SET @agstrQuery = @agstrQuery + '         LEFT JOIN'
 	SET @agstrQuery = @agstrQuery + '              [M_大分類] WITH(NOLOCK)'
 	SET @agstrQuery = @agstrQuery + '           ON [M_大分類].[企業CD] = [M_企業食材].[企業CD]'
 	SET @agstrQuery = @agstrQuery + '          AND [M_大分類].[大分類CD] = [M_企業食材].[大分類CD]'
@@ -1419,7 +1419,7 @@ BEGIN
 	SET @agstrQuery = @agstrQuery + '              [M_企業食材] WITH(NOLOCK)'
 	SET @agstrQuery = @agstrQuery + '           ON [M_企業食材].[企業CD] = WK.[合算企業CD]' --合算企業と紐付け
 	SET @agstrQuery = @agstrQuery + '          AND [M_企業食材].[企業食材CD] = WK.[企業食材CD]'
-	SET @agstrQuery = @agstrQuery + '         LEFT JOIN [M_大分類]'
+	SET @agstrQuery = @agstrQuery + '         LEFT JOIN'
 	SET @agstrQuery = @agstrQuery + '              [M_大分類] WITH(NOLOCK)'
 	SET @agstrQuery = @agstrQuery + '           ON [M_大分類].[企業CD] = [M_企業食材].[企業CD]'
 	SET @agstrQuery = @agstrQuery + '          AND [M_大分類].[大分類CD] = [M_企業食材].[大分類CD]'

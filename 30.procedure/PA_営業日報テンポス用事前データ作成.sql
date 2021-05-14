@@ -1483,11 +1483,6 @@ BEGIN
 	  AND [作成日時]  = @varCreateDate
 	
 	
-	--【TODO】事前仕入集計
-	--①月度開始～対象日
-	--②日次も（単価計算用）
-	
-	
 	-- [WTA_営業日報中間処理_棚卸集計]へワークデータ登録
 	INSERT INTO [WTA_営業日報中間処理_棚卸集計]
 	([作成日時]
@@ -1563,7 +1558,7 @@ BEGIN
 	             , MNT_仕入伝票_集約参照_合算設定.合算企業CD
 	             , MNT_仕入伝票_集約参照_合算設定.合算店舗CD
 	             , CASE WHEN M_店舗.FC区分 = 1 THEN 2 ELSE 1 END AS 伝票価格区分 --0:伝票と同じ、1:常に本部金額、2:常に店舗金額
-	          FROM WTA_営業日報テンポス
+	          FROM WTA_営業日報テンポス WITH(NOLOCK)
 	         INNER JOIN
 	               MNT_仕入伝票_集約参照_合算設定 WITH(NOLOCK)
 	            ON WTA_営業日報テンポス.企業CD = MNT_仕入伝票_集約参照_合算設定.集約企業CD
@@ -1708,7 +1703,7 @@ BEGIN
 	                     , WTA_営業日報中間処理_棚卸原価算出.店舗CD
 	                     , MNT_仕入伝票_集約参照_合算設定.合算企業CD
 	                     , MNT_仕入伝票_集約参照_合算設定.合算店舗CD
-	                  FROM WTA_営業日報中間処理_棚卸原価算出
+	                  FROM WTA_営業日報中間処理_棚卸原価算出 WITH(NOLOCK)
 	                 INNER JOIN
 	                       MNT_仕入伝票_集約参照_合算設定 WITH(NOLOCK)
 	                    ON WTA_営業日報中間処理_棚卸原価算出.企業CD = MNT_仕入伝票_集約参照_合算設定.集約企業CD

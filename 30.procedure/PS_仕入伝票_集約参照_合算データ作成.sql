@@ -150,7 +150,7 @@ BEGIN
     SET @Query = @Query + '             , W_バッチ連携抽出条件_選択店舗.企業CD AS 合算企業CD'
     SET @Query = @Query + '             , W_バッチ連携抽出条件_選択店舗.店舗CD AS 合算店舗CD'
     SET @Query = @Query + '             , 0 AS 伝票価格区分' --0:伝票と同じ、1:常に本部金額、2:常に店舗金額
-    SET @Query = @Query + '          FROM W_バッチ連携抽出条件_選択店舗'
+    SET @Query = @Query + '          FROM W_バッチ連携抽出条件_選択店舗 WITH(NOLOCK)'
     SET @Query = @Query + '         WHERE W_バッチ連携抽出条件_選択店舗.作成日時 = ''' + @CreateDateTime + ''''
     SET @Query = @Query + '           AND W_バッチ連携抽出条件_選択店舗.AspitID  = ''' + @AspitId + ''''
     SET @Query = @Query + '         UNION '
@@ -159,7 +159,7 @@ BEGIN
     SET @Query = @Query + '             , MNT_仕入伝票_集約参照_合算設定.合算企業CD'
     SET @Query = @Query + '             , MNT_仕入伝票_集約参照_合算設定.合算店舗CD'
     SET @Query = @Query + '             , CASE WHEN M_店舗.FC区分 = 1 THEN 2 ELSE 1 END AS 伝票価格区分' --0:伝票と同じ、1:常に本部金額、2:常に店舗金額
-    SET @Query = @Query + '          FROM W_バッチ連携抽出条件_選択店舗'
+    SET @Query = @Query + '          FROM W_バッチ連携抽出条件_選択店舗 WITH(NOLOCK)'
     SET @Query = @Query + '         INNER JOIN'
     SET @Query = @Query + '               MNT_仕入伝票_集約参照_合算設定 WITH(NOLOCK)'
     SET @Query = @Query + '            ON W_バッチ連携抽出条件_選択店舗.企業CD = MNT_仕入伝票_集約参照_合算設定.集約企業CD'
@@ -270,7 +270,7 @@ BEGIN
     SET @Query = @Query + '             , W_バッチ連携抽出条件_選択店舗.企業CD AS 合算企業CD'
     SET @Query = @Query + '             , W_バッチ連携抽出条件_選択店舗.店舗CD AS 合算店舗CD'
     SET @Query = @Query + '             , 0 AS 伝票価格区分' --0:伝票と同じ、1:常に本部金額、2:常に店舗金額
-    SET @Query = @Query + '          FROM W_バッチ連携抽出条件_選択店舗'
+    SET @Query = @Query + '          FROM W_バッチ連携抽出条件_選択店舗 WITH(NOLOCK)'
     SET @Query = @Query + '         WHERE W_バッチ連携抽出条件_選択店舗.作成日時 = ''' + @CreateDateTime + ''''
     SET @Query = @Query + '           AND W_バッチ連携抽出条件_選択店舗.AspitID  = ''' + @AspitId + ''''
     SET @Query = @Query + '         UNION '
@@ -279,7 +279,7 @@ BEGIN
     SET @Query = @Query + '             , MNT_仕入伝票_集約参照_合算設定.合算企業CD'
     SET @Query = @Query + '             , MNT_仕入伝票_集約参照_合算設定.合算店舗CD'
     SET @Query = @Query + '             , CASE WHEN M_店舗.FC区分 = 1 THEN 2 ELSE 1 END AS 伝票価格区分' --0:伝票と同じ、1:常に本部金額、2:常に店舗金額
-    SET @Query = @Query + '          FROM W_バッチ連携抽出条件_選択店舗'
+    SET @Query = @Query + '          FROM W_バッチ連携抽出条件_選択店舗 WITH(NOLOCK)'
     SET @Query = @Query + '         INNER JOIN'
     SET @Query = @Query + '               MNT_仕入伝票_集約参照_合算設定 WITH(NOLOCK)'
     SET @Query = @Query + '            ON W_バッチ連携抽出条件_選択店舗.企業CD = MNT_仕入伝票_集約参照_合算設定.集約企業CD'
