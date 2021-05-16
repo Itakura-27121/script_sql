@@ -107,14 +107,34 @@ BEGIN
 		SET @zennenGatsuBegin = 'CONVERT(varchar(10), DateAdd(day, DateDiff(day, '''+@targetDate+''', ' + @getsudoBegin + '), '''+@varZennenDate+'''), 111)'
 	END
 	
-	--仕入集約プロシージャ実行
-	DECLARE @tempDate varchar(20)
+	--仕入データ事前抽出対象期間を取得
+	DECLARE @tempDate1 varchar(20)
+	DECLARE @tempDate2 varchar(20)
+	SELECT --MIN(月度開始日)～対象日
+	       @tempDate1 = getsudoBegin + @targetDate
+	       --MIN(前年月度開始日)～前年対象日
+	     , @tempDate2 = CONVERT(varchar(10), DateAdd(day, DateDiff(day, @targetDate, getsudoBegin), @varZennenDate), 111) + @varZennenDate
+	  FROM (SELECT --MIN(@getsudoBegin)
+	               MIN(CASE [決算日] WHEN 99
+	                                 THEN @targetMonth + '01'
+	                                 ELSE (CASE WHEN @targetDay <= [決算日]
+	                                            THEN CONVERT(varchar(10),DateAdd(day,1,CAST(@beforeMonth + CAST([決算日] AS VARCHAR) AS DATETIME)),111)
+	                                            ELSE CONVERT(varchar(10),DateAdd(day,1,CAST(@targetMonth + CAST([決算日] AS VARCHAR) AS DATETIME)),111) 
+	                                        END )
+	                             END ) AS getsudoBegin
+	          FROM M_企業 WITH(NOLOCK)
+	         WHERE EXISTS
+	               (SELECT *
+	                  FROM WZ_ﾊﾞｯﾁ処理ﾊﾟﾗﾒｰﾀ WITH(NOLOCK)
+	                 WHERE WZ_ﾊﾞｯﾁ処理ﾊﾟﾗﾒｰﾀ.作成日時 = @varCreateDate
+	                   AND WZ_ﾊﾞｯﾁ処理ﾊﾟﾗﾒｰﾀ.SESSIONID = @varSessionID
+	                   AND WZ_ﾊﾞｯﾁ処理ﾊﾟﾗﾒｰﾀ.企業CD = M_企業.企業CD
+	               )
+	       ) WK
 	--⇒伝票のみ、対象月度開始日～対象日
-	SET @tempDate = @getsudoBegin + @targetDate
-	EXEC [dbo].[PS_仕入伝票_集約参照_合算データ作成] @varCreateDate, @varSessionID, 1, @tempDate, '', 1
+	EXEC [dbo].[PS_仕入伝票_集約参照_合算データ作成] @varCreateDate, @varSessionID, 1, @tempDate1, '', 1
 	--⇒伝票のみ、対象前年月度開始日～対象前年日
-	SET @tempDate = @zennenGatsuBegin + @varZennenDate
-	EXEC [dbo].[PS_仕入伝票_集約参照_合算データ作成] @varCreateDate, @varSessionID, 1, @tempDate, '', 1
+	EXEC [dbo].[PS_仕入伝票_集約参照_合算データ作成] @varCreateDate, @varSessionID, 1, @tempDate2, '', 1
 	
 	-- [WTA_営業日報基本]へワークデータ登録
 	SET @agstrQuery = ''
@@ -776,7 +796,7 @@ BEGIN
 	SET @agstrQuery = @agstrQuery + ' LEFT JOIN '
 	SET @agstrQuery = @agstrQuery + '      (SELECT [企業CD], [店舗CD]'
 	SET @agstrQuery = @agstrQuery + '            , SUM(CASE WHEN [伝票区分] = 1 THEN -1 ELSE 1 END * [店舗伝票合計金額]) AS 仕入伝票食材合計'
-	SET @agstrQuery = @agstrQuery + '         FROM W_S_仕入伝票HF_集約参照_合算データ WITH(NOLOCK)'
+	SET @agstrQuery = @agstrQuery + '         FROM W_S_仕入伝票HF_集約参照_合算データ AS S_仕入伝票HF WITH(NOLOCK)'
 	SET @agstrQuery = @agstrQuery + '        WHERE 作成日時 = ''' + @varCreateDate + ''''
 	SET @agstrQuery = @agstrQuery + '          AND AspitID = ''' + @varSessionID + ''''
 	SET @agstrQuery = @agstrQuery + '          AND 経費区分 = 0'
@@ -789,7 +809,7 @@ BEGIN
 	SET @agstrQuery = @agstrQuery + ' LEFT JOIN '
 	SET @agstrQuery = @agstrQuery + '      (SELECT [企業CD], [店舗CD]'
 	SET @agstrQuery = @agstrQuery + '            , SUM(CASE WHEN [伝票区分] = 1 THEN -1 ELSE 1 END * [店舗伝票合計金額]) AS 仕入伝票食材合計'
-	SET @agstrQuery = @agstrQuery + '         FROM W_S_仕入伝票HF_集約参照_合算データ WITH(NOLOCK)'
+	SET @agstrQuery = @agstrQuery + '         FROM W_S_仕入伝票HF_集約参照_合算データ AS S_仕入伝票HF WITH(NOLOCK)'
 	SET @agstrQuery = @agstrQuery + '        WHERE 作成日時 = ''' + @varCreateDate + ''''
 	SET @agstrQuery = @agstrQuery + '          AND AspitID = ''' + @varSessionID + ''''
 	SET @agstrQuery = @agstrQuery + '          AND 経費区分 = 0'
@@ -800,30 +820,36 @@ BEGIN
 	SET @agstrQuery = @agstrQuery + '   ON 前年仕入実績.[企業CD] = [WTA_営業日報基本].[企業CD]'
 	SET @agstrQuery = @agstrQuery + '  AND 前年仕入実績.[店舗CD] = [WTA_営業日報基本].[店舗CD]'
 	SET @agstrQuery = @agstrQuery + ' LEFT JOIN '
-	SET @agstrQuery = @agstrQuery + '      (SELECT [企業CD], [店舗CD]'
+	SET @agstrQuery = @agstrQuery + '      (SELECT [S_仕入伝票HF].[企業CD], [店舗CD]'
 	SET @agstrQuery = @agstrQuery + '            , SUM(CASE WHEN [伝票区分] = 1 THEN -1 ELSE 1 END * [店舗伝票合計金額]) AS 仕入伝票食材合計'
-	SET @agstrQuery = @agstrQuery + '         FROM W_S_仕入伝票HF_集約参照_合算データ WITH(NOLOCK)'
+	SET @agstrQuery = @agstrQuery + '         FROM W_S_仕入伝票HF_集約参照_合算データ AS S_仕入伝票HF WITH(NOLOCK)'
+	SET @agstrQuery = @agstrQuery + '         LEFT JOIN'
+	SET @agstrQuery = @agstrQuery + '              M_企業 WITH(NOLOCK)'
+	SET @agstrQuery = @agstrQuery + '           ON M_企業.企業CD = S_仕入伝票HF.企業CD'
 	SET @agstrQuery = @agstrQuery + '        WHERE 作成日時 = ''' + @varCreateDate + ''''
 	SET @agstrQuery = @agstrQuery + '          AND AspitID = ''' + @varSessionID + ''''
 	SET @agstrQuery = @agstrQuery + '          AND 経費区分 = 0'
-	SET @agstrQuery = @agstrQuery + '          AND [精算仕入日] >= ''' + @getsudoBegin + ''''
+	SET @agstrQuery = @agstrQuery + '          AND [精算仕入日] >= ' + @getsudoBegin
 	SET @agstrQuery = @agstrQuery + '          AND [精算仕入日] <= ''' + @targetDate + ''''
 	SET @agstrQuery = @agstrQuery + '        GROUP BY'
-	SET @agstrQuery = @agstrQuery + '              [企業CD], [店舗CD]'
+	SET @agstrQuery = @agstrQuery + '              [S_仕入伝票HF].[企業CD], [店舗CD]'
 	SET @agstrQuery = @agstrQuery + '      ) AS 累計仕入実績'
 	SET @agstrQuery = @agstrQuery + '   ON 累計仕入実績.[企業CD] = [WZ_ﾊﾞｯﾁ処理ﾊﾟﾗﾒｰﾀ].[企業CD]'
 	SET @agstrQuery = @agstrQuery + '  AND 累計仕入実績.[店舗CD] = [WZ_ﾊﾞｯﾁ処理ﾊﾟﾗﾒｰﾀ].[店舗CD]'
 	SET @agstrQuery = @agstrQuery + ' LEFT JOIN '
-	SET @agstrQuery = @agstrQuery + '      (SELECT [企業CD], [店舗CD]'
+	SET @agstrQuery = @agstrQuery + '      (SELECT [S_仕入伝票HF].[企業CD], [店舗CD]'
 	SET @agstrQuery = @agstrQuery + '            , SUM(CASE WHEN [伝票区分] = 1 THEN -1 ELSE 1 END * [店舗伝票合計金額]) AS 仕入伝票食材合計'
-	SET @agstrQuery = @agstrQuery + '         FROM W_S_仕入伝票HF_集約参照_合算データ WITH(NOLOCK)'
+	SET @agstrQuery = @agstrQuery + '         FROM W_S_仕入伝票HF_集約参照_合算データ AS S_仕入伝票HF WITH(NOLOCK)'
+	SET @agstrQuery = @agstrQuery + '         LEFT JOIN'
+	SET @agstrQuery = @agstrQuery + '              M_企業 WITH(NOLOCK)'
+	SET @agstrQuery = @agstrQuery + '           ON M_企業.企業CD = S_仕入伝票HF.企業CD'
 	SET @agstrQuery = @agstrQuery + '        WHERE 作成日時 = ''' + @varCreateDate + ''''
 	SET @agstrQuery = @agstrQuery + '          AND AspitID = ''' + @varSessionID + ''''
 	SET @agstrQuery = @agstrQuery + '          AND 経費区分 = 0'
-	SET @agstrQuery = @agstrQuery + '          AND [精算仕入日] >= ''' + @zennenGatsuBegin + ''''
+	SET @agstrQuery = @agstrQuery + '          AND [精算仕入日] >= ' + @zennenGatsuBegin
 	SET @agstrQuery = @agstrQuery + '          AND [精算仕入日] <= ''' + @varZennenDate + ''''
 	SET @agstrQuery = @agstrQuery + '        GROUP BY'
-	SET @agstrQuery = @agstrQuery + '              [企業CD], [店舗CD]'
+	SET @agstrQuery = @agstrQuery + '              [S_仕入伝票HF].[企業CD], [店舗CD]'
 	SET @agstrQuery = @agstrQuery + '      ) AS 累計前年仕入'
 	SET @agstrQuery = @agstrQuery + '   ON 累計前年仕入.[企業CD] = [WZ_ﾊﾞｯﾁ処理ﾊﾟﾗﾒｰﾀ].[企業CD]'
 	SET @agstrQuery = @agstrQuery + '  AND 累計前年仕入.[店舗CD] = [WZ_ﾊﾞｯﾁ処理ﾊﾟﾗﾒｰﾀ].[店舗CD]'

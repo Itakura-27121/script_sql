@@ -57,6 +57,16 @@ Close csrKigyoList
 /* ƒJ[ƒ\ƒ‹‚ğíœ */
 DEALLOCATE csrKigyoList
 
+/*
+SELECT   @CreateDateTime
+       , @AspitId       
+       , @JyokenDateKbn 
+       , @JyokenDate    
+       , @JyokenGetsudo 
+       , @TargetKbn     
+
+RETURN;
+*/
 
 /*
  “ú•t”ÍˆÍ‚Ìİ’è
@@ -106,6 +116,7 @@ BEGIN
     SET @Query = @Query + '     , ‡ZŠé‹ÆCD'
     SET @Query = @Query + '     , ‡Z“X•ÜCD'
     SET @Query = @Query + '     , Šé‹Æ“`•[”Ô†'
+    SET @Query = @Query + '     , d“üæCD'
     SET @Query = @Query + '     , ‰È–ÚCD'
     SET @Query = @Query + '     , ¸Zd“ü“ú'
     SET @Query = @Query + '     , “`•[‹æ•ª'
@@ -127,6 +138,7 @@ BEGIN
     SET @Query = @Query + '     , SUB_‘ÎÛ“X•Üî•ñ.‡ZŠé‹ÆCD'
     SET @Query = @Query + '     , SUB_‘ÎÛ“X•Üî•ñ.‡Z“X•ÜCD'
     SET @Query = @Query + '     , S_d“ü“`•[HF.Šé‹Æ“`•[”Ô†'
+    SET @Query = @Query + '     , S_d“ü“`•[HF.d“üæCD'
     SET @Query = @Query + '     , S_d“ü“`•[HF.‰È–ÚCD'
     SET @Query = @Query + '     , S_d“ü“`•[HF.¸Zd“ü“ú'
     SET @Query = @Query + '     , S_d“ü“`•[HF.“`•[‹æ•ª'
