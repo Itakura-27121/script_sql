@@ -84,8 +84,8 @@ RETURN;
 SET @JyokenDateFrom
     = (SELECT MIN(CASE @JyokenDateKbn
                        WHEN 1 THEN LEFT(@JyokenDate, 10)
-                       WHEN 2 THEN LEFT([dbo].[fn_GetGetsudoHanni2](@JyokenGetsudo, M_企業.締日, M_企業.月度ﾌﾗｸﾞ), 10)
-                       WHEN 3 THEN FORMAT(DATEADD(DAY, -6, LEFT([dbo].[fn_GetGetsudoHanni2](@JyokenGetsudo, M_企業.締日, M_企業.月度ﾌﾗｸﾞ), 10)), 'yyyy/MM/dd')
+                       WHEN 2 THEN LEFT([dbo].[fn_GetGetsudoHanni2](@JyokenGetsudo, M_企業.決算日, M_企業.月度ﾌﾗｸﾞ), 10)
+                       WHEN 3 THEN FORMAT(DATEADD(DAY, -6, LEFT([dbo].[fn_GetGetsudoHanni2](@JyokenGetsudo, M_企業.決算日, M_企業.月度ﾌﾗｸﾞ), 10)), 'yyyy/MM/dd')
                    END )
          FROM M_企業 WITH(NOLOCK)
         WHERE EXISTS
@@ -99,8 +99,8 @@ SET @JyokenDateFrom
 SET @JyokenDateTo
     = (SELECT MAX(CASE @JyokenDateKbn
                        WHEN 1 THEN RIGHT(@JyokenDate, 10)
-                       WHEN 2 THEN RIGHT([dbo].[fn_GetGetsudoHanni2](@JyokenGetsudo, M_企業.締日, M_企業.月度ﾌﾗｸﾞ), 10)
-                       WHEN 3 THEN FORMAT(DATEADD(DAY, 6, RIGHT([dbo].[fn_GetGetsudoHanni2](@JyokenGetsudo, M_企業.締日, M_企業.月度ﾌﾗｸﾞ), 10)), 'yyyy/MM/dd')
+                       WHEN 2 THEN RIGHT([dbo].[fn_GetGetsudoHanni2](@JyokenGetsudo, M_企業.決算日, M_企業.月度ﾌﾗｸﾞ), 10)
+                       WHEN 3 THEN FORMAT(DATEADD(DAY, 6, RIGHT([dbo].[fn_GetGetsudoHanni2](@JyokenGetsudo, M_企業.決算日, M_企業.月度ﾌﾗｸﾞ), 10)), 'yyyy/MM/dd')
                    END )
          FROM M_企業 WITH(NOLOCK)
         WHERE EXISTS
