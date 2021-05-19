@@ -38,6 +38,16 @@ SELECT DISTINCT Convert(Varchar, 企業CD)
   FROM W_バッチ連携抽出条件_選択店舗 WK WITH(NOLOCK)
  WHERE WK.作成日時 = @CreateDateTime
    AND WK.AspitID  = @AspitId
+ UNION 
+SELECT DISTINCT Convert(Varchar, MNT.合算企業CD)
+  FROM W_バッチ連携抽出条件_選択店舗 WK WITH(NOLOCK)
+ INNER JOIN
+       MNT_仕入伝票_集約参照_合算設定 MNT WITH(NOLOCK)
+    ON WK.企業CD = MNT.集約企業CD
+   AND WK.店舗CD = MNT.集約店舗CD
+ WHERE WK.作成日時 = @CreateDateTime
+   AND WK.AspitID  = @AspitId
+
 /* カーソルを開く */
 OPEN csrKigyoList
 /* レコードデータの読込 */
