@@ -22,35 +22,42 @@ AS
 SELECT WK_“X•Ü.W–ñŠé‹ÆCD AS Šé‹ÆCD
      , WK_“X•Ü.W–ñ“X•ÜCD AS “X•ÜCD
      , S_Žd“ü“`•[HF.¸ŽZŽd“ü“ú AS ”„ã“ú
-     , SUM(CASE WHEN “`•[‹æ•ª=1 THEN -1 ELSE 1 END * “X•Ü“`•[‡Œv‹àŠz      ) AS “X•Ü“`•[‡Œv‹àŠz
-     , SUM(CASE WHEN “`•[‹æ•ª=1 THEN -1 ELSE 1 END * “X•Ü“`•[ŠOÅ‘ÎÛ‹àŠz  ) AS “X•Ü“`•[ŠOÅ‘ÎÛ‹àŠz
-     , SUM(CASE WHEN “`•[‹æ•ª=1 THEN -1 ELSE 1 END * “X•Ü“`•[ŠOÅÁ”ïÅ‹àŠz) AS “X•Ü“`•[ŠOÅÁ”ïÅ‹àŠz
-     , SUM(CASE WHEN “`•[‹æ•ª=1 THEN -1 ELSE 1 END * “`•[‡Œv‹àŠz          ) AS “`•[‡Œv‹àŠz
-     , SUM(CASE WHEN “`•[‹æ•ª=1 THEN -1 ELSE 1 END * “`•[ŠOÅ‘ÎÛ‹àŠz      ) AS “`•[ŠOÅ‘ÎÛ‹àŠz
-     , SUM(CASE WHEN “`•[‹æ•ª=1 THEN -1 ELSE 1 END * “`•[ŠOÅÁ”ïÅ‹àŠz    ) AS “`•[ŠOÅÁ”ïÅ‹àŠz
-     , CASE WHEN IsNull(A_“ú•Ê”„ãF.ƒ”„ã, 0) = 0 THEN 0 ELSE SUM(CASE WHEN “`•[‹æ•ª=1 THEN -1 ELSE 1 END * “`•[‡Œv‹àŠz) / A_“ú•Ê”„ãF.ƒ”„ã END AS Žd“ü—¦ƒ”„
-     , CASE WHEN IsNull(A_“ú•Ê”„ãF.‘”„ã, 0) = 0 THEN 0 ELSE SUM(CASE WHEN “`•[‹æ•ª=1 THEN -1 ELSE 1 END * “`•[‡Œv‹àŠz) / A_“ú•Ê”„ãF.‘”„ã END AS Žd“ü—¦‘”„
-     , CASE WHEN IsNull(A_“ú•Ê”„ãF.ƒ”„ã, 0) = 0 THEN 0 ELSE SUM(CASE WHEN “`•[‹æ•ª=1 THEN -1 ELSE 1 END * “`•[‡Œv‹àŠz) END AS Žd“ü—¦ƒ”„_•ªŽq
+     , SUM(CASE WHEN “`•[‹æ•ª=1 THEN -1 ELSE 1 END * (CASE WHEN “`•[‰¿Ši‹æ•ª = 1 THEN “`•[‡Œv‹àŠz           ELSE “X•Ü“`•[‡Œv‹àŠz       END)) AS “X•Ü“`•[‡Œv‹àŠz
+     , SUM(CASE WHEN “`•[‹æ•ª=1 THEN -1 ELSE 1 END * (CASE WHEN “`•[‰¿Ši‹æ•ª = 1 THEN “`•[ŠOÅ‘ÎÛ‹àŠz       ELSE “X•Ü“`•[ŠOÅ‘ÎÛ‹àŠz   END)) AS “X•Ü“`•[ŠOÅ‘ÎÛ‹àŠz
+     , SUM(CASE WHEN “`•[‹æ•ª=1 THEN -1 ELSE 1 END * (CASE WHEN “`•[‰¿Ši‹æ•ª = 1 THEN “`•[ŠOÅÁ”ïÅ‹àŠz     ELSE “X•Ü“`•[ŠOÅÁ”ïÅ‹àŠz END)) AS “X•Ü“`•[ŠOÅÁ”ïÅ‹àŠz
+     , SUM(CASE WHEN “`•[‹æ•ª=1 THEN -1 ELSE 1 END * (CASE WHEN “`•[‰¿Ši‹æ•ª = 2 THEN “X•Ü“`•[‡Œv‹àŠz       ELSE “`•[‡Œv‹àŠz           END)) AS “`•[‡Œv‹àŠz
+     , SUM(CASE WHEN “`•[‹æ•ª=1 THEN -1 ELSE 1 END * (CASE WHEN “`•[‰¿Ši‹æ•ª = 2 THEN “X•Ü“`•[ŠOÅ‘ÎÛ‹àŠz   ELSE “`•[ŠOÅ‘ÎÛ‹àŠz       END)) AS “`•[ŠOÅ‘ÎÛ‹àŠz
+     , SUM(CASE WHEN “`•[‹æ•ª=1 THEN -1 ELSE 1 END * (CASE WHEN “`•[‰¿Ši‹æ•ª = 2 THEN “X•Ü“`•[ŠOÅÁ”ïÅ‹àŠz ELSE “`•[ŠOÅÁ”ïÅ‹àŠz     END)) AS “`•[ŠOÅÁ”ïÅ‹àŠz
+     , CASE WHEN IsNull(A_“ú•Ê”„ãF.ƒ”„ã, 0) = 0 THEN 0 ELSE SUM(CASE WHEN “`•[‹æ•ª=1 THEN -1 ELSE 1 END * (CASE WHEN “`•[‰¿Ši‹æ•ª = 2 THEN “X•Ü“`•[‡Œv‹àŠz ELSE “`•[‡Œv‹àŠz END)) / A_“ú•Ê”„ãF.ƒ”„ã END AS Žd“ü—¦ƒ”„
+     , CASE WHEN IsNull(A_“ú•Ê”„ãF.‘”„ã, 0) = 0 THEN 0 ELSE SUM(CASE WHEN “`•[‹æ•ª=1 THEN -1 ELSE 1 END * (CASE WHEN “`•[‰¿Ši‹æ•ª = 2 THEN “X•Ü“`•[‡Œv‹àŠz ELSE “`•[‡Œv‹àŠz END)) / A_“ú•Ê”„ãF.‘”„ã END AS Žd“ü—¦‘”„
+     , CASE WHEN IsNull(A_“ú•Ê”„ãF.ƒ”„ã, 0) = 0 THEN 0 ELSE SUM(CASE WHEN “`•[‹æ•ª=1 THEN -1 ELSE 1 END * (CASE WHEN “`•[‰¿Ši‹æ•ª = 2 THEN “X•Ü“`•[‡Œv‹àŠz ELSE “`•[‡Œv‹àŠz END)) END AS Žd“ü—¦ƒ”„_•ªŽq
      , CASE WHEN IsNull(A_“ú•Ê”„ãF.ƒ”„ã, 0) = 0 THEN 0 ELSE A_“ú•Ê”„ãF.ƒ”„ã END AS Žd“ü—¦ƒ”„_•ª•ê
-     , CASE WHEN IsNull(A_“ú•Ê”„ãF.‘”„ã, 0) = 0 THEN 0 ELSE SUM(CASE WHEN “`•[‹æ•ª=1 THEN -1 ELSE 1 END * “`•[‡Œv‹àŠz) END AS Žd“ü—¦‘”„_•ªŽq
+     , CASE WHEN IsNull(A_“ú•Ê”„ãF.‘”„ã, 0) = 0 THEN 0 ELSE SUM(CASE WHEN “`•[‹æ•ª=1 THEN -1 ELSE 1 END * (CASE WHEN “`•[‰¿Ši‹æ•ª = 2 THEN “X•Ü“`•[‡Œv‹àŠz ELSE “`•[‡Œv‹àŠz END)) END AS Žd“ü—¦‘”„_•ªŽq
      , CASE WHEN IsNull(A_“ú•Ê”„ãF.‘”„ã, 0) = 0 THEN 0 ELSE A_“ú•Ê”„ãF.‘”„ã END AS Žd“ü—¦‘”„_•ª•ê
-     , CASE WHEN IsNull(A_“ú•Ê”„ãF.ƒ”„ã, 0) = 0 THEN 0 ELSE SUM(CASE WHEN “`•[‹æ•ª=1 THEN -1 ELSE 1 END * “X•Ü“`•[‡Œv‹àŠz) / A_“ú•Ê”„ãF.ƒ”„ã END AS “X•ÜŽd“ü—¦ƒ”„
-     , CASE WHEN IsNull(A_“ú•Ê”„ãF.‘”„ã, 0) = 0 THEN 0 ELSE SUM(CASE WHEN “`•[‹æ•ª=1 THEN -1 ELSE 1 END * “X•Ü“`•[‡Œv‹àŠz) / A_“ú•Ê”„ãF.‘”„ã END AS “X•ÜŽd“ü—¦‘”„
-     , CASE WHEN IsNull(A_“ú•Ê”„ãF.ƒ”„ã, 0) = 0 THEN 0 ELSE SUM(CASE WHEN “`•[‹æ•ª=1 THEN -1 ELSE 1 END * “X•Ü“`•[‡Œv‹àŠz) END AS “X•ÜŽd“ü—¦ƒ”„_•ªŽq
+     , CASE WHEN IsNull(A_“ú•Ê”„ãF.ƒ”„ã, 0) = 0 THEN 0 ELSE SUM(CASE WHEN “`•[‹æ•ª=1 THEN -1 ELSE 1 END * (CASE WHEN “`•[‰¿Ši‹æ•ª = 1 THEN “`•[‡Œv‹àŠz ELSE “X•Ü“`•[‡Œv‹àŠz END)) / A_“ú•Ê”„ãF.ƒ”„ã END AS “X•ÜŽd“ü—¦ƒ”„
+     , CASE WHEN IsNull(A_“ú•Ê”„ãF.‘”„ã, 0) = 0 THEN 0 ELSE SUM(CASE WHEN “`•[‹æ•ª=1 THEN -1 ELSE 1 END * (CASE WHEN “`•[‰¿Ši‹æ•ª = 1 THEN “`•[‡Œv‹àŠz ELSE “X•Ü“`•[‡Œv‹àŠz END)) / A_“ú•Ê”„ãF.‘”„ã END AS “X•ÜŽd“ü—¦‘”„
+     , CASE WHEN IsNull(A_“ú•Ê”„ãF.ƒ”„ã, 0) = 0 THEN 0 ELSE SUM(CASE WHEN “`•[‹æ•ª=1 THEN -1 ELSE 1 END * (CASE WHEN “`•[‰¿Ši‹æ•ª = 1 THEN “`•[‡Œv‹àŠz ELSE “X•Ü“`•[‡Œv‹àŠz END)) END AS “X•ÜŽd“ü—¦ƒ”„_•ªŽq
      , CASE WHEN IsNull(A_“ú•Ê”„ãF.ƒ”„ã, 0) = 0 THEN 0 ELSE A_“ú•Ê”„ãF.ƒ”„ã END AS “X•ÜŽd“ü—¦ƒ”„_•ª•ê
-     , CASE WHEN IsNull(A_“ú•Ê”„ãF.‘”„ã, 0) = 0 THEN 0 ELSE SUM(CASE WHEN “`•[‹æ•ª=1 THEN -1 ELSE 1 END * “X•Ü“`•[‡Œv‹àŠz) END AS “X•ÜŽd“ü—¦‘”„_•ªŽq
+     , CASE WHEN IsNull(A_“ú•Ê”„ãF.‘”„ã, 0) = 0 THEN 0 ELSE SUM(CASE WHEN “`•[‹æ•ª=1 THEN -1 ELSE 1 END * (CASE WHEN “`•[‰¿Ši‹æ•ª = 1 THEN “`•[‡Œv‹àŠz ELSE “X•Ü“`•[‡Œv‹àŠz END)) END AS “X•ÜŽd“ü—¦‘”„_•ªŽq
      , CASE WHEN IsNull(A_“ú•Ê”„ãF.‘”„ã, 0) = 0 THEN 0 ELSE A_“ú•Ê”„ãF.‘”„ã END AS “X•ÜŽd“ü—¦‘”„_•ª•ê
-  FROM (SELECT Šé‹ÆCD AS W–ñŠé‹ÆCD
+  FROM (--“`•[‰¿Ši‹æ•ª Ë 0:“`•[‚Æ“¯‚¶A1:í‚É–{•”‹àŠzA2:í‚É“X•Ü‹àŠz
+        SELECT Šé‹ÆCD AS W–ñŠé‹ÆCD
              , “X•ÜCD AS W–ñ“X•ÜCD
              , Šé‹ÆCD AS ‡ŽZŠé‹ÆCD
              , “X•ÜCD AS ‡ŽZ“X•ÜCD
+             , 0 AS “`•[‰¿Ši‹æ•ª
           FROM M_“X•Ü WITH(NOLOCK)
          UNION 
         SELECT W–ñŠé‹ÆCD
              , W–ñ“X•ÜCD
              , ‡ŽZŠé‹ÆCD
              , ‡ŽZ“X•ÜCD
+             , CASE WHEN M_“X•Ü.FC‹æ•ª = 1 THEN 2 ELSE 1 END AS “`•[‰¿Ši‹æ•ª
           FROM MNT_Žd“ü“`•[_W–ñŽQÆ_‡ŽZÝ’è WITH(NOLOCK)
+         INNER JOIN
+               M_“X•Ü WITH(NOLOCK)
+            ON M_“X•Ü.Šé‹ÆCD = MNT_Žd“ü“`•[_W–ñŽQÆ_‡ŽZÝ’è.‡ŽZŠé‹ÆCD
+           AND M_“X•Ü.“X•ÜCD = MNT_Žd“ü“`•[_W–ñŽQÆ_‡ŽZÝ’è.‡ŽZ“X•ÜCD
        ) WK_“X•Ü
  INNER JOIN
        S_Žd“ü“`•[HF WITH(NOLOCK)
