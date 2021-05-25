@@ -1534,79 +1534,46 @@ BEGIN
 	 AND テンポス.[仕入原価-算出方法] IN (1, 2)
 	 AND [H_棚卸F].[年月日] BETWEEN REPLACE((CASE [決算日] WHEN 99 THEN @beforeMonth + @lastDayOfBeforeMonth ELSE (CASE WHEN CONVERT(numeric,@targetDay)<=[決算日] THEN CONVERT(varchar(10),CAST(@beforeMonth + CAST([決算日] AS VARCHAR) AS DATETIME),120) ELSE CONVERT(varchar(10),CAST(@targetMonth + CAST([決算日] AS VARCHAR) AS DATETIME),120) END) END),'-','/') AND @targetDate
 
-
 	-- [WTA_営業日報中間処理_仕入日次集計]へワークデータ登録
 	INSERT INTO [WTA_営業日報中間処理_仕入日次集計]
-	     ( [作成日時]
-	     , [SESSIONID]
-	     , [企業CD]
-	     , [店舗CD]
-	     , [部門CD]
-	     , [年月日]
-	     , [企業食材CD]
-	     , [仕入実績数量]
-	     , [店舗仕入実績金額]
-	     ) 
-	SELECT テンポス.[作成日時]
-	     , テンポス.[SESSIONID]
-	     , テンポス.[企業CD]
-	     , テンポス.[店舗CD]
-	     , [S_仕入日次実績F].[部門CD]
-	     , [S_仕入日次実績F].[仕入日]
-	     , [S_仕入日次実績F].[企業食材CD]
-	     , SUM([S_仕入日次実績F].[仕入実績数量]) AS 仕入実績数量
-	     , SUM(CASE WHEN 伝票価格区分 = 1 THEN S_仕入日次実績F.仕入実績金額 ELSE S_仕入日次実績F.店舗仕入実績金額 END) AS 店舗仕入実績金額
-	  FROM [WTA_営業日報テンポス] AS テンポス WITH(NOLOCK)
-	 INNER JOIN
-	       [M_企業] WITH(NOLOCK)
-	    ON [M_企業].[企業CD] = テンポス.[企業CD]
-	 INNER JOIN
-	       (SELECT 企業CD
-	             , 店舗CD
-	             , 企業CD AS 合算企業CD
-	             , 店舗CD AS 合算店舗CD
-	             , 0 AS 伝票価格区分 --0:伝票と同じ、1:常に本部金額、2:常に店舗金額
-	          FROM WTA_営業日報テンポス WITH(NOLOCK)
-	         WHERE 作成日時 = @varCreateDate
-	           AND SESSIONID = @varSessionID
-	           AND [仕入原価-算出方法] IN (1, 2)
-	         UNION 
-	        SELECT WTA_営業日報テンポス.企業CD
-	             , WTA_営業日報テンポス.店舗CD
-	             , MNT_仕入伝票_集約参照_合算設定.合算企業CD
-	             , MNT_仕入伝票_集約参照_合算設定.合算店舗CD
-	             , CASE WHEN M_店舗.FC区分 = 1 THEN 2 ELSE 1 END AS 伝票価格区分 --0:伝票と同じ、1:常に本部金額、2:常に店舗金額
-	          FROM WTA_営業日報テンポス WITH(NOLOCK)
-	         INNER JOIN
-	               MNT_仕入伝票_集約参照_合算設定 WITH(NOLOCK)
-	            ON WTA_営業日報テンポス.企業CD = MNT_仕入伝票_集約参照_合算設定.集約企業CD
-	           AND WTA_営業日報テンポス.店舗CD = MNT_仕入伝票_集約参照_合算設定.集約店舗CD
-	         INNER JOIN
-	               M_店舗 WITH(NOLOCK)
-	            ON M_店舗.企業CD = MNT_仕入伝票_集約参照_合算設定.合算企業CD
-	           AND M_店舗.店舗CD = MNT_仕入伝票_集約参照_合算設定.合算店舗CD
-	         WHERE WTA_営業日報テンポス.作成日時 = @varCreateDate
-	           AND WTA_営業日報テンポス.SESSIONID = @varSessionID
-	           AND WTA_営業日報テンポス.[仕入原価-算出方法] IN (1, 2)
-	       ) AS SUB_対象店舗情報
-	    ON SUB_対象店舗情報.企業CD = テンポス.企業CD
-	   AND SUB_対象店舗情報.店舗CD = テンポス.店舗CD
-	  LEFT LOOP JOIN
-	       S_仕入日次実績F WITH(NOLOCK)
-	    ON S_仕入日次実績F.[企業CD] = SUB_対象店舗情報.[合算企業CD]
-	   AND S_仕入日次実績F.[店舗CD] = SUB_対象店舗情報.[合算店舗CD]
+	([作成日時]
+	,[SESSIONID]
+	,[企業CD]
+	,[店舗CD]
+	,[部門CD]
+	,[年月日]
+	,[企業食材CD]
+	,[仕入実績数量]
+	,[店舗仕入実績金額]
+	)
+	SELECT
+	 テンポス.[作成日時]
+	,テンポス.[SESSIONID]
+	,テンポス.[企業CD]
+	,テンポス.[店舗CD]
+	,[S_仕入日次実績F].[部門CD]
+	,[S_仕入日次実績F].[仕入日]
+	,[S_仕入日次実績F].[企業食材CD]
+	,SUM([S_仕入日次実績F].[仕入実績数量]) AS 仕入実績数量
+	,SUM([S_仕入日次実績F].[店舗仕入実績金額]) AS 店舗仕入実績金額
+	 FROM [WTA_営業日報テンポス] AS テンポス WITH(NOLOCK)
+	 LEFT LOOP JOIN [S_仕入日次実績F] WITH(NOLOCK)
+	 ON [S_仕入日次実績F].[企業CD] = テンポス.[企業CD]
+	 AND [S_仕入日次実績F].[店舗CD] = テンポス.[店舗CD]
+	 INNER JOIN [M_企業] WITH(NOLOCK)
+	 ON [M_企業].[企業CD] = テンポス.[企業CD]
 	 WHERE テンポス.[作成日時] = @varCreateDate
-	   AND テンポス.[SESSIONID] = @varSessionID
-	   AND テンポス.[仕入原価-算出方法] IN (1, 2)
-	   AND [S_仕入日次実績F].[仕入日] BETWEEN REPLACE((CASE [決算日] WHEN 99 THEN @targetMonth + '01' ELSE (CASE WHEN CONVERT(numeric,@targetDay)<=[決算日] THEN CONVERT(varchar(10),DateAdd(d,1,CAST(@beforeMonth + CAST([決算日] AS VARCHAR) AS DATETIME)),120) ELSE CONVERT(varchar(10),DateAdd(d,1,CAST(@targetMonth + CAST([決算日] AS VARCHAR) AS DATETIME)),120) END) END),'-','/') AND @targetDate
+	 AND テンポス.[SESSIONID] = @varSessionID
+	 AND テンポス.[仕入原価-算出方法] IN (1, 2)
+	 AND [S_仕入日次実績F].[仕入日] BETWEEN REPLACE((CASE [決算日] WHEN 99 THEN @targetMonth + '01' ELSE (CASE WHEN CONVERT(numeric,@targetDay)<=[決算日] THEN CONVERT(varchar(10),DateAdd(d,1,CAST(@beforeMonth + CAST([決算日] AS VARCHAR) AS DATETIME)),120) ELSE CONVERT(varchar(10),DateAdd(d,1,CAST(@targetMonth + CAST([決算日] AS VARCHAR) AS DATETIME)),120) END) END),'-','/') AND @targetDate
 	 GROUP BY
-	       テンポス.[作成日時]
-	     , テンポス.[SESSIONID]
-	     , テンポス.[企業CD]
-	     , テンポス.[店舗CD]
-	     , [S_仕入日次実績F].[部門CD]
-	     , [S_仕入日次実績F].[仕入日]
-	     , [S_仕入日次実績F].[企業食材CD]
+	 テンポス.[作成日時]
+	,テンポス.[SESSIONID]
+	,テンポス.[企業CD]
+	,テンポス.[店舗CD]
+	,[S_仕入日次実績F].[部門CD]
+	,[S_仕入日次実績F].[仕入日]
+	,[S_仕入日次実績F].[企業食材CD]
 
 	-- [WTA_営業日報中間処理_棚卸原価算出]へワークデータ登録
 	INSERT INTO [WTA_営業日報中間処理_棚卸原価算出]
@@ -1696,82 +1663,57 @@ BEGIN
 	,TMP.[企業食材CD]
 
 	-- [WTA_営業日報中間処理_棚卸原価算出]の最終仕入単価を設定
-	UPDATE [WTA_営業日報中間処理_棚卸原価算出]
-	   SET [最終仕入単価] = TMP.最終仕入単価
-	  FROM (SELECT 棚卸原価算出.[作成日時]
-	             , 棚卸原価算出.[SESSIONID]
-	             , 棚卸原価算出.[企業CD]
-	             , 棚卸原価算出.[店舗CD]
-	             , 棚卸原価算出.[部門CD]
-	             , 棚卸原価算出.[年月日]
-	             , 棚卸原価算出.[企業食材CD]
-	             , MAX([S_仕入日次実績F].[店舗最高単価]) AS 最終仕入単価
-	          FROM [WTA_営業日報中間処理_棚卸原価算出] AS 棚卸原価算出 WITH(NOLOCK)
-	         INNER JOIN
-	               (SELECT 企業CD
-	                     , 店舗CD
-	                     , 企業CD AS 合算企業CD
-	                     , 店舗CD AS 合算店舗CD
-	                  FROM WTA_営業日報中間処理_棚卸原価算出 WITH(NOLOCK)
-	                 WHERE 作成日時 = @varCreateDate
-	                   AND SESSIONID = @varSessionID
-	                   AND [仕入原価-算出方法] = 2
-	                 UNION 
-	                SELECT WTA_営業日報中間処理_棚卸原価算出.企業CD
-	                     , WTA_営業日報中間処理_棚卸原価算出.店舗CD
-	                     , MNT_仕入伝票_集約参照_合算設定.合算企業CD
-	                     , MNT_仕入伝票_集約参照_合算設定.合算店舗CD
-	                  FROM WTA_営業日報中間処理_棚卸原価算出 WITH(NOLOCK)
-	                 INNER JOIN
-	                       MNT_仕入伝票_集約参照_合算設定 WITH(NOLOCK)
-	                    ON WTA_営業日報中間処理_棚卸原価算出.企業CD = MNT_仕入伝票_集約参照_合算設定.集約企業CD
-	                   AND WTA_営業日報中間処理_棚卸原価算出.店舗CD = MNT_仕入伝票_集約参照_合算設定.集約店舗CD
-	                 WHERE WTA_営業日報中間処理_棚卸原価算出.作成日時 = @varCreateDate
-	                   AND WTA_営業日報中間処理_棚卸原価算出.SESSIONID = @varSessionID
-	                   AND WTA_営業日報中間処理_棚卸原価算出.[仕入原価-算出方法] = 2
-	               ) AS SUB_対象店舗情報
-	            ON SUB_対象店舗情報.企業CD = 棚卸原価算出.企業CD
-	           AND SUB_対象店舗情報.店舗CD = 棚卸原価算出.店舗CD
-	          LEFT LOOP JOIN
-	               [S_仕入日次実績F] WITH(NOLOCK)
-	            ON [S_仕入日次実績F].[企業CD] = SUB_対象店舗情報.[合算企業CD]
-	           AND [S_仕入日次実績F].[店舗CD] = SUB_対象店舗情報.[合算店舗CD]
-	           AND [S_仕入日次実績F].[部門CD] = 棚卸原価算出.[部門CD]
-	           AND [S_仕入日次実績F].[企業食材CD] = 棚卸原価算出.[企業食材CD]
-	           AND [S_仕入日次実績F].[仕入日] >= CONVERT(VARCHAR, DATEADD(MONTH, -2, 棚卸原価算出.[年月日]), 111)
-	           AND [S_仕入日次実績F].[仕入日] <= 棚卸原価算出.[年月日]
-	           AND NOT EXISTS
-	               (SELECT *
-	                  FROM [S_仕入日次実績F] AS WORK WITH(NOLOCK)
-	                 WHERE WORK.[企業CD] = SUB_対象店舗情報.[合算企業CD]
-	                   AND WORK.[店舗CD] = SUB_対象店舗情報.[合算店舗CD]
-	                   AND WORK.[部門CD] = 棚卸原価算出.[部門CD]
-	                   AND WORK.[企業食材CD] = 棚卸原価算出.[企業食材CD]
-	                   AND WORK.[仕入日] >= CONVERT(VARCHAR, DATEADD(MONTH, -2, 棚卸原価算出.[年月日]), 111)
-	                   AND WORK.[仕入日] <= 棚卸原価算出.[年月日]
-	                   AND WORK.[仕入日] > [S_仕入日次実績F].[仕入日]
-	               )
-	         WHERE 棚卸原価算出.[作成日時] = @varCreateDate
-	           AND 棚卸原価算出.[SESSIONID] = @varSessionID
-	           AND 棚卸原価算出.[仕入原価-算出方法] = 2
-	         GROUP BY
-	               棚卸原価算出.[作成日時]
-	             , 棚卸原価算出.[SESSIONID]
-	             , 棚卸原価算出.[企業CD]
-	             , 棚卸原価算出.[店舗CD]
-	             , 棚卸原価算出.[部門CD]
-	             , 棚卸原価算出.[年月日]
-	             , 棚卸原価算出.[企業食材CD]
-	       ) AS TMP
-	 WHERE [WTA_営業日報中間処理_棚卸原価算出].[作成日時]  = @varCreateDate
-	   AND [WTA_営業日報中間処理_棚卸原価算出].[SESSIONID] = @varSessionID
-	   AND [WTA_営業日報中間処理_棚卸原価算出].[作成日時]  = TMP.[作成日時]
-	   AND [WTA_営業日報中間処理_棚卸原価算出].[SESSIONID] = TMP.[SESSIONID]
-	   AND [WTA_営業日報中間処理_棚卸原価算出].[企業CD]  = TMP.[企業CD]
-	   AND [WTA_営業日報中間処理_棚卸原価算出].[店舗CD]  = TMP.[店舗CD]
-	   AND [WTA_営業日報中間処理_棚卸原価算出].[部門CD]  = TMP.[部門CD]
-	   AND [WTA_営業日報中間処理_棚卸原価算出].[年月日]  = TMP.[年月日]
-	   AND [WTA_営業日報中間処理_棚卸原価算出].[企業食材CD]  = TMP.[企業食材CD]
+	UPDATE [WTA_営業日報中間処理_棚卸原価算出] SET
+	 [最終仕入単価] = TMP.最終仕入単価
+	 FROM
+		(SELECT
+		 棚卸原価算出.[作成日時]
+		,棚卸原価算出.[SESSIONID]
+		,棚卸原価算出.[企業CD]
+		,棚卸原価算出.[店舗CD]
+		,棚卸原価算出.[部門CD]
+		,棚卸原価算出.[年月日]
+		,棚卸原価算出.[企業食材CD]
+		,MAX([S_仕入日次実績F].[店舗最高単価]) AS 最終仕入単価
+		 FROM [WTA_営業日報中間処理_棚卸原価算出] AS 棚卸原価算出 WITH(NOLOCK)
+		 LEFT LOOP JOIN [S_仕入日次実績F] WITH(NOLOCK)
+		 ON [S_仕入日次実績F].[企業CD] = 棚卸原価算出.[企業CD]
+		 AND [S_仕入日次実績F].[店舗CD] = 棚卸原価算出.[店舗CD]
+		 AND [S_仕入日次実績F].[部門CD] = 棚卸原価算出.[部門CD]
+		 AND [S_仕入日次実績F].[企業食材CD] = 棚卸原価算出.[企業食材CD]
+		 AND [S_仕入日次実績F].[仕入日] >= CONVERT(VARCHAR, DATEADD(MONTH, -2, 棚卸原価算出.[年月日]), 111)
+		 AND [S_仕入日次実績F].[仕入日] <= 棚卸原価算出.[年月日]
+		 AND NOT EXISTS
+		(SELECT * FROM [S_仕入日次実績F] AS WORK WITH(NOLOCK)
+		 WHERE WORK.[企業CD] = 棚卸原価算出.[企業CD]
+		 AND WORK.[店舗CD] = 棚卸原価算出.[店舗CD]
+		 AND WORK.[部門CD] = 棚卸原価算出.[部門CD]
+		 AND WORK.[企業食材CD] = 棚卸原価算出.[企業食材CD]
+		 AND WORK.[仕入日] >= CONVERT(VARCHAR, DATEADD(MONTH, -2, 棚卸原価算出.[年月日]), 111)
+		 AND WORK.[仕入日] <= 棚卸原価算出.[年月日]
+		 AND WORK.[仕入日] > [S_仕入日次実績F].[仕入日]
+		)
+		 WHERE 棚卸原価算出.[作成日時] = @varCreateDate
+		 AND 棚卸原価算出.[SESSIONID] = @varSessionID
+		 AND 棚卸原価算出.[仕入原価-算出方法] = 2
+		 GROUP BY
+		 棚卸原価算出.[作成日時]
+		,棚卸原価算出.[SESSIONID]
+		,棚卸原価算出.[企業CD]
+		,棚卸原価算出.[店舗CD]
+		,棚卸原価算出.[部門CD]
+		,棚卸原価算出.[年月日]
+		,棚卸原価算出.[企業食材CD]
+		) AS TMP
+	WHERE [WTA_営業日報中間処理_棚卸原価算出].[作成日時]  = @varCreateDate
+	 AND [WTA_営業日報中間処理_棚卸原価算出].[SESSIONID] = @varSessionID
+	 AND [WTA_営業日報中間処理_棚卸原価算出].[作成日時]  = TMP.[作成日時]
+	 AND [WTA_営業日報中間処理_棚卸原価算出].[SESSIONID] = TMP.[SESSIONID]
+	 AND [WTA_営業日報中間処理_棚卸原価算出].[企業CD]  = TMP.[企業CD]
+	 AND [WTA_営業日報中間処理_棚卸原価算出].[店舗CD]  = TMP.[店舗CD]
+	 AND [WTA_営業日報中間処理_棚卸原価算出].[部門CD]  = TMP.[部門CD]
+	 AND [WTA_営業日報中間処理_棚卸原価算出].[年月日]  = TMP.[年月日]
+	 AND [WTA_営業日報中間処理_棚卸原価算出].[企業食材CD]  = TMP.[企業食材CD]
 
 	-- [WTA_営業日報中間処理_棚卸原価算出]の原価金額を設定
 	UPDATE [WTA_営業日報中間処理_棚卸原価算出] SET
