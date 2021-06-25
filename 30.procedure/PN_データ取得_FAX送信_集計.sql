@@ -10,11 +10,12 @@ SET NOCOUNT ON
 GO
 
 CREATE PROCEDURE PN_データ取得_FAX送信_集計
-     @varSessionID varchar(20)      /* ｾｯｼｮﾝID */
-    ,@varCreateDate varchar(19)     /* 作成日時 */
-    ,@varServerName varchar(20)     /* サーバー名 */
-    ,@numThreadIndex numeric(6,0)   /* スレッドINDEX */
-    ,@varFaxNo varchar(13)          /* 送信先FAX番号 */
+     @varSessionID varchar(20)                   /* ｾｯｼｮﾝID */
+    ,@varCreateDate varchar(19)                  /* 作成日時 */
+    ,@varServerName varchar(20)                  /* サーバー名 */
+    ,@numThreadIndex numeric(6,0)                /* スレッドINDEX */
+    ,@numHacchuMotoShiiresakiCode numeric(8,0)   /* 発注元仕入先CD */
+    ,@varFaxNo varchar(13)                       /* 送信先FAX番号 */
 AS
 BEGIN
 
@@ -22,15 +23,17 @@ BEGIN
  * オブジェクト : ストアドプロシージャ
  * 関数名       : dbo.PN_データ取得_FAX送信_集計
  * 機能概要     : FAX送信サーバーへのPUTファイル作成用データを取得するプロシージャ
- * 引数         : varSessionID      : セッションID
- *              : varCreateDate     : 作成日時
- *              : varServerName     : サーバー名
- *              : numThreadIndex    : スレッドINDEX
- *              : varFaxNo          : 送信先FAX番号（空文字指定で抽出条件より除外）
+ * 引数         : varSessionID                : セッションID
+ *              : varCreateDate               : 作成日時
+ *              : varServerName               : サーバー名
+ *              : numThreadIndex              : スレッドINDEX
+ *              : numHacchuMotoShiiresakiCode : 発注元仕入先CD
+ *              : varFaxNo                    : 送信先FAX番号（空文字指定で抽出条件より除外）
  * 戻値         : 取得レコード
  * 備考         : 送信内容区分が受注確定書(一括送信)の場合専用
  * 更新履歴     : Rev 13.7.18  新規作成  by 鈴木
  *              : Rev 19.2.8   No.18_056 発注書レイアウト変更(s-821) by 鈴木
+ *              : Rev 21.6.23  No.158 仕入先間発注の利用エリア拡大対応（s-889） 引数に発注元仕入先CDを追加 by 鈴木
  ************************************************************************/
 
 
@@ -325,12 +328,13 @@ SELECT
            AND TMP_発注情報.伝票作成時納品日 = N_入出荷予定伝票MF.伝票作成時納品日
            AND TMP_発注情報.行番号           = N_入出荷予定伝票MF.行番号
            
-         WHERE WTN_受発注情報送信対象.SESSIONID     = @varSessionID
-           AND WTN_受発注情報送信対象.作成日時      = @varCreateDate
-           AND WTN_受発注情報送信対象.サーバー名    = @varServerName
-           AND WTN_受発注情報送信対象.スレッドINDEX = @numThreadIndex
-           AND WTN_受発注情報送信対象.送信方法区分  = 1
-           AND WTN_受発注情報送信対象.送信先        = CASE WHEN @varFaxNo <> '' THEN @varFaxNo ELSE WTN_受発注情報送信対象.送信先 END
+         WHERE WTN_受発注情報送信対象.SESSIONID      = @varSessionID
+           AND WTN_受発注情報送信対象.作成日時       = @varCreateDate
+           AND WTN_受発注情報送信対象.サーバー名     = @varServerName
+           AND WTN_受発注情報送信対象.スレッドINDEX  = @numThreadIndex
+           AND WTN_受発注情報送信対象.発注元仕入先CD = @numHacchuMotoShiiresakiCode
+           AND WTN_受発注情報送信対象.送信方法区分   = 1
+           AND WTN_受発注情報送信対象.送信先         = CASE WHEN @varFaxNo <> '' THEN @varFaxNo ELSE WTN_受発注情報送信対象.送信先 END
          GROUP BY
                WTN_受発注情報送信対象.発注元仕入先CD
              , WTN_受発注情報送信対象.送信先企業区分
@@ -425,12 +429,13 @@ SELECT
            AND TMP_発注情報.伝票作成時納品日 = N_入出荷予定伝票MF.伝票作成時納品日
            AND TMP_発注情報.行番号           = N_入出荷予定伝票MF.行番号
 
-         WHERE WTN_受発注情報送信対象.SESSIONID     = @varSessionID
-           AND WTN_受発注情報送信対象.作成日時      = @varCreateDate
-           AND WTN_受発注情報送信対象.サーバー名    = @varServerName
-           AND WTN_受発注情報送信対象.スレッドINDEX = @numThreadIndex
-           AND WTN_受発注情報送信対象.送信方法区分  = 1
-           AND WTN_受発注情報送信対象.送信先        = CASE WHEN @varFaxNo <> '' THEN @varFaxNo ELSE WTN_受発注情報送信対象.送信先 END
+         WHERE WTN_受発注情報送信対象.SESSIONID      = @varSessionID
+           AND WTN_受発注情報送信対象.作成日時       = @varCreateDate
+           AND WTN_受発注情報送信対象.サーバー名     = @varServerName
+           AND WTN_受発注情報送信対象.スレッドINDEX  = @numThreadIndex
+           AND WTN_受発注情報送信対象.発注元仕入先CD = @numHacchuMotoShiiresakiCode
+           AND WTN_受発注情報送信対象.送信方法区分   = 1
+           AND WTN_受発注情報送信対象.送信先         = CASE WHEN @varFaxNo <> '' THEN @varFaxNo ELSE WTN_受発注情報送信対象.送信先 END
          
          GROUP BY
                WTN_受発注情報送信対象.送信先
