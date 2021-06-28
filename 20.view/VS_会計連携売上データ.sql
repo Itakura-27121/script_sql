@@ -90,6 +90,7 @@ SELECT A_日別売上F.企業CD
      , CASE WHEN 計40金額 IS NULL THEN 0 ELSE 計40金額 END AS 計40金額
      , CASE WHEN 計41金額 IS NULL THEN 0 ELSE 計41金額 END AS 計41金額
      , CASE WHEN 計42金額 IS NULL THEN 0 ELSE 計42金額 END AS 計42金額
+     --****** 43～99金額追加 倉元
   FROM A_日別売上F
  INNER JOIN
        M_企業
