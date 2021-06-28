@@ -10,6 +10,7 @@ GO
 --**************************************************************
 --****** ÉIÉuÉWÉFÉNÉg   : ÉrÉÖÅ[ [VS_âÔåvòAågîÑè„ÉfÅ[É^]
 --****** çXêVóöó       : Rev 15.6.26 êVãKçÏê¨ by sato
+--******                : Rev 21.6.28 No.208 NECèWêMîÑè„ãÊï™éÊçûèàóùägí£ÇÃåèÅis-1087Åj by ëqå≥
 --**************************************************************
 
 
@@ -90,7 +91,63 @@ SELECT A_ì˙ï îÑè„F.äÈã∆CD
      , CASE WHEN åv40ã‡äz IS NULL THEN 0 ELSE åv40ã‡äz END AS åv40ã‡äz
      , CASE WHEN åv41ã‡äz IS NULL THEN 0 ELSE åv41ã‡äz END AS åv41ã‡äz
      , CASE WHEN åv42ã‡äz IS NULL THEN 0 ELSE åv42ã‡äz END AS åv42ã‡äz
-     --****** 43Å`99ã‡äzí«â¡ ëqå≥
+     , CASE WHEN åv43ã‡äz IS NULL THEN 0 ELSE åv43ã‡äz END AS åv43ã‡äz
+     , CASE WHEN åv44ã‡äz IS NULL THEN 0 ELSE åv44ã‡äz END AS åv44ã‡äz
+     , CASE WHEN åv45ã‡äz IS NULL THEN 0 ELSE åv45ã‡äz END AS åv45ã‡äz
+     , CASE WHEN åv46ã‡äz IS NULL THEN 0 ELSE åv46ã‡äz END AS åv46ã‡äz
+     , CASE WHEN åv47ã‡äz IS NULL THEN 0 ELSE åv47ã‡äz END AS åv47ã‡äz
+     , CASE WHEN åv48ã‡äz IS NULL THEN 0 ELSE åv48ã‡äz END AS åv48ã‡äz
+     , CASE WHEN åv49ã‡äz IS NULL THEN 0 ELSE åv49ã‡äz END AS åv49ã‡äz
+     , CASE WHEN åv50ã‡äz IS NULL THEN 0 ELSE åv50ã‡äz END AS åv50ã‡äz
+     , CASE WHEN åv51ã‡äz IS NULL THEN 0 ELSE åv51ã‡äz END AS åv51ã‡äz
+     , CASE WHEN åv52ã‡äz IS NULL THEN 0 ELSE åv52ã‡äz END AS åv52ã‡äz
+     , CASE WHEN åv53ã‡äz IS NULL THEN 0 ELSE åv53ã‡äz END AS åv53ã‡äz
+     , CASE WHEN åv54ã‡äz IS NULL THEN 0 ELSE åv54ã‡äz END AS åv54ã‡äz
+     , CASE WHEN åv55ã‡äz IS NULL THEN 0 ELSE åv55ã‡äz END AS åv55ã‡äz
+     , CASE WHEN åv56ã‡äz IS NULL THEN 0 ELSE åv56ã‡äz END AS åv56ã‡äz
+     , CASE WHEN åv57ã‡äz IS NULL THEN 0 ELSE åv57ã‡äz END AS åv57ã‡äz
+     , CASE WHEN åv58ã‡äz IS NULL THEN 0 ELSE åv58ã‡äz END AS åv56ã‡äz
+     , CASE WHEN åv59ã‡äz IS NULL THEN 0 ELSE åv59ã‡äz END AS åv59ã‡äz
+     , CASE WHEN åv60ã‡äz IS NULL THEN 0 ELSE åv60ã‡äz END AS åv60ã‡äz
+     , CASE WHEN åv61ã‡äz IS NULL THEN 0 ELSE åv61ã‡äz END AS åv61ã‡äz
+     , CASE WHEN åv62ã‡äz IS NULL THEN 0 ELSE åv62ã‡äz END AS åv62ã‡äz
+     , CASE WHEN åv63ã‡äz IS NULL THEN 0 ELSE åv63ã‡äz END AS åv63ã‡äz
+     , CASE WHEN åv64ã‡äz IS NULL THEN 0 ELSE åv64ã‡äz END AS åv64ã‡äz
+     , CASE WHEN åv65ã‡äz IS NULL THEN 0 ELSE åv65ã‡äz END AS åv65ã‡äz
+     , CASE WHEN åv66ã‡äz IS NULL THEN 0 ELSE åv66ã‡äz END AS åv66ã‡äz
+     , CASE WHEN åv67ã‡äz IS NULL THEN 0 ELSE åv67ã‡äz END AS åv67ã‡äz
+     , CASE WHEN åv68ã‡äz IS NULL THEN 0 ELSE åv68ã‡äz END AS åv66ã‡äz
+     , CASE WHEN åv69ã‡äz IS NULL THEN 0 ELSE åv69ã‡äz END AS åv69ã‡äz
+     , CASE WHEN åv70ã‡äz IS NULL THEN 0 ELSE åv70ã‡äz END AS åv70ã‡äz
+     , CASE WHEN åv71ã‡äz IS NULL THEN 0 ELSE åv71ã‡äz END AS åv71ã‡äz
+     , CASE WHEN åv72ã‡äz IS NULL THEN 0 ELSE åv72ã‡äz END AS åv72ã‡äz
+     , CASE WHEN åv73ã‡äz IS NULL THEN 0 ELSE åv73ã‡äz END AS åv73ã‡äz
+     , CASE WHEN åv74ã‡äz IS NULL THEN 0 ELSE åv74ã‡äz END AS åv74ã‡äz
+     , CASE WHEN åv75ã‡äz IS NULL THEN 0 ELSE åv75ã‡äz END AS åv75ã‡äz
+     , CASE WHEN åv76ã‡äz IS NULL THEN 0 ELSE åv76ã‡äz END AS åv76ã‡äz
+     , CASE WHEN åv77ã‡äz IS NULL THEN 0 ELSE åv77ã‡äz END AS åv77ã‡äz
+     , CASE WHEN åv78ã‡äz IS NULL THEN 0 ELSE åv78ã‡äz END AS åv78ã‡äz
+     , CASE WHEN åv79ã‡äz IS NULL THEN 0 ELSE åv79ã‡äz END AS åv79ã‡äz
+     , CASE WHEN åv80ã‡äz IS NULL THEN 0 ELSE åv80ã‡äz END AS åv80ã‡äz
+     , CASE WHEN åv81ã‡äz IS NULL THEN 0 ELSE åv81ã‡äz END AS åv81ã‡äz
+     , CASE WHEN åv82ã‡äz IS NULL THEN 0 ELSE åv82ã‡äz END AS åv82ã‡äz
+     , CASE WHEN åv83ã‡äz IS NULL THEN 0 ELSE åv83ã‡äz END AS åv83ã‡äz
+     , CASE WHEN åv84ã‡äz IS NULL THEN 0 ELSE åv84ã‡äz END AS åv84ã‡äz
+     , CASE WHEN åv85ã‡äz IS NULL THEN 0 ELSE åv85ã‡äz END AS åv85ã‡äz
+     , CASE WHEN åv86ã‡äz IS NULL THEN 0 ELSE åv86ã‡äz END AS åv86ã‡äz
+     , CASE WHEN åv87ã‡äz IS NULL THEN 0 ELSE åv87ã‡äz END AS åv87ã‡äz
+     , CASE WHEN åv88ã‡äz IS NULL THEN 0 ELSE åv88ã‡äz END AS åv88ã‡äz
+     , CASE WHEN åv89ã‡äz IS NULL THEN 0 ELSE åv89ã‡äz END AS åv89ã‡äz
+     , CASE WHEN åv90ã‡äz IS NULL THEN 0 ELSE åv90ã‡äz END AS åv90ã‡äz
+     , CASE WHEN åv91ã‡äz IS NULL THEN 0 ELSE åv91ã‡äz END AS åv91ã‡äz
+     , CASE WHEN åv92ã‡äz IS NULL THEN 0 ELSE åv92ã‡äz END AS åv92ã‡äz
+     , CASE WHEN åv93ã‡äz IS NULL THEN 0 ELSE åv93ã‡äz END AS åv93ã‡äz
+     , CASE WHEN åv94ã‡äz IS NULL THEN 0 ELSE åv94ã‡äz END AS åv94ã‡äz
+     , CASE WHEN åv95ã‡äz IS NULL THEN 0 ELSE åv95ã‡äz END AS åv95ã‡äz
+     , CASE WHEN åv96ã‡äz IS NULL THEN 0 ELSE åv96ã‡äz END AS åv96ã‡äz
+     , CASE WHEN åv97ã‡äz IS NULL THEN 0 ELSE åv97ã‡äz END AS åv97ã‡äz
+     , CASE WHEN åv98ã‡äz IS NULL THEN 0 ELSE åv98ã‡äz END AS åv98ã‡äz
+     , CASE WHEN åv99ã‡äz IS NULL THEN 0 ELSE åv99ã‡äz END AS åv99ã‡äz
   FROM A_ì˙ï îÑè„F
  INNER JOIN
        M_äÈã∆
