@@ -106,7 +106,7 @@ SELECT A_ì˙ï îÑè„F.äÈã∆CD
      , CASE WHEN åv55ã‡äz IS NULL THEN 0 ELSE åv55ã‡äz END AS åv55ã‡äz
      , CASE WHEN åv56ã‡äz IS NULL THEN 0 ELSE åv56ã‡äz END AS åv56ã‡äz
      , CASE WHEN åv57ã‡äz IS NULL THEN 0 ELSE åv57ã‡äz END AS åv57ã‡äz
-     , CASE WHEN åv58ã‡äz IS NULL THEN 0 ELSE åv58ã‡äz END AS åv56ã‡äz
+     , CASE WHEN åv58ã‡äz IS NULL THEN 0 ELSE åv58ã‡äz END AS åv58ã‡äz
      , CASE WHEN åv59ã‡äz IS NULL THEN 0 ELSE åv59ã‡äz END AS åv59ã‡äz
      , CASE WHEN åv60ã‡äz IS NULL THEN 0 ELSE åv60ã‡äz END AS åv60ã‡äz
      , CASE WHEN åv61ã‡äz IS NULL THEN 0 ELSE åv61ã‡äz END AS åv61ã‡äz
@@ -116,7 +116,7 @@ SELECT A_ì˙ï îÑè„F.äÈã∆CD
      , CASE WHEN åv65ã‡äz IS NULL THEN 0 ELSE åv65ã‡äz END AS åv65ã‡äz
      , CASE WHEN åv66ã‡äz IS NULL THEN 0 ELSE åv66ã‡äz END AS åv66ã‡äz
      , CASE WHEN åv67ã‡äz IS NULL THEN 0 ELSE åv67ã‡äz END AS åv67ã‡äz
-     , CASE WHEN åv68ã‡äz IS NULL THEN 0 ELSE åv68ã‡äz END AS åv66ã‡äz
+     , CASE WHEN åv68ã‡äz IS NULL THEN 0 ELSE åv68ã‡äz END AS åv68ã‡äz
      , CASE WHEN åv69ã‡äz IS NULL THEN 0 ELSE åv69ã‡äz END AS åv69ã‡äz
      , CASE WHEN åv70ã‡äz IS NULL THEN 0 ELSE åv70ã‡äz END AS åv70ã‡äz
      , CASE WHEN åv71ã‡äz IS NULL THEN 0 ELSE åv71ã‡äz END AS åv71ã‡äz
