@@ -26,6 +26,7 @@ BEGIN
  *	備考		: 
  *	更新履歴	: Rev 11.9.9 新規作成 by 吉村
  *				: Rev 12.11.27 トランザクションをプロシージャの外へ by 吉村
+ *				: Rev 21.07.27 No.270 商品情報抹消対応 by 鈴木
  ************************************************************************/
 DECLARE @varUserId		varchar(10)		/* 更新ﾕｰｻﾞID */
 DECLARE @varDeleteDate	varchar(19)		/* 更新日付 */
@@ -73,6 +74,7 @@ DECLARE @return_value	int
 	INSERT INTO [UM_履歴_K商品マスタ基本属性部]
 		([削除日付]
 		,[仕入先CD]
+		,[グループコード]
 		,[JIコード]
 		,[国分商品コード]
 		,[正式商品名カナ]
@@ -254,6 +256,7 @@ DECLARE @return_value	int
 	SELECT
 		 @varDeleteDate
 		,[仕入先CD]
+		,[グループコード]
 		,[JIコード]
 		,[国分商品コード]
 		,[正式商品名カナ]
