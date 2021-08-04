@@ -136,7 +136,7 @@ BEGIN
                                      THEN CAST(CAST(LEFT(@varTargetDateF, 4) AS numeric) - 2 AS varchar) + '/' + [M_企業].[週初日]
                                      ELSE CAST(CAST(LEFT(@varTargetDateF, 4) AS numeric) - 1 AS varchar) + '/' + [M_企業].[週初日]
                                      END
-            FROM [M_企業]
+            FROM [M_企業] WITH(NOLOCK)
             WHERE [M_企業].[企業CD] = @numKigyoCd
 
             -- 当年週開始日、前年週開始日
@@ -152,16 +152,16 @@ BEGIN
                                      THEN CONVERT(varchar, DATEADD(dd, [M_企業].[週初曜日] - DATEPART(weekday, @zennenFirstDay), @zennenFirstDay), 111)
                                      ELSE CONVERT(varchar, DATEADD(dd, [M_企業].[週初曜日] - DATEPART(weekday, @zennenFirstDay) - 7, @zennenFirstDay), 111)
                                      END
-            FROM [M_企業]
+            FROM [M_企業] WITH(NOLOCK)
             WHERE [M_企業].[企業CD] = @numKigyoCd
 
             -- 前年同曜日
             SELECT @varZennenDate = CONVERT(varchar, DATEADD(day, DATEDIFF(day, @tounenBeginDay, @varTargetDateF), @zennenBeginDay), 111)
             
             --◆前年同日・前年同曜日の更新◆
-            UPDATE W_DL_抽出対象企業店舗年月日
-            SET 前年同日 = CONVERT(varchar(10),DateAdd(year, -1, @varTargetDateF),111)
-               ,前年同曜日 = CONVERT(VARCHAR, dateadd(day,DATEDIFF(day,@varTargetDateF,@varZenNenDate),@varTargetDateF), 111) 
+            UPDATE [W_DL_抽出対象企業店舗年月日]
+            SET 前年同日 = CONVERT(varchar(10),DateAdd(year, -1, [W_DL_抽出対象企業店舗年月日].[年月日]),111)
+               ,前年同曜日 = CONVERT(VARCHAR, dateadd(day,DATEDIFF(day,@varTargetDateF,@varZenNenDate),[W_DL_抽出対象企業店舗年月日].[年月日]), 111) 
             WHERE
 			    [作成日時] = @varCreateDate
 			AND [SESSIONID] = @varSessionId
