@@ -2208,7 +2208,7 @@ BEGIN
 	SET @agstrQuery = @agstrQuery + ',3 AS [区分]'
 	SET @agstrQuery = @agstrQuery + ',仕入伝票累計.[仕入先CD] AS [キーCD]'
 	SET @agstrQuery = @agstrQuery + ',RANK() OVER (PARTITION BY [WZ_ﾊﾞｯﾁ処理ﾊﾟﾗﾒｰﾀ].[SESSIONID],[WZ_ﾊﾞｯﾁ処理ﾊﾟﾗﾒｰﾀ].[作成日時],仕入伝票累計.[企業CD],仕入伝票累計.[店舗CD] ORDER BY [仕入伝票累計].[同一企業ﾌﾗｸﾞ] desc, [仕入伝票累計].[仕入先CD]) AS [RANK]'
-	SET @agstrQuery = @agstrQuery + ',CASE WHEN [仕入伝票累計].[同一企業ﾌﾗｸﾞ] = 1 THEN [M_企業仕入先].[仕入先略称] ELSE ''合算分'' END AS [表示用名称]'
+	SET @agstrQuery = @agstrQuery + ',CASE WHEN [仕入伝票累計].[同一企業ﾌﾗｸﾞ] = 1 THEN [M_企業仕入先].[仕入先略称] ELSE ''その他（合算分）'' END AS [表示用名称]'
 	SET @agstrQuery = @agstrQuery + ',CASE WHEN [WTA_営業日報テンポス].[分析金額] IN (0, 2)'
 	SET @agstrQuery = @agstrQuery + ' THEN 仕入伝票日別.[店舗伝票合計金額] + 仕入伝票日別.[店舗伝票外税消費税金額]'
 	SET @agstrQuery = @agstrQuery + ' ELSE 仕入伝票日別.[店舗伝票合計金額]'
@@ -2314,7 +2314,7 @@ BEGIN
 	SET @agstrQuery = @agstrQuery + ',仕入伝票累計.[店舗CD]'
 	--                                合算分は明細の最後に表示
 	SET @agstrQuery = @agstrQuery + ',CASE WHEN [仕入伝票累計].[同一企業ﾌﾗｸﾞ] = 1 THEN 100000000000 ELSE 300000000000 END + 仕入伝票累計.[仕入先CD] AS [キーCD]'
-	SET @agstrQuery = @agstrQuery + ',CASE WHEN [仕入伝票累計].[同一企業ﾌﾗｸﾞ] = 1 THEN [M_企業仕入先].[仕入先略称] ELSE ''合算分'' END AS [表示用名称]'
+	SET @agstrQuery = @agstrQuery + ',CASE WHEN [仕入伝票累計].[同一企業ﾌﾗｸﾞ] = 1 THEN [M_企業仕入先].[仕入先略称] ELSE ''その他（合算分）'' END AS [表示用名称]'
 	SET @agstrQuery = @agstrQuery + ',CASE WHEN [WTA_営業日報テンポス].[分析金額] IN (0, 2)'
 	SET @agstrQuery = @agstrQuery + ' THEN 仕入伝票日別.[店舗伝票合計金額] + 仕入伝票日別.[店舗伝票外税消費税金額]'
 	SET @agstrQuery = @agstrQuery + ' ELSE 仕入伝票日別.[店舗伝票合計金額]'
