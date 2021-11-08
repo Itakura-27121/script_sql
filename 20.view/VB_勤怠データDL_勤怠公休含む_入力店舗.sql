@@ -276,7 +276,7 @@ GO
                    AND TEMP.年月日 = SUB.年月日
                    AND TEMP.社員CD = SUB.社員CD
                    AND TEMP.承認ステータス = 1
-                   AND TEMP.申請日時 > SUB.申請日時
+                   AND TEMP.承認却下日時 > SUB.承認却下日時
                )
        ) 最新申請
       ON 最新申請.[企業CD] = [W_DL_B_勤怠実績F].[企業CD]
