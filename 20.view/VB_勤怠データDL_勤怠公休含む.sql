@@ -25,7 +25,7 @@ GO
  *              : 
  *  更新履歴    : Rev 18.11.19 No.17_088 勤怠大改修PJ_2次（s-682） 新規作成 by 吉村
  *              : Rev 19.2.15  No.17_088 勤怠大改修PJ_2次（s-682） by 吉村み
- *              : 
+ *              : Rev 21.10.26 No.243 勤怠シフトアプリの開発（s-1038） by 鈴木
  ************************************************************************/
 
 
@@ -174,6 +174,10 @@ GO
         ,0 AS 交通費ｻﾌﾞ
         ,CASE [M_社員].[給与区分] WHEN 0 THEN ISNULL([W_DL_B_勤怠実績F].[人件費], 0) ELSE 0 END AS 月給人件費
         ,ISNULL([W_DL_B_勤怠実績F].[人件費], 0) AS 支給額
+        --勤怠申請関連項目
+        ,最新申請.勤怠申請日時
+        ,最新申請.勤怠申請理由
+        ,最新申請.勤怠承認日時
     FROM [M_社員] WITH(NOLOCK)
    CROSS JOIN [WZ_年月日]
    INNER JOIN [M_企業] WITH(NOLOCK)
@@ -256,6 +260,29 @@ GO
       ON 応援集計.[企業CD] = [W_DL_B_勤怠実績F].[企業CD]
      AND 応援集計.[社員CD] = [W_DL_B_勤怠実績F].[社員CD]
      AND 応援集計.[年月日] = [W_DL_B_勤怠実績F].[年月日]
+   -- 最新の申請情報を取得
+  LEFT JOIN
+       (SELECT 企業CD
+             , 社員CD
+             , 年月日
+             , 申請日時 AS 勤怠申請日時
+             , 申請理由 AS 勤怠申請理由
+             , 承認却下日時 AS 勤怠承認日時
+          FROM B_勤怠実績申請F AS SUB WITH(NOLOCK)
+         WHERE SUB.承認ステータス = 1
+           AND NOT EXISTS
+               (SELECT *
+                  FROM B_勤怠実績申請F AS TEMP WITH(NOLOCK)
+                 WHERE TEMP.企業CD = SUB.企業CD
+                   AND TEMP.年月日 = SUB.年月日
+                   AND TEMP.社員CD = SUB.社員CD
+                   AND TEMP.承認ステータス = 1
+                   AND TEMP.申請日時 > SUB.申請日時
+               )
+       ) 最新申請
+      ON 最新申請.[企業CD] = [W_DL_B_勤怠実績F].[企業CD]
+     AND 最新申請.[社員CD] = [W_DL_B_勤怠実績F].[社員CD]
+     AND 最新申請.[年月日] = [W_DL_B_勤怠実績F].[年月日]
 
 GO
 SET QUOTED_IDENTIFIER OFF
