@@ -105,6 +105,8 @@ DECLARE @Kigyo int
     OR DELETED.[ﾕｰｻﾞID]                      <> INSERTED.[ﾕｰｻﾞID]
     OR DELETED.[更新日付]                    <> INSERTED.[更新日付] 
     OR DELETED.[売上日判断基準日時]          <> INSERTED.[売上日判断基準日時]
+    OR DELETED.[売上ﾁｹｯﾄﾏｽﾀ取込ﾌﾗｸﾞ]         <> INSERTED.[売上ﾁｹｯﾄﾏｽﾀ取込ﾌﾗｸﾞ]
+    OR DELETED.[ﾒﾆｭｰｸﾞﾙｰﾌﾟﾏｽﾀ取込ﾌﾗｸﾞ]       <> INSERTED.[ﾒﾆｭｰｸﾞﾙｰﾌﾟﾏｽﾀ取込ﾌﾗｸﾞ]
    	OR INSERTED.[企業CD] IS NULL 
   IF @Kigyo IS NOT Null
   BEGIN
@@ -174,6 +176,8 @@ DECLARE @Kigyo int
       ,[ﾕｰｻﾞID]
       ,[更新日付]
       ,[売上日判断基準日時]
+      ,[売上ﾁｹｯﾄﾏｽﾀ取込ﾌﾗｸﾞ]
+      ,[ﾒﾆｭｰｸﾞﾙｰﾌﾟﾏｽﾀ取込ﾌﾗｸﾞ]
     )
     SELECT
        [企業CD]
@@ -241,6 +245,8 @@ DECLARE @Kigyo int
       ,[ﾕｰｻﾞID]
       ,[更新日付]
       ,[売上日判断基準日時]
+      ,[売上ﾁｹｯﾄﾏｽﾀ取込ﾌﾗｸﾞ]
+      ,[ﾒﾆｭｰｸﾞﾙｰﾌﾟﾏｽﾀ取込ﾌﾗｸﾞ]
     FROM DELETED
   END
 GO
