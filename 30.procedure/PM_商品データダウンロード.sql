@@ -43,11 +43,14 @@ BEGIN
  *                : Rev 18.3.1   No.17_083 商品情報システム 画像連携改修（s-815） by 鈴木
  *     			  : Rev 19.01.31 No.18_050 国分様商品情報検索機能改修(s-892) by 松尾み
  *                : Rev 20.8.19  No.148 商品情報検索機能の税率項目追加とデータ連携仕様改修（s-1064） グループコード対応、消費税項目追加 by 鈴木
- *                : Rev 21.11.11 48 【保守対応】「ネット通販サイン」ラベル変更のお願い by 鈴木
+ *                : Rev 21.11.11 【保守対応】「ネット通販サイン」ラベル変更のお願い by 鈴木
+ *                : Rev 21.12.13 No.210 商品情報検索機能のPBサイン仕様改修（s-1088）
+ *                :              No.275 商品情報検索 要注意仕入先仕様の改修（s-1127）by 鈴木
  ************************************************************************/
 DECLARE @return_value		int
 DECLARE @varKaikeiTaniNm	varchar(40)
 DECLARE @varGroupCd			varchar(3)
+DECLARE @varYobiArea		varchar(1)
 	
 	-- PWUM_K商品SPスペックリスト作成 呼び出し
 	EXEC @return_value = [dbo].[PWUM_K商品SPスペックリスト作成] @varSessionID, @varCreateDate, @varShiiresakiCd
@@ -57,6 +60,7 @@ DECLARE @varGroupCd			varchar(3)
 	
 	SELECT @varKaikeiTaniNm = [会計単位名]
 	     , @varGroupCd = [グループコード]
+	     , @varYobiArea = [予備エリア１]
 	  FROM [UM_K会計単位マスタ] WITH(NOLOCK)
 	 WHERE [仕入先CD]= @varShiiresakiCd
 	   AND [会計単位] = @varKaikeiTani
@@ -220,7 +224,7 @@ DECLARE @varGroupCd			varchar(3)
 					 WHEN '3' THEN '留型'
 					 WHEN '4' THEN '手印'
 					 WHEN '7' THEN 'ＮＢ'
-					 WHEN '8' THEN 'ＮＢ'
+					 WHEN '8' THEN '物流受託用'
 					 WHEN '9' THEN 'PB（企業PB）'
 					 ELSE ''
 				  END)
@@ -231,7 +235,7 @@ DECLARE @varGroupCd			varchar(3)
 					 WHEN '3' THEN '留型'
 					 WHEN '4' THEN '手印'
 					 WHEN '7' THEN 'ＮＢ'
-					 WHEN '8' THEN 'ＮＢ'
+					 WHEN '8' THEN '物流受託用'
 					 WHEN '9' THEN 'PB（企業PB）'
 					 ELSE ''
 				  END)
@@ -247,7 +251,7 @@ DECLARE @varGroupCd			varchar(3)
 					 WHEN '3' THEN '留型'
 					 WHEN '4' THEN '手印'
 					 WHEN '7' THEN 'ＮＢ'
-					 WHEN '8' THEN 'ＮＢ'
+					 WHEN '8' THEN '物流受託用'
 					 WHEN '9' THEN 'PB（企業PB）'
 					 ELSE ''
 				  END)
@@ -257,7 +261,7 @@ DECLARE @varGroupCd			varchar(3)
 					 WHEN '3' THEN '留型'
 					 WHEN '4' THEN '手印'
 					 WHEN '7' THEN 'ＮＢ'
-					 WHEN '8' THEN 'ＮＢ'
+					 WHEN '8' THEN '物流受託用'
 					 WHEN '9' THEN 'PB（企業PB）'
 					 ELSE ''
 				  END)
@@ -894,8 +898,9 @@ DECLARE @varGroupCd			varchar(3)
 			  AND K_小カテゴリ.[カテゴリコード_中] = [UM_K商品マスタ基本属性部].[カテゴリーコード中]
 			  AND K_小カテゴリ.[カテゴリコード_小] = [UM_K商品マスタ基本属性部].[カテゴリーコード小]
 		LEFT JOIN UM_K要注意仕入先商品 WITH(NOLOCK)
-			   ON UM_K商品マスタ基本属性部.仕入先CD = UM_K要注意仕入先商品.仕入先CD
-			  AND UM_K商品マスタ基本属性部.国分商品コード = UM_K要注意仕入先商品.商品コード
+			   ON UM_K要注意仕入先商品.仕入先CD = UM_K商品マスタ基本属性部.仕入先CD
+			  AND UM_K要注意仕入先商品.商品コード = UM_K商品マスタ基本属性部.国分商品コード
+			  AND UM_K要注意仕入先商品.会計単位 = CASE WHEN @varYobiArea = '' THEN '' ELSE @varKaikeiTani END
 		LEFT JOIN MNT_注意アイコン管理 WITH(NOLOCK)
 			   ON MNT_注意アイコン管理 .管理コード =  UM_K要注意仕入先商品.予備ﾌﾗｸﾞ1
 
