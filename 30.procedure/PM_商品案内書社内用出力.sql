@@ -41,6 +41,7 @@ BEGIN
  *				: Rev 17.11.21 No.17_065 「 荷合せ」項目の追加・新旧価格項目統一により分岐の追加・「アレルゲン」等の項目を削除 by 矢俣
  *  			: Rev 19.01.31 No.18_050 国分様商品情報検索機能改修(s-892) by 松尾み
  *              : Rev 20.8.21  No.148 商品情報検索機能の税率項目追加とデータ連携仕様改修（s-1064） グループコード対応 by 鈴木
+ *              : Rev 21.12.14 No.210 商品情報検索機能のPBサイン仕様改修（s-1088） by 鈴木
  ************************************************************************/
 DECLARE @return_value		int
 DECLARE @varKaikeiTaniNm	varchar(40)
@@ -364,7 +365,7 @@ DECLARE @varKaikeiTaniNm	varchar(40)
 					 WHEN '3' THEN '留型'
 					 WHEN '4' THEN '手印'
 					 WHEN '7' THEN 'ＮＢ'
-					 WHEN '8' THEN 'ＮＢ'
+					 WHEN '8' THEN '物流受託用'
 					 WHEN '9' THEN 'PB（企業PB）'
 					 ELSE ''
 				  END)
@@ -374,7 +375,7 @@ DECLARE @varKaikeiTaniNm	varchar(40)
 					 WHEN '3' THEN '留型'
 					 WHEN '4' THEN '手印'
 					 WHEN '7' THEN 'ＮＢ'
-					 WHEN '8' THEN 'ＮＢ'
+					 WHEN '8' THEN '物流受託用'
 					 WHEN '9' THEN 'PB（企業PB）'
 					 ELSE ''
 				  END)
