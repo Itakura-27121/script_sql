@@ -54,12 +54,14 @@ DECLARE @return_value	int
 		([仕入先CD]
 		,[商品コード]
 		,[予備フラグ1]
+		,[会計単位]
 		,[ﾕｰｻﾞID]
 		,[更新日付])
 	SELECT
 		 @varShiiresakiCd
 		,dbo.fn_Trim([商品コード])
 		,dbo.fn_Trim([予備フラグ1])
+		,dbo.fn_Trim([会計単位])
 		,@varUserId
 		,@varUpdateDate
 	FROM [WUM_K要注意仕入先商品]
@@ -68,6 +70,7 @@ DECLARE @return_value	int
 --		WHERE [UM_K要注意仕入先商品].[仕入先CD] = @varShiiresakiCd
 --		  AND [UM_K要注意仕入先商品].[商品コード] = dbo.fn_Trim([WUM_K要注意仕入先商品].[商品コード])
 --		  AND [UM_K要注意仕入先商品].[予備フラグ1] = dbo.fn_Trim([WUM_K要注意仕入先商品].[予備フラグ1])
+--		  AND [UM_K要注意仕入先商品].[会計単位] = dbo.fn_Trim([WUM_K要注意仕入先商品].[会計単位])
 --	)
 	
 	IF @@error <> 0 GOTO Error_RollBack
