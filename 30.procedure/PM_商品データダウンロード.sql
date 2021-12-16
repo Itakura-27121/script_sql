@@ -81,7 +81,7 @@ DECLARE @varYobiArea		varchar(1)
 		,CASE WHEN [UM_K商品マスタ基本属性部].[JIコード] IS NULL THEN [M_DFS商品情報_ITF].[ITFコード] ELSE [UM_K商品マスタ基本属性部].[ITFコード] END AS ITFコード
 		,CASE WHEN [UM_K商品マスタ基本属性部].[JIコード] IS NULL THEN [M_DFS商品情報_ITF].[SDPコード] ELSE [UM_K商品マスタ基本属性部].[SDP商品コード] END AS SDPコード
 		,CASE WHEN [UM_K商品マスタ基本属性部].[JIコード] IS NULL THEN [M_DFS商品情報_基本].[メーカープライベートコード] ELSE [UM_K商品マスタ基本属性部].[メーカー商品コード] END AS メーカー商品コード
-		,CASE WHEN EXISTS (SELECT * FROM UM_K要注意仕入先商品 WHERE UM_K要注意仕入先商品.仕入先CD = @varShiiresakiCd AND UM_K要注意仕入先商品.商品コード = [UM_K商品マスタ基本属性部].[国分商品コード]) THEN '要注意' ELSE '' END AS 要注意仕入先商品
+		,CASE WHEN IsNull(UM_K要注意仕入先商品.予備ﾌﾗｸﾞ1, '') <> '' THEN '要注意' ELSE '' END AS 要注意仕入先商品
 		,CASE WHEN [UM_K商品マスタ基本属性部].[JIコード] IS NULL THEN [ブランド名_漢字] + ' ' + [M_DFS商品情報_基本].[商品名_長] + ' ' + [規格_漢字] ELSE [UM_K商品マスタ基本属性部].[商品名漢字] + ' ' + [規格漢字] END AS 商品名規格
 		,CASE WHEN [UM_K商品マスタ基本属性部].[JIコード] IS NULL THEN [ブランド名_漢字] + ' ' + [M_DFS商品情報_基本].[商品名_長] ELSE [UM_K商品マスタ基本属性部].[商品名漢字] END AS 商品名
 		,CASE WHEN [UM_K商品マスタ基本属性部].[JIコード] IS NULL THEN [規格_漢字] ELSE [規格漢字] END AS 規格
