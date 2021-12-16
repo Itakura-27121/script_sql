@@ -42,6 +42,8 @@ BEGIN
  *              : Rev 16.11.16 No.16_037 国分商品検索画面改修 by 藤本
  *              : Rev 17.11.27 No.16_065 国分商品検索画面改修_2次 by 矢俣
  *              : Rev 20.7.31  No.148 商品情報検索機能の税率項目追加とデータ連携仕様改修（s-1064） by 鈴木
+ *              : Rev 21.12.13 No.210 商品情報検索機能のPBサイン仕様改修（s-1088）
+ *              :              No.275 商品情報検索 要注意仕入先仕様の改修（s-1127）by 鈴木
  ************************************************************************/
 IF @varJICode = ''
 	BEGIN
@@ -90,7 +92,28 @@ IF @varJICode = ''
 		,CASE WHEN [UM_K商品マスタ基本属性部].[JIコード] IS NULL THEN [M_DFS商品情報_酒類_調理_価格].[旧小売価格] ELSE [UM_K商品マスタ基本属性部].[旧メーカー希望小売バラ価格] END AS [旧メーカー希望小売価格（バラ）]
 		,CASE WHEN [UM_K商品マスタ基本属性部].[JIコード] IS NULL THEN CASE WHEN ISNULL([M_DFS商品情報_基本].[原産国コード],'') = '' THEN '' ELSE ([M_DFS商品情報_基本].[原産国コード] + '：' + CASE WHEN [MNT_DFS原産国].[原産国] IS NULL THEN [UM_K商品マスタ基本属性部].[原産国] ELSE [MNT_DFS原産国].[原産国] END + CASE WHEN [UM_K商品マスタ基本属性部].[生産都道府県コード]<>'' THEN ' (' + [UM_K商品マスタ基本属性部].[生産都道府県コード] + ')' ELSE '' END) END ELSE CASE WHEN ISNULL([UM_K商品マスタ基本属性部].[原産国コード],'') = '' THEN '' ELSE ([UM_K商品マスタ基本属性部].[原産国コード] + '：' + CASE WHEN [MNT_DFS原産国].[原産国] IS NULL THEN [UM_K商品マスタ基本属性部].[原産国] ELSE [MNT_DFS原産国].[原産国] END + CASE WHEN [UM_K商品マスタ基本属性部].[生産都道府県コード]<>'' THEN ' (' + [UM_K商品マスタ基本属性部].[生産都道府県コード] + ')' Else '' End) END END	AS [原産国／県]
 		,CASE WHEN [UM_K商品マスタ基本属性部].[JIコード] IS NULL THEN [M_DFS商品情報_品質_詳細1].[保存時温度帯区分] ELSE [UM_K商品マスタ基本属性部].[保存方法] END  + '：' + [保管].[名称]	AS [保管]
-		,CASE WHEN [UM_K商品マスタ基本属性部].[JIコード] IS NULL THEN (CASE [M_DFS商品情報_基本].[ＰＢ／ＮＢ分類コード] WHEN '1' THEN 'ＮＢ' WHEN '2' THEN '国分オリジナル商品' WHEN '3' THEN '留型' WHEN '4' THEN '手印' WHEN '7' THEN 'ＮＢ' WHEN '8' THEN 'ＮＢ' WHEN '9' THEN 'PB（企業PB）' ELSE '' END) ELSE (CASE [UM_K商品マスタ基本属性部].[PBサイン] WHEN '1' THEN 'ＮＢ' WHEN '2' THEN '国分オリジナル商品' WHEN '3' THEN '留型' WHEN '4' THEN '手印' WHEN '7' THEN 'ＮＢ' WHEN '8' THEN 'ＮＢ' WHEN '9' THEN 'PB（企業PB）' ELSE '' END) END AS [PBサイン]
+		,CASE WHEN [UM_K商品マスタ基本属性部].[JIコード] IS NULL
+		      THEN (CASE [M_DFS商品情報_基本].[ＰＢ／ＮＢ分類コード]
+		                 WHEN '1' THEN 'ＮＢ'
+		                 WHEN '2' THEN '国分オリジナル商品'
+		                 WHEN '3' THEN '留型'
+		                 WHEN '4' THEN '手印'
+		                 WHEN '7' THEN 'ＮＢ'
+		                 WHEN '8' THEN '物流受託用'
+		                 WHEN '9' THEN 'PB（企業PB）'
+		                 ELSE ''
+		             END )
+		      ELSE (CASE [UM_K商品マスタ基本属性部].[PBサイン]
+		                 WHEN '1' THEN 'ＮＢ'
+		                 WHEN '2' THEN '国分オリジナル商品'
+		                 WHEN '3' THEN '留型'
+		                 WHEN '4' THEN '手印'
+		                 WHEN '7' THEN 'ＮＢ'
+		                 WHEN '8' THEN '物流受託用'
+		                 WHEN '9' THEN 'PB（企業PB）'
+		                 ELSE ''
+		             END )
+		  END AS [PBサイン]
 		,CASE WHEN [UM_K商品マスタ基本属性部].[JIコード] IS NULL THEN (CASE WHEN [M_DFS商品情報_その他].[リターナブルサイン]='1' Then 'リターナブル' Else 'リターナブルでない' End) ELSE (CASE WHEN [UM_K商品マスタ基本属性部].[リターナブルサイン]='1' Then 'リターナブル' Else 'リターナブルでない' End) END	AS [容器回収]
 		,CASE WHEN [UM_K商品マスタ基本属性部].[JIコード] IS NULL THEN (CASE WHEN [M_DFS商品情報_基本].[定貫/不定貫フラグ] = '2' THEN '不定貫' ELSE '' END) ELSE (CASE WHEN [UM_K商品マスタ基本属性部].[不定貫サイン]='1' OR [UM_K商品マスタ基本属性部].[不定貫サイン]='5' THEN '不定貫' ELSE '' END) END AS [不定貫サイン]		
 		,ISNULL([UM_K商品マスタ基本属性部].[予備エリア（２）], '') AS [デリカサイン]
@@ -138,9 +161,16 @@ IF @varJICode = ''
 		LEFT JOIN M_DFS商品情報_ITF ON
 			(M_DFS商品情報_ITF.JIコード = WM_DFS検索結果.JIコード)
 
-		LEFT JOIN UM_K要注意仕入先商品 ON
-			(UM_K要注意仕入先商品.仕入先CD = UM_K商品マスタ基本属性部.仕入先CD
-			AND UM_K要注意仕入先商品.商品コード = UM_K商品マスタ基本属性部.国分商品コード)
+		LEFT JOIN
+			UM_K会計単位マスタ
+			ON  UM_K会計単位マスタ.仕入先CD = UM_K商品マスタ基本属性部.仕入先CD
+			AND UM_K会計単位マスタ.会計単位 = @varKaikeiUnit
+
+		LEFT JOIN
+			UM_K要注意仕入先商品
+			ON UM_K要注意仕入先商品.仕入先CD = UM_K商品マスタ基本属性部.仕入先CD
+			AND UM_K要注意仕入先商品.会計単位 = CASE WHEN UM_K会計単位マスタ.予備エリア１ = '1' THEN @varKaikeiUnit ELSE '' END
+			AND UM_K要注意仕入先商品.商品コード = UM_K商品マスタ基本属性部.国分商品コード
 
 		LEFT JOIN MNT_DFSマスタコードリスト AS 総内容量単位 ON
 			(総内容量単位.システム識別 = 'F'
@@ -252,7 +282,28 @@ ELSE
 		,CASE WHEN [UM_K商品マスタ基本属性部].[JIコード] IS NULL THEN [M_DFS商品情報_酒類_調理_価格].[旧小売価格] ELSE [UM_K商品マスタ基本属性部].[旧メーカー希望小売バラ価格] END AS [旧メーカー希望小売価格（バラ）]
 		,CASE WHEN [UM_K商品マスタ基本属性部].[JIコード] IS NULL THEN CASE WHEN ISNULL([M_DFS商品情報_基本].[原産国コード],'') = '' THEN '' ELSE ([M_DFS商品情報_基本].[原産国コード] + '：' + CASE WHEN [MNT_DFS原産国].[原産国] IS NULL THEN [UM_K商品マスタ基本属性部].[原産国] ELSE [MNT_DFS原産国].[原産国] END + CASE WHEN [UM_K商品マスタ基本属性部].[生産都道府県コード]<>'' THEN ' (' + [UM_K商品マスタ基本属性部].[生産都道府県コード] + ')' ELSE '' END) END ELSE CASE WHEN ISNULL([UM_K商品マスタ基本属性部].[原産国コード],'') = '' THEN '' ELSE ([UM_K商品マスタ基本属性部].[原産国コード] + '：' + CASE WHEN [MNT_DFS原産国].[原産国] IS NULL THEN [UM_K商品マスタ基本属性部].[原産国] ELSE [MNT_DFS原産国].[原産国] END + CASE WHEN [UM_K商品マスタ基本属性部].[生産都道府県コード]<>'' THEN ' (' + [UM_K商品マスタ基本属性部].[生産都道府県コード] + ')' Else '' End) END END	AS [原産国／県]
 		,CASE WHEN [UM_K商品マスタ基本属性部].[JIコード] IS NULL THEN [M_DFS商品情報_品質_詳細1].[保存時温度帯区分] ELSE [UM_K商品マスタ基本属性部].[保存方法] END  + '：' + [保管].[名称]	AS [保管]
-		,CASE WHEN [UM_K商品マスタ基本属性部].[JIコード] IS NULL THEN (CASE [M_DFS商品情報_基本].[ＰＢ／ＮＢ分類コード] WHEN '1' THEN 'ＮＢ' WHEN '2' THEN '国分オリジナル商品' WHEN '3' THEN '留型' WHEN '4' THEN '手印' WHEN '7' THEN 'ＮＢ' WHEN '8' THEN 'ＮＢ' WHEN '9' THEN 'PB（企業PB）' ELSE '' END) ELSE (CASE [UM_K商品マスタ基本属性部].[PBサイン] WHEN '1' THEN 'ＮＢ' WHEN '2' THEN '国分オリジナル商品' WHEN '3' THEN '留型' WHEN '4' THEN '手印' WHEN '7' THEN 'ＮＢ' WHEN '8' THEN 'ＮＢ' WHEN '9' THEN 'PB（企業PB）' ELSE '' END) END AS [PBサイン]
+		,CASE WHEN [UM_K商品マスタ基本属性部].[JIコード] IS NULL
+		      THEN (CASE [M_DFS商品情報_基本].[ＰＢ／ＮＢ分類コード]
+		                 WHEN '1' THEN 'ＮＢ'
+		                 WHEN '2' THEN '国分オリジナル商品'
+		                 WHEN '3' THEN '留型'
+		                 WHEN '4' THEN '手印'
+		                 WHEN '7' THEN 'ＮＢ'
+		                 WHEN '8' THEN '物流受託用'
+		                 WHEN '9' THEN 'PB（企業PB）'
+		                 ELSE ''
+		             END ) 
+		      ELSE (CASE [UM_K商品マスタ基本属性部].[PBサイン]
+		                 WHEN '1' THEN 'ＮＢ'
+		                 WHEN '2' THEN '国分オリジナル商品'
+		                 WHEN '3' THEN '留型'
+		                 WHEN '4' THEN '手印'
+		                 WHEN '7' THEN 'ＮＢ'
+		                 WHEN '8' THEN '物流受託用'
+		                 WHEN '9' THEN 'PB（企業PB）'
+		                 ELSE ''
+		             END )
+		  END AS [PBサイン]
 		,CASE WHEN [UM_K商品マスタ基本属性部].[JIコード] IS NULL THEN (CASE WHEN [M_DFS商品情報_その他].[リターナブルサイン]='1' Then 'リターナブル' Else 'リターナブルでない' End) ELSE (CASE WHEN [UM_K商品マスタ基本属性部].[リターナブルサイン]='1' Then 'リターナブル' Else 'リターナブルでない' End) END	AS [容器回収]
 		,CASE WHEN [UM_K商品マスタ基本属性部].[JIコード] IS NULL THEN (CASE WHEN [M_DFS商品情報_基本].[定貫/不定貫フラグ] = '2' THEN '不定貫' ELSE '' END) ELSE (CASE WHEN [UM_K商品マスタ基本属性部].[不定貫サイン]='1' OR [UM_K商品マスタ基本属性部].[不定貫サイン]='5' THEN '不定貫' ELSE '' END) END AS [不定貫サイン]		
 		,ISNULL([UM_K商品マスタ基本属性部].[予備エリア（２）], '') AS [デリカサイン]
@@ -295,9 +346,16 @@ ELSE
 		LEFT JOIN M_DFS商品情報_ITF ON
 			(M_DFS商品情報_ITF.JIコード = WM_DFS検索結果.JIコード)
 
-		LEFT JOIN UM_K要注意仕入先商品 ON
-			(UM_K要注意仕入先商品.仕入先CD = UM_K商品マスタ基本属性部.仕入先CD
-			AND UM_K要注意仕入先商品.商品コード = UM_K商品マスタ基本属性部.国分商品コード)
+		LEFT JOIN
+			UM_K会計単位マスタ
+			ON  UM_K会計単位マスタ.仕入先CD = UM_K商品マスタ基本属性部.仕入先CD
+			AND UM_K会計単位マスタ.会計単位 = @varKaikeiUnit
+
+		LEFT JOIN
+			UM_K要注意仕入先商品
+			ON UM_K要注意仕入先商品.仕入先CD = UM_K商品マスタ基本属性部.仕入先CD
+			AND UM_K要注意仕入先商品.会計単位 = CASE WHEN UM_K会計単位マスタ.予備エリア１ = '1' THEN @varKaikeiUnit ELSE '' END
+			AND UM_K要注意仕入先商品.商品コード = UM_K商品マスタ基本属性部.国分商品コード
 
 		LEFT JOIN MNT_DFSマスタコードリスト AS 総内容量単位 ON
 			(総内容量単位.システム識別 = 'F'
