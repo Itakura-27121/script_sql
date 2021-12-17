@@ -27,12 +27,33 @@ AS
  *              :              [温度帯],[不定貫対象区分],[伝票明細入力対象区分],[消費税率区分],[新消費税区分開始日]
  *              :              ,[業者新消費税区分開始日],[新消費税区分],[業者新消費税区分],[食材承認ﾙｰﾄCD],[添付ﾌｧｲﾙID1],[添付ﾌｧｲﾙID2],[添付ﾌｧｲﾙID3]
  *              :              ,[最終更新ﾕｰｻﾞID],[最終更新日付],[最終更新利用者区分],[最終更新ｽﾃｰﾀｽ],[削除予定日付],[追加配送パターン]
+ *              : Rev 21.12.17 No.316 【保守対応】伝票起票時に正しい金額が反映されない(help-7321) by 松尾
  ************************************************************************/
     DECLARE @ShokuzaiID         int             -- 食材ID（新）
     DECLARE @delShokuzaiID      int             -- 食材ID（旧）
     DECLARE @UpdateFlg          int             -- 更新ﾌﾗｸﾞ(中間テーブルに影響がある項目が更新されたか判断するﾌﾗｸﾞ)
     DECLARE @patternName        varchar(20)     -- 配送パターン名称
     DECLARE @patternNameList    varchar(100)    -- 配送パターン名称の"、"区切り文字列
+    
+    -- 【保守調査用ここから】
+    IF (SELECT 企業CD FROM INSERTED) = 28620738 OR (SELECT 企業CD FROM DELETED) = 28620738
+    BEGIN
+	    DECLARE @varSysDate    varchar(19)
+		SET @varSysDate = REPLACE(CONVERT(varchar, GETDATE(), 120), '-', '/')
+
+        INSERT INTO 調査用_業者企業食材
+        SELECT 'INSERTED' AS データ区分
+              ,@varSysDate AS 処理日時
+              ,INSERTED.*
+          FROM INSERTED
+        
+        INSERT INTO 調査用_業者企業食材
+        SELECT 'DELETED' AS データ区分
+              ,@varSysDate AS 処理日時
+              ,DELETED.*
+          FROM DELETED
+    END
+    -- 【保守調査用ここまで】
     
 	--承認済みの食材を変更した場合のみ、前回食材承認ルートCDを更新する
 	IF (SELECT 企業反映日付 FROM DELETED) >= (SELECT ISNULL(修正日付,登録日付) FROM DELETED)
