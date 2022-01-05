@@ -35,26 +35,6 @@ AS
     DECLARE @patternName        varchar(20)     -- 配送パターン名称
     DECLARE @patternNameList    varchar(100)    -- 配送パターン名称の"、"区切り文字列
     
-    -- 【保守調査用ここから】
-    IF (SELECT 企業CD FROM INSERTED) = 28620738 OR (SELECT 企業CD FROM DELETED) = 28620738
-    BEGIN
-	    DECLARE @varSysDate    varchar(19)
-		SET @varSysDate = REPLACE(CONVERT(varchar, GETDATE(), 120), '-', '/')
-
-        INSERT INTO 調査用_業者企業食材
-        SELECT 'INSERTED' AS データ区分
-              ,@varSysDate AS 処理日時
-              ,INSERTED.*
-          FROM INSERTED
-        
-        INSERT INTO 調査用_業者企業食材
-        SELECT 'DELETED' AS データ区分
-              ,@varSysDate AS 処理日時
-              ,DELETED.*
-          FROM DELETED
-    END
-    -- 【保守調査用ここまで】
-    
 	--承認済みの食材を変更した場合のみ、前回食材承認ルートCDを更新する
 	IF (SELECT 企業反映日付 FROM DELETED) >= (SELECT ISNULL(修正日付,登録日付) FROM DELETED)
 	BEGIN
@@ -63,13 +43,6 @@ AS
 			FROM DELETED
 			WHERE [M_業者企業食材].[食材ID] = DELETED.[食材ID]
 	END
-
-    IF (SELECT CASE [最終更新ｽﾃｰﾀｽ] WHEN 1 THEN 'SKIP' WHEN 3 THEN 'SKIP' ELSE '' END FROM DELETED) = 'SKIP'
-    BEGIN
-        --DELETED.[最終更新ｽﾃｰﾀｽ]＝1(1次承認済み) or 3(差し戻し) の場合は履歴を作成しない
-        GOTO TEMPORARY_UPDATE
-    END
-    
     
     SET @ShokuzaiID = NULL
     SET @delShokuzaiID = NULL
@@ -77,6 +50,12 @@ AS
     
     SELECT @ShokuzaiID = 食材ID FROM INSERTED
     SELECT @delShokuzaiID = 食材ID FROM DELETED
+    
+    IF (SELECT CASE [最終更新ｽﾃｰﾀｽ] WHEN 1 THEN 'SKIP' WHEN 3 THEN 'SKIP' ELSE '' END FROM DELETED) = 'SKIP'
+    BEGIN
+        --DELETED.[最終更新ｽﾃｰﾀｽ]＝1(1次承認済み) or 3(差し戻し) の場合は履歴を作成しない
+        GOTO TEMPORARY_UPDATE
+    END
     
     DECLARE PATTERN_NAME_CURSOR CURSOR FOR
         SELECT
