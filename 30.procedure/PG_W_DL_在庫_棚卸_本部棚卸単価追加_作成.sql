@@ -44,6 +44,7 @@ BEGIN
  *  戻り値      : 正常終了：0  異常終了：-1
  *  備考        : [VG_在庫DL_棚卸_本部棚卸単価追加]の事前実行プロシージャ。
  *  更新履歴    : Rev 19.11.5  No.19_029 棚卸ダウンロードの項目追加(s-929) 新規作成 by 川村
+ *              : Rev 22.2.22  No.240 棚卸入力における半製品の評価単価自動更新（s-1100） by 鈴木
  ************************************************************************/
  
     DECLARE @strSQL               NVARCHAR(MAX)   -- SQL文
@@ -218,7 +219,13 @@ BEGIN
 	SET @strSQL = @strSQL + ' ,棚卸F.[単位CD] '
 	SET @strSQL = @strSQL + ' ,棚卸F.[棚卸数量（単価単位）] '
 	SET @strSQL = @strSQL + ' ,棚卸F.[更新日付] '
-	SET @strSQL = @strSQL + ' ,[M_在庫ｺﾝﾄﾛｰﾙ].[単価計算区分] '
+	SET @strSQL = @strSQL + ' , CASE WHEN [M_在庫ｺﾝﾄﾛｰﾙ].[単価計算区分_半製品] <> 2 '
+	SET @strSQL = @strSQL + '        THEN [M_在庫ｺﾝﾄﾛｰﾙ].[単価計算区分]'
+	SET @strSQL = @strSQL + '        ELSE CASE WHEN [M_企業食材].[半製品区分] = 0'
+	SET @strSQL = @strSQL + '                  THEN [M_在庫ｺﾝﾄﾛｰﾙ].[単価計算区分]'
+	SET @strSQL = @strSQL + '                  ELSE 2' --マスタ単価
+	SET @strSQL = @strSQL + '              END '
+	SET @strSQL = @strSQL + '    END '
 	SET @strSQL = @strSQL + ' FROM ( '
 	SET @strSQL = @strSQL + '   SELECT '
 	SET @strSQL = @strSQL + '     棚卸.[企業CD] '
@@ -272,6 +279,9 @@ BEGIN
 	SET @strSQL = @strSQL + '   ON [M_企業].[企業CD] = 棚卸F.[企業CD] '
 	SET @strSQL = @strSQL + ' LEFT JOIN [M_在庫ｺﾝﾄﾛｰﾙ] WITH(NOLOCK) '
 	SET @strSQL = @strSQL + '   ON [M_在庫ｺﾝﾄﾛｰﾙ].[企業CD] = 棚卸F.[企業CD] '
+	SET @strSQL = @strSQL + ' LEFT JOIN [M_企業食材] WITH(NOLOCK) '
+	SET @strSQL = @strSQL + '   ON [M_企業食材].[企業CD] = 棚卸F.[企業CD] '
+	SET @strSQL = @strSQL + '  AND [M_企業食材].[企業食材CD] = 棚卸F.[企業食材CD] '
 
 	--SQL実行
 	SET @strParam = ''
