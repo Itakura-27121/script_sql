@@ -31,6 +31,7 @@ GO
  *              :              勤怠実績がないレコードの店舗CDなどが出ない不具合修正 by 力久
  *              : Rev 20.11.10 No.108 勤怠データダウンロードのパターン項目追加（s-1035） by 松尾
  *              : Rev 21.10.26 No.243 勤怠シフトアプリの開発（s-1038） by 鈴木
+ *              : Rev 22.2.27  【保守対応】No.346 勤怠実績_勤怠に「勤務区分10回数」～を追加(help-7531) by tamura
  ************************************************************************/
 
     CREATE VIEW VB_勤怠データDL_勤怠
@@ -133,6 +134,23 @@ GO
         ,CASE ISNULL([W_DL_B_勤怠実績F].[勤務区分], 2) WHEN 7 THEN 1 ELSE 0 END AS 勤務区分7回数
         ,CASE ISNULL([W_DL_B_勤怠実績F].[勤務区分], 2) WHEN 8 THEN 1 ELSE 0 END AS 勤務区分8回数
         ,CASE ISNULL([W_DL_B_勤怠実績F].[勤務区分], 2) WHEN 9 THEN 1 ELSE 0 END AS 勤務区分9回数
+        ,CASE ISNULL([W_DL_B_勤怠実績F].[勤務区分], 2) WHEN 10 THEN 1 ELSE 0 END AS 勤務区分10回数
+        ,CASE ISNULL([W_DL_B_勤怠実績F].[勤務区分], 2) WHEN 11 THEN 1 ELSE 0 END AS 勤務区分11回数
+        ,CASE ISNULL([W_DL_B_勤怠実績F].[勤務区分], 2) WHEN 12 THEN 1 ELSE 0 END AS 勤務区分12回数
+        ,CASE ISNULL([W_DL_B_勤怠実績F].[勤務区分], 2) WHEN 13 THEN 1 ELSE 0 END AS 勤務区分13回数
+        ,CASE ISNULL([W_DL_B_勤怠実績F].[勤務区分], 2) WHEN 14 THEN 1 ELSE 0 END AS 勤務区分14回数
+        ,CASE ISNULL([W_DL_B_勤怠実績F].[勤務区分], 2) WHEN 15 THEN 1 ELSE 0 END AS 勤務区分15回数
+        ,CASE ISNULL([W_DL_B_勤怠実績F].[勤務区分], 2) WHEN 16 THEN 1 ELSE 0 END AS 勤務区分16回数
+        ,CASE ISNULL([W_DL_B_勤怠実績F].[勤務区分], 2) WHEN 17 THEN 1 ELSE 0 END AS 勤務区分17回数
+        ,CASE ISNULL([W_DL_B_勤怠実績F].[勤務区分], 2) WHEN 18 THEN 1 ELSE 0 END AS 勤務区分18回数
+        ,CASE ISNULL([W_DL_B_勤怠実績F].[勤務区分], 2) WHEN 19 THEN 1 ELSE 0 END AS 勤務区分19回数
+        ,CASE ISNULL([W_DL_B_勤怠実績F].[勤務区分], 2) WHEN 20 THEN 1 ELSE 0 END AS 勤務区分20回数
+        ,CASE ISNULL([W_DL_B_勤怠実績F].[勤務区分], 2) WHEN 21 THEN 1 ELSE 0 END AS 勤務区分21回数
+        ,CASE ISNULL([W_DL_B_勤怠実績F].[勤務区分], 2) WHEN 22 THEN 1 ELSE 0 END AS 勤務区分22回数
+        ,CASE ISNULL([W_DL_B_勤怠実績F].[勤務区分], 2) WHEN 23 THEN 1 ELSE 0 END AS 勤務区分23回数
+        ,CASE ISNULL([W_DL_B_勤怠実績F].[勤務区分], 2) WHEN 24 THEN 1 ELSE 0 END AS 勤務区分24回数
+        ,CASE ISNULL([W_DL_B_勤怠実績F].[勤務区分], 2) WHEN 25 THEN 1 ELSE 0 END AS 勤務区分25回数
+        ,CASE ISNULL([W_DL_B_勤怠実績F].[勤務区分], 2) WHEN 26 THEN 1 ELSE 0 END AS 勤務区分26回数
         ,ISNULL(応援集計.応援回数, 0) AS 応援回数
         ,ISNULL(応援集計.応援実労働時間, 0) AS 応援実労働時間
         ,ISNULL(応援集計.応援単価1時間, 0) AS 応援単価1時間
