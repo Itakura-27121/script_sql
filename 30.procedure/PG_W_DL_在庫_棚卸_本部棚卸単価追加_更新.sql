@@ -44,6 +44,7 @@ BEGIN
  *  戻り値      : 正常終了：0  異常終了：-1
  *  備考        : [VG_在庫DL_棚卸_本部棚卸単価追加]の事前実行プロシージャ。
  *  更新履歴    : Rev 19.11.5  No.19_029 棚卸ダウンロードの項目追加(s-929) 新規作成 by 川村
+ *              : Rev 22.2.22  No.240 棚卸入力における半製品の評価単価自動更新（s-1100） by 鈴木
  ************************************************************************/
  
     DECLARE @strSQL               NVARCHAR(MAX)   -- SQL文
@@ -385,10 +386,16 @@ BEGIN
 	SET @strSQL = @strSQL + '     , WORK.[企業食材CD] '
 	SET @strSQL = @strSQL + '     , WORK.[変換倍率] '
 	SET @strSQL = @strSQL + '     , WORK.[単位CD] '
-	SET @strSQL = @strSQL + '     , CASE WHEN WORK.[年月日] < 店舗使用食材.[新単価開始日] '	
-	SET @strSQL = @strSQL + '            THEN 店舗使用食材.[本部旧売価] '
-	SET @strSQL = @strSQL + '            ELSE 店舗使用食材.[本部新売価] '
-	SET @strSQL = @strSQL + '       END AS マスタ単価 '		
+	SET @strSQL = @strSQL + '     , CASE WHEN 半製品区分 = 1'
+	SET @strSQL = @strSQL + '            THEN CASE WHEN WORK.[年月日] < 店舗使用食材.[新半製品開始日] '
+	SET @strSQL = @strSQL + '                      THEN 店舗使用食材.[半製品原価] '
+	SET @strSQL = @strSQL + '                      ELSE 店舗使用食材.[新半製品原価] '
+	SET @strSQL = @strSQL + '                  END '
+	SET @strSQL = @strSQL + '            ELSE CASE WHEN WORK.[年月日] < 店舗使用食材.[新単価開始日] '
+	SET @strSQL = @strSQL + '                      THEN 店舗使用食材.[本部旧売価] '
+	SET @strSQL = @strSQL + '                      ELSE 店舗使用食材.[本部新売価] '
+	SET @strSQL = @strSQL + '                  END '
+	SET @strSQL = @strSQL + '        END AS マスタ単価 '
 	SET @strSQL = @strSQL + '	  FROM [W_DL_在庫_棚卸_本部棚卸単価追加] AS WORK WITH(NOLOCK) '
 	SET @strSQL = @strSQL + '	  LEFT JOIN VM_店舗使用食材一覧 AS 店舗使用食材 '
 	SET @strSQL = @strSQL + '		ON 店舗使用食材.[企業CD] = WORK.[企業CD] '
