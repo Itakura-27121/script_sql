@@ -266,7 +266,7 @@ BEGIN
     END
     --食材名称による絞り込み
     IF @varShokuzaiName <> ''
-        SET @agstrQuery = @agstrQuery + 'AND M_業者企業食材.業者食材名称 LIKE ''%' + @varShokuzaiName + '%'' '
+        SET @agstrQuery = @agstrQuery + 'AND IsNull(M_業者企業食材1.業者食材名称, M_業者企業食材2.業者食材名称) LIKE ''%' + @varShokuzaiName + '%'' '
 
     EXEC dbo.P_EXECSQL @agstrQuery, 'PJ_W_DL_TMP_入出荷予定伝票MF作成1'
     
