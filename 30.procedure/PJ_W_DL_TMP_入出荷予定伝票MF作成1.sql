@@ -64,6 +64,7 @@ BEGIN
  *  更新履歴    : Rev 18.2.27  No.17_069  受注データダウンロードの機能追加(s-743) 新規作成 by 松尾
  *              : Rev 18.5.29  No.18_029 【ウオクニ様対応含む】使用日対応(s-856)・[摘要CD]、[摘要文言]を追加 by 吉村
  *              : Rev 19.7.8   No.18_015 軽減税率対応(s-57) - ②受発注 by 鈴木
+ *              : Rev 22.5.6   No.368 ～ＦＴＰ用データ作成バッチ＿異常終了～ エラーメール対応 by 鈴木
  ************************************************************************/
     
     -- 事前削除
@@ -121,10 +122,10 @@ BEGIN
     SET @agstrQuery = @agstrQuery + '     , ＭＦ.行番号 '
     SET @agstrQuery = @agstrQuery + '     , ＭＦ.企業食材CD '
     SET @agstrQuery = @agstrQuery + '     , ＭＦ.企業食材名称 '
-    SET @agstrQuery = @agstrQuery + '     , M_業者企業食材.業者CD '
+    SET @agstrQuery = @agstrQuery + '     , IsNull(M_業者企業食材1.業者CD, M_業者企業食材2.業者CD) AS 業者CD'
     SET @agstrQuery = @agstrQuery + '     , ＭＦ.規格 '
     SET @agstrQuery = @agstrQuery + '     , ＭＦ.業者食材CD '
-    SET @agstrQuery = @agstrQuery + '     , M_業者企業食材.業者食材名称 '
+    SET @agstrQuery = @agstrQuery + '     , IsNull(M_業者企業食材1.業者食材名称, M_業者企業食材2.業者食材名称) AS 業者食材名称'
     SET @agstrQuery = @agstrQuery + '     , 単価単位.単位名称 AS 単価単位 '
     SET @agstrQuery = @agstrQuery + '     , 発注単位.単位名称 AS 発注単位 '
     SET @agstrQuery = @agstrQuery + '     , ＭＦ.店舗仕入単価 '
@@ -204,10 +205,26 @@ BEGIN
     SET @agstrQuery = @agstrQuery + '       ) AS ＭＦ '
     SET @agstrQuery = @agstrQuery + '    ON ＭＦ.企業CD = W_DL_TMP_入出荷予定伝票HF.企業CD '
     SET @agstrQuery = @agstrQuery + '   AND ＭＦ.企業伝票番号 = W_DL_TMP_入出荷予定伝票HF.企業伝票番号 '
-    SET @agstrQuery = @agstrQuery + '  LEFT JOIN M_業者企業食材 WITH(NOLOCK)'
-    SET @agstrQuery = @agstrQuery + '    ON M_業者企業食材.企業CD = ＭＦ.企業CD '
-    SET @agstrQuery = @agstrQuery + '   AND M_業者企業食材.業者CD = W_DL_TMP_入出荷予定伝票HF.仕入先CD '
-    SET @agstrQuery = @agstrQuery + '   AND M_業者企業食材.業者食材CD = ＭＦ.業者食材CD '
+    SET @agstrQuery = @agstrQuery + '  LEFT JOIN' --通常はこのJOIN条件でデータ取得可能
+    SET @agstrQuery = @agstrQuery + '       M_業者企業食材 AS M_業者企業食材1 WITH(NOLOCK)'
+    SET @agstrQuery = @agstrQuery + '    ON M_業者企業食材1.企業CD = ＭＦ.企業CD '
+    SET @agstrQuery = @agstrQuery + '   AND M_業者企業食材1.業者CD = W_DL_TMP_入出荷予定伝票HF.仕入先CD '
+    SET @agstrQuery = @agstrQuery + '   AND M_業者企業食材1.業者食材CD = ＭＦ.業者食材CD '
+    SET @agstrQuery = @agstrQuery + '   AND M_業者企業食材1.企業食材CD = ＭＦ.企業食材CD '
+    SET @agstrQuery = @agstrQuery + '  LEFT JOIN' --企業食材CD不一致に備えJOIN（イレギューラ？そもそも存在するかは検討が必要）
+    SET @agstrQuery = @agstrQuery + '       (SELECT 企業CD'
+    SET @agstrQuery = @agstrQuery + '             , 業者CD'
+    SET @agstrQuery = @agstrQuery + '             , 業者食材CD'
+    SET @agstrQuery = @agstrQuery + '             , MAX(業者食材名称) AS 業者食材名称'
+    SET @agstrQuery = @agstrQuery + '          FROM M_業者企業食材 WITH(NOLOCK)'
+    SET @agstrQuery = @agstrQuery + '         GROUP BY'
+    SET @agstrQuery = @agstrQuery + '               企業CD'
+    SET @agstrQuery = @agstrQuery + '             , 業者CD'
+    SET @agstrQuery = @agstrQuery + '             , 業者食材CD'
+    SET @agstrQuery = @agstrQuery + '       ) AS M_業者企業食材2'
+    SET @agstrQuery = @agstrQuery + '    ON M_業者企業食材2.企業CD = ＭＦ.企業CD '
+    SET @agstrQuery = @agstrQuery + '   AND M_業者企業食材2.業者CD = W_DL_TMP_入出荷予定伝票HF.仕入先CD '
+    SET @agstrQuery = @agstrQuery + '   AND M_業者企業食材2.業者食材CD = ＭＦ.業者食材CD '
     SET @agstrQuery = @agstrQuery + '  LEFT JOIN M_単位 AS 単価単位 WITH(NOLOCK)'
     SET @agstrQuery = @agstrQuery + '    ON 単価単位.単位CD = ＭＦ.単価単位 '
     SET @agstrQuery = @agstrQuery + '  LEFT JOIN M_単位 AS 発注単位  WITH(NOLOCK)'
@@ -249,7 +266,7 @@ BEGIN
     END
     --食材名称による絞り込み
     IF @varShokuzaiName <> ''
-        SET @agstrQuery = @agstrQuery + 'AND M_業者企業食材.業者食材名称 LIKE ''%' + @varShokuzaiName + '%'' '
+        SET @agstrQuery = @agstrQuery + 'AND IsNull(M_業者企業食材1.業者食材名称, M_業者企業食材2.業者食材名称) LIKE ''%' + @varShokuzaiName + '%'' '
 
     EXEC dbo.P_EXECSQL @agstrQuery, 'PJ_W_DL_TMP_入出荷予定伝票MF作成1'
     
