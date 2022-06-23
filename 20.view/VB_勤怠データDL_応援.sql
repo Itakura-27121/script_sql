@@ -12,7 +12,7 @@ GO
  *  備考        : VTB_給与連携DL_応援の勤怠DB版
  *              : 
  *  更新履歴    : Rev 18.11.19 No.17_088 勤怠大改修PJ_2次（s-682） 新規作成 by 吉村
- *              : 
+ *              : Rev 22.6.23 V2A9-396 勤怠データダウンロードの祝日区分に「祝前日」を追加(help-8020 )  by 川上 
  ************************************************************************/
 
 
@@ -32,7 +32,9 @@ GO
         ,[B_応援実績F].[年月日]
         ,((DATEPART(w, CAST([B_応援実績F].[年月日] AS DATETIME)) - 1) % 7) AS 曜日区分
         ,LEFT(DATENAME(w, CAST([B_応援実績F].[年月日] AS DATETIME)), 1) AS 曜日
-        ,CASE WHEN EXISTS (SELECT * FROM [M_祝祭日] WHERE [M_祝祭日].[年月日] = [B_応援実績F].[年月日]) THEN 1 ELSE 0 END AS 祝日区分
+        ,CASE WHEN EXISTS (SELECT * FROM [M_祝祭日] WHERE [M_祝祭日].[年月日] = [B_応援実績F].[年月日]) THEN 1 
+              ELSE CASE WHEN EXISTS (SELECT * FROM [M_祝祭日] WHERE CONVERT(VARCHAR,dateadd(day,-1,[M_祝祭日].[年月日]),111) = [B_応援実績F].[年月日]) THEN 2 
+              ELSE 0 END AS 祝日区分
         ,[B_応援実績F].[店舗CD]
         ,ISNULL([M_店舗].[店舗名称], '') AS 店舗名称
         ,[B_応援実績F].[部署CD]
