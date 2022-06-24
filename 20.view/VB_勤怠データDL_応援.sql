@@ -34,7 +34,7 @@ GO
         ,LEFT(DATENAME(w, CAST([B_‰ž‰‡ŽÀÑF].[”NŒŽ“ú] AS DATETIME)), 1) AS —j“ú
         ,CASE WHEN EXISTS (SELECT * FROM [M_jÕ“ú] WHERE [M_jÕ“ú].[”NŒŽ“ú] = [B_‰ž‰‡ŽÀÑF].[”NŒŽ“ú]) THEN 1 
               ELSE CASE WHEN EXISTS (SELECT * FROM [M_jÕ“ú] WHERE CONVERT(VARCHAR,dateadd(day,-1,[M_jÕ“ú].[”NŒŽ“ú]),111) = [B_‰ž‰‡ŽÀÑF].[”NŒŽ“ú]) THEN 2 
-              ELSE 0 END AS j“ú‹æ•ª
+              ELSE 0 END END AS j“ú‹æ•ª
         ,[B_‰ž‰‡ŽÀÑF].[“X•ÜCD]
         ,ISNULL([M_“X•Ü].[“X•Ü–¼Ì], '') AS “X•Ü–¼Ì
         ,[B_‰ž‰‡ŽÀÑF].[•”CD]
