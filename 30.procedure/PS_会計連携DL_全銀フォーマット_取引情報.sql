@@ -9,7 +9,7 @@ GO
 CREATE  PROCEDURE PS_会計連携DL_全銀フォーマット_取引情報
 	@createDateTime		varchar(19),		/* 作成日時（yyyy/MM/dd HH:mm:ss） */
 	@aspitId			varchar(60),		/* AspitID */
-	@serverName         varchar(20),		/* サーバー名 */
+	@serverName         varchar(20)			/* サーバー名 */
 AS
 BEGIN
 /************************************************************************
@@ -233,11 +233,11 @@ BEGIN
 	--------------------------------------------
 	UPDATE WS_会計連携DL_全銀フォーマット_取引情報
 	   SET [データ取得元区分] = 2
-	 WHERE TARGET.[作成日時] = @createDateTime
-	   AND TARGET.[SESSIONID] = @aspitId
-	   AND TARGET.[サーバー名] = @serverName
+	 WHERE [作成日時] = @createDateTime
+	   AND [SESSIONID] = @aspitId
+	   AND [サーバー名] = @serverName
 	   --設定が取得できていない
-	   AND TARGET.[データ取得元区分] = 0
+	   AND [データ取得元区分] = 0
 	   --変換表で全項目の設定が取得できた
 	   AND 被仕向銀行番号 Is Not Null
 	   AND 被仕向支店番号 Is Not Null
