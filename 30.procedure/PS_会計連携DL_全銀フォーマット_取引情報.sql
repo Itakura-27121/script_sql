@@ -20,7 +20,7 @@ BEGIN
  *              : @serverName     : サーバー名
  *  戻り値      : エラーコード（正常時 0）
  *  備考        : 
- *  更新履歴    : Rev 19.11.28 V2A9-300 ファームバンキング対応（s-1133） 新規作成 by 鈴木
+ *  更新履歴    : Rev 22.6.28  V2A9-300 ファームバンキング対応（s-1133） 新規作成 by 鈴木
  ************************************************************************/
 	
 	--------------------------------------------
@@ -39,7 +39,7 @@ BEGIN
 	     , [全銀フォーマット手数料区分]
 	     , [データ取得元区分]
 	     )
-	SELECT TEMP.[作成日時]
+	SELECT DISTINCT TEMP.[作成日時]
 	     , TEMP.[SESSIONID]
 	     , TEMP.[サーバー名]
 	     , TEMP.[企業CD]
@@ -47,7 +47,7 @@ BEGIN
 	     , TEMP.[仕入先CD]
 	     , [M_仕入先].[仕入先略称]
 	     , TEMP.[仕入先営業所CD]
-	     , [M_仕入先営業所].[営業所名称]
+	     , IsNull([M_仕入先営業所].[営業所名称], '') AS 営業所名称
 	     , [M_企業仕入先].[全銀フォーマット手数料区分]
 	     , 0
 	  FROM [W_一時保存_伝票データ] AS TEMP
@@ -129,9 +129,10 @@ BEGIN
 	   AND IsNull([優先4].口座番号, '') <> ''
 	   AND IsNull([優先4].口座名, '') <> ''
 
-	 WHERE TARGET.[作成日時]   = @createDateTime
-	   AND TARGET.[SESSIONID]  = @aspitId
+	 WHERE TARGET.[作成日時] = @createDateTime
+	   AND TARGET.[SESSIONID] = @aspitId
 	   AND TARGET.[サーバー名] = @serverName
+	   --設定が取得できていない
 	   AND TARGET.[データ取得元区分] = 0
 	       --優先度①～④のいずれかに該当するデータが存在する明細のみ
 	   AND (   [優先1].[仕入先CD] Is Not Null
@@ -152,77 +153,148 @@ BEGIN
 	     , 預金種目       = [変換表3].[変換先ＣＤ]
 	     , 口座番号       = [変換表4].[変換先ＣＤ]
 	     , 受取人名       = [変換表5].[変換先ＣＤ]
-	     , データ取得元区分 = 2
 	  FROM WS_会計連携DL_全銀フォーマット_取引情報 AS TARGET
 	  
 	  --変換表① 被仕向銀行番号
 	  LEFT JOIN
-	       M_会計連携変換区分表 AS 変換区分表1
+	       M_会計連携変換区分表 AS 変換区分表1 WITH(NOLOCK)
 	    ON [変換区分表1].[企業CD] = [TARGET].[企業CD]
-	   AND [変換区分表1].[変換区分名] = '被仕向銀行番号'
+	   AND [変換区分表1].[変換区分名] = (SELECT 項目名 FROM MNT_全銀フォーマット必須項目 WITH(NOLOCK) WHERE 項目区分 = 1)
 	  LEFT JOIN
-	       M_会計連携変換表 AS 変換表1
+	       M_会計連携変換表 AS 変換表1 WITH(NOLOCK)
 	    ON [変換表1].[企業CD] = [変換区分表1].[企業CD]
 	   AND [変換表1].[変換区分] = [変換区分表1].[変換区分]
 	   AND [変換表1].[変換元ＣＤ] = [TARGET].[計算列_仕入先CD_営業所CD]
 	  
 	  --変換表② 被仕向支店番号
 	  LEFT JOIN
-	       M_会計連携変換区分表 AS 変換区分表2
+	       M_会計連携変換区分表 AS 変換区分表2 WITH(NOLOCK)
 	    ON [変換区分表2].[企業CD] = [TARGET].[企業CD]
-	   AND [変換区分表2].[変換区分名] = '被仕向支店番号'
+	   AND [変換区分表2].[変換区分名] = (SELECT 項目名 FROM MNT_全銀フォーマット必須項目 WITH(NOLOCK) WHERE 項目区分 = 2)
 	  LEFT JOIN
-	       M_会計連携変換表 AS 変換表2
+	       M_会計連携変換表 AS 変換表2 WITH(NOLOCK)
 	    ON [変換表2].[企業CD] = [変換区分表2].[企業CD]
 	   AND [変換表2].[変換区分] = [変換区分表2].[変換区分]
 	   AND [変換表2].[変換元ＣＤ] = [TARGET].[計算列_仕入先CD_営業所CD]
 	  
 	  --変換表③ 預金種目
 	  LEFT JOIN
-	       M_会計連携変換区分表 AS 変換区分表3
+	       M_会計連携変換区分表 AS 変換区分表3 WITH(NOLOCK)
 	    ON [変換区分表3].[企業CD] = [TARGET].[企業CD]
-	   AND [変換区分表3].[変換区分名] = '預金種目'
+	   AND [変換区分表3].[変換区分名] = (SELECT 項目名 FROM MNT_全銀フォーマット必須項目 WITH(NOLOCK) WHERE 項目区分 = 3)
 	  LEFT JOIN
-	       M_会計連携変換表 AS 変換表3
+	       M_会計連携変換表 AS 変換表3 WITH(NOLOCK)
 	    ON [変換表3].[企業CD] = [変換区分表3].[企業CD]
 	   AND [変換表3].[変換区分] = [変換区分表3].[変換区分]
 	   AND [変換表3].[変換元ＣＤ] = [TARGET].[計算列_仕入先CD_営業所CD]
 	  
 	  --変換表④ 口座番号
 	  LEFT JOIN
-	       M_会計連携変換区分表 AS 変換区分表4
+	       M_会計連携変換区分表 AS 変換区分表4 WITH(NOLOCK)
 	    ON [変換区分表4].[企業CD] = [TARGET].[企業CD]
-	   AND [変換区分表4].[変換区分名] = '口座番号'
+	   AND [変換区分表4].[変換区分名] = (SELECT 項目名 FROM MNT_全銀フォーマット必須項目 WITH(NOLOCK) WHERE 項目区分 = 4)
 	  LEFT JOIN
-	       M_会計連携変換表 AS 変換表4
+	       M_会計連携変換表 AS 変換表4 WITH(NOLOCK)
 	    ON [変換表4].[企業CD] = [変換区分表4].[企業CD]
 	   AND [変換表4].[変換区分] = [変換区分表4].[変換区分]
 	   AND [変換表4].[変換元ＣＤ] = [TARGET].[計算列_仕入先CD_営業所CD]
 	   
 	  --変換表⑤ 受取人名
 	  LEFT JOIN
-	       M_会計連携変換区分表 AS 変換区分表5
+	       M_会計連携変換区分表 AS 変換区分表5 WITH(NOLOCK)
 	    ON [変換区分表5].[企業CD] = [TARGET].[企業CD]
-	   AND [変換区分表5].[変換区分名] = '受取人名'
+	   AND [変換区分表5].[変換区分名] = (SELECT 項目名 FROM MNT_全銀フォーマット必須項目 WITH(NOLOCK) WHERE 項目区分 = 5)
 	  LEFT JOIN
-	       M_会計連携変換表 AS 変換表5
+	       M_会計連携変換表 AS 変換表5 WITH(NOLOCK)
 	    ON [変換表5].[企業CD] = [変換区分表5].[企業CD]
 	   AND [変換表5].[変換区分] = [変換区分表5].[変換区分]
 	   AND [変換表5].[変換元ＣＤ] = [TARGET].[計算列_仕入先CD_営業所CD]
 	   
-	 WHERE TARGET.[作成日時]   = @createDateTime
-	   AND TARGET.[SESSIONID]  = @aspitId
+	 WHERE TARGET.[作成日時] = @createDateTime
+	   AND TARGET.[SESSIONID] = @aspitId
 	   AND TARGET.[サーバー名] = @serverName
+	   --設定が取得できていない
 	   AND TARGET.[データ取得元区分] = 0
-	   --変換表①～⑤の全てに変換可能なレコードのみ対象
+	   --変換表①～⑤の設定有無にかかわらず、一括で更新
+	   /*
 	   AND (   [変換表1].[変換先ＣＤ] Is Not Null
 	        Or [変換表2].[変換先ＣＤ] Is Not Null
 	        Or [変換表3].[変換先ＣＤ] Is Not Null
 	        Or [変換表4].[変換先ＣＤ] Is Not Null
 	        Or [変換表5].[変換先ＣＤ] Is Not Null
 	       )
+	    */
 	--エラーチェック
 	IF @@error <> 0 GOTO Error_Return
+	
+	
+	--------------------------------------------
+	-- 変換表設定の取得結果を更新
+	--------------------------------------------
+	UPDATE WS_会計連携DL_全銀フォーマット_取引情報
+	   SET [データ取得元区分] = 2
+	 WHERE TARGET.[作成日時] = @createDateTime
+	   AND TARGET.[SESSIONID] = @aspitId
+	   AND TARGET.[サーバー名] = @serverName
+	   --設定が取得できていない
+	   AND TARGET.[データ取得元区分] = 0
+	   --変換表で全項目の設定が取得できた
+	   AND 被仕向銀行番号 Is Not Null
+	   AND 被仕向支店番号 Is Not Null
+	   AND 預金種目 Is Not Null
+	   AND 口座番号 Is Not Null
+	   AND 受取人名 Is Not Null
+	
+	
+	--------------------------------------------
+	-- エラー情報を更新①
+	--------------------------------------------
+	UPDATE WS_会計連携DL_全銀フォーマット_取引情報
+	   SET [エラー区分]
+	        = CASE WHEN (    被仕向銀行番号 Is Null
+	                     AND 被仕向支店番号 Is Null
+	                     AND 預金種目 Is Null
+	                     AND 口座番号 Is Null
+	                     AND 受取人名 Is Null
+	                    )
+	               THEN 1--マスタ設定が存在せず変換表も全く設定されてない
+	               ELSE 2--マスタ設定が存在せず変換表が中途半端に設定されている
+	           END 
+	 WHERE [作成日時] = @createDateTime
+	   AND [SESSIONID] = @aspitId
+	   AND [サーバー名] = @serverName
+	   --設定が取得できていない
+	   AND [データ取得元区分] = 0
+	
+	
+	--------------------------------------------
+	-- エラー情報を更新②
+	--------------------------------------------
+	UPDATE WS_会計連携DL_全銀フォーマット_取引情報
+	   SET [エラー区分] = 3
+	  FROM WS_会計連携DL_全銀フォーマット_取引情報 AS TARGET
+	 WHERE TARGET.[作成日時] = @createDateTime
+	   AND TARGET.[SESSIONID] = @aspitId
+	   AND TARGET.[サーバー名] = @serverName
+	   --直前処理でエラー無し
+	   AND [エラー区分] = 0
+	   --設定が一致しているが手数料区分のみずれている
+	   AND EXISTS
+	       (SELECT 'X'
+	          FROM WS_会計連携DL_全銀フォーマット_取引情報 AS TEMP
+	         WHERE TARGET.[作成日時] = TEMP.[作成日時]
+	           AND TARGET.[SESSIONID] = TEMP.[SESSIONID]
+	           AND TARGET.[サーバー名] = TEMP.[サーバー名]
+	           AND TARGET.[企業CD] = TEMP.[企業CD]
+	           AND TARGET.[被仕向銀行番号] = TEMP.[被仕向銀行番号]
+	           AND TARGET.[被仕向支店番号] = TEMP.[被仕向支店番号]
+	           AND TARGET.[預金種目] = TEMP.[預金種目]
+	           AND TARGET.[口座番号] = TEMP.[口座番号]
+	           AND TARGET.[受取人名] = TEMP.[受取人名]
+	         GROUP by
+	               企業CD, 被仕向銀行番号 , 被仕向支店番号 ,預金種目,口座番号, 受取人名
+	        HAVING MIN(全銀フォーマット手数料区分) <> MAX(全銀フォーマット手数料区分)
+	       )
 	
 	
 	--正常終了
