@@ -215,15 +215,6 @@ BEGIN
 	   AND TARGET.[サーバー名] = @serverName
 	   --設定が取得できていない
 	   AND TARGET.[データ取得元区分] = 0
-	   --変換表①～⑤の設定有無にかかわらず、一括で更新
-	   /*
-	   AND (   [変換表1].[変換先ＣＤ] Is Not Null
-	        Or [変換表2].[変換先ＣＤ] Is Not Null
-	        Or [変換表3].[変換先ＣＤ] Is Not Null
-	        Or [変換表4].[変換先ＣＤ] Is Not Null
-	        Or [変換表5].[変換先ＣＤ] Is Not Null
-	       )
-	    */
 	--エラーチェック
 	IF @@error <> 0 GOTO Error_Return
 	
