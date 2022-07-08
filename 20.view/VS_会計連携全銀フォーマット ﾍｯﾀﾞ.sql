@@ -3,6 +3,10 @@
 --******              : ヘッダ項目のみ
 --****** 更新履歴     : Rev 22.7.4 V2A9-300 ファームバンキング対応(s-1133) by 西野
 --*************************************************************
+if exists (select * from sysobjects where id = object_id('VS_会計連携全銀フォーマットﾍｯﾀﾞ') and sysstat & 0xf = 2)
+    drop view VS_会計連携全銀フォーマットﾍｯﾀﾞ
+GO
+
 CREATE VIEW [dbo].[VS_会計連携全銀フォーマットﾍｯﾀﾞ] 
 
 AS
