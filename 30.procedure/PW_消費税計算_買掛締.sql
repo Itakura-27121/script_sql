@@ -288,16 +288,16 @@ BEGIN
 					SET @strSQL = @strSQL + '       (SELECT [S_仕入伝票HF].[企業CD] '
 
 					--消費税計算区分毎に集計単位を設定
-					CASE @numInTaxCalculationKubun
-						WHEN 0 --企業請求単位
-							SET @strSQL = @strSQL + ', 0 AS [店舗CD], 0 AS [部門CD], 0 AS [仕入先営業所CD] '
-						WHEN 2 --店舗請求単位
-							SET @strSQL = @strSQL + ', [S_仕入伝票HF].[店舗CD], 0 AS [部門CD], [S_仕入伝票HF].[仕入先営業所CD] '
-						WHEN 4 --営業所請求単位
-							SET @strSQL = @strSQL + ', 0 AS [店舗CD], 0 AS [部門CD], [S_仕入伝票HF].[仕入先営業所CD] '
-						ELSE --伝票単位、部門請求単位
-							SET @strSQL = @strSQL + ', [S_仕入伝票HF].[店舗CD], [S_仕入伝票HF].[部門CD], [S_仕入伝票HF].[仕入先営業所CD] '
-					END
+					SET @strSQL = @strSQL + CASE @numInTaxCalculationKubun
+					                             --企業請求単位
+					                             WHEN 0 THEN ', 0 AS [店舗CD], 0 AS [部門CD], 0 AS [仕入先営業所CD] '
+					                             --店舗請求単位
+					                             WHEN 2 THEN ', [S_仕入伝票HF].[店舗CD], 0 AS [部門CD], [S_仕入伝票HF].[仕入先営業所CD] '
+					                             --営業所請求単位
+					                             WHEN 4 THEN ', 0 AS [店舗CD], 0 AS [部門CD], [S_仕入伝票HF].[仕入先営業所CD] '
+					                             --伝票単位、部門請求単位
+					                             ELSE        ', [S_仕入伝票HF].[店舗CD], [S_仕入伝票HF].[部門CD], [S_仕入伝票HF].[仕入先営業所CD] '
+					                         END 
 
 					SET @strSQL = @strSQL + '             , [S_仕入伝票HF].[仕入先CD] '
 					SET @strSQL = @strSQL + '             , [S_仕入伝票HF].[旧税率フラグ]'
@@ -327,16 +327,16 @@ BEGIN
 					SET @strSQL = @strSQL + '             [S_仕入伝票HF].[企業CD]'
 
 					--消費税計算区分毎に集計単位を設定
-					CASE @numInTaxCalculationKubun
-						WHEN 0 --企業請求単位
-							SET @strSQL = @strSQL + ' '
-						WHEN 2 --店舗請求単位
-							SET @strSQL = @strSQL + ', [S_仕入伝票HF].[店舗CD], [S_仕入伝票HF].[仕入先営業所CD] '
-						WHEN 4 --営業所請求単位
-							SET @strSQL = @strSQL + ', [S_仕入伝票HF].[仕入先営業所CD] '
-						ELSE --伝票単位、部門請求単位
-							SET @strSQL = @strSQL + ', [S_仕入伝票HF].[店舗CD], [S_仕入伝票HF].[部門CD], [S_仕入伝票HF].[仕入先営業所CD] '
-					END
+					SET @strSQL = @strSQL + CASE @numInTaxCalculationKubun
+					                             --企業請求単位
+					                             WHEN 0 THEN ' '
+					                             --店舗請求単位
+					                             WHEN 2 THEN ', [S_仕入伝票HF].[店舗CD], [S_仕入伝票HF].[仕入先営業所CD] '
+					                             --営業所請求単位
+					                             WHEN 4 THEN ', [S_仕入伝票HF].[仕入先営業所CD] '
+					                             --伝票単位、部門請求単位
+					                             ELSE        ', [S_仕入伝票HF].[店舗CD], [S_仕入伝票HF].[部門CD], [S_仕入伝票HF].[仕入先営業所CD] '
+					                         END 
 
 					SET @strSQL = @strSQL + '           , [S_仕入伝票HF].[仕入先CD]'
 					SET @strSQL = @strSQL + '           , [S_仕入伝票HF].[旧税率フラグ]'
@@ -499,16 +499,16 @@ BEGIN
 							SET @strSQL = @strSQL + '       (SELECT [S_仕入伝票HF].[企業CD] '
 
 							--消費税計算区分毎に集計単位を設定
-							CASE @numInTaxCalculationKubun
-								WHEN 0 --企業請求単位
-									SET @strSQL = @strSQL + ', 0 AS [店舗CD], 0 AS [部門CD], 0 AS [仕入先営業所CD] '
-								WHEN 2 --店舗請求単位
-									SET @strSQL = @strSQL + ', [S_仕入伝票HF].[店舗CD], 0 AS [部門CD], [S_仕入伝票HF].[仕入先営業所CD] '
-								WHEN 4 --営業所請求単位
-									SET @strSQL = @strSQL + ', 0 AS [店舗CD], 0 AS [部門CD], [S_仕入伝票HF].[仕入先営業所CD] '
-								ELSE --伝票単位、部門請求単位
-									SET @strSQL = @strSQL + ', [S_仕入伝票HF].[店舗CD], [S_仕入伝票HF].[部門CD], [S_仕入伝票HF].[仕入先営業所CD] '
-							END
+							SET @strSQL = @strSQL + CASE @numInTaxCalculationKubun
+							                             --企業請求単位
+							                             WHEN 0 THEN ', 0 AS [店舗CD], 0 AS [部門CD], 0 AS [仕入先営業所CD] '
+							                             --店舗請求単位
+							                             WHEN 2 THEN ', [S_仕入伝票HF].[店舗CD], 0 AS [部門CD], [S_仕入伝票HF].[仕入先営業所CD] '
+							                             --営業所請求単位
+							                             WHEN 4 THEN ', 0 AS [店舗CD], 0 AS [部門CD], [S_仕入伝票HF].[仕入先営業所CD] '
+							                             --伝票単位、部門請求単位
+							                             ELSE        ', [S_仕入伝票HF].[店舗CD], [S_仕入伝票HF].[部門CD], [S_仕入伝票HF].[仕入先営業所CD] '
+							                         END 
 
 							SET @strSQL = @strSQL + '             , [S_仕入伝票HF].[仕入先CD] '
 							SET @strSQL = @strSQL + '             , [S_仕入伝票HF].[旧税率フラグ] '
@@ -572,16 +572,16 @@ BEGIN
 							SET @strSQL = @strSQL + '               [S_仕入伝票HF].[企業CD]'
 
 							--消費税計算区分毎に集計単位を設定
-							CASE @numInTaxCalculationKubun
-								WHEN 0 --企業請求単位
-									SET @strSQL = @strSQL + ' '
-								WHEN 2 --店舗請求単位
-									SET @strSQL = @strSQL + ', [S_仕入伝票HF].[店舗CD], [S_仕入伝票HF].[仕入先営業所CD] '
-								WHEN 4 --営業所請求単位
-									SET @strSQL = @strSQL + ', [S_仕入伝票HF].[仕入先営業所CD] '
-								ELSE --伝票単位、部門請求単位
-									SET @strSQL = @strSQL + ', [S_仕入伝票HF].[店舗CD], [S_仕入伝票HF].[部門CD], [S_仕入伝票HF].[仕入先営業所CD] '
-							END
+							SET @strSQL = @strSQL + CASE @numInTaxCalculationKubun
+							                             --企業請求単位
+							                             WHEN 0 THEN ' '
+							                             --店舗請求単位
+							                             WHEN 2 THEN ', [S_仕入伝票HF].[店舗CD], [S_仕入伝票HF].[仕入先営業所CD] '
+							                             --営業所請求単位
+							                             WHEN 4 THEN ', [S_仕入伝票HF].[仕入先営業所CD] '
+							                             --伝票単位、部門請求単位
+							                             ELSE        ', [S_仕入伝票HF].[店舗CD], [S_仕入伝票HF].[部門CD], [S_仕入伝票HF].[仕入先営業所CD] '
+							                         END 
 
 							SET @strSQL = @strSQL + '             , [S_仕入伝票HF].[仕入先CD]'
 							SET @strSQL = @strSQL + '             , [S_仕入伝票HF].[旧税率フラグ]'
@@ -822,16 +822,16 @@ BEGIN
                     SET @strSQL = @strSQL + '       (SELECT [S_仕入伝票HF].[企業CD] '
 
 					--消費税計算区分毎に集計単位を設定
-					CASE @numInTaxCalculationKubun
-						WHEN 0 --企業請求単位
-							SET @strSQL = @strSQL + ', 0 AS [店舗CD], 0 AS [部門CD], 0 AS [仕入先営業所CD] '
-						WHEN 2 --店舗請求単位
-							SET @strSQL = @strSQL + ', [S_仕入伝票HF].[店舗CD], 0 AS [部門CD], [S_仕入伝票HF].[仕入先営業所CD] '
-						WHEN 4 --営業所請求単位
-							SET @strSQL = @strSQL + ', 0 AS [店舗CD], 0 AS [部門CD], [S_仕入伝票HF].[仕入先営業所CD] '
-						ELSE --伝票単位、部門請求単位
-							SET @strSQL = @strSQL + ', [S_仕入伝票HF].[店舗CD], [S_仕入伝票HF].[部門CD], [S_仕入伝票HF].[仕入先営業所CD] '
-					END
+					SET @strSQL = @strSQL + CASE @numInTaxCalculationKubun
+					                             --企業請求単位
+					                             WHEN 0 THEN ', 0 AS [店舗CD], 0 AS [部門CD], 0 AS [仕入先営業所CD] '
+					                             --店舗請求単位
+					                             WHEN 2 THEN ', [S_仕入伝票HF].[店舗CD], 0 AS [部門CD], [S_仕入伝票HF].[仕入先営業所CD] '
+					                             --営業所請求単位
+					                             WHEN 4 THEN ', 0 AS [店舗CD], 0 AS [部門CD], [S_仕入伝票HF].[仕入先営業所CD] '
+					                             --伝票単位、部門請求単位
+					                             ELSE        ', [S_仕入伝票HF].[店舗CD], [S_仕入伝票HF].[部門CD], [S_仕入伝票HF].[仕入先営業所CD] '
+					                         END 
 
                     SET @strSQL = @strSQL + '             , [S_仕入伝票HF].[仕入先CD] '
                     SET @strSQL = @strSQL + '             , [S_仕入伝票HF].[旧税率フラグ] '
@@ -879,16 +879,16 @@ BEGIN
                     SET @strSQL = @strSQL + '            [S_仕入伝票HF].[企業CD]'
 
 					--消費税計算区分毎に集計単位を設定
-					CASE @numInTaxCalculationKubun
-						WHEN 0 --企業請求単位
-							SET @strSQL = @strSQL + ' '
-						WHEN 2 --店舗請求単位
-							SET @strSQL = @strSQL + ', [S_仕入伝票HF].[店舗CD], [S_仕入伝票HF].[仕入先営業所CD] '
-						WHEN 4 --営業所請求単位
-							SET @strSQL = @strSQL + ', [S_仕入伝票HF].[仕入先営業所CD] '
-						ELSE --伝票単位、部門請求単位
-							SET @strSQL = @strSQL + ', [S_仕入伝票HF].[店舗CD], [S_仕入伝票HF].[部門CD], [S_仕入伝票HF].[仕入先営業所CD] '
-					END
+					SET @strSQL = @strSQL + CASE @numInTaxCalculationKubun
+					                             --企業請求単位
+					                             WHEN 0 THEN ' '
+					                             --店舗請求単位
+					                             WHEN 2 THEN ', [S_仕入伝票HF].[店舗CD], [S_仕入伝票HF].[仕入先営業所CD] '
+					                             --営業所請求単位
+					                             WHEN 4 THEN ', [S_仕入伝票HF].[仕入先営業所CD] '
+					                             --伝票単位、部門請求単位
+					                             ELSE        ', [S_仕入伝票HF].[店舗CD], [S_仕入伝票HF].[部門CD], [S_仕入伝票HF].[仕入先営業所CD] '
+					                         END 
 
                     SET @strSQL = @strSQL + '          , [S_仕入伝票HF].[仕入先CD]'
                     SET @strSQL = @strSQL + '          , [S_仕入伝票HF].[旧税率フラグ]'
@@ -986,16 +986,16 @@ BEGIN
                         SET @strSQL = @strSQL + '       (SELECT [S_仕入伝票HF].[企業CD] '
 
 						--消費税計算区分毎に集計単位を設定
-						CASE @numInTaxCalculationKubun
-							WHEN 0 --企業請求単位
-								SET @strSQL = @strSQL + ', 0 AS [店舗CD], 0 AS [部門CD], 0 AS [仕入先営業所CD] '
-							WHEN 2 --店舗請求単位
-								SET @strSQL = @strSQL + ', [S_仕入伝票HF].[店舗CD], 0 AS [部門CD], [S_仕入伝票HF].[仕入先営業所CD] '
-							WHEN 4 --営業所請求単位
-								SET @strSQL = @strSQL + ', 0 AS [店舗CD], 0 AS [部門CD], [S_仕入伝票HF].[仕入先営業所CD] '
-							ELSE --伝票単位、部門請求単位
-								SET @strSQL = @strSQL + ', [S_仕入伝票HF].[店舗CD], [S_仕入伝票HF].[部門CD], [S_仕入伝票HF].[仕入先営業所CD] '
-						END
+						SET @strSQL = @strSQL + CASE @numInTaxCalculationKubun
+						                             --企業請求単位
+						                             WHEN 0 THEN ', 0 AS [店舗CD], 0 AS [部門CD], 0 AS [仕入先営業所CD] '
+						                             --店舗請求単位
+						                             WHEN 2 THEN ', [S_仕入伝票HF].[店舗CD], 0 AS [部門CD], [S_仕入伝票HF].[仕入先営業所CD] '
+						                             --営業所請求単位
+						                             WHEN 4 THEN ', 0 AS [店舗CD], 0 AS [部門CD], [S_仕入伝票HF].[仕入先営業所CD] '
+						                             --伝票単位、部門請求単位
+						                             ELSE        ', [S_仕入伝票HF].[店舗CD], [S_仕入伝票HF].[部門CD], [S_仕入伝票HF].[仕入先営業所CD] '
+						                         END 
 
                         SET @strSQL = @strSQL + '             , [S_仕入伝票HF].[仕入先CD] '
                         SET @strSQL = @strSQL + '             , [S_仕入伝票HF].[旧税率フラグ] '
@@ -1029,16 +1029,16 @@ BEGIN
                         SET @strSQL = @strSQL + '               [S_仕入伝票HF].[企業CD]'
 
 						--消費税計算区分毎に集計単位を設定
-						CASE @numInTaxCalculationKubun
-							WHEN 0 --企業請求単位
-								SET @strSQL = @strSQL + ' '
-							WHEN 2 --店舗請求単位
-								SET @strSQL = @strSQL + ', [S_仕入伝票HF].[店舗CD], [S_仕入伝票HF].[仕入先営業所CD] '
-							WHEN 4 --営業所請求単位
-								SET @strSQL = @strSQL + ', [S_仕入伝票HF].[仕入先営業所CD] '
-							ELSE --伝票単位、部門請求単位
-								SET @strSQL = @strSQL + ', [S_仕入伝票HF].[店舗CD], [S_仕入伝票HF].[部門CD], [S_仕入伝票HF].[仕入先営業所CD] '
-						END
+						SET @strSQL = @strSQL + CASE @numInTaxCalculationKubun
+						                             --企業請求単位
+						                             WHEN 0 THEN ' '
+						                             --店舗請求単位
+						                             WHEN 2 THEN ', [S_仕入伝票HF].[店舗CD], [S_仕入伝票HF].[仕入先営業所CD] '
+						                             --営業所請求単位
+						                             WHEN 4 THEN ', [S_仕入伝票HF].[仕入先営業所CD] '
+						                             --伝票単位、部門請求単位
+						                             ELSE        ', [S_仕入伝票HF].[店舗CD], [S_仕入伝票HF].[部門CD], [S_仕入伝票HF].[仕入先営業所CD] '
+						                         END 
 
                         SET @strSQL = @strSQL + '             , [S_仕入伝票HF].[仕入先CD]'
                         SET @strSQL = @strSQL + '             , [S_仕入伝票HF].[旧税率フラグ]'
@@ -1192,16 +1192,16 @@ BEGIN
                         SET @strSQL = @strSQL + '       (SELECT [S_仕入伝票HF].[企業CD] '
 
 						--消費税計算区分毎に集計単位を設定
-						CASE @numInTaxCalculationKubun
-							WHEN 0 --企業請求単位
-								SET @strSQL = @strSQL + ', 0 AS [店舗CD], 0 AS [部門CD], 0 AS [仕入先営業所CD] '
-							WHEN 2 --店舗請求単位
-								SET @strSQL = @strSQL + ', [S_仕入伝票HF].[店舗CD], 0 AS [部門CD], [S_仕入伝票HF].[仕入先営業所CD] '
-							WHEN 4 --営業所請求単位
-								SET @strSQL = @strSQL + ', 0 AS [店舗CD], 0 AS [部門CD], [S_仕入伝票HF].[仕入先営業所CD] '
-							ELSE --伝票単位、部門請求単位
-								SET @strSQL = @strSQL + ', [S_仕入伝票HF].[店舗CD], [S_仕入伝票HF].[部門CD], [S_仕入伝票HF].[仕入先営業所CD] '
-						END
+						SET @strSQL = @strSQL + CASE @numInTaxCalculationKubun
+						                             --企業請求単位
+						                             WHEN 0 THEN ', 0 AS [店舗CD], 0 AS [部門CD], 0 AS [仕入先営業所CD] '
+						                             --店舗請求単位
+						                             WHEN 2 THEN ', [S_仕入伝票HF].[店舗CD], 0 AS [部門CD], [S_仕入伝票HF].[仕入先営業所CD] '
+						                             --営業所請求単位
+						                             WHEN 4 THEN ', 0 AS [店舗CD], 0 AS [部門CD], [S_仕入伝票HF].[仕入先営業所CD] '
+						                             --伝票単位、部門請求単位
+						                             ELSE        ', [S_仕入伝票HF].[店舗CD], [S_仕入伝票HF].[部門CD], [S_仕入伝票HF].[仕入先営業所CD] '
+						                         END 
 
                         SET @strSQL = @strSQL + '             , [S_仕入伝票HF].[仕入先CD] '
                         SET @strSQL = @strSQL + '             , [S_仕入伝票HF].[旧税率フラグ] '
@@ -1305,16 +1305,16 @@ BEGIN
                         SET @strSQL = @strSQL + '               [S_仕入伝票HF].[企業CD]'
 
 						--消費税計算区分毎に集計単位を設定
-						CASE @numInTaxCalculationKubun
-							WHEN 0 --企業請求単位
-								SET @strSQL = @strSQL + ' '
-							WHEN 2 --店舗請求単位
-								SET @strSQL = @strSQL + ', [S_仕入伝票HF].[店舗CD], [S_仕入伝票HF].[仕入先営業所CD] '
-							WHEN 4 --営業所請求単位
-								SET @strSQL = @strSQL + ', [S_仕入伝票HF].[仕入先営業所CD] '
-							ELSE --伝票単位、部門請求単位
-								SET @strSQL = @strSQL + ', [S_仕入伝票HF].[店舗CD], [S_仕入伝票HF].[部門CD], [S_仕入伝票HF].[仕入先営業所CD] '
-						END
+						SET @strSQL = @strSQL + CASE @numInTaxCalculationKubun
+						                             --企業請求単位
+						                             WHEN 0 THEN ' '
+						                             --店舗請求単位
+						                             WHEN 2 THEN ', [S_仕入伝票HF].[店舗CD], [S_仕入伝票HF].[仕入先営業所CD] '
+						                             --営業所請求単位
+						                             WHEN 4 THEN ', [S_仕入伝票HF].[仕入先営業所CD] '
+						                             --伝票単位、部門請求単位
+						                             ELSE        ', [S_仕入伝票HF].[店舗CD], [S_仕入伝票HF].[部門CD], [S_仕入伝票HF].[仕入先営業所CD] '
+						                         END 
 
                         SET @strSQL = @strSQL + '             , [S_仕入伝票HF].[仕入先CD]'
                         SET @strSQL = @strSQL + '             , [S_仕入伝票HF].[旧税率フラグ]'
