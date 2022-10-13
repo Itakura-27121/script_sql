@@ -1595,10 +1595,26 @@ BEGIN
                     SET @strSQL = @strSQL + '     , [W_消費税計算_買掛締_計算_現行集計].[TMP_企業CD] '     
                     IF @numInTaxCalculationKubun = 4
                     BEGIN
-                        --営業所単位の場合、店舗CDは0をセットする。
-                        --本来であれば最小店舗CDをセットすべきだが、請求システム連携対応時点では不要なため
-                        --ASPIT買掛締として営業所単位の消費税計算に対応する場合に考慮
-                        SET @strSQL = @strSQL + '     , 0 AS 店舗CD '
+                        SET @strSQL = @strSQL + '     , CASE WHEN [W_消費税計算_買掛締_計算_現行集計].TMP_仕入先営業所CD = 0 '
+                        SET @strSQL = @strSQL + '            THEN (SELECT MIN(店舗CD) '
+                        SET @strSQL = @strSQL + '                    FROM M_店舗 WITH (NOLOCK) '
+                        SET @strSQL = @strSQL + '                   WHERE 企業CD = @kigyoCode '
+                        SET @strSQL = @strSQL + '                     AND NOT EXISTS '
+                        SET @strSQL = @strSQL + '                         (SELECT * '
+                        SET @strSQL = @strSQL + '                            FROM M_仕入先営業所設定 WITH (NOLOCK) '
+                        SET @strSQL = @strSQL + '                           WHERE M_仕入先営業所設定.企業CD = @kigyoCode'
+                        SET @strSQL = @strSQL + '                             AND M_仕入先営業所設定.仕入先CD = @shiiresakiCode'
+                        SET @strSQL = @strSQL + '                             AND M_仕入先営業所設定.店舗CD = M_店舗.店舗CD'
+                        SET @strSQL = @strSQL + '                             AND M_仕入先営業所設定.営業所CD <> 0'
+                        SET @strSQL = @strSQL + '                         )'
+                        SET @strSQL = @strSQL + '                 ) '
+                        SET @strSQL = @strSQL + '            ELSE (SELECT MIN(店舗CD) '
+                        SET @strSQL = @strSQL + '                    FROM M_仕入先営業所設定 WITH (NOLOCK) '
+                        SET @strSQL = @strSQL + '                   WHERE M_仕入先営業所設定.企業CD = @kigyoCode'
+                        SET @strSQL = @strSQL + '                     AND M_仕入先営業所設定.仕入先CD = @shiiresakiCode'
+                        SET @strSQL = @strSQL + '                     AND M_仕入先営業所設定.営業所CD = [W_消費税計算_買掛締_計算_現行集計].TMP_仕入先営業所CD'
+                        SET @strSQL = @strSQL + '                 ) '
+                        SET @strSQL = @strSQL + '         END AS 店舗CD '
                     END
                     ELSE
                     BEGIN
@@ -1673,15 +1689,16 @@ BEGIN
                     SET @strSQL = @strSQL + '   AND [W_消費税計算_買掛締].[IN_仕入先CD] = [W_消費税計算_買掛締_計算_現行集計].[TMP_仕入先CD] '
                     SET @strSQL = @strSQL + ' INNER JOIN'
                     SET @strSQL = @strSQL + '       [W_消費税計算_買掛締_計算_再計算]  WITH (NOLOCK) '    
-                    SET @strSQL = @strSQL + '    ON [W_消費税計算_買掛締_計算_現行集計].[作成日時]          = [W_消費税計算_買掛締_計算_再計算].[作成日時] '  
-                    SET @strSQL = @strSQL + '   AND [W_消費税計算_買掛締_計算_現行集計].[AspitID]           = [W_消費税計算_買掛締_計算_再計算].[AspitID] '  
-                    SET @strSQL = @strSQL + '   AND [W_消費税計算_買掛締_計算_現行集計].[TMP_企業CD]        = [W_消費税計算_買掛締_計算_再計算].[TMP_企業CD] ' 
-                    SET @strSQL = @strSQL + '   AND [W_消費税計算_買掛締_計算_現行集計].[TMP_仕入先CD]      = [W_消費税計算_買掛締_計算_再計算].[TMP_仕入先CD] '
-                    SET @strSQL = @strSQL + '   AND [W_消費税計算_買掛締_計算_現行集計].[TMP_店舗CD]        = [W_消費税計算_買掛締_計算_再計算].[TMP_店舗CD] '
-                    SET @strSQL = @strSQL + '   AND [W_消費税計算_買掛締_計算_現行集計].[TMP_部門CD]        = [W_消費税計算_買掛締_計算_再計算].[TMP_部門CD] '
-                    SET @strSQL = @strSQL + '   AND [W_消費税計算_買掛締_計算_現行集計].[TMP_旧税率フラグ]  = [W_消費税計算_買掛締_計算_再計算].[TMP_旧税率フラグ] '
-					SET @strSQL = @strSQL + '   AND [W_消費税計算_買掛締_計算_現行集計].[TMP_消費税率]      = [W_消費税計算_買掛締_計算_再計算].[TMP_消費税率] '
-					SET @strSQL = @strSQL + '   AND [W_消費税計算_買掛締_計算_現行集計].[TMP_消費税率_軽減] = [W_消費税計算_買掛締_計算_再計算].[TMP_消費税率_軽減] '
+                    SET @strSQL = @strSQL + '    ON [W_消費税計算_買掛締_計算_現行集計].[作成日時]           = [W_消費税計算_買掛締_計算_再計算].[作成日時] '  
+                    SET @strSQL = @strSQL + '   AND [W_消費税計算_買掛締_計算_現行集計].[AspitID]            = [W_消費税計算_買掛締_計算_再計算].[AspitID] '  
+                    SET @strSQL = @strSQL + '   AND [W_消費税計算_買掛締_計算_現行集計].[TMP_企業CD]         = [W_消費税計算_買掛締_計算_再計算].[TMP_企業CD] ' 
+                    SET @strSQL = @strSQL + '   AND [W_消費税計算_買掛締_計算_現行集計].[TMP_仕入先CD]       = [W_消費税計算_買掛締_計算_再計算].[TMP_仕入先CD] '
+                    SET @strSQL = @strSQL + '   AND [W_消費税計算_買掛締_計算_現行集計].[TMP_仕入先営業所CD] = [W_消費税計算_買掛締_計算_再計算].[TMP_仕入先営業所CD] '
+                    SET @strSQL = @strSQL + '   AND [W_消費税計算_買掛締_計算_現行集計].[TMP_店舗CD]         = [W_消費税計算_買掛締_計算_再計算].[TMP_店舗CD] '
+                    SET @strSQL = @strSQL + '   AND [W_消費税計算_買掛締_計算_現行集計].[TMP_部門CD]         = [W_消費税計算_買掛締_計算_再計算].[TMP_部門CD] '
+                    SET @strSQL = @strSQL + '   AND [W_消費税計算_買掛締_計算_現行集計].[TMP_旧税率フラグ]   = [W_消費税計算_買掛締_計算_再計算].[TMP_旧税率フラグ] '
+					SET @strSQL = @strSQL + '   AND [W_消費税計算_買掛締_計算_現行集計].[TMP_消費税率]       = [W_消費税計算_買掛締_計算_再計算].[TMP_消費税率] '
+					SET @strSQL = @strSQL + '   AND [W_消費税計算_買掛締_計算_現行集計].[TMP_消費税率_軽減]  = [W_消費税計算_買掛締_計算_再計算].[TMP_消費税率_軽減] '
                     SET @strSQL = @strSQL + ' WHERE [W_消費税計算_買掛締].[作成日時]    = @createDateTime '
                     SET @strSQL = @strSQL + '   AND [W_消費税計算_買掛締].[AspitID]     = @aspitID '
                     SET @strSQL = @strSQL + '   AND [W_消費税計算_買掛締].[IN_企業CD]   = @kigyoCode '
@@ -1755,16 +1772,18 @@ BEGIN
                     
                 END
                 
-                IF @numInTaxCalculationKubun <> 4
                 BEGIN --（３）　その他項目の更新
                     
                     SET @strSQL = ''
                     SET @strSQL = @strSQL + 'UPDATE [W_消費税計算_買掛締_調整伝票HF] ' 
                     SET @strSQL = @strSQL + '   SET [W_消費税計算_買掛締_調整伝票HF].[OUT_科目CD] =  最小科目.[科目CD]'
-                    SET @strSQL = @strSQL + '     , [W_消費税計算_買掛締_調整伝票HF].[OUT_仕入先営業所CD]   =  '
-                    SET @strSQL = @strSQL + '          CASE WHEN [M_仕入先営業所設定].[営業所CD] IS NULL THEN 0  '
-                    SET @strSQL = @strSQL + '               ELSE [M_仕入先営業所設定].[営業所CD]  '
-                    SET @strSQL = @strSQL + '          END '
+                    IF @numInTaxCalculationKubun <> 4
+                    BEGIN--営業所単位の場合、営業所CDの更新は不要
+                        SET @strSQL = @strSQL + '     , [W_消費税計算_買掛締_調整伝票HF].[OUT_仕入先営業所CD]   =  '
+                        SET @strSQL = @strSQL + '          CASE WHEN [M_仕入先営業所設定].[営業所CD] IS NULL THEN 0  '
+                        SET @strSQL = @strSQL + '               ELSE [M_仕入先営業所設定].[営業所CD]  '
+                        SET @strSQL = @strSQL + '          END '
+                    END
                     --消費税計算単位が部門請求単位以外の場合、部門CDを更新する
                     IF @numInTaxCalculationKubun <> 3
                         SET @strSQL = @strSQL + '      ,[W_消費税計算_買掛締_調整伝票HF].[OUT_部門CD] = IsNull([最小部門].[部門CD], 0)'
