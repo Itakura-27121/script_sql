@@ -295,7 +295,7 @@ BEGIN
 					                             --⌠X∙э░©▀│▓P┬й
 					                             WHEN 2 THEN ', [S_▌d⌠Э⌠`∙[HF].[⌠X∙эCD], 0 AS [∙■√ЕCD], 0 AS [▌d⌠Э░Ф┴c▀ф▐┼CD] '
 					                             --┴c▀ф▐┼░©▀│▓P┬й
-					                             WHEN 4 THEN ', 0 AS [⌠X∙эCD], 0 AS [∙■√ЕCD], [S_▌d⌠Э⌠`∙[HF].[▌d⌠Э░Ф┴c▀ф▐┼CD] '
+					                             WHEN 4 THEN ', 0 AS [⌠X∙эCD], 0 AS [∙■√ЕCD], IsNull([M_▌d⌠Э░Ф┴c▀ф▐┼░щ▓Х].[┴c▀ф▐┼CD], 0) AS [▌d⌠Э░Ф┴c▀ф▐┼CD] '
 					                             --⌠`∙[▓P┬й│A∙■√Е░©▀│▓P┬й
 					                             ELSE        ', [S_▌d⌠Э⌠`∙[HF].[⌠X∙эCD], [S_▌d⌠Э⌠`∙[HF].[∙■√ЕCD], 0 AS [▌d⌠Э░Ф┴c▀ф▐┼CD] '
 					                         END 
@@ -315,6 +315,14 @@ BEGIN
 					SET @strSQL = @strSQL + '             , SUM(CASE WHEN [S_▌d⌠Э⌠`∙[HF].[⌠`∙[▀Ф∙╙] = 1 THEN -1 ELSE 1 END * IsNull([S_▌d⌠Э⌠`∙[╩лчHF].[⌠`∙[⌠Ю░е▐а■О░е▀Ю┼z]    , 0)) AS ⌠`∙[⌠Ю░е▐а■О░е▀Ю┼z '
 					SET @strSQL = @strSQL + '             , SUM(CASE WHEN [S_▌d⌠Э⌠`∙[HF].[⌠`∙[▀Ф∙╙] = 1 THEN -1 ELSE 1 END * IsNull([S_▌d⌠Э⌠`∙[╩лчHF].[⌠`∙[■Я┴ш░е▒н▐ш▀Ю┼z]    , 0)) AS ⌠`∙[■Я┴ш░е▒н▐ш▀Ю┼z '
 					SET @strSQL = @strSQL + '        FROM [S_▌d⌠Э⌠`∙[HF] WITH (NOLOCK)'
+					IF @numInTaxCalculationKubun = 4
+					BEGIN
+						SET @strSQL = @strSQL + '        LEFT JOIN'
+						SET @strSQL = @strSQL + '             [M_▌d⌠Э░Ф┴c▀ф▐┼░щ▓Х] WITH (NOLOCK)'
+						SET @strSQL = @strSQL + '          ON [M_▌d⌠Э░Ф┴c▀ф▐┼░щ▓Х].[┼И▀фCD] = [S_▌d⌠Э⌠`∙[HF].[┼И▀фCD]'
+						SET @strSQL = @strSQL + '         AND [M_▌d⌠Э░Ф┴c▀ф▐┼░щ▓Х].[▌d⌠Э░ФCD] = [S_▌d⌠Э⌠`∙[HF].[▌d⌠Э░ФCD]'
+						SET @strSQL = @strSQL + '         AND [M_▌d⌠Э░Ф┴c▀ф▐┼░щ▓Х].[⌠X∙эCD] = [S_▌d⌠Э⌠`∙[HF].[⌠X∙эCD]'
+					END
 					SET @strSQL = @strSQL + '        LEFT JOIN'
 					SET @strSQL = @strSQL + '             [S_▌d⌠Э⌠`∙[╩лчHF] WITH (NOLOCK)'
 					SET @strSQL = @strSQL + '          ON [S_▌d⌠Э⌠`∙[╩лчHF].[┼И▀фCD] = [S_▌d⌠Э⌠`∙[HF].[┼И▀фCD]'
@@ -334,7 +342,7 @@ BEGIN
 					                             --⌠X∙э░©▀│▓P┬й
 					                             WHEN 2 THEN ', [S_▌d⌠Э⌠`∙[HF].[⌠X∙эCD] '
 					                             --┴c▀ф▐┼░©▀│▓P┬й
-					                             WHEN 4 THEN ', [S_▌d⌠Э⌠`∙[HF].[▌d⌠Э░Ф┴c▀ф▐┼CD] '
+					                             WHEN 4 THEN ', IsNull([M_▌d⌠Э░Ф┴c▀ф▐┼░щ▓Х].[┴c▀ф▐┼CD], 0) '
 					                             --⌠`∙[▓P┬й│A∙■√Е░©▀│▓P┬й
 					                             ELSE        ', [S_▌d⌠Э⌠`∙[HF].[⌠X∙эCD], [S_▌d⌠Э⌠`∙[HF].[∙■√ЕCD] '
 					                         END 
@@ -506,7 +514,7 @@ BEGIN
 							                             --⌠X∙э░©▀│▓P┬й
 							                             WHEN 2 THEN ', [S_▌d⌠Э⌠`∙[HF].[⌠X∙эCD], 0 AS [∙■√ЕCD], 0 AS [▌d⌠Э░Ф┴c▀ф▐┼CD] '
 							                             --┴c▀ф▐┼░©▀│▓P┬й
-							                             WHEN 4 THEN ', 0 AS [⌠X∙эCD], 0 AS [∙■√ЕCD], [S_▌d⌠Э⌠`∙[HF].[▌d⌠Э░Ф┴c▀ф▐┼CD] '
+							                             WHEN 4 THEN ', 0 AS [⌠X∙эCD], 0 AS [∙■√ЕCD], IsNull([M_▌d⌠Э░Ф┴c▀ф▐┼░щ▓Х].[┴c▀ф▐┼CD], 0) AS [▌d⌠Э░Ф┴c▀ф▐┼CD] '
 							                             --⌠`∙[▓P┬й│A∙■√Е░©▀│▓P┬й
 							                             ELSE        ', [S_▌d⌠Э⌠`∙[HF].[⌠X∙эCD], [S_▌d⌠Э⌠`∙[HF].[∙■√ЕCD], 0 AS [▌d⌠Э░Ф┴c▀ф▐┼CD] '
 							                         END 
@@ -558,6 +566,14 @@ BEGIN
 								SET @strSQL = @strSQL + '    ) AS ⌠`∙[⌠Ю░е▒н▐ш▀Ю┼z'
 							END
 							SET @strSQL = @strSQL + '          FROM [S_▌d⌠Э⌠`∙[HF] WITH (NOLOCK) '
+							IF @numInTaxCalculationKubun = 4
+							BEGIN
+								SET @strSQL = @strSQL + '        LEFT JOIN'
+								SET @strSQL = @strSQL + '             [M_▌d⌠Э░Ф┴c▀ф▐┼░щ▓Х] WITH (NOLOCK)'
+								SET @strSQL = @strSQL + '          ON [M_▌d⌠Э░Ф┴c▀ф▐┼░щ▓Х].[┼И▀фCD] = [S_▌d⌠Э⌠`∙[HF].[┼И▀фCD]'
+								SET @strSQL = @strSQL + '         AND [M_▌d⌠Э░Ф┴c▀ф▐┼░щ▓Х].[▌d⌠Э░ФCD] = [S_▌d⌠Э⌠`∙[HF].[▌d⌠Э░ФCD]'
+								SET @strSQL = @strSQL + '         AND [M_▌d⌠Э░Ф┴c▀ф▐┼░щ▓Х].[⌠X∙эCD] = [S_▌d⌠Э⌠`∙[HF].[⌠X∙эCD]'
+							END
 							SET @strSQL = @strSQL + '          LEFT JOIN [S_▌d⌠Э⌠`∙[╩лчHF] WITH (NOLOCK) '    
 							SET @strSQL = @strSQL + '            ON [S_▌d⌠Э⌠`∙[╩лчHF].[┼И▀фCD]       = [S_▌d⌠Э⌠`∙[HF].[┼И▀фCD] '  
 							SET @strSQL = @strSQL + '           AND [S_▌d⌠Э⌠`∙[╩лчHF].[┼И▀ф⌠`∙[■т█├] = [S_▌d⌠Э⌠`∙[HF].[┼И▀ф⌠`∙[■т█├] '  
@@ -577,11 +593,11 @@ BEGIN
 							                             --┼И▀ф░©▀│▓P┬й
 							                             WHEN 0 THEN ' '
 							                             --⌠X∙э░©▀│▓P┬й
-							                             WHEN 2 THEN ', [S_▌d⌠Э⌠`∙[HF].[⌠X∙эCD]'
+							                             WHEN 2 THEN ', [S_▌d⌠Э⌠`∙[HF].[⌠X∙эCD] '
 							                             --┴c▀ф▐┼░©▀│▓P┬й
-							                             WHEN 4 THEN ', [S_▌d⌠Э⌠`∙[HF].[▌d⌠Э░Ф┴c▀ф▐┼CD] '
+							                             WHEN 4 THEN ', IsNull([M_▌d⌠Э░Ф┴c▀ф▐┼░щ▓Х].[┴c▀ф▐┼CD], 0) '
 							                             --⌠`∙[▓P┬й│A∙■√Е░©▀│▓P┬й
-							                             ELSE        ', [S_▌d⌠Э⌠`∙[HF].[⌠X∙эCD], [S_▌d⌠Э⌠`∙[HF].[∙■√ЕCD]'
+							                             ELSE        ', [S_▌d⌠Э⌠`∙[HF].[⌠X∙эCD], [S_▌d⌠Э⌠`∙[HF].[∙■√ЕCD] '
 							                         END 
 
 							SET @strSQL = @strSQL + '             , [S_▌d⌠Э⌠`∙[HF].[▌d⌠Э░ФCD]'
@@ -829,7 +845,7 @@ BEGIN
 					                             --⌠X∙э░©▀│▓P┬й
 					                             WHEN 2 THEN ', [S_▌d⌠Э⌠`∙[HF].[⌠X∙эCD], 0 AS [∙■√ЕCD], 0 AS [▌d⌠Э░Ф┴c▀ф▐┼CD] '
 					                             --┴c▀ф▐┼░©▀│▓P┬й
-					                             WHEN 4 THEN ', 0 AS [⌠X∙эCD], 0 AS [∙■√ЕCD], [S_▌d⌠Э⌠`∙[HF].[▌d⌠Э░Ф┴c▀ф▐┼CD] '
+					                             WHEN 4 THEN ', 0 AS [⌠X∙эCD], 0 AS [∙■√ЕCD], IsNull([M_▌d⌠Э░Ф┴c▀ф▐┼░щ▓Х].[┴c▀ф▐┼CD], 0) AS [▌d⌠Э░Ф┴c▀ф▐┼CD] '
 					                             --⌠`∙[▓P┬й│A∙■√Е░©▀│▓P┬й
 					                             ELSE        ', [S_▌d⌠Э⌠`∙[HF].[⌠X∙эCD], [S_▌d⌠Э⌠`∙[HF].[∙■√ЕCD], 0 AS [▌d⌠Э░Ф┴c▀ф▐┼CD] '
 					                         END 
@@ -867,6 +883,14 @@ BEGIN
                     SET @strSQL = @strSQL + '             , SUM(CASE WHEN [⌠`∙[▀Ф∙╙] = 1 THEN -1 ELSE 1 END * [S_▌d⌠Э⌠`∙[╩лчHF].[⌠`∙[⌠Ю░е▐а■О░е▀Ю┼z_▄y▄╦░е≈╕▒н▐ш]    ) AS ⌠`∙[⌠Ю░е▐а■О░е▀Ю┼z_▄y▄╦░е≈╕▒н▐ш'
                     SET @strSQL = @strSQL + '             , SUM(CASE WHEN [⌠`∙[▀Ф∙╙] = 1 THEN -1 ELSE 1 END * [S_▌d⌠Э⌠`∙[╩лчHF].[⌠`∙[■Я┴ш░е▒н▐ш▀Ю┼z]                 ) AS ⌠`∙[■Я┴ш░е▒н▐ш▀Ю┼z'
                     SET @strSQL = @strSQL + '          FROM [S_▌d⌠Э⌠`∙[HF] WITH (NOLOCK) '
+                    IF @numInTaxCalculationKubun = 4
+					BEGIN
+						SET @strSQL = @strSQL + '        LEFT JOIN'
+						SET @strSQL = @strSQL + '             [M_▌d⌠Э░Ф┴c▀ф▐┼░щ▓Х] WITH (NOLOCK)'
+						SET @strSQL = @strSQL + '          ON [M_▌d⌠Э░Ф┴c▀ф▐┼░щ▓Х].[┼И▀фCD] = [S_▌d⌠Э⌠`∙[HF].[┼И▀фCD]'
+						SET @strSQL = @strSQL + '         AND [M_▌d⌠Э░Ф┴c▀ф▐┼░щ▓Х].[▌d⌠Э░ФCD] = [S_▌d⌠Э⌠`∙[HF].[▌d⌠Э░ФCD]'
+						SET @strSQL = @strSQL + '         AND [M_▌d⌠Э░Ф┴c▀ф▐┼░щ▓Х].[⌠X∙эCD] = [S_▌d⌠Э⌠`∙[HF].[⌠X∙эCD]'
+					END
                     SET @strSQL = @strSQL + '          LEFT JOIN'
                     SET @strSQL = @strSQL + '               [S_▌d⌠Э⌠`∙[╩лчHF]  WITH (NOLOCK) '    
                     SET @strSQL = @strSQL + '            ON [S_▌d⌠Э⌠`∙[HF].[┼И▀фCD]       = [S_▌d⌠Э⌠`∙[╩лчHF].[┼И▀фCD] '  
@@ -886,7 +910,7 @@ BEGIN
 					                             --⌠X∙э░©▀│▓P┬й
 					                             WHEN 2 THEN ', [S_▌d⌠Э⌠`∙[HF].[⌠X∙эCD] '
 					                             --┴c▀ф▐┼░©▀│▓P┬й
-					                             WHEN 4 THEN ', [S_▌d⌠Э⌠`∙[HF].[▌d⌠Э░Ф┴c▀ф▐┼CD] '
+					                             WHEN 4 THEN ', IsNull([M_▌d⌠Э░Ф┴c▀ф▐┼░щ▓Х].[┴c▀ф▐┼CD], 0) '
 					                             --⌠`∙[▓P┬й│A∙■√Е░©▀│▓P┬й
 					                             ELSE        ', [S_▌d⌠Э⌠`∙[HF].[⌠X∙эCD], [S_▌d⌠Э⌠`∙[HF].[∙■√ЕCD] '
 					                         END 
@@ -993,7 +1017,7 @@ BEGIN
 						                             --⌠X∙э░©▀│▓P┬й
 						                             WHEN 2 THEN ', [S_▌d⌠Э⌠`∙[HF].[⌠X∙эCD], 0 AS [∙■√ЕCD], 0 AS [▌d⌠Э░Ф┴c▀ф▐┼CD] '
 						                             --┴c▀ф▐┼░©▀│▓P┬й
-						                             WHEN 4 THEN ', 0 AS [⌠X∙эCD], 0 AS [∙■√ЕCD], [S_▌d⌠Э⌠`∙[HF].[▌d⌠Э░Ф┴c▀ф▐┼CD] '
+						                             WHEN 4 THEN ', 0 AS [⌠X∙эCD], 0 AS [∙■√ЕCD], IsNull([M_▌d⌠Э░Ф┴c▀ф▐┼░щ▓Х].[┴c▀ф▐┼CD], 0) AS [▌d⌠Э░Ф┴c▀ф▐┼CD] '
 						                             --⌠`∙[▓P┬й│A∙■√Е░©▀│▓P┬й
 						                             ELSE        ', [S_▌d⌠Э⌠`∙[HF].[⌠X∙эCD], [S_▌d⌠Э⌠`∙[HF].[∙■√ЕCD], 0 AS [▌d⌠Э░Ф┴c▀ф▐┼CD] '
 						                         END 
@@ -1013,6 +1037,14 @@ BEGIN
                         SET @strSQL = @strSQL + '             , SUM(CASE WHEN [⌠`∙[▀Ф∙╙] = 1 THEN -1 ELSE 1 END * (CASE WHEN [S_▌d⌠Э⌠`∙[MF].[▐а■О░е≈╕▀Ф∙╙] = 0 AND [S_▌d⌠Э⌠`∙[MF].[▐а■О░е▀Ф∙╙] = 1  THEN  [S_▌d⌠Э⌠`∙[MF].[▌d⌠Э▀Ю┼z]     ELSE 0 END)) AS ⌠`∙[⌠Ю░е▒н▐ш▀Ю┼z_▄y▄╦░е≈╕▒н▐ш'
                         SET @strSQL = @strSQL + '             , SUM(CASE WHEN [⌠`∙[▀Ф∙╙] = 1 THEN -1 ELSE 1 END * (CASE WHEN                                       [S_▌d⌠Э⌠`∙[MF].[▐а■О░е▀Ф∙╙] = 2  THEN  [S_▌d⌠Э⌠`∙[MF].[▌d⌠Э▀Ю┼z]     ELSE 0 END)) AS ⌠`∙[■Я┴ш░е▒н▐ш▀Ю┼z'
                         SET @strSQL = @strSQL + '          FROM [S_▌d⌠Э⌠`∙[HF] WITH (NOLOCK) '
+						IF @numInTaxCalculationKubun = 4
+						BEGIN
+							SET @strSQL = @strSQL + '        LEFT JOIN'
+							SET @strSQL = @strSQL + '             [M_▌d⌠Э░Ф┴c▀ф▐┼░щ▓Х] WITH (NOLOCK)'
+							SET @strSQL = @strSQL + '          ON [M_▌d⌠Э░Ф┴c▀ф▐┼░щ▓Х].[┼И▀фCD] = [S_▌d⌠Э⌠`∙[HF].[┼И▀фCD]'
+							SET @strSQL = @strSQL + '         AND [M_▌d⌠Э░Ф┴c▀ф▐┼░щ▓Х].[▌d⌠Э░ФCD] = [S_▌d⌠Э⌠`∙[HF].[▌d⌠Э░ФCD]'
+							SET @strSQL = @strSQL + '         AND [M_▌d⌠Э░Ф┴c▀ф▐┼░щ▓Х].[⌠X∙эCD] = [S_▌d⌠Э⌠`∙[HF].[⌠X∙эCD]'
+						END
                         SET @strSQL = @strSQL + '          LEFT JOIN'
                         SET @strSQL = @strSQL + '               [S_▌d⌠Э⌠`∙[╩лчHF] WITH (NOLOCK) '    
                         SET @strSQL = @strSQL + '            ON [S_▌d⌠Э⌠`∙[╩лчHF].[┼И▀фCD]       = [S_▌d⌠Э⌠`∙[HF].[┼И▀фCD] '  
@@ -1036,7 +1068,7 @@ BEGIN
 						                             --⌠X∙э░©▀│▓P┬й
 						                             WHEN 2 THEN ', [S_▌d⌠Э⌠`∙[HF].[⌠X∙эCD] '
 						                             --┴c▀ф▐┼░©▀│▓P┬й
-						                             WHEN 4 THEN ', [S_▌d⌠Э⌠`∙[HF].[▌d⌠Э░Ф┴c▀ф▐┼CD] '
+						                             WHEN 4 THEN ', IsNull([M_▌d⌠Э░Ф┴c▀ф▐┼░щ▓Х].[┴c▀ф▐┼CD], 0) '
 						                             --⌠`∙[▓P┬й│A∙■√Е░©▀│▓P┬й
 						                             ELSE        ', [S_▌d⌠Э⌠`∙[HF].[⌠X∙эCD], [S_▌d⌠Э⌠`∙[HF].[∙■√ЕCD] '
 						                         END 
@@ -1199,7 +1231,7 @@ BEGIN
 						                             --⌠X∙э░©▀│▓P┬й
 						                             WHEN 2 THEN ', [S_▌d⌠Э⌠`∙[HF].[⌠X∙эCD], 0 AS [∙■√ЕCD], 0 AS [▌d⌠Э░Ф┴c▀ф▐┼CD] '
 						                             --┴c▀ф▐┼░©▀│▓P┬й
-						                             WHEN 4 THEN ', 0 AS [⌠X∙эCD], 0 AS [∙■√ЕCD], [S_▌d⌠Э⌠`∙[HF].[▌d⌠Э░Ф┴c▀ф▐┼CD] '
+						                             WHEN 4 THEN ', 0 AS [⌠X∙эCD], 0 AS [∙■√ЕCD], IsNull([M_▌d⌠Э░Ф┴c▀ф▐┼░щ▓Х].[┴c▀ф▐┼CD], 0) AS [▌d⌠Э░Ф┴c▀ф▐┼CD] '
 						                             --⌠`∙[▓P┬й│A∙■√Е░©▀│▓P┬й
 						                             ELSE        ', [S_▌d⌠Э⌠`∙[HF].[⌠X∙эCD], [S_▌d⌠Э⌠`∙[HF].[∙■√ЕCD], 0 AS [▌d⌠Э░Ф┴c▀ф▐┼CD] '
 						                         END 
@@ -1291,6 +1323,14 @@ BEGIN
                             SET @strSQL = @strSQL + '    ) AS ⌠`∙[⌠Ю░е▒н▐ш▀Ю┼z_▄y▄╦░е≈╕▒н▐ш'
                         END
                         SET @strSQL = @strSQL + '          FROM [S_▌d⌠Э⌠`∙[HF] WITH (NOLOCK) '
+						IF @numInTaxCalculationKubun = 4
+						BEGIN
+							SET @strSQL = @strSQL + '        LEFT JOIN'
+							SET @strSQL = @strSQL + '             [M_▌d⌠Э░Ф┴c▀ф▐┼░щ▓Х] WITH (NOLOCK)'
+							SET @strSQL = @strSQL + '          ON [M_▌d⌠Э░Ф┴c▀ф▐┼░щ▓Х].[┼И▀фCD] = [S_▌d⌠Э⌠`∙[HF].[┼И▀фCD]'
+							SET @strSQL = @strSQL + '         AND [M_▌d⌠Э░Ф┴c▀ф▐┼░щ▓Х].[▌d⌠Э░ФCD] = [S_▌d⌠Э⌠`∙[HF].[▌d⌠Э░ФCD]'
+							SET @strSQL = @strSQL + '         AND [M_▌d⌠Э░Ф┴c▀ф▐┼░щ▓Х].[⌠X∙эCD] = [S_▌d⌠Э⌠`∙[HF].[⌠X∙эCD]'
+						END
                         SET @strSQL = @strSQL + '          LEFT JOIN [S_▌d⌠Э⌠`∙[╩лчHF] WITH (NOLOCK) '    
                         SET @strSQL = @strSQL + '            ON [S_▌d⌠Э⌠`∙[╩лчHF].[┼И▀фCD]       = [S_▌d⌠Э⌠`∙[HF].[┼И▀фCD] '  
                         SET @strSQL = @strSQL + '           AND [S_▌d⌠Э⌠`∙[╩лчHF].[┼И▀ф⌠`∙[■т█├] = [S_▌d⌠Э⌠`∙[HF].[┼И▀ф⌠`∙[■т█├] '  
@@ -1312,7 +1352,7 @@ BEGIN
 						                             --⌠X∙э░©▀│▓P┬й
 						                             WHEN 2 THEN ', [S_▌d⌠Э⌠`∙[HF].[⌠X∙эCD] '
 						                             --┴c▀ф▐┼░©▀│▓P┬й
-						                             WHEN 4 THEN ', [S_▌d⌠Э⌠`∙[HF].[▌d⌠Э░Ф┴c▀ф▐┼CD] '
+						                             WHEN 4 THEN ', IsNull([M_▌d⌠Э░Ф┴c▀ф▐┼░щ▓Х].[┴c▀ф▐┼CD], 0) '
 						                             --⌠`∙[▓P┬й│A∙■√Е░©▀│▓P┬й
 						                             ELSE        ', [S_▌d⌠Э⌠`∙[HF].[⌠X∙эCD], [S_▌d⌠Э⌠`∙[HF].[∙■√ЕCD] '
 						                         END 
