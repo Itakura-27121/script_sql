@@ -23,6 +23,7 @@ BEGIN
  *  更新履歴    : Rev 19.05.21  No.18_015 軽減税率対応(s-57) 新規作成 by 白水
  *              : Rev 19.11.12  help-4845 M_企業仕入先.消費税区分が外税以外の場合の動作修正 by 鈴木
  *              : Rev.22.9.25 No.81 請求システム開発支援（s-1115） by 鈴木
+ *              : Rev.22.11.07  help-8606 買掛締がエラーとなりできない by 鈴木
  ************************************************************************/
     DECLARE @strSQL                     NVARCHAR(MAX)  -- SQL文
     DECLARE @strParam                   NVARCHAR(MAX)  -- パラメータ
@@ -292,11 +293,11 @@ BEGIN
 					                             --企業請求単位
 					                             WHEN 0 THEN ', 0 AS [店舗CD], 0 AS [部門CD], 0 AS [仕入先営業所CD] '
 					                             --店舗請求単位
-					                             WHEN 2 THEN ', [S_仕入伝票HF].[店舗CD], 0 AS [部門CD], [S_仕入伝票HF].[仕入先営業所CD] '
+					                             WHEN 2 THEN ', [S_仕入伝票HF].[店舗CD], 0 AS [部門CD], 0 AS [仕入先営業所CD] '
 					                             --営業所請求単位
 					                             WHEN 4 THEN ', 0 AS [店舗CD], 0 AS [部門CD], [S_仕入伝票HF].[仕入先営業所CD] '
 					                             --伝票単位、部門請求単位
-					                             ELSE        ', [S_仕入伝票HF].[店舗CD], [S_仕入伝票HF].[部門CD], [S_仕入伝票HF].[仕入先営業所CD] '
+					                             ELSE        ', [S_仕入伝票HF].[店舗CD], [S_仕入伝票HF].[部門CD], 0 AS [仕入先営業所CD] '
 					                         END 
 
 					SET @strSQL = @strSQL + '             , [S_仕入伝票HF].[仕入先CD] '
@@ -331,11 +332,11 @@ BEGIN
 					                             --企業請求単位
 					                             WHEN 0 THEN ' '
 					                             --店舗請求単位
-					                             WHEN 2 THEN ', [S_仕入伝票HF].[店舗CD], [S_仕入伝票HF].[仕入先営業所CD] '
+					                             WHEN 2 THEN ', [S_仕入伝票HF].[店舗CD] '
 					                             --営業所請求単位
 					                             WHEN 4 THEN ', [S_仕入伝票HF].[仕入先営業所CD] '
 					                             --伝票単位、部門請求単位
-					                             ELSE        ', [S_仕入伝票HF].[店舗CD], [S_仕入伝票HF].[部門CD], [S_仕入伝票HF].[仕入先営業所CD] '
+					                             ELSE        ', [S_仕入伝票HF].[店舗CD], [S_仕入伝票HF].[部門CD] '
 					                         END 
 
 					SET @strSQL = @strSQL + '           , [S_仕入伝票HF].[仕入先CD]'
@@ -503,11 +504,11 @@ BEGIN
 							                             --企業請求単位
 							                             WHEN 0 THEN ', 0 AS [店舗CD], 0 AS [部門CD], 0 AS [仕入先営業所CD] '
 							                             --店舗請求単位
-							                             WHEN 2 THEN ', [S_仕入伝票HF].[店舗CD], 0 AS [部門CD], [S_仕入伝票HF].[仕入先営業所CD] '
+							                             WHEN 2 THEN ', [S_仕入伝票HF].[店舗CD], 0 AS [部門CD], 0 AS [仕入先営業所CD] '
 							                             --営業所請求単位
 							                             WHEN 4 THEN ', 0 AS [店舗CD], 0 AS [部門CD], [S_仕入伝票HF].[仕入先営業所CD] '
 							                             --伝票単位、部門請求単位
-							                             ELSE        ', [S_仕入伝票HF].[店舗CD], [S_仕入伝票HF].[部門CD], [S_仕入伝票HF].[仕入先営業所CD] '
+							                             ELSE        ', [S_仕入伝票HF].[店舗CD], [S_仕入伝票HF].[部門CD], 0 AS [仕入先営業所CD] '
 							                         END 
 
 							SET @strSQL = @strSQL + '             , [S_仕入伝票HF].[仕入先CD] '
@@ -576,11 +577,11 @@ BEGIN
 							                             --企業請求単位
 							                             WHEN 0 THEN ' '
 							                             --店舗請求単位
-							                             WHEN 2 THEN ', [S_仕入伝票HF].[店舗CD], [S_仕入伝票HF].[仕入先営業所CD] '
+							                             WHEN 2 THEN ', [S_仕入伝票HF].[店舗CD]'
 							                             --営業所請求単位
 							                             WHEN 4 THEN ', [S_仕入伝票HF].[仕入先営業所CD] '
 							                             --伝票単位、部門請求単位
-							                             ELSE        ', [S_仕入伝票HF].[店舗CD], [S_仕入伝票HF].[部門CD], [S_仕入伝票HF].[仕入先営業所CD] '
+							                             ELSE        ', [S_仕入伝票HF].[店舗CD], [S_仕入伝票HF].[部門CD]'
 							                         END 
 
 							SET @strSQL = @strSQL + '             , [S_仕入伝票HF].[仕入先CD]'
@@ -826,11 +827,11 @@ BEGIN
 					                             --企業請求単位
 					                             WHEN 0 THEN ', 0 AS [店舗CD], 0 AS [部門CD], 0 AS [仕入先営業所CD] '
 					                             --店舗請求単位
-					                             WHEN 2 THEN ', [S_仕入伝票HF].[店舗CD], 0 AS [部門CD], [S_仕入伝票HF].[仕入先営業所CD] '
+					                             WHEN 2 THEN ', [S_仕入伝票HF].[店舗CD], 0 AS [部門CD], 0 AS [仕入先営業所CD] '
 					                             --営業所請求単位
 					                             WHEN 4 THEN ', 0 AS [店舗CD], 0 AS [部門CD], [S_仕入伝票HF].[仕入先営業所CD] '
 					                             --伝票単位、部門請求単位
-					                             ELSE        ', [S_仕入伝票HF].[店舗CD], [S_仕入伝票HF].[部門CD], [S_仕入伝票HF].[仕入先営業所CD] '
+					                             ELSE        ', [S_仕入伝票HF].[店舗CD], [S_仕入伝票HF].[部門CD], 0 AS [仕入先営業所CD] '
 					                         END 
 
                     SET @strSQL = @strSQL + '             , [S_仕入伝票HF].[仕入先CD] '
@@ -883,11 +884,11 @@ BEGIN
 					                             --企業請求単位
 					                             WHEN 0 THEN ' '
 					                             --店舗請求単位
-					                             WHEN 2 THEN ', [S_仕入伝票HF].[店舗CD], [S_仕入伝票HF].[仕入先営業所CD] '
+					                             WHEN 2 THEN ', [S_仕入伝票HF].[店舗CD] '
 					                             --営業所請求単位
 					                             WHEN 4 THEN ', [S_仕入伝票HF].[仕入先営業所CD] '
 					                             --伝票単位、部門請求単位
-					                             ELSE        ', [S_仕入伝票HF].[店舗CD], [S_仕入伝票HF].[部門CD], [S_仕入伝票HF].[仕入先営業所CD] '
+					                             ELSE        ', [S_仕入伝票HF].[店舗CD], [S_仕入伝票HF].[部門CD] '
 					                         END 
 
                     SET @strSQL = @strSQL + '          , [S_仕入伝票HF].[仕入先CD]'
@@ -990,11 +991,11 @@ BEGIN
 						                             --企業請求単位
 						                             WHEN 0 THEN ', 0 AS [店舗CD], 0 AS [部門CD], 0 AS [仕入先営業所CD] '
 						                             --店舗請求単位
-						                             WHEN 2 THEN ', [S_仕入伝票HF].[店舗CD], 0 AS [部門CD], [S_仕入伝票HF].[仕入先営業所CD] '
+						                             WHEN 2 THEN ', [S_仕入伝票HF].[店舗CD], 0 AS [部門CD], 0 AS [仕入先営業所CD] '
 						                             --営業所請求単位
 						                             WHEN 4 THEN ', 0 AS [店舗CD], 0 AS [部門CD], [S_仕入伝票HF].[仕入先営業所CD] '
 						                             --伝票単位、部門請求単位
-						                             ELSE        ', [S_仕入伝票HF].[店舗CD], [S_仕入伝票HF].[部門CD], [S_仕入伝票HF].[仕入先営業所CD] '
+						                             ELSE        ', [S_仕入伝票HF].[店舗CD], [S_仕入伝票HF].[部門CD], 0 AS [仕入先営業所CD] '
 						                         END 
 
                         SET @strSQL = @strSQL + '             , [S_仕入伝票HF].[仕入先CD] '
@@ -1033,11 +1034,11 @@ BEGIN
 						                             --企業請求単位
 						                             WHEN 0 THEN ' '
 						                             --店舗請求単位
-						                             WHEN 2 THEN ', [S_仕入伝票HF].[店舗CD], [S_仕入伝票HF].[仕入先営業所CD] '
+						                             WHEN 2 THEN ', [S_仕入伝票HF].[店舗CD] '
 						                             --営業所請求単位
 						                             WHEN 4 THEN ', [S_仕入伝票HF].[仕入先営業所CD] '
 						                             --伝票単位、部門請求単位
-						                             ELSE        ', [S_仕入伝票HF].[店舗CD], [S_仕入伝票HF].[部門CD], [S_仕入伝票HF].[仕入先営業所CD] '
+						                             ELSE        ', [S_仕入伝票HF].[店舗CD], [S_仕入伝票HF].[部門CD] '
 						                         END 
 
                         SET @strSQL = @strSQL + '             , [S_仕入伝票HF].[仕入先CD]'
@@ -1196,11 +1197,11 @@ BEGIN
 						                             --企業請求単位
 						                             WHEN 0 THEN ', 0 AS [店舗CD], 0 AS [部門CD], 0 AS [仕入先営業所CD] '
 						                             --店舗請求単位
-						                             WHEN 2 THEN ', [S_仕入伝票HF].[店舗CD], 0 AS [部門CD], [S_仕入伝票HF].[仕入先営業所CD] '
+						                             WHEN 2 THEN ', [S_仕入伝票HF].[店舗CD], 0 AS [部門CD], 0 AS [仕入先営業所CD] '
 						                             --営業所請求単位
 						                             WHEN 4 THEN ', 0 AS [店舗CD], 0 AS [部門CD], [S_仕入伝票HF].[仕入先営業所CD] '
 						                             --伝票単位、部門請求単位
-						                             ELSE        ', [S_仕入伝票HF].[店舗CD], [S_仕入伝票HF].[部門CD], [S_仕入伝票HF].[仕入先営業所CD] '
+						                             ELSE        ', [S_仕入伝票HF].[店舗CD], [S_仕入伝票HF].[部門CD], 0 AS [仕入先営業所CD] '
 						                         END 
 
                         SET @strSQL = @strSQL + '             , [S_仕入伝票HF].[仕入先CD] '
@@ -1309,11 +1310,11 @@ BEGIN
 						                             --企業請求単位
 						                             WHEN 0 THEN ' '
 						                             --店舗請求単位
-						                             WHEN 2 THEN ', [S_仕入伝票HF].[店舗CD], [S_仕入伝票HF].[仕入先営業所CD] '
+						                             WHEN 2 THEN ', [S_仕入伝票HF].[店舗CD] '
 						                             --営業所請求単位
 						                             WHEN 4 THEN ', [S_仕入伝票HF].[仕入先営業所CD] '
 						                             --伝票単位、部門請求単位
-						                             ELSE        ', [S_仕入伝票HF].[店舗CD], [S_仕入伝票HF].[部門CD], [S_仕入伝票HF].[仕入先営業所CD] '
+						                             ELSE        ', [S_仕入伝票HF].[店舗CD], [S_仕入伝票HF].[部門CD] '
 						                         END 
 
                         SET @strSQL = @strSQL + '             , [S_仕入伝票HF].[仕入先CD]'
