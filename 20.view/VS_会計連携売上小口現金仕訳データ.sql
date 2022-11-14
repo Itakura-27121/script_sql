@@ -61,11 +61,11 @@ AS
         ,仕訳データ.[摘要]
         ,仕訳データ.[備考]
      FROM [W_一時保存_売上小口仕訳データ] AS 仕訳データ WITH(NOLOCK)
-     LEFT JOIN [M_小口現金科目] AS 借方課区
+     LEFT JOIN [M_小口現金科目] AS 借方課区 WITH(NOLOCK)
        ON 借方課区.[企業CD] = 仕訳データ.[企業CD]
       AND 借方課区.[科目CD] = 仕訳データ.[借方_課区]
       AND 仕訳データ.[明細区分] = 8
-     LEFT JOIN [M_小口現金科目] AS 貸方課区
+     LEFT JOIN [M_小口現金科目] AS 貸方課区 WITH(NOLOCK)
        ON 貸方課区.[企業CD] = 仕訳データ.[企業CD]
       AND 貸方課区.[科目CD] = 仕訳データ.[貸方_課区]
       AND 仕訳データ.[明細区分] = 8
