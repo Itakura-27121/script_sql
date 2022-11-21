@@ -20,6 +20,7 @@ AS
 ■				: 	Rev 15.6.19  勤怠締の画面表示対応（店舗追加時に勤怠締データ登録） by 高木
 ■				: 	Rev 17.9.19  No.17_052 食材マスタの中間テーブル構築(s-768) by 吉村み
 ■	        	:   Rev 18.10.24 No.17_001 勤怠大改修PJ_1次 by 力久
+■	        	:   Rev 22.11.21 【保守対応】V2A9-406 勤怠締 エラー表示対応(help-7607) by 松尾
 ■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■
 */
 DECLARE @Kigyo int
@@ -29,6 +30,7 @@ DECLARE @varSysDate		varchar(19)		/* ｼｽﾃﾑ日付 */
 DECLARE @GyotaiOld int
 DECLARE @GyotaiNew int
 
+DECLARE @intKintaiUseKubun	int			/* 勤怠使用区分 */
 DECLARE @delKigyo			int			/* 削除データの企業CD */
 DECLARE @delTenpo			int			/* 削除データの店舗CD */
 DECLARE @delFCKigyo			int			/* 削除データのFCｵｰﾅｰ企業CD */
@@ -125,18 +127,39 @@ DECLARE @varShimeYM_PA		varchar(10)	/* 締年月度（ＰＡ） */
 	SELECT @Kigyo = 企業CD, @Tenpo = 店舗CD, @insFCKigyo = FCｵｰﾅｰ企業CD, @insGyotaiCode = 業態CD FROM INSERTED
 	SELECT @delKigyo = 企業CD, @delTenpo = 店舗CD, @delFCKigyo = FCｵｰﾅｰ企業CD, @delGyotaiCode = 業態CD FROM DELETED
 
+	
+	SET @intKintaiUseKubun = 1
+	SELECT @intKintaiUseKubun = M_勤怠基本.勤怠使用区分
+	FROM M_勤怠基本 WITH(NOLOCK)
+	WHERE M_勤怠基本.企業CD = @Kigyo
+
 	IF @Kigyo IS Null or @delKigyo IS NULL
 		/* 【店舗の削除時、登録時】対象店舗の勤怠締データ削除 */
 		BEGIN
-			DELETE FROM B_勤怠締F WHERE 企業CD = @delKigyo AND 店舗CD = @delTenpo
-			DELETE FROM B_勤怠締F WHERE 企業CD = @Kigyo AND 店舗CD = @Tenpo
+			IF @intKintaiUseKubun = 1
+				BEGIN
+					DELETE FROM B_勤怠締F WHERE 企業CD = @delKigyo AND 店舗CD = @delTenpo
+					DELETE FROM B_勤怠締F WHERE 企業CD = @Kigyo AND 店舗CD = @Tenpo
+				END
+			ELSE
+				BEGIN
+					DELETE FROM aspit_kintai.dbo.B_勤怠実績締F WHERE 企業CD = @delKigyo AND 店舗CD = @delTenpo
+					DELETE FROM aspit_kintai.dbo.B_勤怠実績締F WHERE 企業CD = @Kigyo AND 店舗CD = @Tenpo
+				END
 		END
-	
+		
 	IF @Kigyo IS NOT Null
 		/* 【店舗の登録・更新時】対象店舗の勤怠締データ登録 */
 		BEGIN
 			SET @chkKigyo = Null
-			SELECT @chkKigyo = 企業CD FROM B_勤怠締F WHERE 企業CD = @Kigyo AND 店舗CD = @Tenpo
+			IF @intKintaiUseKubun = 1
+				BEGIN
+					SELECT @chkKigyo = 企業CD FROM B_勤怠締F WHERE 企業CD = @Kigyo AND 店舗CD = @Tenpo
+				END
+			ELSE
+				BEGIN
+					SELECT @chkKigyo = 企業CD FROM aspit_kintai.dbo.B_勤怠実績締F WHERE 企業CD = @Kigyo AND 店舗CD = @Tenpo
+				END
 	
 			IF @chkKigyo IS Null or ( @chkKigyo IS NOT Null and @delFCKigyo <> @insFCKigyo )
 				/* 店舗の新規登録時、FCｵｰﾅｰ企業CDが変更になる場合（直営店⇒FC店など）の更新時に対象店舗の勤怠締データ登録 */
@@ -144,17 +167,38 @@ DECLARE @varShimeYM_PA		varchar(10)	/* 締年月度（ＰＡ） */
 					IF @chkKigyo IS NOT Null and @delFCKigyo <> @insFCKigyo
 						/* 更新時（対象店舗のFCｵｰﾅｰ企業設定が変わった場合）勤怠締データ削除 */
 						BEGIN
-							DELETE FROM B_勤怠締F WHERE 企業CD = @delKigyo AND 店舗CD = @delTenpo
+							IF @intKintaiUseKubun = 1
+							BEGIN
+								DELETE FROM B_勤怠締F WHERE 企業CD = @delKigyo AND 店舗CD = @delTenpo
+							END
+						ELSE
+							BEGIN
+								DELETE FROM aspit_kintai.dbo.B_勤怠実績締F WHERE 企業CD = @delKigyo AND 店舗CD = @delTenpo
+							END
 						END
 
 					SET @chkKigyo = Null
-					SELECT @chkKigyo = 企業CD FROM B_勤怠締F WHERE 企業CD = @Kigyo AND 店舗CD = @Tenpo
+					IF @intKintaiUseKubun = 1
+						BEGIN
+							SELECT @chkKigyo = 企業CD FROM B_勤怠締F WHERE 企業CD = @Kigyo AND 店舗CD = @Tenpo
+						END
+					ELSE
+						BEGIN
+							SELECT @chkKigyo = 企業CD FROM aspit_kintai.dbo.B_勤怠実績締F WHERE 企業CD = @Kigyo AND 店舗CD = @Tenpo
+						END
 
 					IF @chkKigyo IS Null 
 						/* 登録店舗、更新後店舗の勤怠締データがない場合 */
 						BEGIN
 							SET @intCnt = 0
-							SELECT @intCnt = COUNT(*) FROM B_勤怠締F WHERE 企業CD = @Kigyo
+							IF @intKintaiUseKubun = 1
+								BEGIN
+									SELECT @intCnt = COUNT(*) FROM B_勤怠締F WHERE 企業CD = @Kigyo
+								END
+							ELSE
+								BEGIN
+									SELECT @intCnt = COUNT(*) FROM aspit_kintai.dbo.B_勤怠実績締F WHERE 企業CD = @Kigyo
+								END
 	
 							/* 企業の勤怠締データがなければデータ登録なし */
 							IF @intCnt > 0
@@ -174,36 +218,76 @@ DECLARE @varShimeYM_PA		varchar(10)	/* 締年月度（ＰＡ） */
 												/* 登録店舗がFC店舗の場合 */
 												BEGIN
 													SET @chkKigyo = Null
-													SELECT DISTINCT @chkKigyo = B.企業CD, @varShimeYM_Syain = 締年月度, @varShimeYM_PA = 締年月度PA 
-														FROM B_勤怠締F B
-														INNER JOIN M_店舗 K ON B.企業CD = K.企業CD AND B.店舗CD = K.店舗CD
-														WHERE B.企業CD = @Kigyo AND K.FCｵｰﾅｰ企業CD = @insFCKigyo
+													IF @intKintaiUseKubun = 1
+														BEGIN
+															SELECT DISTINCT @chkKigyo = B.企業CD, @varShimeYM_Syain = 締年月度, @varShimeYM_PA = 締年月度PA 
+															FROM B_勤怠締F B
+															INNER JOIN M_店舗 K ON B.企業CD = K.企業CD AND B.店舗CD = K.店舗CD
+															WHERE B.企業CD = @Kigyo AND K.FCｵｰﾅｰ企業CD = @insFCKigyo
+														END
+													ELSE
+														BEGIN
+															SELECT DISTINCT @chkKigyo = B.企業CD, @varShimeYM_Syain = 締年月度, @varShimeYM_PA = 締年月度PA 
+															FROM aspit_kintai.dbo.B_勤怠実績締F B
+															INNER JOIN M_店舗 K ON B.企業CD = K.企業CD AND B.店舗CD = K.店舗CD
+															WHERE B.企業CD = @Kigyo AND K.FCｵｰﾅｰ企業CD = @insFCKigyo
+														END
 	
 													IF @chkKigyo IS NOT Null
 														/* FC他店舗の締データがあれば、自店舗のデータ登録（他店舗の締データがなければ、企業の締データあり） */
 														BEGIN
-															INSERT INTO B_勤怠締F 
-																(企業CD, 店舗CD, 締年月度, 締年月度PA, 処理中ﾌﾗｸﾞ, 処理中ﾌﾗｸﾞPA, 結果CD, 結果CDPA, ﾕｰｻﾞID, 更新日付) 
-															VALUES 
-																(@Kigyo, @Tenpo, @varShimeYM_Syain, @varShimeYM_PA, 0, 0, 0, 0, 'TRIGGER', @varSysDate)
+															IF @intKintaiUseKubun = 1
+															BEGIN
+																INSERT INTO B_勤怠締F 
+																	(企業CD, 店舗CD, 締年月度, 締年月度PA, 処理中ﾌﾗｸﾞ, 処理中ﾌﾗｸﾞPA, 結果CD, 結果CDPA, ﾕｰｻﾞID, 更新日付) 
+																VALUES 
+																	(@Kigyo, @Tenpo, @varShimeYM_Syain, @varShimeYM_PA, 0, 0, 0, 0, 'TRIGGER', @varSysDate)
+															END
+														ELSE
+															BEGIN
+																INSERT INTO aspit_kintai.dbo.B_勤怠実績締F 
+																	(企業CD, 店舗CD, 締年月度, 締年月度PA, 処理中ﾌﾗｸﾞ, 処理中ﾌﾗｸﾞPA, 結果CD, 結果CD_PA, ﾕｰｻﾞID, 更新日付) 
+																VALUES 
+																	(@Kigyo, @Tenpo, @varShimeYM_Syain, @varShimeYM_PA, 0, 0, 0, 0, 'TRIGGER', @varSysDate)
+															END
 														END
 												END
 											ELSE
 												/* 登録店舗が直営店舗の場合 */
 												BEGIN
 													SET @chkKigyo = Null
-													SELECT @chkKigyo = B.企業CD, @varShimeYM_Syain = 締年月度, @varShimeYM_PA = 締年月度PA 
-														FROM B_勤怠締F B
-														INNER JOIN M_店舗 K ON B.企業CD = K.企業CD AND B.店舗CD = K.店舗CD
-														WHERE B.企業CD = @Kigyo AND B.店舗CD > 0 AND NOT(K.FCｵｰﾅｰ企業CD <>0 AND 真FC区分 = 1)
+													IF @intKintaiUseKubun = 1
+														BEGIN
+															SELECT @chkKigyo = B.企業CD, @varShimeYM_Syain = 締年月度, @varShimeYM_PA = 締年月度PA 
+															FROM B_勤怠締F B
+															INNER JOIN M_店舗 K ON B.企業CD = K.企業CD AND B.店舗CD = K.店舗CD
+															WHERE B.企業CD = @Kigyo AND B.店舗CD > 0 AND NOT(K.FCｵｰﾅｰ企業CD <>0 AND 真FC区分 = 1)
+														END
+													ELSE
+														BEGIN
+															SELECT @chkKigyo = B.企業CD, @varShimeYM_Syain = 締年月度, @varShimeYM_PA = 締年月度PA 
+															FROM aspit_kintai.dbo.B_勤怠実績締F B
+															INNER JOIN M_店舗 K ON B.企業CD = K.企業CD AND B.店舗CD = K.店舗CD
+															WHERE B.企業CD = @Kigyo AND B.店舗CD > 0 AND NOT(K.FCｵｰﾅｰ企業CD <>0 AND 真FC区分 = 1)
+														END
 	
 													IF @chkKigyo IS NOT Null
 														/* FC他店舗の締データがあれば、自店舗のデータ登録（他店舗の締データがなければ、企業の締データあり） */
 														BEGIN
-															INSERT INTO B_勤怠締F 
-																(企業CD, 店舗CD, 締年月度, 締年月度PA, 処理中ﾌﾗｸﾞ, 処理中ﾌﾗｸﾞPA, 結果CD, 結果CDPA, ﾕｰｻﾞID, 更新日付) 
-															VALUES 
-																(@Kigyo, @Tenpo, @varShimeYM_Syain, @varShimeYM_PA, 0, 0, 0, 0, 'TRIGGER', @varSysDate)
+															IF @intKintaiUseKubun = 1
+															BEGIN
+																INSERT INTO B_勤怠締F 
+																	(企業CD, 店舗CD, 締年月度, 締年月度PA, 処理中ﾌﾗｸﾞ, 処理中ﾌﾗｸﾞPA, 結果CD, 結果CDPA, ﾕｰｻﾞID, 更新日付) 
+																VALUES 
+																	(@Kigyo, @Tenpo, @varShimeYM_Syain, @varShimeYM_PA, 0, 0, 0, 0, 'TRIGGER', @varSysDate)
+															END
+														ELSE
+															BEGIN
+																INSERT INTO aspit_kintai.dbo.B_勤怠実績締F 
+																	(企業CD, 店舗CD, 締年月度, 締年月度PA, 処理中ﾌﾗｸﾞ, 処理中ﾌﾗｸﾞPA, 結果CD, 結果CD_PA, ﾕｰｻﾞID, 更新日付) 
+																VALUES 
+																	(@Kigyo, @Tenpo, @varShimeYM_Syain, @varShimeYM_PA, 0, 0, 0, 0, 'TRIGGER', @varSysDate)
+															END
 														END
 												END
 										END
@@ -211,17 +295,34 @@ DECLARE @varShimeYM_PA		varchar(10)	/* 締年月度（ＰＡ） */
 										/* 直営店舗のみ */
 										BEGIN
 											SET @chkKigyo = Null
-											SELECT @chkKigyo = 企業CD, @varShimeYM_Syain = 締年月度, @varShimeYM_PA = 締年月度PA FROM B_勤怠締F
-												WHERE 企業CD = @Kigyo AND 店舗CD > 0
+											IF @intKintaiUseKubun = 1
+												BEGIN
+													SELECT @chkKigyo = 企業CD, @varShimeYM_Syain = 締年月度, @varShimeYM_PA = 締年月度PA FROM B_勤怠締F
+													WHERE 企業CD = @Kigyo AND 店舗CD > 0
+												END
+											ELSE
+												BEGIN
+													SELECT @chkKigyo = 企業CD, @varShimeYM_Syain = 締年月度, @varShimeYM_PA = 締年月度PA FROM aspit_kintai.dbo.B_勤怠実績締F
+													WHERE 企業CD = @Kigyo AND 店舗CD > 0
+												END
 	
 											IF @chkKigyo IS NOT Null
 												/* 他店舗の締データがあれば、自店舗のデータ登録（他店舗の締データがなければ、企業の締データあり） */
 												BEGIN
-													INSERT INTO B_勤怠締F 
-														(企業CD, 店舗CD, 締年月度, 締年月度PA, 処理中ﾌﾗｸﾞ, 処理中ﾌﾗｸﾞPA, 結果CD, 結果CDPA, ﾕｰｻﾞID, 更新日付) 
-													VALUES 
-														(@Kigyo, @Tenpo, @varShimeYM_Syain, @varShimeYM_PA, 0, 0, 0, 0, 'TRIGGER', @varSysDate)
-
+													IF @intKintaiUseKubun = 1
+													BEGIN
+														INSERT INTO B_勤怠締F 
+															(企業CD, 店舗CD, 締年月度, 締年月度PA, 処理中ﾌﾗｸﾞ, 処理中ﾌﾗｸﾞPA, 結果CD, 結果CDPA, ﾕｰｻﾞID, 更新日付) 
+														VALUES 
+															(@Kigyo, @Tenpo, @varShimeYM_Syain, @varShimeYM_PA, 0, 0, 0, 0, 'TRIGGER', @varSysDate)
+													END
+												ELSE
+													BEGIN
+														INSERT INTO aspit_kintai.dbo.B_勤怠実績締F 
+															(企業CD, 店舗CD, 締年月度, 締年月度PA, 処理中ﾌﾗｸﾞ, 処理中ﾌﾗｸﾞPA, 結果CD, 結果CD_PA, ﾕｰｻﾞID, 更新日付) 
+														VALUES 
+															(@Kigyo, @Tenpo, @varShimeYM_Syain, @varShimeYM_PA, 0, 0, 0, 0, 'TRIGGER', @varSysDate)
+													END
 												END
 										END
 								END
