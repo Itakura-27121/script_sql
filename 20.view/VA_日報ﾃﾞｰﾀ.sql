@@ -380,10 +380,10 @@ SELECT
      ISNULL([A_日別売上F].[金種10], 0)*10+
      ISNULL([A_日別売上F].[金種5], 0)*5+
      ISNULL([A_日別売上F].[金種1], 0) AS [金種合計]
-    ,NULL AS 日別クレジット会社CD指定_件数
-    ,NULL AS 日別クレジット会社CD指定_金額
-    ,NULL AS 日別チケットCD指定_件数
-    ,NULL AS 日別チケットCD指定_金額
+    ,NULL AS クレジット会社CD指定_件数
+    ,NULL AS クレジット会社CD指定_金額
+    ,NULL AS チケットCD指定_件数
+    ,NULL AS チケットCD指定_金額
  FROM
         [A_日別売上F] WITH(NOLOCK)
  INNER JOIN
