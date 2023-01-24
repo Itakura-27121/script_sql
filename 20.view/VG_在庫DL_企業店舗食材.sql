@@ -42,6 +42,8 @@ SELECT VM_企業店舗食材WK.企業CD
      , 新M_業者企業食材.新消費税区分       AS 新新消費税区分
      , 新M_業者企業食材.新消費税区分開始日 AS 新新消費税区分開始日
      , 新M_業者企業食材.消費税率区分       AS 新消費税率区分
+     , M_企業仕入先.消費税端数処理区分   AS 旧消費税端数処理区分
+     , 新M_企業仕入先.消費税端数処理区分 AS 新消費税端数処理区分
   FROM (SELECT VM_企業店舗食材TMP.* 
           FROM (SELECT M_店舗.企業CD
                     , M_企業.企業名称
@@ -144,6 +146,14 @@ SELECT VM_企業店舗食材WK.企業CD
                                       ELSE VM_企業店舗食材WK.店舗CD
                                   END 
    AND IsNull(VM_企業店舗食材WK.新食材ID,0)<>0
+  LEFT JOIN
+       M_企業仕入先 WITH(NOLOCK)
+    ON M_企業仕入先.企業CD = VM_企業店舗食材WK.企業CD
+   AND M_企業仕入先.仕入先CD = M_業者企業食材.業者CD
+  LEFT JOIN
+       M_企業仕入先 AS 新M_企業仕入先 WITH(NOLOCK)
+    ON 新M_企業仕入先.企業CD = VM_企業店舗食材WK.企業CD
+   AND 新M_企業仕入先.仕入先CD = 新M_業者企業食材.業者CD
  WHERE (   (VM_企業店舗食材WK.半製品区分=0 AND NOT(M_業者企業食材.業者CD IS NULL AND 新M_業者企業食材.業者CD IS NULL)) 
         OR VM_企業店舗食材WK.半製品区分=1)
 

@@ -21,6 +21,8 @@ CREATE FUNCTION [dbo].[fn_在庫ダウンロード_食材税抜単価](
     ,@numNewNewTaxKubun          AS NUMERIC(1, 0)
     ,@numOldTaxRateKubun         AS NUMERIC(1, 0)
     ,@numNewTaxRateKubun         AS NUMERIC(1, 0)
+    ,@numOldShoriKubun           AS NUMERIC(1, 0)
+    ,@numNewShoriKubun           AS NUMERIC(1, 0)
     ,@varNewTaxRateStartDate     AS VARCHAR(10)
     ,@monOldStandardTaxRate      AS MONEY
     ,@monNewStandardTaxRate      AS MONEY
@@ -43,6 +45,8 @@ AS
  *              : @numNewNewTaxKubun            : VG_在庫DL_企業店舗食材.新新消費税区分
  *              : @numOldTaxRateKubun           : VG_在庫DL_企業店舗食材.旧消費税率区分
  *              : @numNewTaxRateKubun           : VG_在庫DL_企業店舗食材.新消費税率区分
+ *              : @numOldShoriKubun             : VG_在庫DL_企業店舗食材.旧消費税端数処理区分
+ *              : @numNewShoriKubun             : VG_在庫DL_企業店舗食材.新消費税端数処理区分
  *              : @varNewTaxRateStartDate       : M_ｺﾝﾄﾛｰﾙ.新消費税開始日
  *              : @monOldStandardTaxRate        : M_ｺﾝﾄﾛｰﾙ.旧消費税率
  *              : @monNewStandardTaxRate        : M_ｺﾝﾄﾛｰﾙ.新消費税率
@@ -58,8 +62,8 @@ BEGIN
                        ELSE (CASE WHEN @varDate >= @varOldNewTaxKubunStartDate THEN @numOldNewTaxKubun ELSE @numOldOldTaxKubun END)
                        END) = 1
             THEN (CASE WHEN (CASE WHEN @varDate >= @varNewShiireStartDate THEN @numNewTaxRateKubun ELSE @numOldTaxRateKubun END) = 1
-                  THEN ROUND((@monTanka * 100) / (100 + (CASE WHEN @varDate >= @varNewTaxRateStartDate THEN @monNewStandardTaxRate ELSE @monOldStandardTaxRate END)), 2)
-                  ELSE ROUND((@monTanka * 100) / (100 + (CASE WHEN @varDate >= @varNewTaxRateStartDate THEN @monNewReducedTaxRate ELSE @monOldReducedTaxRate END)), 2)
+                  THEN dbo.fn_金額計算_小数端数処理((@monTanka * 100) / (100 + (CASE WHEN @varDate >= @varNewTaxRateStartDate THEN @monNewStandardTaxRate ELSE @monOldStandardTaxRate END)), 3, (CASE WHEN @varDate >= @varNewShiireStartDate THEN @numNewShoriKubun ELSE @numOldShoriKubun END))
+                  ELSE dbo.fn_金額計算_小数端数処理((@monTanka * 100) / (100 + (CASE WHEN @varDate >= @varNewTaxRateStartDate THEN @monNewReducedTaxRate  ELSE @monOldReducedTaxRate  END)), 3, (CASE WHEN @varDate >= @varNewShiireStartDate THEN @numNewShoriKubun ELSE @numOldShoriKubun END))
                   END)
             ELSE @monTanka
             END
