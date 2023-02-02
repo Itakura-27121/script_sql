@@ -50,17 +50,17 @@ DECLARE @datetimeFrom datetime = DATEADD(YEAR, -1, @dateTimeNow) --現在時刻から1
 		/* L_ﾒｰﾙＦへの登録処理                      */
 		/* ---------------------------------------- */  
 		INSERT INTO L_ﾒｰﾙF (ProgramID,ﾒｰﾙｱﾄﾞﾚｽ,行番号,ﾒｯｾｰｼﾞ,送信者ﾌﾗｸﾞ) 
-		VALUES ('ZZZ999', 'mayumi.nishino@cosmicb.co.jp', 0,  '～勤怠実績不正データメール送信異常終了 ～', 0)
+		VALUES ('ZZZ999', 'err-aspit@cosmicb.co.jp', 0,  '～勤怠実績不正データメール送信異常終了 ～', 0)
 
 		IF @@ERROR <> 0 GOTO Error_Rollback
 
 		INSERT INTO L_ﾒｰﾙF (ProgramID,ﾒｰﾙｱﾄﾞﾚｽ,行番号,ﾒｯｾｰｼﾞ,送信者ﾌﾗｸﾞ) 
-		VALUES ('ZZZ999', 'mayumi.nishino@cosmicb.co.jp', 1,  'B_勤怠実績F.年月日 ' + FORMAT(@datetimeFrom, 'yyyy/MM/dd') + ' 以降に日付不正データが存在します。', 0)
+		VALUES ('ZZZ999', 'err-aspit@cosmicb.co.jp', 1,  'B_勤怠実績F.年月日 ' + FORMAT(@datetimeFrom, 'yyyy/MM/dd') + ' 以降に日付不正データが存在します。', 0)
 
 		IF @@ERROR <> 0 GOTO Error_Rollback
 
 		INSERT INTO L_ﾒｰﾙF (ProgramID,ﾒｰﾙｱﾄﾞﾚｽ,行番号,ﾒｯｾｰｼﾞ,送信者ﾌﾗｸﾞ) 
-		VALUES ('ZZZ999', 'mayumi.nishino@cosmicb.co.jp', 99999,  '不正データを退避してください。', 0)
+		VALUES ('ZZZ999', 'err-aspit@cosmicb.co.jp', 99999,  '不正データを退避してください。', 0)
 
 		IF @@ERROR <> 0 GOTO Error_Rollback
 
