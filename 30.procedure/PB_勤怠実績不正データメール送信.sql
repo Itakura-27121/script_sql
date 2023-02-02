@@ -1,26 +1,26 @@
-IF  EXISTS (SELECT * FROM sys.objects WHERE object_id = OBJECT_ID(N'[dbo].[PB_勤怠実績不正データメール送信]') AND type in (N'P', N'PC'))
-DROP PROCEDURE [dbo].[PB_勤怠実績不正データメール送信]
+IF EXISTS (SELECT * FROM dbo.sysobjects WHERE id = object_id(N'[dbo].[PB_勤怠実績不正データメール送信]') AND OBJECTPROPERTY(id, N'IsProcedure') = 1)
+    DROP PROCEDURE [dbo].[PB_勤怠実績不正データメール送信]
 GO
+
 
 SET QUOTED_IDENTIFIER ON
 GO
 SET ANSI_NULLS ON
 GO
 
+
 CREATE  PROCEDURE [dbo].[PB_勤怠実績不正データメール送信]
+
 AS
-BEGIN
-
 /************************************************************************
- *	オブジェクト: ストアドプロシージャ
- *	関数名		: dbo.PB_勤怠実績不正データメール送信
- *	機能概要	: 日付フォーマッとが不正なB_勤怠実勢Fのレコードを検知してメールを送信する。
- *	引数		: なし
- *	戻値		: なし
- *	備考		: メールが届いた時点で、不正データが作成された経緯を調査する。
- *	更新履歴	: V2A9-497 【保守対応】勤怠警告エラー検知メールに関して help-8895 by 西野
- ************************************************************************/
-
+ *  オブジェクト: [PB_勤怠実績不正データメール送信]
+ *  機能概要    : （日付フォーマットが不正なB_勤怠実勢Fのレコードを検知してメールを送信する。）
+ *  引数        : 無し
+ *  戻り値      : 0：正常終了、99：異常終了
+ *  備考        : （メールが届いた時点で、不正データが作成された経緯を調査する。）
+ *  更新履歴    : Rev 23.2.2  V2A9-497 【保守対応】勤怠警告エラー検知メールに関して help-8895 by 西野
+  ************************************************************************/
+BEGIN
 SET NoCount ON
 
 /*------------------*/
@@ -77,6 +77,4 @@ Error_Rollback:
 Error_EndProc:
     RETURN 99
 END
-GO
-SET QUOTED_IDENTIFIER OFF
 GO
