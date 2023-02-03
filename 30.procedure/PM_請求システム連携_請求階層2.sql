@@ -30,13 +30,18 @@ BEGIN
  *	”õl		: 
  *	XV—š—ğ	: Rev 23.1.30  V2A9-458 ¿‹ƒVƒXƒeƒ€ID”­sE•R•t‚¯‹@”\‚ÌŠJ”­is-1203j by ƒ[ƒ_[ƒ”ƒB
  ************************************************************************/
+DECLARE @numExistFlg numeric(1,0)          /* ‘¶İƒ`ƒFƒbƒNƒtƒ‰ƒO */
+SET @numExistFlg = CASE WHEN EXISTS(SELECT *
+									FROM aspitdbext2012.aspit_seikyu.dbo.M_¿‹ŠK‘w2 AS M_¿‹ŠK‘w2
+									WHERE M_¿‹ŠK‘w2.ŠK‘w1CD = @numKaisou1Cd AND M_¿‹ŠK‘w2.ŠK‘w2CD = @numKaisou2Cd AND M_¿‹ŠK‘w2.—˜—pÒ‹æ•ª = @numUserKbn) 
+									THEN 1 
+									ELSE 0 
+									END
 
 IF @numUserKbn = 3
 	BEGIN
 		/*M_“X•ÜËM_¿‹ŠK‘w2*/
-		IF EXISTS (SELECT *
-			FROM aspitdbext2012.aspit_seikyu.dbo.M_¿‹ŠK‘w2 AS M_¿‹ŠK‘w2
-			WHERE M_¿‹ŠK‘w2.ŠK‘w1CD = @numKaisou1Cd AND M_¿‹ŠK‘w2.ŠK‘w2CD = @numKaisou2Cd AND M_¿‹ŠK‘w2.—˜—pÒ‹æ•ª = @numUserKbn )
+		IF @numExistFlg = 1
 		BEGIN
 			UPDATE M_¿‹ŠK‘w2
 			SET 
@@ -125,9 +130,7 @@ IF @numUserKbn = 3
 ELSE IF @numUserKbn = 2
 	BEGIN
 		/*M_d“üæ‰c‹ÆŠËM_¿‹ŠK‘w2*/
-		IF EXISTS (SELECT *
-			FROM aspitdbext2012.aspit_seikyu.dbo.M_¿‹ŠK‘w2 AS M_¿‹ŠK‘w2
-			WHERE M_¿‹ŠK‘w2.ŠK‘w1CD = @numKaisou1Cd AND M_¿‹ŠK‘w2.ŠK‘w2CD = @numKaisou2Cd AND M_¿‹ŠK‘w2.—˜—pÒ‹æ•ª = @numUserKbn )
+		IF @numExistFlg = 1
 		BEGIN
 			UPDATE M_¿‹ŠK‘w2
 			SET 
@@ -219,7 +222,7 @@ ELSE IF @numUserKbn = 2
 			END
 		END
 	END
-
+END
 GO
 SET QUOTED_IDENTIFIER OFF
 GO
