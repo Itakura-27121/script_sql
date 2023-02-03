@@ -9,7 +9,6 @@ GO
 SET NOCOUNT ON
 GO
 
-
 CREATE PROCEDURE PM_請求システム連携_請求階層2
 	@numUserKbn  numeric(1,0)			/* 利用者区分 */
 	,@numKaisou1Cd numeric(8,0)			/* 階層1CD */
@@ -223,6 +222,7 @@ ELSE IF @numUserKbn = 2
 		END
 	END
 END
+
 GO
 SET QUOTED_IDENTIFIER OFF
 GO

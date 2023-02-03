@@ -9,7 +9,6 @@ GO
 SET NOCOUNT ON
 GO
 
-
 CREATE PROCEDURE PM_請求システム連携_請求階層3
 	@numUserKbn  numeric(1,0)			/* 利用者区分 */
 	,@numKaisou1Cd numeric(8,0)			/* 階層1CD */
@@ -103,6 +102,7 @@ BEGIN
 		FROM M_部門
 		WHERE M_部門.企業CD = @numKaisou1Cd AND M_部門.店舗CD = @numKaisou2Cd AND M_部門.部門CD = @numKaisou3Cd
 	END
+END
 END
 
 GO

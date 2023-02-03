@@ -9,7 +9,6 @@ GO
 SET NOCOUNT ON
 GO
 
-
 CREATE PROCEDURE PM_請求システム連携_請求階層1
 	@numUserKbn  numeric(1,0)			/* 利用者区分 */
 	,@numKaisou1Cd numeric(8,0)			/* 階層1CD */
@@ -24,7 +23,6 @@ BEGIN
  *	引数		: numUserKbn		: 利用者区分
  *				: numKaisou1Cd		: 階層1CD 
  *				: numInsertFlg		: 0：INSERTしない、1：INSERTする 
-
  *	戻値		: 
  *	備考		: 
  *	更新履歴	: Rev 23.1.30  V2A9-458 請求システムID発行・紐付け機能の開発（s-1203） by メーダーヴィ
