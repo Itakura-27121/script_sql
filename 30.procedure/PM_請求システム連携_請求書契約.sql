@@ -64,6 +64,7 @@ BEGIN
 		WHERE M_Šé‹ÆŽd“üæ.Žd“üæCD = @numKaisou1Cd AND M_Šé‹ÆŽd“üæ.Šé‹ÆCD = numUketoriKaisou1Cd
 	END
 END
+END
 
 GO
 SET QUOTED_IDENTIFIER OFF
