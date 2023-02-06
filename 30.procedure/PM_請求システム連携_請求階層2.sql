@@ -9,6 +9,7 @@ GO
 SET NOCOUNT ON
 GO
 
+
 CREATE PROCEDURE PM_¿‹ƒVƒXƒeƒ€˜AŒg_¿‹ŠK‘w2
 	@numUserKbn  numeric(1,0)			/* —˜—pÒ‹æ•ª */
 	,@numKaisou1Cd numeric(8,0)			/* ŠK‘w1CD */
@@ -29,26 +30,19 @@ BEGIN
  *	”õl		: 
  *	XV—š—ğ	: Rev 23.1.30  V2A9-458 ¿‹ƒVƒXƒeƒ€ID”­sE•R•t‚¯‹@”\‚ÌŠJ”­is-1203j by ƒ[ƒ_[ƒ”ƒB
  ************************************************************************/
-DECLARE @numExistFlg numeric(1,0)          /* ‘¶İƒ`ƒFƒbƒNƒtƒ‰ƒO */
-SET @numExistFlg = CASE WHEN EXISTS(SELECT *
-									FROM aspitdbext2012.aspit_seikyu.dbo.M_¿‹ŠK‘w2 AS M_¿‹ŠK‘w2
-									WHERE M_¿‹ŠK‘w2.ŠK‘w1CD = @numKaisou1Cd AND M_¿‹ŠK‘w2.ŠK‘w2CD = @numKaisou2Cd AND M_¿‹ŠK‘w2.—˜—pÒ‹æ•ª = @numUserKbn) 
-									THEN 1 
-									ELSE 0 
-									END
 
 IF @numUserKbn = 3
 	BEGIN
 		/*M_“X•ÜËM_¿‹ŠK‘w2*/
-		IF @numExistFlg = 1
+		IF EXISTS (SELECT *
+			FROM aspitdbext2012.aspit_seikyu.dbo.M_¿‹ŠK‘w2 AS M_¿‹ŠK‘w2
+			WHERE M_¿‹ŠK‘w2.ŠK‘w1CD = @numKaisou1Cd AND M_¿‹ŠK‘w2.ŠK‘w2CD = @numKaisou2Cd AND M_¿‹ŠK‘w2.—˜—pÒ‹æ•ª = @numUserKbn )
 		BEGIN
 			UPDATE M_¿‹ŠK‘w2
 			SET 
-				Šé‹ÆQÆŠK‘w = 2, 
 				–¼Ì = M_“X•Ü.“X•Ü–¼Ì, 
 				—ªÌ = LEFT(“X•Ü–¼Ì, 30), 
 				¶Å–¼Ì = M_“X•Ü.“X•Ü¶Å–¼Ì,  
-				ZŠî•ñQÆŠK‘w = 2, 
 				—X•Ö”Ô† = M_“X•Ü.Šİ’n—X•Ö”Ô†, 
 				ZŠ1 = M_“X•Ü.Šİ’n1, 
 				ZŠ2 = M_“X•Ü.Šİ’n2,
@@ -129,16 +123,16 @@ IF @numUserKbn = 3
 ELSE IF @numUserKbn = 2
 	BEGIN
 		/*M_d“üæ‰c‹ÆŠËM_¿‹ŠK‘w2*/
-		IF @numExistFlg = 1
+		IF EXISTS (SELECT *
+			FROM aspitdbext2012.aspit_seikyu.dbo.M_¿‹ŠK‘w2 AS M_¿‹ŠK‘w2
+			WHERE M_¿‹ŠK‘w2.ŠK‘w1CD = @numKaisou1Cd AND M_¿‹ŠK‘w2.ŠK‘w2CD = @numKaisou2Cd AND M_¿‹ŠK‘w2.—˜—pÒ‹æ•ª = @numUserKbn )
 		BEGIN
 			UPDATE M_¿‹ŠK‘w2
 			SET 
-				Šé‹ÆQÆŠK‘w = 2, 
 				–¼Ì = M_d“üæ‰c‹ÆŠ.‰c‹ÆŠ–¼Ì, 
 				—ªÌ = M_d“üæ‰c‹ÆŠ.‰c‹ÆŠ—ªÌ, 
 				¶Å–¼Ì = M_d“üæ‰c‹ÆŠ.‰c‹ÆŠ¶Å–¼Ì,  
 				’S“–Ò–¼ = M_d“üæ‰c‹ÆŠ.ASP’S“–‘‹Œû,
-				ZŠî•ñQÆŠK‘w = 2, 
 				—X•Ö”Ô† = M_d“üæ‰c‹ÆŠ.Šİ’n—X•Ö”Ô†, 
 				ZŠ1 = M_d“üæ‰c‹ÆŠ.Šİ’n1, 
 				ZŠ2 = M_d“üæ‰c‹ÆŠ.Šİ’n2,
@@ -221,7 +215,6 @@ ELSE IF @numUserKbn = 2
 			END
 		END
 	END
-END
 
 GO
 SET QUOTED_IDENTIFIER OFF

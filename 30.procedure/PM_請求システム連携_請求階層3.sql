@@ -9,6 +9,7 @@ GO
 SET NOCOUNT ON
 GO
 
+
 CREATE PROCEDURE PM_¿‹ƒVƒXƒeƒ€˜AŒg_¿‹ŠK‘w3
 	@numUserKbn  numeric(1,0)			/* —˜—pŽÒ‹æ•ª */
 	,@numKaisou1Cd numeric(8,0)			/* ŠK‘w1CD */
@@ -39,7 +40,6 @@ IF EXISTS (SELECT *
 BEGIN
 	UPDATE M_¿‹ŠK‘w3
 	SET 
-		Šé‹ÆŽQÆŠK‘w = 2, 
 		–¼Ì = M_•”–å.•”–å–¼Ì, 
 		—ªÌ = LEFT(•”–å–¼Ì, 30), 
 		¶Å–¼Ì = M_•”–å.•”–å¶Å–¼Ì,    
@@ -82,7 +82,7 @@ BEGIN
 			Šé‹ÆCD,
 			“X•ÜCD,
 			•”–åCD,
-			2, 
+			3, 
 			•”–å–¼Ì,
 			LEFT(•”–å–¼Ì, 30), 
 			•”–å¶Å–¼Ì, 
@@ -102,7 +102,6 @@ BEGIN
 		FROM M_•”–å
 		WHERE M_•”–å.Šé‹ÆCD = @numKaisou1Cd AND M_•”–å.“X•ÜCD = @numKaisou2Cd AND M_•”–å.•”–åCD = @numKaisou3Cd
 	END
-END
 END
 
 GO

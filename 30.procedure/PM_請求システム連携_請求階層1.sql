@@ -9,6 +9,7 @@ GO
 SET NOCOUNT ON
 GO
 
+
 CREATE PROCEDURE PM_請求システム連携_請求階層1
 	@numUserKbn  numeric(1,0)			/* 利用者区分 */
 	,@numKaisou1Cd numeric(8,0)			/* 階層1CD */
@@ -27,33 +28,25 @@ BEGIN
  *	備考		: 
  *	更新履歴	: Rev 23.1.30  V2A9-458 請求システムID発行・紐付け機能の開発（s-1203） by メーダーヴィ
  ************************************************************************/
-DECLARE @numExistFlg numeric(1,0)          /* 存在チェックフラグ */
-SET @numExistFlg = CASE WHEN EXISTS(SELECT *
-									FROM aspitdbext2012.aspit_seikyu.dbo.M_請求階層1 AS M_請求階層1
-									WHERE M_請求階層1.階層1CD =  @numKaisou1Cd AND M_請求階層1.利用者区分 = @numUserKbn ) 
-									THEN 1 
-									ELSE 0 
-									END
 
-IF 	@numUserKbn = 3
+IF @numUserKbn = 3
 	BEGIN
 		/*M_企業⇒M_請求階層1*/
-		IF @numExistFlg = 1
+		IF EXISTS (SELECT *
+			FROM aspitdbext2012.aspit_seikyu.dbo.M_請求階層1 AS M_請求階層1
+			WHERE M_請求階層1.階層1CD =  @numKaisou1Cd AND M_請求階層1.利用者区分 = @numUserKbn )
 		BEGIN
 			UPDATE M_請求階層1
-			SET 
-				企業参照階層 = 1, 
+			SET  
 				名称 = M_企業.企業名称, 
 				略称 = M_企業.企業略称, 
 				ｶﾅ名称 = M_企業.企業ｶﾅ名称, 
 				担当者名 = M_企業.ASP担当窓口,
-				住所情報参照階層 = 1, 
 				郵便番号 = M_企業.所在地郵便番号, 
 				住所1 = M_企業.所在地1, 
 				住所2 = M_企業.所在地2,
 				電話番号 = M_企業.電話番号, 
 				FAX番号 = M_企業.FAX番号, 
-				銀行情報参照階層 = 1, 
 				銀行CD = M_企業.取引銀行CD, 
 				銀行名 = (SELECT 銀行名 FROM M_銀行 WHERE 銀行CD = M_企業.取引銀行CD), 
 				銀行支店CD = M_企業.取引銀行支店CD,
@@ -71,7 +64,7 @@ IF 	@numUserKbn = 3
 			ON M_企業.企業CD = M_請求階層1.階層1CD
 			WHERE M_請求階層1.階層1CD = @numKaisou1Cd AND M_請求階層1.利用者区分 = @numUserKbn
 		END
-		ELSE 
+		ELSE
 		BEGIN
 			IF @numInsertFlg = 1
 			BEGIN
@@ -140,22 +133,21 @@ IF 	@numUserKbn = 3
 ELSE IF @numUserKbn = 2
 	BEGIN
 		/*M_仕入先⇒M_請求階層1*/
-		IF @numExistFlg = 1
+		IF EXISTS (SELECT *
+			FROM aspitdbext2012.aspit_seikyu.dbo.M_請求階層1 AS M_請求階層1
+			WHERE M_請求階層1.階層1CD = @numKaisou1Cd AND M_請求階層1.利用者区分 = @numUserKbn )
 		BEGIN
 			UPDATE M_請求階層1
 			SET 
-				企業参照階層 = 1, 
 				名称 = M_仕入先.仕入先名称, 
 				略称 = M_仕入先.仕入先略称 , 
 				ｶﾅ名称 = M_仕入先.仕入先ｶﾅ名称 , 
 				担当者名 = M_仕入先.ASP担当窓口, 
-				住所情報参照階層 = 1, 
 				郵便番号 = M_仕入先.所在地郵便番号, 
 				住所1 = M_仕入先.所在地1, 
 				住所2 = M_仕入先.所在地2,
 				電話番号 = M_仕入先.電話番号, 
 				FAX番号 = M_仕入先.FAX番号, 
-				銀行情報参照階層 = 1, 
 				銀行CD = M_仕入先.取引銀行CD, 
 				銀行名 = (SELECT 銀行名 FROM M_銀行 WHERE 銀行CD = M_仕入先.取引銀行CD), 
 				銀行支店CD = M_仕入先.取引銀行支店CD,
@@ -173,7 +165,7 @@ ELSE IF @numUserKbn = 2
 			ON M_仕入先.仕入先CD = M_請求階層1.階層1CD
 			WHERE M_請求階層1.階層1CD = @numKaisou1Cd AND M_請求階層1.利用者区分 = @numUserKbn
 		END
-		ELSE 
+		ELSE
 		BEGIN
 			IF @numInsertFlg = 1
 			BEGIN
@@ -242,22 +234,21 @@ ELSE IF @numUserKbn = 2
 ELSE IF @numUserKbn = 6
 	BEGIN
 		/*M_メーカー⇒M_請求階層1*/
-		IF @numExistFlg = 1
+		IF EXISTS (SELECT *
+			FROM aspitdbext2012.aspit_seikyu.dbo.M_請求階層1 AS M_請求階層1
+			WHERE M_請求階層1.階層1CD = @numKaisou1Cd AND M_請求階層1.利用者区分 = @numUserKbn )
 		BEGIN
 			UPDATE M_請求階層1
 			SET 
-				企業参照階層 = 1, 
 				名称 = M_ﾒｰｶｰ.ﾒｰｶｰ名称, 
 				略称 = M_ﾒｰｶｰ.ﾒｰｶｰ略称, 
 				ｶﾅ名称 = M_ﾒｰｶｰ.ﾒｰｶｰｶﾅ名称, 
-				担当者名 = M_ﾒｰｶｰ.ASP担当窓口,
-				住所情報参照階層 = 1, 
+				担当者名 = M_ﾒｰｶｰ.ASP担当窓口, 
 				郵便番号 = M_ﾒｰｶｰ.所在地郵便番号, 
 				住所1 = M_ﾒｰｶｰ.所在地1, 
 				住所2 = M_ﾒｰｶｰ.所在地2,
 				電話番号 = M_ﾒｰｶｰ.電話番号, 
 				FAX番号 = M_ﾒｰｶｰ.FAX番号, 
-				銀行情報参照階層 = 1, 
 				ﾒｰﾙｱﾄﾞﾚｽ1 = M_ﾒｰｶｰ.ASP担当窓口ﾒｰﾙｱﾄﾞﾚｽ, 
 				ﾒｰﾙｱﾄﾞﾚｽ2 = M_ﾒｰｶｰ.ASP担当窓口副窓口ﾒｰﾙｱﾄﾞﾚｽ, 
 				更新ﾕｰｻﾞID = M_ﾒｰｶｰ.ﾕｰｻﾞID, 
@@ -268,7 +259,7 @@ ELSE IF @numUserKbn = 6
 			ON M_ﾒｰｶｰ.ASPITﾒｰｶｰCD = M_請求階層1.階層1CD
 			WHERE M_請求階層1.階層1CD = @numKaisou1Cd AND M_請求階層1.利用者区分 = @numUserKbn
 		END
-		ELSE 
+		ELSE
 		BEGIN
 			IF @numInsertFlg = 1
 			BEGIN
@@ -319,7 +310,6 @@ ELSE IF @numUserKbn = 6
 			END
 		END
 	END
-END
 
 GO
 SET QUOTED_IDENTIFIER OFF

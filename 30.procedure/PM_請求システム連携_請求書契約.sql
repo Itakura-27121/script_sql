@@ -9,6 +9,7 @@ GO
 SET NOCOUNT ON
 GO
 
+
 CREATE PROCEDURE PM_請求システム連携_請求書契約
 	@numUserKbn  numeric(1,0)				/* 利用者区分 */
 	,@numKaisou1Cd numeric(8,0)				/* 階層1CD */
@@ -54,7 +55,7 @@ BEGIN
 			仕入先CD,
 			3,
 			企業CD,
-			2, 
+			0, 
 			ﾕｰｻﾞID, 
 			更新日付,
 			ﾕｰｻﾞID, 
@@ -63,7 +64,7 @@ BEGIN
 		WHERE M_企業仕入先.仕入先CD = @numKaisou1Cd AND M_企業仕入先.企業CD = numUketoriKaisou1Cd
 	END
 END
-END
+
 GO
 SET QUOTED_IDENTIFIER OFF
 GO
