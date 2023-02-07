@@ -60,6 +60,14 @@ AS
         --その他
         ,仕訳データ.[摘要]
         ,仕訳データ.[備考]
+        ,CASE WHEN 仕訳データ.[明細区分] = 1 --現金
+         THEN 仕訳データ.[枝番] -- 0:標準税率、1:軽減税率、2:非課税
+         ELSE NULL
+         END                              AS 消費税率種別
+        ,CASE WHEN 仕訳データ.[明細区分] = 1 AND 仕訳データ.[枝番] <> 2 --現金で非課税以外
+         THEN 2    --2:税込から計算
+         ELSE NULL
+         END                              AS 消費税自動計算
      FROM [W_一時保存_売上小口仕訳データ] AS 仕訳データ WITH(NOLOCK)
      LEFT JOIN [M_小口現金科目] AS 借方課区 WITH(NOLOCK)
        ON 借方課区.[企業CD] = 仕訳データ.[企業CD]
