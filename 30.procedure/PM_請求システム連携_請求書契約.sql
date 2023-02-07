@@ -61,7 +61,7 @@ BEGIN
 			ﾕｰｻﾞID, 
 			更新日付
 		FROM M_企業仕入先
-		WHERE M_企業仕入先.仕入先CD = @numKaisou1Cd AND M_企業仕入先.企業CD = numUketoriKaisou1Cd
+		WHERE M_企業仕入先.仕入先CD = @numKaisou1Cd AND M_企業仕入先.企業CD = @numUketoriKaisou1Cd
 	END
 END
 END
