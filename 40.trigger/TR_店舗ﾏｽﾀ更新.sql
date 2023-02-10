@@ -131,7 +131,7 @@ DECLARE @varShimeYM_PA		varchar(10)	/* 締年月度（ＰＡ） */
 	SET @intKintaiUseKubun = 1
 	SELECT @intKintaiUseKubun = M_勤怠基本.勤怠使用区分
 	FROM M_勤怠基本 WITH(NOLOCK)
-	WHERE M_勤怠基本.企業CD = @Kigyo
+	WHERE M_勤怠基本.企業CD = @Kigyo OR M_勤怠基本.企業CD = @delKigyo
 
 	IF @Kigyo IS Null or @delKigyo IS NULL
 		/* 【店舗の削除時、登録時】対象店舗の勤怠締データ削除 */
