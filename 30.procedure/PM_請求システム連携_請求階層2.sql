@@ -30,15 +30,15 @@ BEGIN
  *	備考		: 
  *	更新履歴	: Rev 23.1.30  V2A9-458 請求システムID発行・紐付け機能の開発（s-1203） by メーダーヴィ
  ************************************************************************/
-DECLARE @numExistFlg numeric(1,0)          /* 存在チェックフラグ */
-SET @numExistFlg = CASE WHEN EXISTS(SELECT *
-									FROM aspitdbext2012.aspit_seikyu.dbo.M_請求階層2 AS M_請求階層2
-									WHERE M_請求階層2.階層1CD = @numKaisou1Cd AND M_請求階層2.階層2CD = @numKaisou2Cd AND M_請求階層2.利用者区分 = @numUserKbn) 
-									THEN 1 
-									ELSE 0 
-									END
+	DECLARE @numExistFlg numeric(1,0)          /* 存在チェックフラグ */
+	SET @numExistFlg = CASE WHEN EXISTS(SELECT *
+										FROM aspitdbext2012.aspit_seikyu.dbo.M_請求階層2 AS M_請求階層2
+										WHERE M_請求階層2.階層1CD = @numKaisou1Cd AND M_請求階層2.階層2CD = @numKaisou2Cd AND M_請求階層2.利用者区分 = @numUserKbn) 
+										THEN 1 
+										ELSE 0 
+										END
 
-IF @numUserKbn = 3
+	IF @numUserKbn = 3
 	BEGIN
 		/*M_店舗⇒M_請求階層2*/
 		IF @numExistFlg = 1
@@ -125,7 +125,7 @@ IF @numUserKbn = 3
 			END
 		END
 	END
-ELSE IF @numUserKbn = 2
+	ELSE IF @numUserKbn = 2
 	BEGIN
 		/*M_仕入先営業所⇒M_請求階層2*/
 		IF @numExistFlg = 1
@@ -218,6 +218,38 @@ ELSE IF @numUserKbn = 2
 			END
 		END
 	END
+
+	--エラー発生時エラー通知メールを送信（再処理が必要）
+	IF @@ERROR <> 0
+	BEGIN
+		--トランザクション
+		BEGIN TRANSACTION
+		
+		INSERT INTO L_ﾒｰﾙF (ProgramID,ﾒｰﾙｱﾄﾞﾚｽ,行番号,ﾒｯｾｰｼﾞ,送信者ﾌﾗｸﾞ) 
+		VALUES ('ZZZ999', 'err-aspit@cosmicb.co.jp', 0,  '～請求システムマスタ連携_異常終了～', 0)
+		IF @@ERROR <> 0 GOTO Error_Rollback
+
+		INSERT INTO L_ﾒｰﾙF (ProgramID,ﾒｰﾙｱﾄﾞﾚｽ,行番号,ﾒｯｾｰｼﾞ,送信者ﾌﾗｸﾞ) 
+		VALUES ('ZZZ999', 'err-aspit@cosmicb.co.jp', 1,  '[PM_請求システム連携_請求階層2]の再実行が必要です', 0)
+		IF @@ERROR <> 0 GOTO Error_Rollback
+
+		INSERT INTO L_ﾒｰﾙF (ProgramID,ﾒｰﾙｱﾄﾞﾚｽ,行番号,ﾒｯｾｰｼﾞ,送信者ﾌﾗｸﾞ) 
+		VALUES ('ZZZ999', 'err-aspit@cosmicb.co.jp', 99999,'引数：'+CONCAT('@numUserKbn = ',@numUserKbn)+CONCAT(', @numKaisou1Cd = ',@numKaisou1Cd)+CONCAT(', @numKaisou2Cd = ',@numKaisou2Cd)+CONCAT(', @numInsertFlg = ',@numInsertFlg), 0)
+		IF @@ERROR <> 0 GOTO Error_Rollback
+		
+		--コミット
+		COMMIT TRANSACTION
+	END
+
+	RETURN 0
+
+Error_Rollback:
+	--ロールバック
+	BEGIN
+		ROLLBACK TRANSACTION
+    	RETURN 99
+	END
+
 END
 GO
 SET QUOTED_IDENTIFIER OFF
