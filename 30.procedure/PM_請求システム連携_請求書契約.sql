@@ -32,7 +32,10 @@ BEGIN
  *	備考		: 
  *	更新履歴	: Rev 23.1.30  V2A9-458 請求システムID発行・紐付け機能の開発（s-1203） by メーダーヴィ
  ************************************************************************/
-  IF  EXISTS (SELECT * FROM aspitdbext2012.aspit_seikyu.dbo.M_請求階層1 WHERE M_請求階層1.階層1CD = @numKaisou1Cd AND M_請求階層1.利用者区分 =@numUserKbn)
+IF NOT EXISTS (SELECT * FROM aspitdbext2012.aspit_seikyu.dbo.M_請求階層1 WHERE (M_請求階層1.階層1CD = @numKaisou1Cd AND M_請求階層1.利用者区分 = @numUserKbn) 
+				OR (M_請求階層1.階層1CD = @numUketoriKaisou1Cd AND M_請求階層1.利用者区分 = @numUketoriUserKbn) )
+	RETURN 0
+ELSE
 	BEGIN
 		/*M_企業仕入先⇒M_請求書契約*/
 		IF NOT EXISTS (	SELECT *
