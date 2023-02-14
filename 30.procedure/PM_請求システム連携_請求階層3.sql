@@ -32,8 +32,10 @@ BEGIN
  *	”õl		: 
  *	XV—š—ğ	: Rev 23.1.30  V2A9-458 ¿‹ƒVƒXƒeƒ€ID”­sE•R•t‚¯‹@”\‚ÌŠJ”­is-1203j by ƒ[ƒ_[ƒ”ƒB
  ************************************************************************/
+	IF  NOT EXISTS (SELECT * FROM aspitdbext2012.aspit_seikyu.dbo.M_¿‹ŠK‘w1 WHERE M_¿‹ŠK‘w1.ŠK‘w1CD = @numKaisou1Cd AND M_¿‹ŠK‘w1.—˜—pÒ‹æ•ª =@numUserKbn)
+		RETURN 0
 
-/*M_•”–åËM_¿‹ŠK‘w3*/
+	/*M_•”–åËM_¿‹ŠK‘w3*/
 	IF EXISTS (	SELECT *
 				FROM aspitdbext2012.aspit_seikyu.dbo.M_¿‹ŠK‘w3 AS M_¿‹ŠK‘w3
 				WHERE M_¿‹ŠK‘w3.ŠK‘w1CD = @numKaisou1Cd AND M_¿‹ŠK‘w3.ŠK‘w2CD = @numKaisou2Cd AND M_¿‹ŠK‘w3.ŠK‘w3CD = @numKaisou3Cd AND M_¿‹ŠK‘w3.—˜—pÒ‹æ•ª = @numUserKbn)
@@ -134,7 +136,6 @@ Error_Rollback:
 		ROLLBACK TRANSACTION
     	RETURN 99
 	END
-
 END
 GO
 SET QUOTED_IDENTIFIER OFF
