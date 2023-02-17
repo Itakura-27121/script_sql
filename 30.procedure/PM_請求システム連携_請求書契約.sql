@@ -32,8 +32,8 @@ BEGIN
  *	”õl		: 
  *	XV—š—ğ	: Rev 23.1.30  V2A9-458 ¿‹ƒVƒXƒeƒ€ID”­sE•R•t‚¯‹@”\‚ÌŠJ”­is-1203j by ƒ[ƒ_[ƒ”ƒB
  ************************************************************************/
-	IF NOT EXISTS (SELECT * FROM aspitdbext2012.aspit_seikyu.dbo.M_¿‹ŠK‘w1 WHERE (M_¿‹ŠK‘w1.ŠK‘w1CD = @numKaisou1Cd AND M_¿‹ŠK‘w1.—˜—pÒ‹æ•ª = @numUserKbn) 
-				AND (M_¿‹ŠK‘w1.ŠK‘w1CD = @numUketoriKaisou1Cd AND M_¿‹ŠK‘w1.—˜—pÒ‹æ•ª = @numUketoriUserKbn) )
+	IF NOT EXISTS (SELECT * FROM aspitdbext2012.aspit_seikyu.dbo.M_¿‹ŠK‘w1 WHERE M_¿‹ŠK‘w1.ŠK‘w1CD = @numKaisou1Cd AND M_¿‹ŠK‘w1.—˜—pÒ‹æ•ª = @numUserKbn) 
+	OR NOT EXISTS(SELECT * FROM aspitdbext2012.aspit_seikyu.dbo.M_¿‹ŠK‘w1 WHERE M_¿‹ŠK‘w1.ŠK‘w1CD = @numUketoriKaisou1Cd AND M_¿‹ŠK‘w1.—˜—pÒ‹æ•ª = @numUketoriUserKbn) 
 		RETURN 0
 
 	/*M_Šé‹Æd“üæËM_¿‹‘Œ_–ñ*/
