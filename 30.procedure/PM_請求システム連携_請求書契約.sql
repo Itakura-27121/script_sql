@@ -1,5 +1,5 @@
-if exists (select * from dbo.sysobjects where id = object_id(N'[dbo].[PM_¿‹ƒVƒXƒeƒ€˜AŒg_¿‹‘Œ_–ñ]') and OBJECTPROPERTY(id, N'IsProcedure') = 1)
-drop procedure [dbo].[PM_¿‹ƒVƒXƒeƒ€˜AŒg_¿‹‘Œ_–ñ]
+if exists (select * from dbo.sysobjects where id = object_id(N'[dbo].[PM_è«‹æ±‚ã‚·ã‚¹ãƒ†ãƒ é€£æº_è«‹æ±‚æ›¸å¥‘ç´„]') and OBJECTPROPERTY(id, N'IsProcedure') = 1)
+drop procedure [dbo].[PM_è«‹æ±‚ã‚·ã‚¹ãƒ†ãƒ é€£æº_è«‹æ±‚æ›¸å¥‘ç´„]
 GO
 
 SET QUOTED_IDENTIFIER ON
@@ -10,90 +10,90 @@ SET NOCOUNT ON
 GO
 
 
-CREATE PROCEDURE PM_¿‹ƒVƒXƒeƒ€˜AŒg_¿‹‘Œ_–ñ
-	@numUserKbn  numeric(1,0)				/* —˜—pÒ‹æ•ª */
-	,@numKaisou1Cd numeric(8,0)				/* ŠK‘w1CD */
-	,@numUketoriUserKbn numeric(1,0)		/* óæ—˜—pÒ‹æ•ª */
-	,@numUketoriKaisou1Cd numeric(8,0)		/* óæŠK‘w1CD */
-	,@numInsertFlg  numeric(1,0)		    /* “o˜^ƒtƒ‰ƒO */
+CREATE PROCEDURE PM_è«‹æ±‚ã‚·ã‚¹ãƒ†ãƒ é€£æº_è«‹æ±‚æ›¸å¥‘ç´„
+	@numUserKbn  numeric(1,0)				/* åˆ©ç”¨è€…åŒºåˆ† */
+	,@numKaisou1Cd numeric(8,0)				/* éšå±¤1CD */
+	,@numUketoriUserKbn numeric(1,0)		/* å—å–åˆ©ç”¨è€…åŒºåˆ† */
+	,@numUketoriKaisou1Cd numeric(8,0)		/* å—å–éšå±¤1CD */
+	,@numInsertFlg  numeric(1,0)		    /* ç™»éŒ²ãƒ•ãƒ©ã‚° */
 AS
 BEGIN
 
 /************************************************************************
- *	ƒIƒuƒWƒFƒNƒg: ƒXƒgƒAƒhƒvƒƒV[ƒWƒƒ
- *	ŠÖ”–¼		: dbo.PM_¿‹ƒVƒXƒeƒ€˜AŒg_¿‹‘Œ_–ñ
- *	‹@”\ŠT—v	: ¿‹DB. M_¿‹‘Œ_–ñ ‚É’ÊíDB‚Ìƒ}ƒXƒ^İ’è‚ğ˜AŒg‚·‚é
- *	ˆø”		: numUserKbn			: —˜—pÒ‹æ•ª
- *				: numKaisou1Cd			: ŠK‘w1CD 
- *				: numUketoriUserKbn		: óæ—˜—pÒ‹æ•ª
- *				: numUketoriKaisou1Cd	: óæŠK‘w1CD
- *				: numInsertFlg		: 0FINSERT‚µ‚È‚¢A1FINSERT‚·‚é 
- *	–ß’l		: 
- *	”õl		: 
- *	XV—š—ğ	: Rev 23.1.30  V2A9-458 ¿‹ƒVƒXƒeƒ€ID”­sE•R•t‚¯‹@”\‚ÌŠJ”­is-1203j by ƒ[ƒ_[ƒ”ƒB
+ *	ã‚ªãƒ–ã‚¸ã‚§ã‚¯ãƒˆ: ã‚¹ãƒˆã‚¢ãƒ‰ãƒ—ãƒ­ã‚·ãƒ¼ã‚¸ãƒ£
+ *	é–¢æ•°å		: dbo.PM_è«‹æ±‚ã‚·ã‚¹ãƒ†ãƒ é€£æº_è«‹æ±‚æ›¸å¥‘ç´„
+ *	æ©Ÿèƒ½æ¦‚è¦	: è«‹æ±‚DB. M_è«‹æ±‚æ›¸å¥‘ç´„ ã«é€šå¸¸DBã®ãƒã‚¹ã‚¿è¨­å®šã‚’é€£æºã™ã‚‹
+ *	å¼•æ•°		: numUserKbn			: åˆ©ç”¨è€…åŒºåˆ†
+ *				: numKaisou1Cd			: éšå±¤1CD 
+ *				: numUketoriUserKbn		: å—å–åˆ©ç”¨è€…åŒºåˆ†
+ *				: numUketoriKaisou1Cd	: å—å–éšå±¤1CD
+ *				: numInsertFlg		: 0ï¼šINSERTã—ãªã„ã€1ï¼šINSERTã™ã‚‹ 
+ *	æˆ»å€¤		: 
+ *	å‚™è€ƒ		: 
+ *	æ›´æ–°å±¥æ­´	: Rev 23.1.30  V2A9-458 è«‹æ±‚ã‚·ã‚¹ãƒ†ãƒ IDç™ºè¡Œãƒ»ç´ä»˜ã‘æ©Ÿèƒ½ã®é–‹ç™ºï¼ˆs-1203ï¼‰ by ãƒ¡ãƒ¼ãƒ€ãƒ¼ãƒ´ã‚£
  ************************************************************************/
-	IF NOT EXISTS (SELECT * FROM aspitdbext2012.aspit_seikyu.dbo.M_¿‹ŠK‘w1 WHERE M_¿‹ŠK‘w1.ŠK‘w1CD = @numKaisou1Cd AND M_¿‹ŠK‘w1.—˜—pÒ‹æ•ª = @numUserKbn) 
-	OR NOT EXISTS(SELECT * FROM aspitdbext2012.aspit_seikyu.dbo.M_¿‹ŠK‘w1 WHERE M_¿‹ŠK‘w1.ŠK‘w1CD = @numUketoriKaisou1Cd AND M_¿‹ŠK‘w1.—˜—pÒ‹æ•ª = @numUketoriUserKbn) 
+	IF NOT EXISTS (SELECT * FROM aspitdbext2012.aspit_seikyu.dbo.M_è«‹æ±‚éšå±¤1 WHERE M_è«‹æ±‚éšå±¤1.éšå±¤1CD = @numKaisou1Cd AND M_è«‹æ±‚éšå±¤1.åˆ©ç”¨è€…åŒºåˆ† = @numUserKbn) 
+	OR NOT EXISTS(SELECT * FROM aspitdbext2012.aspit_seikyu.dbo.M_è«‹æ±‚éšå±¤1 WHERE M_è«‹æ±‚éšå±¤1.éšå±¤1CD = @numUketoriKaisou1Cd AND M_è«‹æ±‚éšå±¤1.åˆ©ç”¨è€…åŒºåˆ† = @numUketoriUserKbn) 
 		RETURN 0
 
-	/*M_Šé‹Æd“üæËM_¿‹‘Œ_–ñ*/
+	/*M_ä¼æ¥­ä»•å…¥å…ˆâ‡’M_è«‹æ±‚æ›¸å¥‘ç´„*/
 	IF NOT EXISTS (	SELECT *
-					FROM aspitdbext2012.aspit_seikyu.dbo.M_¿‹‘Œ_–ñ AS M_¿‹‘Œ_–ñ
-					WHERE M_¿‹‘Œ_–ñ.—˜—pÒ‹æ•ª = @numUserKbn AND M_¿‹‘Œ_–ñ.ŠK‘w1CD = @numKaisou1Cd AND M_¿‹‘Œ_–ñ.óææ—˜—pÒ‹æ•ª = @numUketoriUserKbn AND M_¿‹‘Œ_–ñ.óææŠK‘w1CD = @numUketoriKaisou1Cd)
+					FROM aspitdbext2012.aspit_seikyu.dbo.M_è«‹æ±‚æ›¸å¥‘ç´„ AS M_è«‹æ±‚æ›¸å¥‘ç´„
+					WHERE M_è«‹æ±‚æ›¸å¥‘ç´„.åˆ©ç”¨è€…åŒºåˆ† = @numUserKbn AND M_è«‹æ±‚æ›¸å¥‘ç´„.éšå±¤1CD = @numKaisou1Cd AND M_è«‹æ±‚æ›¸å¥‘ç´„.å—å–å…ˆåˆ©ç”¨è€…åŒºåˆ† = @numUketoriUserKbn AND M_è«‹æ±‚æ›¸å¥‘ç´„.å—å–å…ˆéšå±¤1CD = @numUketoriKaisou1Cd)
 	BEGIN
 		IF @numInsertFlg = 1
 		BEGIN
-			INSERT INTO M_¿‹‘Œ_–ñ(
-				—˜—pÒ‹æ•ª, 
-				ŠK‘w1CD,
-				óææ—˜—pÒ‹æ•ª, 
-				óææŠK‘w1CD,
-				”ï—p•‰’Sæ, 
-				“o˜^Õ°»ŞID, 
-				“o˜^“ú,
-				XVÕ°»ŞID, 
-				XV“ú)
+			INSERT INTO M_è«‹æ±‚æ›¸å¥‘ç´„(
+				åˆ©ç”¨è€…åŒºåˆ†, 
+				éšå±¤1CD,
+				å—å–å…ˆåˆ©ç”¨è€…åŒºåˆ†, 
+				å—å–å…ˆéšå±¤1CD,
+				è²»ç”¨è² æ‹…å…ˆ, 
+				ç™»éŒ²ï¾•ï½°ï½»ï¾ID, 
+				ç™»éŒ²æ—¥æ™‚,
+				æ›´æ–°ï¾•ï½°ï½»ï¾ID, 
+				æ›´æ–°æ—¥æ™‚)
 			SELECT
 				2,
-				d“üæCD,
+				ä»•å…¥å…ˆCD,
 				3,
-				Šé‹ÆCD,
+				ä¼æ¥­CD,
 				0, 
-				Õ°»ŞID, 
-				XV“ú•t,
-				Õ°»ŞID, 
-				XV“ú•t
-			FROM M_Šé‹Æd“üæ
-			WHERE M_Šé‹Æd“üæ.d“üæCD = @numKaisou1Cd AND M_Šé‹Æd“üæ.Šé‹ÆCD = @numUketoriKaisou1Cd
+				ï¾•ï½°ï½»ï¾ID, 
+				æ›´æ–°æ—¥ä»˜,
+				ï¾•ï½°ï½»ï¾ID, 
+				æ›´æ–°æ—¥ä»˜
+			FROM M_ä¼æ¥­ä»•å…¥å…ˆ
+			WHERE M_ä¼æ¥­ä»•å…¥å…ˆ.ä»•å…¥å…ˆCD = @numKaisou1Cd AND M_ä¼æ¥­ä»•å…¥å…ˆ.ä¼æ¥­CD = @numUketoriKaisou1Cd
 		END
 	END
 
-	--ƒGƒ‰[”­¶ƒGƒ‰[’Ê’mƒ[ƒ‹‚ğ‘—MiÄˆ—‚ª•K—vj
+	--ã‚¨ãƒ©ãƒ¼ç™ºç”Ÿæ™‚ã‚¨ãƒ©ãƒ¼é€šçŸ¥ãƒ¡ãƒ¼ãƒ«ã‚’é€ä¿¡ï¼ˆå†å‡¦ç†ãŒå¿…è¦ï¼‰
 	IF @@ERROR <> 0
 	BEGIN
-		--ƒgƒ‰ƒ“ƒUƒNƒVƒ‡ƒ“
+		--ãƒˆãƒ©ãƒ³ã‚¶ã‚¯ã‚·ãƒ§ãƒ³
 		BEGIN TRANSACTION
 		
-		INSERT INTO L_Ò°ÙF (ProgramID,Ò°Ù±ÄŞÚ½,s”Ô†,Ò¯¾°¼Ş,‘—MÒÌ×¸Ş) 
-		VALUES ('ZZZ999', 'err-aspit@cosmicb.co.jp', 0,  '`¿‹ƒVƒXƒeƒ€ƒ}ƒXƒ^˜AŒg_ˆÙíI—¹`', 0)
+		INSERT INTO L_ï¾’ï½°ï¾™F (ProgramID,ï¾’ï½°ï¾™ï½±ï¾„ï¾ï¾šï½½,è¡Œç•ªå·,ï¾’ï½¯ï½¾ï½°ï½¼ï¾,é€ä¿¡è€…ï¾Œï¾—ï½¸ï¾) 
+		VALUES ('ZZZ999', 'err-aspit@cosmicb.co.jp', 0,  'ï½è«‹æ±‚ã‚·ã‚¹ãƒ†ãƒ ãƒã‚¹ã‚¿é€£æº_ç•°å¸¸çµ‚äº†ï½', 0)
 		IF @@ERROR <> 0 GOTO Error_Rollback
 
-		INSERT INTO L_Ò°ÙF (ProgramID,Ò°Ù±ÄŞÚ½,s”Ô†,Ò¯¾°¼Ş,‘—MÒÌ×¸Ş) 
-		VALUES ('ZZZ999', 'err-aspit@cosmicb.co.jp', 1,  '[PM_¿‹ƒVƒXƒeƒ€˜AŒg_¿‹‘Œ_–ñ]‚ÌÄÀs‚ª•K—v‚Å‚·', 0)
+		INSERT INTO L_ï¾’ï½°ï¾™F (ProgramID,ï¾’ï½°ï¾™ï½±ï¾„ï¾ï¾šï½½,è¡Œç•ªå·,ï¾’ï½¯ï½¾ï½°ï½¼ï¾,é€ä¿¡è€…ï¾Œï¾—ï½¸ï¾) 
+		VALUES ('ZZZ999', 'err-aspit@cosmicb.co.jp', 1,  '[PM_è«‹æ±‚ã‚·ã‚¹ãƒ†ãƒ é€£æº_è«‹æ±‚æ›¸å¥‘ç´„]ã®å†å®Ÿè¡ŒãŒå¿…è¦ã§ã™', 0)
 		IF @@ERROR <> 0 GOTO Error_Rollback
 
-		INSERT INTO L_Ò°ÙF (ProgramID,Ò°Ù±ÄŞÚ½,s”Ô†,Ò¯¾°¼Ş,‘—MÒÌ×¸Ş) 
-		VALUES ('ZZZ999', 'err-aspit@cosmicb.co.jp', 99999,'ˆø”F'+CONCAT('@numUserKbn = ',@numUserKbn)+CONCAT(', @numKaisou1Cd = ',@numKaisou1Cd)+CONCAT(', @numUketoriUserKbn = ',@numUketoriUserKbn)+CONCAT(', @numUketoriKaisou1Cd = ',@numUketoriKaisou1Cd)+CONCAT(', @numInsertFlg = ',@numInsertFlg), 0)
+		INSERT INTO L_ï¾’ï½°ï¾™F (ProgramID,ï¾’ï½°ï¾™ï½±ï¾„ï¾ï¾šï½½,è¡Œç•ªå·,ï¾’ï½¯ï½¾ï½°ï½¼ï¾,é€ä¿¡è€…ï¾Œï¾—ï½¸ï¾) 
+		VALUES ('ZZZ999', 'err-aspit@cosmicb.co.jp', 99999,'å¼•æ•°ï¼š'+CONCAT('@numUserKbn = ',@numUserKbn)+CONCAT(', @numKaisou1Cd = ',@numKaisou1Cd)+CONCAT(', @numUketoriUserKbn = ',@numUketoriUserKbn)+CONCAT(', @numUketoriKaisou1Cd = ',@numUketoriKaisou1Cd)+CONCAT(', @numInsertFlg = ',@numInsertFlg), 0)
 		IF @@ERROR <> 0 GOTO Error_Rollback
 		
-		--ƒRƒ~ƒbƒg
+		--ã‚³ãƒŸãƒƒãƒˆ
 		COMMIT TRANSACTION
 	END
 
 	RETURN 0
 
 Error_Rollback:
-	--ƒ[ƒ‹ƒoƒbƒN
+	--ãƒ­ãƒ¼ãƒ«ãƒãƒƒã‚¯
 	BEGIN
 		ROLLBACK TRANSACTION
     	RETURN 99
