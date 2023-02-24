@@ -32,13 +32,13 @@ BEGIN
  *	備考		: 
  *	更新履歴	: Rev 23.1.30  V2A9-458 請求システムID発行・紐付け機能の開発（s-1203） by メーダーヴィ
  ************************************************************************/
-	IF NOT EXISTS (SELECT * FROM aspitdbext2012.aspit_seikyu.dbo.M_請求階層1 WHERE M_請求階層1.階層1CD = @numKaisou1Cd AND M_請求階層1.利用者区分 = @numUserKbn) 
-	OR NOT EXISTS(SELECT * FROM aspitdbext2012.aspit_seikyu.dbo.M_請求階層1 WHERE M_請求階層1.階層1CD = @numUketoriKaisou1Cd AND M_請求階層1.利用者区分 = @numUketoriUserKbn) 
+	IF NOT EXISTS (SELECT * FROM M_請求階層1 WHERE M_請求階層1.階層1CD = @numKaisou1Cd AND M_請求階層1.利用者区分 = @numUserKbn) 
+	OR NOT EXISTS(SELECT * FROM M_請求階層1 WHERE M_請求階層1.階層1CD = @numUketoriKaisou1Cd AND M_請求階層1.利用者区分 = @numUketoriUserKbn) 
 		RETURN 0
 
 	/*M_企業仕入先⇒M_請求書契約*/
 	IF NOT EXISTS (	SELECT *
-					FROM aspitdbext2012.aspit_seikyu.dbo.M_請求書契約 AS M_請求書契約
+					FROM M_請求書契約
 					WHERE M_請求書契約.利用者区分 = @numUserKbn AND M_請求書契約.階層1CD = @numKaisou1Cd AND M_請求書契約.受取先利用者区分 = @numUketoriUserKbn AND M_請求書契約.受取先階層1CD = @numUketoriKaisou1Cd)
 	BEGIN
 		IF @numInsertFlg = 1
@@ -66,37 +66,6 @@ BEGIN
 			FROM M_企業仕入先
 			WHERE M_企業仕入先.仕入先CD = @numKaisou1Cd AND M_企業仕入先.企業CD = @numUketoriKaisou1Cd
 		END
-	END
-
-	--エラー発生時エラー通知メールを送信（再処理が必要）
-	IF @@ERROR <> 0
-	BEGIN
-		--トランザクション
-		BEGIN TRANSACTION
-		
-		INSERT INTO L_ﾒｰﾙF (ProgramID,ﾒｰﾙｱﾄﾞﾚｽ,行番号,ﾒｯｾｰｼﾞ,送信者ﾌﾗｸﾞ) 
-		VALUES ('ZZZ999', 'err-aspit@cosmicb.co.jp', 0,  '～請求システムマスタ連携_異常終了～', 0)
-		IF @@ERROR <> 0 GOTO Error_Rollback
-
-		INSERT INTO L_ﾒｰﾙF (ProgramID,ﾒｰﾙｱﾄﾞﾚｽ,行番号,ﾒｯｾｰｼﾞ,送信者ﾌﾗｸﾞ) 
-		VALUES ('ZZZ999', 'err-aspit@cosmicb.co.jp', 1,  '[PM_請求システム連携_請求書契約]の再実行が必要です', 0)
-		IF @@ERROR <> 0 GOTO Error_Rollback
-
-		INSERT INTO L_ﾒｰﾙF (ProgramID,ﾒｰﾙｱﾄﾞﾚｽ,行番号,ﾒｯｾｰｼﾞ,送信者ﾌﾗｸﾞ) 
-		VALUES ('ZZZ999', 'err-aspit@cosmicb.co.jp', 99999,'引数：'+CONCAT('@numUserKbn = ',@numUserKbn)+CONCAT(', @numKaisou1Cd = ',@numKaisou1Cd)+CONCAT(', @numUketoriUserKbn = ',@numUketoriUserKbn)+CONCAT(', @numUketoriKaisou1Cd = ',@numUketoriKaisou1Cd)+CONCAT(', @numInsertFlg = ',@numInsertFlg), 0)
-		IF @@ERROR <> 0 GOTO Error_Rollback
-		
-		--コミット
-		COMMIT TRANSACTION
-	END
-
-	RETURN 0
-
-Error_Rollback:
-	--ロールバック
-	BEGIN
-		ROLLBACK TRANSACTION
-    	RETURN 99
 	END
 END
 GO

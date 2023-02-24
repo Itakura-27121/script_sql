@@ -31,7 +31,7 @@ BEGIN
  ************************************************************************/
 	DECLARE @numExistFlg numeric(1,0)          /* 存在チェックフラグ */
 	SET @numExistFlg = CASE WHEN EXISTS(SELECT *
-										FROM aspitdbext2012.aspit_seikyu.dbo.M_請求階層1 AS M_請求階層1
+										FROM M_請求階層1
 										WHERE M_請求階層1.階層1CD =  @numKaisou1Cd AND M_請求階層1.利用者区分 = @numUserKbn ) 
 										THEN 1 
 										ELSE 0 
@@ -311,37 +311,6 @@ BEGIN
 				WHERE M_ﾒｰｶｰ.ASPITﾒｰｶｰCD = @numKaisou1Cd
 			END
 		END
-	END
-	
-	--エラー発生時エラー通知メールを送信（再処理が必要）
-	IF @@ERROR <> 0
-	BEGIN
-		--トランザクション
-		BEGIN TRANSACTION
-		
-		INSERT INTO L_ﾒｰﾙF (ProgramID,ﾒｰﾙｱﾄﾞﾚｽ,行番号,ﾒｯｾｰｼﾞ,送信者ﾌﾗｸﾞ) 
-		VALUES ('ZZZ999', 'err-aspit@cosmicb.co.jp', 0,  '～請求システムマスタ連携_異常終了～', 0)
-		IF @@ERROR <> 0 GOTO Error_Rollback
-
-		INSERT INTO L_ﾒｰﾙF (ProgramID,ﾒｰﾙｱﾄﾞﾚｽ,行番号,ﾒｯｾｰｼﾞ,送信者ﾌﾗｸﾞ) 
-		VALUES ('ZZZ999', 'err-aspit@cosmicb.co.jp', 1,  '[PM_請求システム連携_請求階層1]の再実行が必要です', 0)
-		IF @@ERROR <> 0 GOTO Error_Rollback
-
-		INSERT INTO L_ﾒｰﾙF (ProgramID,ﾒｰﾙｱﾄﾞﾚｽ,行番号,ﾒｯｾｰｼﾞ,送信者ﾌﾗｸﾞ) 
-		VALUES ('ZZZ999', 'err-aspit@cosmicb.co.jp', 99999,'引数：'+CONCAT('@numUserKbn = ',@numUserKbn)+CONCAT(', @numKaisou1Cd = ',@numKaisou1Cd)+CONCAT(', @numInsertFlg = ',@numInsertFlg), 0)
-		IF @@ERROR <> 0 GOTO Error_Rollback
-		
-		--コミット
-		COMMIT TRANSACTION
-	END
-
-	RETURN 0
-
-Error_Rollback:
-	--ロールバック
-	BEGIN
-		ROLLBACK TRANSACTION
-    	RETURN 99
 	END
 END
 
