@@ -31,7 +31,7 @@ BEGIN
  ************************************************************************/
 	DECLARE @numExistFlg numeric(1,0)          /* 存在チェックフラグ */
 	SET @numExistFlg = CASE WHEN EXISTS(SELECT *
-										FROM aspitdbext2012.aspit_seikyu.dbo.M_請求階層1 AS M_請求階層1
+										FROM M_請求階層1
 										WHERE M_請求階層1.階層1CD =  @numKaisou1Cd AND M_請求階層1.利用者区分 = @numUserKbn ) 
 										THEN 1 
 										ELSE 0 
