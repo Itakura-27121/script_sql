@@ -1,4 +1,11 @@
 
+SET ANSI_NULLS ON
+GO
+
+SET QUOTED_IDENTIFIER OFF
+GO
+
+
 CREATE  TRIGGER [dbo].[TR_勤怠F更新]
 ON 	[dbo].[B_勤怠F]
 FOR INSERT,UPDATE,DELETE
@@ -16,6 +23,7 @@ AS
 ■              : Rev 12.1.24 複数行のテーブル変更に対応 by 吉村
 ■              : Rev 12.8.3 デッドロック対策 by 鈴木
 ■              : Rev 17.8.23 No.16_070 【その他】サーバ負荷とエラー対策(s-9) システム日付 -3年以降のデータを対象とする by tamura
+ *              : Rev 23.2.22  V2A9-511 旧勤怠DBデータ削除の件(help-8702) 削除時旧勤怠データ削除対象企業の場合は新たに集計対象データ作成しない by tamura
 ■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■
 */
 DECLARE @varSysDate  varchar(19)  /* ｼｽﾃﾑ日付 */
@@ -96,6 +104,8 @@ DECLARE @varTaisyoDate  varchar(10)  /* 対象年月日 */
 		INSERT INTO B_日別実働集計対象 (企業CD,店舗CD,部署CD,年月日,ﾕｰｻﾞID,更新日付)
 		SELECT DISTINCT MODIFIED.企業CD,MODIFIED.店舗CD,MODIFIED.部署CD,MODIFIED.年月日,'TRIGGER',@varSysDate
 		  FROM (SELECT DISTINCT 企業CD,店舗CD,部署CD,年月日 FROM DELETED
+					WHERE NOT EXISTS 
+					 (SELECT * FROM 旧勤怠データ削除対象企業 WHERE 旧勤怠データ削除対象企業.企業CD=DELETED.企業CD)
 				 UNION
 				SELECT DISTINCT 企業CD,店舗CD,部署CD,年月日 FROM INSERTED
 			   ) AS MODIFIED
@@ -104,6 +114,8 @@ DECLARE @varTaisyoDate  varchar(10)  /* 対象年月日 */
 		 WHERE EXISTS
 				(SELECT *
 				  FROM (SELECT DISTINCT 企業CD,社員CD,年月日 FROM DELETED
+						WHERE NOT EXISTS 
+						 (SELECT * FROM 旧勤怠データ削除対象企業 WHERE 旧勤怠データ削除対象企業.企業CD=DELETED.企業CD)
 						 UNION
 						SELECT DISTINCT 企業CD,社員CD,年月日 FROM INSERTED
 					   ) AS MODIFIED
