@@ -15,7 +15,7 @@ CREATE PROCEDURE PM_請求システム連携_ユーザ追加
 	, @varKaisou1Name  varchar(50)     /* 階層1名称 */
 	, @numKaisou2Cd    numeric(8,0)    /* 階層2CD */
 	, @varKaisou2Name  varchar(50)     /* 階層2名称 */
-	, @varUserName     varchar(255)    /* ﾕｰｻﾞ名 */
+	, @varUserName     nvarchar(255)   /* ﾕｰｻﾞ名 */
 	, @chaPassword     char(8)         /* ﾊﾟｽﾜｰﾄﾞ */
 	, @varMailAddress  varchar(50)     /* ﾒｰﾙｱﾄﾞﾚｽ */
 	, @numMenuNumber   numeric(18,0)   /* ﾒﾆｭｰ番号 */
