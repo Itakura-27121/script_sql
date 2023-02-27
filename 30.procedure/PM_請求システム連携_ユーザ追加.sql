@@ -42,9 +42,9 @@ BEGIN
  ************************************************************************/
 	
 	MERGE M_ユーザ
-	USING ( @varUserID AS ﾕｰｻﾞID
-	      , @numKaisou1Cd AS 階層1CD
-	      , @numKaisou2Cd AS 階層2CD
+	USING (SELECT @varUserID AS ﾕｰｻﾞID
+	            , @numKaisou1Cd AS 階層1CD
+	            , @numKaisou2Cd AS 階層2CD
 	      ) TMP
 	   ON TMP.ﾕｰｻﾞID = M_ユーザ.ﾕｰｻﾞID
 	  AND TMP.階層1CD = M_ユーザ.企業CD
@@ -92,7 +92,8 @@ BEGIN
 	     , @varUpdateUserID
 	     , replace(CONVERT([varchar],getdate(),(120)),'-','/')
 	 WHERE NOT EXISTS
-	       (SELECT M_メニュー管理
+	       (SELECT *
+	          FROM M_メニュー管理
 	         WHERE 企業CD = @numKaisou1Cd
 	           AND ﾕｰｻﾞID = @varUserID
 	           AND ﾒﾆｭｰ番号 = @numMenuNumber
