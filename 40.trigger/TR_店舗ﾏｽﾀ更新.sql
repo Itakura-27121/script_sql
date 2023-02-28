@@ -162,7 +162,7 @@ DECLARE @varShimeYM_PA		varchar(10)	/* 締年月度（ＰＡ） */
 				END
 	
 			/* 新勤怠では直営/FCの切り替え時、データ不整合（締済なのに締集計Fが無いなど）を防ぐため、勤怠締データの登録は行わない（help-7607） */
-			IF (@chkKigyo IS Null and (@intKintaiUseKubun = 1 or (@Kigyo IS NOT NULL and @delKigyo IS NULL))) or ( @chkKigyo IS NOT Null and @intKintaiUseKubun = 1 and @delFCKigyo <> @insFCKigyo )
+			IF (@chkKigyo IS Null and (@intKintaiUseKubun = 1 or @delKigyo IS NULL)) or ( @chkKigyo IS NOT Null and @intKintaiUseKubun = 1 and @delFCKigyo <> @insFCKigyo )
 				/* 店舗の新規登録時、FCｵｰﾅｰ企業CDが変更になる場合（直営店⇒FC店など）の更新時に対象店舗の勤怠締データ登録 */
 				BEGIN
 					IF @chkKigyo IS NOT Null and @delFCKigyo <> @insFCKigyo
