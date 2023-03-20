@@ -94,7 +94,9 @@ BEGIN
 				(SELECT 銀行名 FROM M_銀行, M_企業 WHERE 銀行CD = M_企業.取引銀行CD AND 企業CD =M_部門.企業CD), 
 				(SELECT 取引銀行支店CD FROM M_企業 WHERE 企業CD = M_部門.企業CD),
 				(SELECT 支店名 FROM M_銀行支店 , M_企業 WHERE 銀行CD = M_企業.取引銀行CD AND 銀行支店CD = M_企業.取引銀行支店CD AND 企業CD =M_部門.企業CD), 
-				(SELECT 預金種別 FROM M_企業 WHERE 企業CD = M_部門.企業CD),  
+				(CASE WHEN (SELECT 預金種別 FROM M_企業 WHERE 企業CD = M_部門.企業CD) = 0 THEN 1
+					  WHEN (SELECT 預金種別 FROM M_企業 WHERE 企業CD = M_部門.企業CD) = 1 THEN 2
+					  WHEN (SELECT 預金種別 FROM M_企業 WHERE 企業CD = M_部門.企業CD) = 9 THEN NULL ELSE NULL END),    
 				(SELECT 口座番号 FROM M_企業 WHERE 企業CD = M_部門.企業CD), 
 				(SELECT 口座名 FROM M_企業 WHERE 企業CD = M_部門.企業CD), 
 				ﾕｰｻﾞID, 
