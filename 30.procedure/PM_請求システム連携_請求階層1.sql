@@ -57,9 +57,10 @@ BEGIN
 				銀行名 = (SELECT 銀行名 FROM M_銀行 WHERE 銀行CD = M_企業.取引銀行CD), 
 				銀行支店CD = M_企業.取引銀行支店CD,
 				銀行支店名 =(SELECT 支店名 FROM M_銀行支店 WHERE 銀行CD = M_企業.取引銀行CD AND 銀行支店CD = M_企業.取引銀行支店CD), 
-				口座種別 = (CASE WHEN M_企業.預金種別 = 0 THEN 1
-								 WHEN M_企業.預金種別 = 1 THEN 2
-								 WHEN M_企業.預金種別 = 9 THEN NULL ELSE NULL END),  
+				口座種別 = (CASE M_企業.預金種別 
+								WHEN 0 THEN 1
+								WHEN 1 THEN 2
+								ELSE NULL END),  
 				口座番号 = M_企業.口座番号, 
 				口座名 = M_企業.口座名, 
 				ﾒｰﾙｱﾄﾞﾚｽ1 = M_企業.ASP担当窓口ﾒｰﾙｱﾄﾞﾚｽ, 
@@ -123,9 +124,10 @@ BEGIN
 					(SELECT 銀行名 FROM M_銀行 WHERE 銀行CD = M_企業.取引銀行CD), 
 					取引銀行支店CD,
 					(SELECT 支店名 FROM M_銀行支店 WHERE 銀行CD = M_企業.取引銀行CD AND 銀行支店CD = M_企業.取引銀行支店CD), 
-					(CASE WHEN M_企業.預金種別 = 0 THEN 1
-						  WHEN M_企業.預金種別 = 1 THEN 2
-						  WHEN M_企業.預金種別 = 9 THEN NULL ELSE NULL END),   
+					(CASE M_企業.預金種別 
+						  WHEN 0 THEN 1
+						  WHEN 1 THEN 2
+						  ELSE NULL END),   
 					口座番号, 
 					口座名, 
 					ASP担当窓口ﾒｰﾙｱﾄﾞﾚｽ, 
@@ -160,9 +162,10 @@ BEGIN
 				銀行名 = (SELECT 銀行名 FROM M_銀行 WHERE 銀行CD = M_仕入先.取引銀行CD), 
 				銀行支店CD = M_仕入先.取引銀行支店CD,
 				銀行支店名 =(SELECT 支店名 FROM M_銀行支店 WHERE 銀行CD = M_仕入先.取引銀行CD AND 銀行支店CD = M_仕入先.取引銀行支店CD), 
-				口座種別 =(CASE WHEN M_仕入先.預金種別 = 0 THEN 1
-								WHEN M_仕入先.預金種別 = 1 THEN 2
-								WHEN M_仕入先.預金種別 = 9 THEN NULL ELSE NULL END), 
+				口座種別 =(CASE M_仕入先.預金種別 
+				                WHEN 0 THEN 1
+								WHEN 1 THEN 2
+								ELSE NULL END), 
 				口座番号 = M_仕入先.口座番号, 
 				口座名 = M_仕入先.口座名, 
 				ﾒｰﾙｱﾄﾞﾚｽ1 = M_仕入先.ASP担当窓口ﾒｰﾙｱﾄﾞﾚｽ, 
@@ -226,9 +229,10 @@ BEGIN
 					(SELECT 銀行名 FROM M_銀行 WHERE 銀行CD = M_仕入先.取引銀行CD), 
 					取引銀行支店CD,
 					(SELECT 支店名 FROM M_銀行支店 WHERE 銀行CD = M_仕入先.取引銀行CD AND 銀行支店CD = M_仕入先.取引銀行支店CD), 
-					(CASE WHEN M_仕入先.預金種別 = 0 THEN 1
-						  WHEN M_仕入先.預金種別 = 1 THEN 2
-						  WHEN M_仕入先.預金種別 = 9 THEN NULL ELSE NULL END),     
+					(CASE M_仕入先.預金種別 
+					      WHEN 0 THEN 1
+						  WHEN 1 THEN 2
+						  ELSE NULL END),     
 					口座番号, 
 					口座名, 
 					ASP担当窓口ﾒｰﾙｱﾄﾞﾚｽ, 
