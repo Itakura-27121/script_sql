@@ -73,7 +73,7 @@ BEGIN
 	    , @chaPassword
 	    , 7 --請求のみ利用
 	    , @varMailAddress
-	    , 1, 1, 1, 1
+	    , 1, 1, 1, 0
 	    , replace(CONVERT([varchar],getdate(),(120)),'-','/')
 	    )
 	;
