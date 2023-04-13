@@ -1,42 +1,33 @@
-if exists (select * from dbo.sysobjects where id = object_id(N'[fn_IfMinus]') and OBJECTPROPERTY(id, N'IsScalarFunction') = 1)
-DROP FUNCTION fn_IfMinus
+IF EXISTS (SELECT * FROM dbo.sysobjects WHERE id = object_id(N'[dbo].[fn_IfMinus]') AND OBJECTPROPERTY(id, N'IsScalarFunction') = 1)
+    DROP FUNCTION [dbo].[fn_IfMinus]
 GO
 
-SET QUOTED_IDENTIFIER OFF
-GO
-SET ANSI_NULLS OFF
-GO
 
-CREATE FUNCTION fn_IfMinus(
-     @numValue numeric
-	 ,@numDefault numeric
-)
-RETURNS numeric
-
-AS
-
-/*ÌÌÌÌÌÌÌÌÌÌÌÌÌÌÌÌÌÌÌÌÌÌÌÌÌÌÌÌÌÌÌÌÌÌ
-//  ŠÖ”–¼@: fn_IfMinus
-//  ‹@”\ŠT—v: @numValue < 0 ‚ÌA@numDefault‚ğ•Ô‚µA‚»‚êˆÈŠO‚Ìê‡@numValue‚ğ•Ô‚·
-//  ˆø”@@: @numValue numeric    : ‘ÎÛ”’l
-// @@ @@: @numDefault numeric  : @numValue < 0‚Ìê‡‚É•Ô‚·”’l
-//  –ß‚è’l@: @numValue numeric
-//  ”õl@@:
-//  XV—š—ğ:  Rev 18.4.13  V2A9-510 60ŠÔc‹Æ‘Î‰ƒf[ƒ^Zo‚Ì‚½‚ß‚ÌŒvZ®’Ç‰Áis-1232j by ‰¡”ö
-//ÌÌÌÌÌÌÌÌÌÌÌÌÌÌÌÌÌÌÌÌÌÌÌÌÌÌÌÌÌÌÌÌÌ*/
-BEGIN
-
-    IF @numValue < 0
-            SET @numValue = @numDefault
-          
-    RETURN @numValue
-
-END
-
-
-GO
-SET QUOTED_IDENTIFIER OFF
+SET QUOTED_IDENTIFIER ON
 GO
 SET ANSI_NULLS ON
 GO
 
+
+CREATE FUNCTION [dbo].[fn_IfMinus](
+     @numValue numeric
+    ,@numDefault numeric
+)
+RETURNS numeric
+AS
+/************************************************************************
+ *  ã‚ªãƒ–ã‚¸ã‚§ã‚¯ãƒˆ: fn_IfMinus
+ *  æ©Ÿèƒ½æ¦‚è¦    : @numValue < 0 ã®æ™‚ã€@numDefaultã‚’è¿”ã—ã€ãã‚Œä»¥å¤–ã®å ´åˆ@numValueã‚’è¿”ã™
+ *  å¼•æ•°        : @numValue numeric    : å¯¾è±¡æ•°å€¤
+ *              : @numDefault numeric  : @numValue < 0ã®å ´åˆã«è¿”ã™æ•°å€¤
+ *  æˆ»ã‚Šå€¤      : @numValue numeric
+ *  å‚™è€ƒ        : 
+ *  æ›´æ–°å±¥æ­´    : Rev 18.4.13  V2A9-510 60æ™‚é–“æ®‹æ¥­å¯¾å¿œãƒ‡ãƒ¼ã‚¿ç®—å‡ºã®ãŸã‚ã®è¨ˆç®—å¼è¿½åŠ ï¼ˆs-1232ï¼‰ by æ¨ªå°¾
+ ************************************************************************/
+BEGIN
+    
+    RETURN CASE WHEN @numValue < 0 THEN @numDefault ELSE @numValue END
+    
+END
+
+GO
