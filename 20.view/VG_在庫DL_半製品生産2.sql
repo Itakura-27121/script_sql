@@ -149,7 +149,7 @@ SELECT G_生産入庫F.企業CD
     ON M_生産半製品単位.単位CD = M_企業食材.本部在庫単位
 
 --▽▽▽ 出庫食材情報取得 ▽▽▽
- INNER JOIN
+  LEFT LOOP JOIN
        VG_在庫DL_企業店舗食材
     ON VG_在庫DL_企業店舗食材.企業CD = G_出庫F.企業CD
    AND VG_在庫DL_企業店舗食材.店舗CD = G_出庫F.店舗CD

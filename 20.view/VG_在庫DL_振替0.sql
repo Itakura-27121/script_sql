@@ -125,7 +125,7 @@ SELECT S_U‘Ö“`•[.Šé‹ÆCD
                S_U‘Ö“`•[MF_HÞ WITH(NOLOCK)
             ON S_U‘Ö“`•[MF_HÞ.Šé‹ÆCD = S_U‘Ö“`•[HF.Šé‹ÆCD
            AND S_U‘Ö“`•[MF_HÞ.U‘Ö“`•[”Ô† = S_U‘Ö“`•[HF.U‘Ö“`•[”Ô†
-         INNER JOIN
+          LEFT LOOP JOIN
                VG_ÝŒÉDL_Šé‹Æ“X•ÜHÞ
             ON VG_ÝŒÉDL_Šé‹Æ“X•ÜHÞ.Šé‹ÆCD = S_U‘Ö“`•[HF.Šé‹ÆCD
            AND VG_ÝŒÉDL_Šé‹Æ“X•ÜHÞ.“X•ÜCD = S_U‘Ö“`•[HF.U‘ÖŒ³“X•ÜCD

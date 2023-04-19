@@ -129,7 +129,7 @@ SELECT G_廃棄F.企業CD
              , VG_在庫DL_企業店舗食材.本部在庫単位 AS 廃棄入力数量単位CD
              , G_ﾒﾆｭｰ廃棄F.更新日付
           FROM G_ﾒﾆｭｰ廃棄F WITH(NOLOCK)
-         INNER JOIN
+          LEFT LOOP JOIN
                VG_在庫DL_企業店舗食材
             ON VG_在庫DL_企業店舗食材.企業CD     = G_ﾒﾆｭｰ廃棄F.企業CD
            AND VG_在庫DL_企業店舗食材.店舗CD     = G_ﾒﾆｭｰ廃棄F.店舗CD
@@ -183,7 +183,7 @@ SELECT G_廃棄F.企業CD
                 END AS 廃棄入力数量単位CD
              , G_食材廃棄F.更新日付
           FROM G_食材廃棄F WITH(NOLOCK)
-         INNER JOIN
+          LEFT LOOP JOIN
                VG_在庫DL_企業店舗食材
             ON VG_在庫DL_企業店舗食材.企業CD     = G_食材廃棄F.企業CD
            AND VG_在庫DL_企業店舗食材.店舗CD     = G_食材廃棄F.店舗CD

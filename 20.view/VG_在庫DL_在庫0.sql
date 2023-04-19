@@ -364,7 +364,7 @@ SELECT 在庫F.企業CD
  *****************************************************/
 
 --▽▽▽ 在庫食材情報取得 ▽▽▽
- INNER LOOP JOIN
+  LEFT LOOP JOIN
        VG_在庫DL_企業店舗食材
     ON VG_在庫DL_企業店舗食材.企業CD     = 在庫F.企業CD
    AND VG_在庫DL_企業店舗食材.店舗CD     = 在庫F.店舗CD
