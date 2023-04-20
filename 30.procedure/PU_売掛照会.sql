@@ -34,6 +34,7 @@ GO
 /*              : 2018/05/01 Rev 18.5.1 by 搚堜 僞僀儉傾僂僩懳墳(SQLServer2012傊偺擖懼塭嬁)     */
 /*              : 2018/05/02 Rev 18.5.2 by 楅栘 僞僀儉傾僂僩懳墳(SQLServer2012傊偺擖懼塭嬁)     */
 /*  丂丂丂丂丂丂: 2019/05/27 Rev 19.5.27 No.18_015 寉尭惻棪懳墳(s-57) by 愇愳                   */
+/*  丂丂丂丂丂丂: 2023/04/19 V2A9-488僩乕儂乕條攦妡僔僗僥儉乮1師僼僃乕僘乯 by 拞娫               */
 /*仚仚仚仚仚仚仚仚仚仚仚仚仚仚仚仚仚仚仚仚仚仚仚仚仚仚仚仚仚仚仚仚仚仚仚仚仚仚仚仚仚仚仚仚仚仚仚*/
 
 
@@ -119,7 +120,7 @@ IF @agintFlg = 1
                 ON M_狠嫩百.ID = 1
 			 WHERE (S_攧忋揱昜HF.攧忋擔 BETWEEN @agstrNouhinbiF  AND  @agstrNouhinbiT )
                AND (S_攧忋揱昜HF.婇嬈CD BETWEEN @agintKigyoCdF AND @agintKigyoCdT)
-               AND (S_攧忋揱昜HF.巇擖愭CD= @agintSiiresakiCd AND S_攧忋揱昜HF.巇擖愭塩嬈強CD= @agintSiiresakiEigyoCd)               
+               AND (S_攧忋揱昜HF.巇擖愭CD= @agintSiiresakiCd AND (@agintSiiresakiEigyoCd = 9999 OR S_攧忋揱昜HF.巇擖愭塩嬈強CD= @agintSiiresakiEigyoCd))               
 			   AND (S_攧忋揱昜HF.巟暐嬫暘=0)
 			   AND CASE WHEN dbo.fn_GetGetsudo(S_攧忋揱昜HF.攧忋擔, IsNull(M_婇嬈巇擖愭.掲擔, M_婇嬈.掲擔), 1) < LEFT(M_狠嫩百.寉尭惻棪奐巒擔, 7)
 			            THEN CASE WHEN (IsNull(S_攧忋揱昜HF.揱昜崌寁嬥妟, 0) - IsNull(S_巇擖揱昜HF.揱昜崌寁嬥妟, 0)) <> 0 THEN 1 ELSE 0 END
@@ -192,7 +193,7 @@ IF @agintFlg = 1
                 ON M_狠嫩百.ID = 1
              WHERE (S_巇擖揱昜HF.惛嶼巇擖擔 BETWEEN @agstrNouhinbiF  AND  @agstrNouhinbiT )
                AND (S_巇擖揱昜HF.婇嬈CD BETWEEN @agintKigyoCdF AND @agintKigyoCdT)
-               AND (S_巇擖揱昜HF.巇擖愭CD=@agintSiiresakiCd AND S_巇擖揱昜HF.巇擖愭塩嬈強CD= @agintSiiresakiEigyoCd)
+               AND (S_巇擖揱昜HF.巇擖愭CD=@agintSiiresakiCd AND (@agintSiiresakiEigyoCd = 9999 OR S_巇擖揱昜HF.巇擖愭塩嬈強CD= @agintSiiresakiEigyoCd))
                AND (S_巇擖揱昜HF.巟暐嬫暘=0)
                AND (S_巇擖揱昜HF.揱昜嬫暘<>2)
 			   AND CASE WHEN dbo.fn_GetGetsudo(S_巇擖揱昜HF.惛嶼巇擖擔, IsNull(M_婇嬈巇擖愭.掲擔, M_婇嬈.掲擔), 1) < LEFT(M_狠嫩百.寉尭惻棪奐巒擔, 7)
@@ -273,7 +274,7 @@ IF @agintFlg = 1
                 ON M_狠嫩百.ID = 1
              WHERE (S_攧忋揱昜HF.攧忋擔 BETWEEN @agstrNouhinbiF  AND  @agstrNouhinbiT )
                AND (S_攧忋揱昜HF.婇嬈CD BETWEEN @agintKigyoCdF AND @agintKigyoCdT)
-               AND (S_攧忋揱昜HF.巇擖愭CD= @agintSiiresakiCd AND S_攧忋揱昜HF.巇擖愭塩嬈強CD= @agintSiiresakiEigyoCd)
+               AND (S_攧忋揱昜HF.巇擖愭CD= @agintSiiresakiCd AND (@agintSiiresakiEigyoCd = 9999 OR S_攧忋揱昜HF.巇擖愭塩嬈強CD= @agintSiiresakiEigyoCd))
                AND (S_攧忋揱昜HF.巟暐嬫暘=0)
 			   AND CASE WHEN dbo.fn_GetGetsudo(S_攧忋揱昜HF.攧忋擔, IsNull(M_婇嬈巇擖愭.掲擔, M_婇嬈.掲擔), 1) < LEFT(M_狠嫩百.寉尭惻棪奐巒擔, 7)
 			            THEN CASE WHEN (IsNull(S_攧忋揱昜HF.揦曑揱昜崌寁嬥妟, 0) - IsNull(S_巇擖揱昜HF.揦曑揱昜崌寁嬥妟, 0)) <> 0 THEN 1 ELSE 0 END
@@ -346,7 +347,7 @@ IF @agintFlg = 1
                 ON M_狠嫩百.ID = 1
              WHERE (S_巇擖揱昜HF.惛嶼巇擖擔 BETWEEN @agstrNouhinbiF  AND  @agstrNouhinbiT )
                AND (S_巇擖揱昜HF.婇嬈CD BETWEEN @agintKigyoCdF AND @agintKigyoCdT)
-               AND (S_巇擖揱昜HF.巇擖愭CD=@agintSiiresakiCd AND S_巇擖揱昜HF.巇擖愭塩嬈強CD= @agintSiiresakiEigyoCd)
+               AND (S_巇擖揱昜HF.巇擖愭CD=@agintSiiresakiCd AND (@agintSiiresakiEigyoCd = 9999 OR S_巇擖揱昜HF.巇擖愭塩嬈強CD= @agintSiiresakiEigyoCd))
                AND (S_巇擖揱昜HF.巟暐嬫暘=0)
                AND (S_巇擖揱昜HF.揱昜嬫暘<>2)
 			   AND CASE WHEN dbo.fn_GetGetsudo(S_巇擖揱昜HF.惛嶼巇擖擔, IsNull(M_婇嬈巇擖愭.掲擔, M_婇嬈.掲擔), 1) < LEFT(M_狠嫩百.寉尭惻棪奐巒擔, 7)
@@ -429,7 +430,7 @@ ELSE
                AND (S_攧忋揱昜HF.婇嬈揱昜斣崋 = CHK_巇擖.婇嬈揱昜斣崋)
              WHERE (S_攧忋揱昜HF.攧忋擔 BETWEEN @agstrNouhinbiF AND @agstrNouhinbiT)
                AND (S_攧忋揱昜HF.婇嬈CD BETWEEN @agintKigyoCdF AND @agintKigyoCdT)
-               AND (S_攧忋揱昜HF.巇擖愭CD= @agintSiiresakiCd AND S_攧忋揱昜HF.巇擖愭塩嬈強CD= @agintSiiresakiEigyoCd)
+               AND (S_攧忋揱昜HF.巇擖愭CD= @agintSiiresakiCd AND (@agintSiiresakiEigyoCd = 9999 OR S_攧忋揱昜HF.巇擖愭塩嬈強CD= @agintSiiresakiEigyoCd))
                AND (S_攧忋揱昜HF.巟暐嬫暘=0)
              UNION 
             SELECT DISTINCT
@@ -497,7 +498,7 @@ ELSE
                AND (CHK_攧忋.婇嬈揱昜斣崋 = S_巇擖揱昜HF.婇嬈揱昜斣崋) 
              WHERE (S_巇擖揱昜HF.惛嶼巇擖擔 BETWEEN @agstrNouhinbiF  AND  @agstrNouhinbiT )
                AND (S_巇擖揱昜HF.婇嬈CD BETWEEN @agintKigyoCdF AND @agintKigyoCdT )
-               AND (S_巇擖揱昜HF.巇擖愭CD=@agintSiiresakiCd AND S_巇擖揱昜HF.巇擖愭塩嬈強CD= @agintSiiresakiEigyoCd)
+               AND (S_巇擖揱昜HF.巇擖愭CD=@agintSiiresakiCd AND (@agintSiiresakiEigyoCd = 9999 OR S_巇擖揱昜HF.巇擖愭塩嬈強CD= @agintSiiresakiEigyoCd))
                AND (S_巇擖揱昜HF.巟暐嬫暘=0)
                AND (S_巇擖揱昜HF.揱昜嬫暘<>2)
              ORDER BY 
@@ -572,7 +573,7 @@ ELSE
                AND (S_攧忋揱昜HF.婇嬈揱昜斣崋 = CHK_巇擖.婇嬈揱昜斣崋)
              WHERE (S_攧忋揱昜HF.攧忋擔 BETWEEN @agstrNouhinbiF  AND  @agstrNouhinbiT )
                AND (S_攧忋揱昜HF.婇嬈CD BETWEEN @agintKigyoCdF AND @agintKigyoCdT)
-               AND (S_攧忋揱昜HF.巇擖愭CD= @agintSiiresakiCd AND S_攧忋揱昜HF.巇擖愭塩嬈強CD= @agintSiiresakiEigyoCd)
+               AND (S_攧忋揱昜HF.巇擖愭CD= @agintSiiresakiCd AND (@agintSiiresakiEigyoCd = 9999 OR S_攧忋揱昜HF.巇擖愭塩嬈強CD= @agintSiiresakiEigyoCd))
                AND (S_攧忋揱昜HF.巟暐嬫暘=0)
              UNION 
             SELECT DISTINCT
@@ -640,7 +641,7 @@ ELSE
                AND (CHK_攧忋.婇嬈揱昜斣崋 = S_巇擖揱昜HF.婇嬈揱昜斣崋) 
              WHERE (S_巇擖揱昜HF.惛嶼巇擖擔 BETWEEN @agstrNouhinbiF  AND  @agstrNouhinbiT )
                AND (S_巇擖揱昜HF.婇嬈CD BETWEEN @agintKigyoCdF AND @agintKigyoCdT )
-               AND (S_巇擖揱昜HF.巇擖愭CD=@agintSiiresakiCd AND S_巇擖揱昜HF.巇擖愭塩嬈強CD= @agintSiiresakiEigyoCd)
+               AND (S_巇擖揱昜HF.巇擖愭CD=@agintSiiresakiCd AND (@agintSiiresakiEigyoCd = 9999 OR S_巇擖揱昜HF.巇擖愭塩嬈強CD= @agintSiiresakiEigyoCd))
                AND (S_巇擖揱昜HF.巟暐嬫暘=0)
                AND (S_巇擖揱昜HF.揱昜嬫暘<>2)
              ORDER BY 
