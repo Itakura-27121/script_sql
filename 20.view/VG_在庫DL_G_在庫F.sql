@@ -91,7 +91,7 @@ SELECT [G_ÝŒÉF].[Šé‹ÆCD]
   LEFT JOIN
        M_Šé‹Æ WITH(NOLOCK)
     ON M_Šé‹Æ.Šé‹ÆCD = [G_ÝŒÉF].[Šé‹ÆCD]
- INNER JOIN
+  LEFT LOOP JOIN
        VG_ÝŒÉDL_Šé‹Æ“X•ÜHÞ
     ON VG_ÝŒÉDL_Šé‹Æ“X•ÜHÞ.Šé‹ÆCD = [G_ÝŒÉF].[Šé‹ÆCD]
    AND VG_ÝŒÉDL_Šé‹Æ“X•ÜHÞ.“X•ÜCD = [G_ÝŒÉF].[“X•ÜCD]

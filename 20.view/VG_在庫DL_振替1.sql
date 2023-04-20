@@ -136,7 +136,7 @@ SELECT S_U‘Ö“`•[.Šé‹ÆCD
                S_U‘Ö“`•[MF_HÞ WITH(NOLOCK)
             ON S_U‘Ö“`•[MF_HÞ.Šé‹ÆCD = S_U‘Ö“`•[HF.Šé‹ÆCD
            AND S_U‘Ö“`•[MF_HÞ.U‘Ö“`•[”Ô† = S_U‘Ö“`•[HF.U‘Ö“`•[”Ô†
-         INNER JOIN
+          LEFT LOOP JOIN
                VG_ÝŒÉDL_Šé‹Æ“X•ÜHÞ
             ON VG_ÝŒÉDL_Šé‹Æ“X•ÜHÞ.Šé‹ÆCD = S_U‘Ö“`•[HF.Šé‹ÆCD
            AND VG_ÝŒÉDL_Šé‹Æ“X•ÜHÞ.“X•ÜCD = S_U‘Ö“`•[HF.U‘ÖŒ³“X•ÜCD
@@ -201,7 +201,7 @@ SELECT S_U‘Ö“`•[.Šé‹ÆCD
             ON VG_ÝŒÉDL_Šé‹Æ“X•ÜÒÆ­°.Šé‹ÆCD = S_U‘Ö“`•[HF.Šé‹ÆCD
            AND VG_ÝŒÉDL_Šé‹Æ“X•ÜÒÆ­°.“X•ÜCD = S_U‘Ö“`•[HF.U‘ÖŒ³“X•ÜCD
            AND VG_ÝŒÉDL_Šé‹Æ“X•ÜÒÆ­°.ÒÆ­°CD = S_U‘Ö“`•[MF_ÒÆ­°.ÒÆ­°CD
-          LEFT JOIN
+          LEFT LOOP JOIN
                VG_ÝŒÉDL_Šé‹Æ“X•ÜHÞ
             ON VG_ÝŒÉDL_Šé‹Æ“X•ÜHÞ.Šé‹ÆCD = S_U‘Ö“`•[HF.Šé‹ÆCD
            AND VG_ÝŒÉDL_Šé‹Æ“X•ÜHÞ.“X•ÜCD = S_U‘Ö“`•[HF.U‘ÖŒ³“X•ÜCD
@@ -220,7 +220,7 @@ SELECT S_U‘Ö“`•[.Šé‹ÆCD
  *****************************************************/
 
 --¤¤¤ oŒÉHÞî•ñŽæ“¾ ¤¤¤
- INNER JOIN
+  LEFT LOOP JOIN
        VG_ÝŒÉDL_Šé‹Æ“X•ÜHÞ
     ON VG_ÝŒÉDL_Šé‹Æ“X•ÜHÞ.Šé‹ÆCD     = S_U‘Ö“`•[.Šé‹ÆCD
    AND VG_ÝŒÉDL_Šé‹Æ“X•ÜHÞ.“X•ÜCD     = S_U‘Ö“`•[.U‘ÖŒ³“X•ÜCD

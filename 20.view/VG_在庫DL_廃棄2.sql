@@ -246,7 +246,7 @@ SELECT G_食材廃棄F.企業CD
    AND G_食材廃棄F.ﾒﾆｭｰ区分 = 0 --ﾒﾆｭｰ廃棄
 
 --▽▽▽ 出庫食材情報を取得 ▽▽▽
- INNER JOIN
+  LEFT LOOP JOIN
        VG_在庫DL_企業店舗食材
     ON VG_在庫DL_企業店舗食材.企業CD     = G_食材廃棄F.企業CD
    AND VG_在庫DL_企業店舗食材.店舗CD     = G_食材廃棄F.店舗CD

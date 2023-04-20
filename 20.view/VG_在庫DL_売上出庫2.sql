@@ -169,7 +169,7 @@ SELECT G_出庫F.企業CD
    AND VG_在庫DL_企業店舗ﾒﾆｭｰ.ﾒﾆｭｰCD = G_出庫F.ﾒﾆｭｰCD
 
 --▽▽▽ 出庫食材情報を取得 ▽▽▽
- INNER JOIN
+  LEFT LOOP JOIN
        VG_在庫DL_企業店舗食材
     ON VG_在庫DL_企業店舗食材.企業CD = G_出庫F.企業CD
    AND VG_在庫DL_企業店舗食材.店舗CD = G_出庫F.店舗CD
