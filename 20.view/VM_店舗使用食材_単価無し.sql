@@ -3,12 +3,12 @@
  *  備考        : VM_店舗使用食材を元に単価情報を除去して作成
  *  更新履歴    : Rev 22.4.20 V2A9-398 棚卸関連機能の改修（s-1172）※先行着手分 by 鈴木
  ************************************************************************/
-if exists (select * from sysobjects where id = object_id('VM_店舗使用食材_test') and sysstat & 0xf = 2)
-	drop view VM_店舗使用食材_test
+if exists (select * from sysobjects where id = object_id('VM_店舗使用食材_単価無し') and sysstat & 0xf = 2)
+	drop view VM_店舗使用食材_単価無し
 
 GO
 
-CREATE VIEW VM_店舗使用食材_test
+CREATE VIEW VM_店舗使用食材_単価無し
 
 AS
 
