@@ -12,6 +12,7 @@ GO
 /*   機能概要   : 売掛照会(GUF010)の表示                                                        */
 /*   引数       : @agintKigyoCd      int               (IN):企業コード                          */
 /*              : @agintSiiresakiCd  varchar(8)    (IN):仕入先コード                            */
+/*              : @agintSiiresakiEigyoCd int      (IN):仕入先営業所コード ※9999 は「全ての営業所」を選択 */
 /*              : @agstrNouhinbiF    varchar(10)  (IN):納品日FROM                               */
 /*              : @agstrNouhinbiT    varchar(10)  (IN):納品日TO                                 */
 /*              : @agstrNouhinbiT    varchar(10)  (IN):差額ありのみか、すべてか？               */
@@ -34,7 +35,7 @@ GO
 /*              : 2018/05/01 Rev 18.5.1 by 土井 タイムアウト対応(SQLServer2012への入替影響)     */
 /*              : 2018/05/02 Rev 18.5.2 by 鈴木 タイムアウト対応(SQLServer2012への入替影響)     */
 /*  　　　　　　: 2019/05/27 Rev 19.5.27 No.18_015 軽減税率対応(s-57) by 石川                   */
-/*  　　　　　　: 2023/04/19 V2A9-488トーホー様買掛システム（1次フェーズ） by 中間               */
+/*  　　　　　　: 2023/04/19 Rev 23.4.19 V2A9-488トーホー様買掛システム（1次フェーズ） by 中間    */
 /*☆☆☆☆☆☆☆☆☆☆☆☆☆☆☆☆☆☆☆☆☆☆☆☆☆☆☆☆☆☆☆☆☆☆☆☆☆☆☆☆☆☆☆☆☆☆☆*/
 
 
