@@ -12,14 +12,22 @@ CREATE PROCEDURE [dbo].[PM_WM_配送締時間設定_配送部門作成]
      @varCreateDateTime varchar(26)
     ,@varAspitID        nvarchar(60)
     ,@numKigyoCode      numeric(8, 0)
+	,@numHaisouBumonCode numeric(4, 0)   = 0
+	,@numChikuCode numeric(4, 0)         = 0
+	,@numTenpoCode numeric(4, 0)         = 0
+	,@numHaisouPatternCode numeric(5, 0) = 99999
 
 AS
 /************************************************************************
  *  オブジェクト: [PM_WM_配送締時間設定_配送部門作成]
  *  機能概要    : [WM_配送締時間設定_配送部門]に配送データを登録する
- *  引数        : @varCreateDateTime : 作成日時
- *              : @varAspitID        : AspitID
- *              : @numKigyoCode      : 企業CD
+ *  引数        : @varCreateDateTime    : 作成日時
+ *              : @varAspitID           : AspitID
+ *              : @numKigyoCode         : 企業CD
+ *              : @numHaisouBumonCode   : 配送部門CD（省略可）
+ *              : @numChikuCode         : 地区CD（省略可）
+ *              : @numTenpoCode         : 店舗CD（省略可）
+ *              : @numHaisouPatternCode : 配送ﾊﾟﾀｰﾝCD（省略可）
  *  備考        : 作成したワークは利用が終わったら各機能側にて削除すること
  *  更新履歴    : Rev 23.4.19 V2A9-339 配送締時間設定（臨時）へのアラート機能追加(s-1150) 新規作成 by 松尾
  ************************************************************************/
@@ -106,7 +114,11 @@ BEGIN
 	 CROSS JOIN (SELECT 1 AS 曜日CD UNION ALL SELECT 2 AS 曜日CD UNION ALL SELECT 3 AS 曜日CD UNION ALL
 				 SELECT 4 AS 曜日CD UNION ALL SELECT 5 AS 曜日CD UNION ALL SELECT 6 AS 曜日CD UNION ALL SELECT 7 AS 曜日CD
 				) AS WK_曜日
-	 WHERE WK_配送部門.[企業CD] = @numKigyoCode
+	 WHERE WK_配送部門.[企業CD]       = @numKigyoCode
+	   AND WK_配送部門.配送部門CD     = CASE WHEN @numHaisouBumonCode > 0 THEN @numHaisouBumonCode ELSE WK_配送部門.配送部門CD END
+	   AND [M_地区].[地区CD]          = CASE WHEN @numChikuCode > 0 THEN @numChikuCode ELSE [M_地区].[地区CD] END
+	   AND [M_店舗].[店舗CD]          = CASE WHEN @numTenpoCode > 0 THEN @numTenpoCode ELSE [M_店舗].[店舗CD] END
+	   AND WK_配送ﾊﾟﾀｰﾝ.[配送ﾊﾟﾀｰﾝCD] = CASE WHEN @numHaisouPatternCode < 99999 THEN @numHaisouPatternCode ELSE WK_配送ﾊﾟﾀｰﾝ.[配送ﾊﾟﾀｰﾝCD] END
 
 	/***************************************************
 	■基本設定の反映（配送設定）■

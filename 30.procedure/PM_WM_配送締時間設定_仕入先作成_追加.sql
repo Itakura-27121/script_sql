@@ -12,13 +12,21 @@ CREATE PROCEDURE [dbo].[PM_WM_配送締時間設定_仕入先作成_追加]
      @varCreateDateTime varchar(26)
     ,@varAspitID        nvarchar(60)
     ,@numShiiresakiCode numeric(8, 0)
+	,@numKigyoCode numeric(8, 0)         = 0
+	,@numEigyoshoCode numeric(5, 0)      = 99999
+	,@numTenpoCode numeric(4, 0)         = 0
+	,@numHaisouPatternCode numeric(5, 0) = 99999
 AS
 /************************************************************************
  *  オブジェクト: [PM_WM_配送締時間設定_仕入先作成_追加]
  *  機能概要    : [WM_配送締時間設定_仕入先]に追加配送データを登録する
- *  引数        : @varCreateDateTime : 作成日時
- *              : @varAspitID        : AspitID
- *              : @numShiiresakiCode : 仕入先CD
+ *  引数        : @varCreateDateTime    : 作成日時
+ *              : @varAspitID           : AspitID
+ *              : @numShiiresakiCode    : 仕入先CD
+ *              : @numKigyoCode         : 企業CD（省略可）
+ *              : @numEigyoshoCode      : 営業所CD（省略可）
+ *              : @numTenpoCode         : 店舗CD（省略可）
+ *              : @numHaisouPatternCode : 配送ﾊﾟﾀｰﾝCD（省略可）
  *  備考        : 作成したワークは利用が終わったら各機能側にて削除すること
  *  更新履歴    : Rev 23.4.19 V2A9-339 配送締時間設定（臨時）へのアラート機能追加(s-1150) 新規作成 by 松尾
  ************************************************************************/
@@ -105,6 +113,11 @@ BEGIN
 				 SELECT 4 AS 曜日CD UNION ALL SELECT 5 AS 曜日CD UNION ALL SELECT 6 AS 曜日CD UNION ALL SELECT 7 AS 曜日CD
 				) AS WK_曜日
 	 WHERE [M_企業仕入先].[仕入先CD] = @numShiiresakiCode
+	   AND [M_企業仕入先].[企業CD]         = CASE WHEN @numKigyoCode > 0 THEN @numKigyoCode ELSE [M_企業仕入先].[企業CD] END
+	   AND ISNULL([M_仕入先営業所設定].[営業所CD], 0)
+	                                       = CASE WHEN @numEigyoshoCode < 99999 THEN @numEigyoshoCode ELSE ISNULL([M_仕入先営業所設定].[営業所CD], 0) END
+	   AND [M_店舗].[店舗CD]               = CASE WHEN @numTenpoCode > 0 THEN @numTenpoCode ELSE [M_店舗].[店舗CD] END
+	   AND WK_配送ﾊﾟﾀｰﾝ.[配送ﾊﾟﾀｰﾝCD]      = CASE WHEN @numHaisouPatternCode < 99999 THEN @numHaisouPatternCode ELSE WK_配送ﾊﾟﾀｰﾝ.[配送ﾊﾟﾀｰﾝCD] END
 
 	/***************************************************
 	■基本設定の反映（配送設定）■
