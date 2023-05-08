@@ -10,10 +10,10 @@ GO
 
 
 CREATE FUNCTION [dbo].[fn_IfMinus](
-     @numValue numeric
-    ,@numDefault numeric
+     @numValue numeric(19, 4)
+    ,@numDefault numeric(19, 4)
 )
-RETURNS numeric
+RETURNS numeric(19, 4)
 AS
 /************************************************************************
  *  オブジェクト: fn_IfMinus
@@ -22,7 +22,7 @@ AS
  *              : @numDefault numeric  : @numValue < 0の場合に返す数値
  *  戻り値      : @numValue numeric
  *  備考        : 
- *  更新履歴    : Rev 18.4.13  V2A9-510 60時間残業対応データ算出のための計算式追加（s-1232） by 横尾
+ *  更新履歴    : Rev 23.4.13  V2A9-510 60時間残業対応データ算出のための計算式追加（s-1232） by 横尾
  ************************************************************************/
 BEGIN
     
