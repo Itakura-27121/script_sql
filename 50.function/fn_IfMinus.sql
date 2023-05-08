@@ -10,10 +10,10 @@ GO
 
 
 CREATE FUNCTION [dbo].[fn_IfMinus](
-     @numValue numeric(14, 4)
-    ,@numDefault numeric(14, 4)
+     @numValue numeric(19, 4)
+    ,@numDefault numeric(19, 4)
 )
-RETURNS numeric(14, 4)
+RETURNS numeric(19, 4)
 AS
 /************************************************************************
  *  オブジェクト: fn_IfMinus
