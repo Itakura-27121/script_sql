@@ -163,11 +163,7 @@ BEGIN
 		SET @agstrQuery = @agstrQuery + '        AND M_配送ﾙｰﾄ設定.配送ﾙｰﾄCD = M_配送ﾙｰﾄﾊﾟﾀｰﾝ.配送ﾙｰﾄCD '
 		SET @agstrQuery = @agstrQuery + '    WHERE '
 		SET @agstrQuery = @agstrQuery + '      M_配送ﾙｰﾄ設定.仕入先CD = ' + CONVERT(varchar,@agnumShiiresakiCD)
-
-		IF @agnumEigyoCD <> 9999 /* 検索条件:「全ての営業所」以外を選択 */
-		BEGIN
-			SET @agstrQuery = @agstrQuery + '      AND M_配送ﾙｰﾄ設定.営業所CD = ' + CONVERT(varchar,@agnumEigyoCD)
-		END
+		SET @agstrQuery = @agstrQuery + '      AND M_配送ﾙｰﾄ設定.営業所CD =  H_発注F.営業所CD '
 
 		If @agnumHaisouRouteGroup <> 0 /* 配送ﾙｰﾄｸﾞﾙｰﾌﾟ設定時 */
 		BEGIN
@@ -285,11 +281,7 @@ BEGIN
 		SET @agstrQuery = @agstrQuery + '        AND M_配送ﾙｰﾄ設定.配送ﾙｰﾄCD = M_配送ﾙｰﾄﾊﾟﾀｰﾝ.配送ﾙｰﾄCD '
 		SET @agstrQuery = @agstrQuery + '    WHERE '
 		SET @agstrQuery = @agstrQuery + '      M_配送ﾙｰﾄ設定.仕入先CD = ' + CONVERT(varchar,@agnumShiiresakiCD)
-
-		IF @agnumEigyoCD <> 9999 /* 検索条件:「全ての営業所」以外を選択 */
-		BEGIN
-			SET @agstrQuery = @agstrQuery + '      AND M_配送ﾙｰﾄ設定.営業所CD = ' + CONVERT(varchar,@agnumEigyoCD)
-		END
+		SET @agstrQuery = @agstrQuery + '      AND M_配送ﾙｰﾄ設定.営業所CD =  H_発注予定F.営業所CD '
 
 		If @agnumHaisouRouteGroup <> 0 /* 配送ﾙｰﾄｸﾞﾙｰﾌﾟ設定時 */
 		BEGIN
