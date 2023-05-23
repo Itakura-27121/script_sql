@@ -12,10 +12,10 @@ CREATE PROCEDURE [dbo].[PM_WM_配送締時間設定_仕入先作成]
      @varCreateDateTime varchar(26)
     ,@varAspitID        nvarchar(60)
     ,@numShiiresakiCode numeric(8, 0)
-	,@numKigyoCode numeric(8, 0)         = 0
-	,@numEigyoshoCode numeric(5, 0)      = 99999
-	,@numTenpoCode numeric(4, 0)         = 0
-	,@numHaisouPatternCode numeric(5, 0) = 99999
+    ,@varKigyoCodes varchar(MAX)         = ''
+    ,@varEigyoshoCodes varchar(MAX)      = ''
+    ,@varTenpoCodes varchar(MAX)         = ''
+    ,@numHaisouPatternCode numeric(5, 0) = 99999
 AS
 /************************************************************************
  *  オブジェクト: [PM_WM_配送締時間設定_仕入先作成]
@@ -23,101 +23,112 @@ AS
  *  引数        : @varCreateDateTime    : 作成日時
  *              : @varAspitID           : AspitID
  *              : @numShiiresakiCode    : 仕入先CD
- *              : @numKigyoCode         : 企業CD（省略可）
- *              : @numEigyoshoCode      : 営業所CD（省略可）
- *              : @numTenpoCode         : 店舗CD（省略可）
+ *              : @varKigyoCodes        : 企業CD（カンマ区切り複数指定可。省略可）
+ *              : @varEigyoshoCodes     : 営業所CD（カンマ区切り複数指定可。省略可）
+ *              : @varTenpoCodes        : 店舗CD（カンマ区切り複数指定可。省略可）
  *              : @numHaisouPatternCode : 配送ﾊﾟﾀｰﾝCD（省略可）
  *  備考        : 作成したワークは利用が終わったら各機能側にて削除すること
  *  更新履歴    : Rev 23.4.19 V2A9-339 配送締時間設定（臨時）へのアラート機能追加(s-1150) 新規作成 by 松尾
  ************************************************************************/
 BEGIN
+
     --事前削除
 	DELETE FROM [WM_配送締時間設定_仕入先]
 	 WHERE [作成日時] = @varCreateDateTime
 	   AND [AspitID]  = @varAspitID
 
-	/***************************************************
-	■UPDATEをかけていくためのベースを登録■
-	***************************************************/
+    /***************************************************
+    ■UPDATEをかけていくためのベースを登録■
+    ***************************************************/
 
-	INSERT INTO [WM_配送締時間設定_仕入先]
-		 ( [作成日時]
-		  ,[AspitID]
-		  ,[仕入先CD]
-		  ,[企業CD]
-		  ,[営業所CD]
-		  ,[店舗CD]
-		  ,[配送ﾊﾟﾀｰﾝCD]
-		  ,[納品日]
-		  ,[納品曜日]
-		  ,[発注日]
-		  ,[発注曜日]
-		  ,[リードタイム]
-		  ,[発注締時間]
-		  ,[設定存在フラグ]
-		 )
-	SELECT DISTINCT @varCreateDateTime AS 作成日時
-				   ,@varAspitID AS AspitID
-				   ,[M_企業仕入先].[仕入先CD]
-				   ,[M_企業仕入先].[企業CD]
-				   ,ISNULL([M_仕入先営業所設定].[営業所CD], 0) AS 営業所CD
-				   ,[M_店舗].[店舗CD]
-				   ,WK_配送ﾊﾟﾀｰﾝ.[配送ﾊﾟﾀｰﾝCD]
-				   ,WK_納品日.[納品日]
-				   ,CASE WHEN WK_納品日.[納品日] = '9999/99/99'
-						 THEN WK_曜日.曜日CD
-						 ELSE DATEPART(WEEKDAY, CONVERT(DATE, WK_納品日.[納品日]))
-					END AS 納品曜日
-				   ,'' AS 発注日
-				   ,0 AS 発注曜日
-				   ,0 AS リードタイム
-				   ,'' AS 発注締時間
-				   ,0 AS 設定存在フラグ
-	  FROM [M_企業仕入先] WITH(NOLOCK)
-	 INNER JOIN [M_店舗] WITH(NOLOCK)
-		ON [M_店舗].[企業CD] = [M_企業仕入先].[企業CD]
-	  LEFT JOIN [M_仕入先営業所設定] WITH(NOLOCK)
-		ON [M_仕入先営業所設定].[仕入先CD] = [M_企業仕入先].[仕入先CD]
-	   AND [M_仕入先営業所設定].[企業CD]   = [M_企業仕入先].[企業CD]
-	   AND [M_仕入先営業所設定].[店舗CD]   = [M_店舗].[店舗CD]
-	 INNER JOIN (SELECT [企業CD]
-					   ,[仕入先CD]
-					   ,[配送ﾊﾟﾀｰﾝCD]
-				   FROM [M_仕入先配送ﾊﾟﾀｰﾝ] WITH(NOLOCK)
-				  UNION ALL
-				 SELECT 0 AS 企業CD
-					   ,0 AS 仕入先CD
-					   ,0 AS 配送ﾊﾟﾀｰﾝCD
-				) AS WK_配送ﾊﾟﾀｰﾝ
-		ON (    [WK_配送ﾊﾟﾀｰﾝ].[企業CD] = [M_企業仕入先].[企業CD]
-			AND ([WK_配送ﾊﾟﾀｰﾝ].[仕入先CD] = [M_企業仕入先].[仕入先CD])
-		   )
-		OR (    [WK_配送ﾊﾟﾀｰﾝ].[企業CD] = 0
-			AND ([WK_配送ﾊﾟﾀｰﾝ].[仕入先CD] = 0)
-		   )
-	 INNER JOIN (SELECT DISTINCT [仕入先CD]
-								,[納品日]
-				   FROM [M_仕入先ｶﾚﾝﾀﾞ] WITH(NOLOCK)
-				  WHERE [休日区分] = 1
-					AND [発注日]   >= CASE WHEN FORMAT(GETDATE(), 'HH:mm:ss') BETWEEN '00:00:00' AND '04:00:00'
-										   THEN FORMAT(DATEADD(DAY, -1, GETDATE()), 'yyyy/MM/dd')
-										   ELSE FORMAT(GETDATE(), 'yyyy/MM/dd')
-									  END
-				  UNION ALL
-				 SELECT 0 AS 仕入先CD
-					   ,'9999/99/99' AS 納品日
-				) AS WK_納品日
-		ON WK_納品日.[仕入先CD] = [M_企業仕入先].[仕入先CD]
-		OR WK_納品日.[仕入先CD] = 0
-	 CROSS JOIN (SELECT 1 AS 曜日CD UNION ALL SELECT 2 AS 曜日CD UNION ALL SELECT 3 AS 曜日CD UNION ALL
-				 SELECT 4 AS 曜日CD UNION ALL SELECT 5 AS 曜日CD UNION ALL SELECT 6 AS 曜日CD UNION ALL SELECT 7 AS 曜日CD
-				) AS WK_曜日
-	 WHERE [M_企業仕入先].[仕入先CD]       = @numShiiresakiCode
-	   AND [M_企業仕入先].[企業CD]         = CASE WHEN @numKigyoCode > 0 THEN @numKigyoCode ELSE [M_企業仕入先].[企業CD] END
-	   AND ISNULL([M_仕入先営業所設定].[営業所CD], 0)
-	                                       = CASE WHEN @numEigyoshoCode < 99999 THEN @numEigyoshoCode ELSE ISNULL([M_仕入先営業所設定].[営業所CD], 0) END
-	   AND [M_店舗].[店舗CD]               = CASE WHEN @numTenpoCode > 0 THEN @numTenpoCode ELSE [M_店舗].[店舗CD] END
-	   AND WK_配送ﾊﾟﾀｰﾝ.[配送ﾊﾟﾀｰﾝCD]      = CASE WHEN @numHaisouPatternCode < 99999 THEN @numHaisouPatternCode ELSE WK_配送ﾊﾟﾀｰﾝ.[配送ﾊﾟﾀｰﾝCD] END
+    DECLARE @varSql varchar(MAX) = ''
+    SET @varSql = @varSql + ' INSERT INTO [WM_配送締時間設定_仕入先]'
+    SET @varSql = @varSql + '      ( [作成日時]'
+    SET @varSql = @varSql + '       ,[AspitID]'
+    SET @varSql = @varSql + '       ,[仕入先CD]'
+    SET @varSql = @varSql + '       ,[企業CD]'
+    SET @varSql = @varSql + '       ,[営業所CD]'
+    SET @varSql = @varSql + '       ,[店舗CD]'
+    SET @varSql = @varSql + '       ,[配送ﾊﾟﾀｰﾝCD]'
+    SET @varSql = @varSql + '       ,[納品日]'
+    SET @varSql = @varSql + '       ,[納品曜日]'
+    SET @varSql = @varSql + '       ,[発注日]'
+    SET @varSql = @varSql + '       ,[発注曜日]'
+    SET @varSql = @varSql + '       ,[リードタイム]'
+    SET @varSql = @varSql + '       ,[発注締時間]'
+    SET @varSql = @varSql + '       ,[設定存在フラグ]'
+    SET @varSql = @varSql + '      )'
+    SET @varSql = @varSql + ' SELECT DISTINCT ''' + @varCreateDateTime + ''' AS 作成日時'
+    SET @varSql = @varSql + '                ,''' + @varAspitID + ''' AS AspitID'
+    SET @varSql = @varSql + '                ,[M_企業仕入先].[仕入先CD]'
+    SET @varSql = @varSql + '                ,[M_企業仕入先].[企業CD]'
+    SET @varSql = @varSql + '                ,ISNULL([M_仕入先営業所設定].[営業所CD], 0) AS 営業所CD'
+    SET @varSql = @varSql + '                ,[M_店舗].[店舗CD]'
+    SET @varSql = @varSql + '                ,WK_配送ﾊﾟﾀｰﾝ.[配送ﾊﾟﾀｰﾝCD]'
+    SET @varSql = @varSql + '                ,WK_納品日.[納品日]'
+    SET @varSql = @varSql + '                ,CASE WHEN WK_納品日.[納品日] = ''9999/99/99'''
+    SET @varSql = @varSql + '                      THEN WK_曜日.曜日CD'
+    SET @varSql = @varSql + '                      ELSE DATEPART(WEEKDAY, CONVERT(DATE, WK_納品日.[納品日]))'
+    SET @varSql = @varSql + '                 END AS 納品曜日'
+    SET @varSql = @varSql + '                ,'''' AS 発注日'
+    SET @varSql = @varSql + '                ,0 AS 発注曜日'
+    SET @varSql = @varSql + '                ,0 AS リードタイム'
+    SET @varSql = @varSql + '                ,'''' AS 発注締時間'
+    SET @varSql = @varSql + '                ,0 AS 設定存在フラグ'
+    SET @varSql = @varSql + '   FROM [M_企業仕入先] WITH(NOLOCK)'
+    SET @varSql = @varSql + '  INNER JOIN [M_店舗] WITH(NOLOCK)'
+    SET @varSql = @varSql + '     ON [M_店舗].[企業CD] = [M_企業仕入先].[企業CD]'
+    SET @varSql = @varSql + '   LEFT JOIN [M_仕入先営業所設定] WITH(NOLOCK)'
+    SET @varSql = @varSql + '     ON [M_仕入先営業所設定].[仕入先CD] = [M_企業仕入先].[仕入先CD]'
+    SET @varSql = @varSql + '    AND [M_仕入先営業所設定].[企業CD]   = [M_企業仕入先].[企業CD]'
+    SET @varSql = @varSql + '    AND [M_仕入先営業所設定].[店舗CD]   = [M_店舗].[店舗CD]'
+    SET @varSql = @varSql + '  INNER JOIN (SELECT [企業CD]'
+    SET @varSql = @varSql + '                    ,[仕入先CD]'
+    SET @varSql = @varSql + '                    ,[配送ﾊﾟﾀｰﾝCD]'
+    SET @varSql = @varSql + '                FROM [M_仕入先配送ﾊﾟﾀｰﾝ] WITH(NOLOCK)'
+    SET @varSql = @varSql + '               UNION ALL'
+    SET @varSql = @varSql + '              SELECT 0 AS 企業CD'
+    SET @varSql = @varSql + '                    ,0 AS 仕入先CD'
+    SET @varSql = @varSql + '                    ,0 AS 配送ﾊﾟﾀｰﾝCD'
+    SET @varSql = @varSql + '             ) AS WK_配送ﾊﾟﾀｰﾝ'
+    SET @varSql = @varSql + '     ON (    [WK_配送ﾊﾟﾀｰﾝ].[企業CD] = [M_企業仕入先].[企業CD]'
+    SET @varSql = @varSql + '         AND ([WK_配送ﾊﾟﾀｰﾝ].[仕入先CD] = [M_企業仕入先].[仕入先CD])'
+    SET @varSql = @varSql + '        )'
+    SET @varSql = @varSql + '     OR (    [WK_配送ﾊﾟﾀｰﾝ].[企業CD] = 0'
+    SET @varSql = @varSql + '         AND ([WK_配送ﾊﾟﾀｰﾝ].[仕入先CD] = 0)'
+    SET @varSql = @varSql + '        )'
+    SET @varSql = @varSql + '  INNER JOIN (SELECT DISTINCT [仕入先CD]'
+    SET @varSql = @varSql + '                             ,[納品日]'
+    SET @varSql = @varSql + '                FROM [M_仕入先ｶﾚﾝﾀﾞ] WITH(NOLOCK)'
+    SET @varSql = @varSql + '               WHERE [休日区分] = 1'
+    SET @varSql = @varSql + '                 AND [発注日]   >= CASE WHEN FORMAT(GETDATE(), ''HH:mm:ss'') BETWEEN ''00:00:00'' AND ''04:00:00'''
+    SET @varSql = @varSql + '                                        THEN FORMAT(DATEADD(DAY, -1, GETDATE()), ''yyyy/MM/dd'')'
+    SET @varSql = @varSql + '                                        ELSE FORMAT(GETDATE(), ''yyyy/MM/dd'')'
+    SET @varSql = @varSql + '                                   END'
+    SET @varSql = @varSql + '               UNION ALL'
+    SET @varSql = @varSql + '              SELECT 0 AS 仕入先CD'
+    SET @varSql = @varSql + '                    ,''9999/99/99'' AS 納品日'
+    SET @varSql = @varSql + '             ) AS WK_納品日'
+    SET @varSql = @varSql + '     ON WK_納品日.[仕入先CD] = [M_企業仕入先].[仕入先CD]'
+    SET @varSql = @varSql + '     OR WK_納品日.[仕入先CD] = 0'
+    SET @varSql = @varSql + '  CROSS JOIN (SELECT 1 AS 曜日CD UNION ALL SELECT 2 AS 曜日CD UNION ALL SELECT 3 AS 曜日CD UNION ALL'
+    SET @varSql = @varSql + '              SELECT 4 AS 曜日CD UNION ALL SELECT 5 AS 曜日CD UNION ALL SELECT 6 AS 曜日CD UNION ALL SELECT 7 AS 曜日CD'
+    SET @varSql = @varSql + '             ) AS WK_曜日'
+    SET @varSql = @varSql + '  WHERE [M_企業仕入先].[仕入先CD]       = ' + CONVERT(varchar(8), @numShiiresakiCode)
+
+    IF @varKigyoCodes <> ''
+        SET @varSql = @varSql + ' AND [M_企業仕入先].[企業CD] IN (' + @varKigyoCodes + ')'
+
+    IF @varEigyoshoCodes <> ''
+        SET @varSql = @varSql + ' AND ISNULL([M_仕入先営業所設定].[営業所CD], 0) IN (' + @varEigyoshoCodes + ')'
+
+    IF @varEigyoshoCodes <> ''
+        SET @varSql = @varSql + ' AND [M_店舗].[店舗CD] IN (' + @varTenpoCodes + ')'
+
+    IF @numHaisouPatternCode <> 99999
+        SET @varSql = @varSql + ' AND WK_配送ﾊﾟﾀｰﾝ.[配送ﾊﾟﾀｰﾝCD] = ' + CONVERT(varchar(5), @numHaisouPatternCode)
+
+    EXECUTE(@varSql)
 
 	/***************************************************
 	■基本設定の反映（配送設定）■
