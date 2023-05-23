@@ -3,6 +3,7 @@
  *  備考        : 
  *  更新履歴    : Rev 16.11.21 No.16_068 仕入実績DLの備考出力 「VS_仕入実績DL_全伝票」を元に新規作成 by 八太
  *              : Rev 19.7.24  No.18_015 軽減税率対応(s-57) - ③受発注：出力機能 by 松尾み
+ *              : Rev 23.5.23   V2A9-98 食の安心情報サービス　リニューアル（s-1162） by 白水
  ************************************************************************/
 if exists (select * from dbo.sysobjects where id = object_id(N'[dbo].[VS_仕入実績DL_全伝票_備考有り]') and OBJECTPROPERTY(id, N'IsView') = 1)
 drop view [dbo].[VS_仕入実績DL_全伝票_備考有り]
@@ -55,6 +56,7 @@ SELECT
 ,実績データ.中分類名称
 ,実績データ.企業食材CD
 ,実績データ.企業食材名称
+,実績データ.JANCD
 ,実績データ.規格
 ,実績データ.業者食材CD
 ,実績データ.単価単位
@@ -308,6 +310,7 @@ FROM
 ,売上伝票ＨＦ.備考 AS 備考_仕入先
 ,仕入伝票ＨＦ.更新日付
 ,CASE WHEN LEFT(DBO.FN_GETGETSUDOHANNI2(LEFT(M_ｺﾝﾄﾛｰﾙ.軽減税率開始日, 7), M_企業仕入先.締日, 1), 10) <= 仕入伝票ＨＦ.精算仕入日 THEN 1 ELSE 0 END 内税対応区分
+,仕入伝票ＭＦ.JANCD
  FROM [W_DL_S_仕入伝票HF] AS 仕入伝票ＨＦ WITH(NOLOCK)
  INNER JOIN [W_DL_S_仕入伝票MF] AS 仕入伝票ＭＦ WITH(NOLOCK)
  ON 仕入伝票ＭＦ.[SESSIONID] = 仕入伝票ＨＦ.[SESSIONID]
