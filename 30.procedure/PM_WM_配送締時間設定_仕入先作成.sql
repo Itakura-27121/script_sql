@@ -122,7 +122,7 @@ BEGIN
     IF @varEigyoshoCodes <> ''
         SET @varSql = @varSql + ' AND ISNULL([M_仕入先営業所設定].[営業所CD], 0) IN (' + @varEigyoshoCodes + ')'
 
-    IF @varEigyoshoCodes <> ''
+    IF @varTenpoCodes <> ''
         SET @varSql = @varSql + ' AND [M_店舗].[店舗CD] IN (' + @varTenpoCodes + ')'
 
     IF @numHaisouPatternCode <> 99999
