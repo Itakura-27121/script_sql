@@ -12,9 +12,9 @@ CREATE PROCEDURE [dbo].[PM_WM_配送締時間設定_配送部門作成_追加]
      @varCreateDateTime varchar(26)
     ,@varAspitID        nvarchar(60)
     ,@numKigyoCode      numeric(8, 0)
-    ,@varHaisouBumonCodes varchar(MAX) = ''
-    ,@varChikuCodes       varchar(MAX) = ''
-    ,@varTenpoCodes       varchar(MAX) = ''
+    ,@varHaisouBumonCodes varchar(MAX)
+    ,@varChikuCodes       varchar(MAX)
+    ,@varTenpoCodes       varchar(MAX)
     ,@numHaisouPatternCode numeric(5, 0) = 99999
 
 AS
@@ -24,9 +24,9 @@ AS
  *  引数        : @varCreateDateTime    : 作成日時
  *              : @varAspitID           : AspitID
  *              : @numKigyoCode         : 企業CD
- *              : @varHaisouBumonCodes   : 配送部門CD（カンマ区切り複数指定可。省略可）
- *              : @varChikuCodes         : 地区CD（カンマ区切り複数指定可。省略可）
- *              : @varTenpoCodes         : 店舗CD（カンマ区切り複数指定可。省略可）
+ *              : @varHaisouBumonCodes   : 配送部門CD（カンマ区切り複数指定可。未指定時は空文字を渡すこと）
+ *              : @varChikuCodes         : 地区CD（カンマ区切り複数指定可。未指定時は空文字を渡すこと）
+ *              : @varTenpoCodes         : 店舗CD（カンマ区切り複数指定可。未指定時は空文字を渡すこと）
  *              : @numHaisouPatternCode : 配送ﾊﾟﾀｰﾝCD（省略可）
  *  備考        : 作成したワークは利用が終わったら各機能側にて削除すること
  *  更新履歴    : Rev 23.4.19 V2A9-339 配送締時間設定（臨時）へのアラート機能追加(s-1150) 新規作成 by 松尾
