@@ -31,10 +31,11 @@ AS
  *	備考		: 
  *	更新履歴	: Rev 11.07.22 新規作成 by 吉村
  *				: Rev 13.2.19  M_ﾃｰﾌﾞﾙ保存企業別期間管理の結合誤りを修正  by 吉村
+ *				: Rev 23.6.22  ﾃｰﾌﾞﾙID 桁数変更3→4桁 (help-9713) by tamura
  ************************************************************************/
 BEGIN
 	-- Declare the return variable here
-	DECLARE @intTableId			numeric(3, 0)	--[M_ﾃｰﾌﾞﾙ保存期間管理].[ﾃｰﾌﾞﾙID]
+	DECLARE @intTableId			numeric(4, 0)	--[M_ﾃｰﾌﾞﾙ保存期間管理].[ﾃｰﾌﾞﾙID]
 	DECLARE @intBackupKbn		numeric(1, 0)	--[M_ﾃｰﾌﾞﾙ保存期間管理].[保存区分]
 	DECLARE @intBackupRange		numeric(3, 0)	--[M_ﾃｰﾌﾞﾙ保存期間管理].[保存期間]
 	DECLARE @intDelItemKbn		numeric(1, 0)	--[M_ﾃｰﾌﾞﾙ保存期間管理].[削除項目区分]
