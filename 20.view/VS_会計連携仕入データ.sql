@@ -64,24 +64,24 @@ SELECT W_一時保存_伝票データ.作成日時
             THEN M_企業仕入先.企業発行適格請求書_事業者登録番号出力適用日 
             ELSE M_仕入先.事業者登録番号出力適用日 
         END AS 事業者登録番号出力適用日 
-  FROM W_一時保存_伝票データ
+  FROM W_一時保存_伝票データ WITH(NOLOCK)
   LEFT JOIN
-       M_企業
+       M_企業 WITH(NOLOCK)
     ON W_一時保存_伝票データ.企業CD = M_企業.企業CD
   LEFT JOIN
-       M_店舗
+       M_店舗 WITH(NOLOCK)
     ON W_一時保存_伝票データ.企業CD = M_店舗.企業CD
    AND W_一時保存_伝票データ.店舗CD = M_店舗.店舗CD
   LEFT JOIN
-       M_企業仕入先
+       M_企業仕入先 WITH(NOLOCK)
     ON W_一時保存_伝票データ.企業CD = M_企業仕入先.企業CD
    AND W_一時保存_伝票データ.仕入先CD = M_企業仕入先.仕入先CD
   LEFT JOIN
-       M_科目
+       M_科目 WITH(NOLOCK)
     ON W_一時保存_伝票データ.企業CD = M_科目.企業CD
    AND W_一時保存_伝票データ.科目CD = M_科目.科目CD
   LEFT JOIN 
-       M_仕入先 
+       M_仕入先 WITH(NOLOCK)
     ON W_一時保存_伝票データ.仕入先CD = M_仕入先.仕入先CD 
 
 GO
