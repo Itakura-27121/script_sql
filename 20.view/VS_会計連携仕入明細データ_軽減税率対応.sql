@@ -2,6 +2,7 @@
 --****** オブジェクト : ビュー [toho].[VS_会計連携仕入明細データ_軽減税率対応]
 --****** 更新履歴     : Rev 19.9.3   新規作成 No.18_015 軽減税率対応(s-57) by 岩武
 --******              : Rev 19.11.28 No.26 会計連携ダウンロードタイムアウトエラーの改善（s-1011） 松尾
+--******              : Rev 23.7.4 V2A9-464 適格請求書事業者管理機能の追加（s-1213） 吉田
 --*************************************************************
 if exists (select * from sysobjects where id = object_id('VS_会計連携仕入明細データ_軽減税率対応') and sysstat & 0xf = 2)
 	drop view VS_会計連携仕入明細データ_軽減税率対応
@@ -67,48 +68,67 @@ SELECT W_一時保存_伝票データ.作成日時
      , W_一時保存_伝票データ.店舗税抜単価 AS 店舗仕入税抜単価
      , W_一時保存_伝票データ.単価消費税 AS 仕入単価消費税
      , W_一時保存_伝票データ.店舗単価消費税 AS 店舗仕入単価消費税
-  FROM W_一時保存_伝票データ
+     , CASE WHEN M_企業仕入先.企業発行適格請求書_仕入先登録番号 <> ''
+            THEN M_企業仕入先.企業発行適格請求書_仕入先登録番号
+            ELSE M_仕入先.適格請求書発行事業者登録番号
+        END AS 適格請求書発行事業者登録番号
+     , CASE WHEN M_企業仕入先.企業発行適格請求書_事業者区分 <> 0
+            THEN M_企業仕入先.企業発行適格請求書_事業者区分
+            ELSE M_仕入先.事業者区分
+        END AS 事業者区分
+     , CASE WHEN M_企業仕入先.企業発行適格請求書_事業者区分 <> 0
+            THEN M_企業仕入先.企業発行適格請求書_税額算定区分
+            ELSE M_仕入先.税額算定区分
+        END AS 税額算定区分
+     , CASE WHEN M_企業仕入先.企業発行適格請求書_事業者区分 <> 0
+            THEN M_企業仕入先.企業発行適格請求書_事業者登録番号出力適用日
+            ELSE M_仕入先.事業者登録番号出力適用日
+        END AS 事業者登録番号出力適用日
+  FROM W_一時保存_伝票データ WITH(NOLOCK)
   LEFT JOIN
-       M_企業
+       M_企業 WITH(NOLOCK)
     ON W_一時保存_伝票データ.企業CD = M_企業.企業CD
   LEFT JOIN
-       M_店舗
+       M_店舗 WITH(NOLOCK)
     ON W_一時保存_伝票データ.企業CD = M_店舗.企業CD
    AND W_一時保存_伝票データ.店舗CD = M_店舗.店舗CD
   LEFT JOIN
-       M_部門
+       M_部門 WITH(NOLOCK)
     ON W_一時保存_伝票データ.企業CD = M_部門.企業CD
    AND W_一時保存_伝票データ.店舗CD = M_部門.店舗CD
    AND W_一時保存_伝票データ.部門CD = M_部門.部門CD
   LEFT JOIN
-       M_地区
+       M_地区 WITH(NOLOCK)
     ON M_店舗.企業CD = M_地区.企業CD
    AND M_店舗.地区CD = M_地区.地区CD
   LEFT JOIN
-       M_業態
+       M_業態 WITH(NOLOCK)
     ON M_店舗.企業CD = M_業態.企業CD
    AND M_店舗.業態CD = M_業態.業態CD
   LEFT JOIN
-       M_企業仕入先
+       M_企業仕入先 WITH(NOLOCK)
     ON W_一時保存_伝票データ.企業CD = M_企業仕入先.企業CD
    AND W_一時保存_伝票データ.仕入先CD = M_企業仕入先.仕入先CD
   LEFT JOIN
-       M_仕入先営業所
+       M_仕入先営業所 WITH(NOLOCK)
     ON W_一時保存_伝票データ.仕入先CD = M_仕入先営業所.仕入先CD
    AND W_一時保存_伝票データ.仕入先営業所CD = M_仕入先営業所.営業所CD
   LEFT JOIN
-       M_科目
+       M_科目 WITH(NOLOCK)
     ON W_一時保存_伝票データ.企業CD = M_科目.企業CD
    AND W_一時保存_伝票データ.科目CD = M_科目.科目CD
   LEFT JOIN
-       M_企業食材
+       M_企業食材 WITH(NOLOCK)
     ON W_一時保存_伝票データ.企業CD = M_企業食材.企業CD
    AND W_一時保存_伝票データ.企業食材CD = M_企業食材.企業食材CD
   LEFT JOIN
-       M_大分類 
+       M_大分類  WITH(NOLOCK)
     ON M_企業食材.企業CD = M_大分類.企業CD 
    AND M_企業食材.大分類CD = M_大分類.大分類CD
-  LEFT JOIN M_ｺﾝﾄﾛｰﾙ ON ID=1
+  LEFT JOIN M_ｺﾝﾄﾛｰﾙ WITH(NOLOCK) ON ID=1
+  LEFT JOIN
+       M_仕入先 WITH(NOLOCK)
+    ON W_一時保存_伝票データ.仕入先CD = M_仕入先.仕入先CD
  WHERE W_一時保存_伝票データ.精算仕入日 >= LEFT(DBO.FN_GETGETSUDOHANNI2(LEFT(M_ｺﾝﾄﾛｰﾙ.軽減税率開始日, 7), M_企業仕入先.締日, 1), 10)
 
 GO
