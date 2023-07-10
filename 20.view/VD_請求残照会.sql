@@ -4,6 +4,7 @@
 --******              : 2009/10/16 ﾒｰｶｰ名出力対応 yamamura.
 --******              : 2014/07/15 複数項目追加 by 鈴木
 --******              : 2015/12/17 入金なしはNULL→0に変更 by 山村
+--******              : 2023/07/07 2023年09月以前の請求書のみ出力 by 山下.
 --*************************************************************
 if exists (select * from sysobjects where id = object_id('VD_請求残照会') and sysstat & 0xf = 2)
 	drop view VD_請求残照会
@@ -92,9 +93,9 @@ SELECT WK_請求ﾒｲﾝ.企業区分
            AND WK_請求マスタ.店舗CD = WK_店舗名称マスタ.店舗CD
 
          INNER JOIN
-               (SELECT 企業区分,企業CD,店舗CD,left(IsNull(利用期間自,''),7) 対象締年月 FROM D_請求書履歴 WHERE left(IsNull(利用期間自,''),7)<>''
+               (SELECT 企業区分,企業CD,店舗CD,left(IsNull(利用期間自,''),7) 対象締年月 FROM D_請求書履歴 WHERE left(IsNull(利用期間自,''),7)<>'' AND left(IsNull(利用期間至,''),10) < '2023/10/01'
                  union
-                SELECT 企業区分,企業CD,店舗CD,対象締年月 FROM D_入金 WHERE 対象締年月<>''
+                SELECT 企業区分,企業CD,店舗CD,対象締年月 FROM D_入金 WHERE 対象締年月<>'' AND 対象締年月 < '2023/10'
                ) WK_対象年月
             ON WK_請求マスタ.企業区分 = WK_対象年月.企業区分
            AND WK_請求マスタ.企業CD = WK_対象年月.企業CD
