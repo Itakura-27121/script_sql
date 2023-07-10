@@ -146,7 +146,7 @@ FROM
           D_請求書履歴 
         WHERE
           left (IsNull(利用期間自, ''), 7) <> '' 
-          and left (IsNull(利用期間自, ''), 7) >='2023/10'
+          and left (IsNull(利用期間至, ''), 10) >='2023/10/01'
         union 
         SELECT
           企業区分
