@@ -1,17 +1,21 @@
 #############################
 #                           #
-#  SQLƒXƒNƒŠƒvƒg‚ÌƒtƒHƒ‹ƒ_  #
+#  SQLã‚¹ã‚¯ãƒªãƒ—ãƒˆã®ãƒ•ã‚©ãƒ«ãƒ€  #
 #                           #
 #############################
 
-# SQLServerƒ^ƒXƒN‚Ì©“®¶¬æƒtƒHƒ‹ƒ_
+# SQLServerã‚¿ã‚¹ã‚¯ã®è‡ªå‹•ç”Ÿæˆå…ˆãƒ•ã‚©ãƒ«ãƒ€
 /01.table
+/01.table_å›½åˆ†DB
 /02.index
+/02.index_å›½åˆ†DB
 /03.exprop
+/03.exprop_å›½åˆ†DB
 /08.ItemClasses
+/08.ItemClasses_å›½åˆ†DB
 /09.backup
 
-#ÅV‰»—p
+#æœ€æ–°åŒ–ç”¨
 /git_pull_script_sql.bat
 /git_pull_script_sql-hard.bat
 
