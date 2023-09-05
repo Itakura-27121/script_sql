@@ -146,7 +146,7 @@ FROM
           D_請求書履歴 
         WHERE
           left (IsNull(利用期間自, ''), 7) <> '' 
-          and left (IsNull(利用期間至, ''), 10) >='2023/10/01'
+          and left (IsNull(利用期間至, ''), 10) >='2023/09/01'
         union 
         SELECT
           企業区分
@@ -157,7 +157,7 @@ FROM
           D_入金 
         WHERE
           対象締年月 <> ''
-          and 対象締年月 >='2023/10'
+          and 対象締年月 >='2023/09'
       ) WK_対象年月 
         ON WK_請求マスタ.企業区分 = WK_対象年月.企業区分 
         AND WK_請求マスタ.企業CD = WK_対象年月.企業CD 
