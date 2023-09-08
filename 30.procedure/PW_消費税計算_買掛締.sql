@@ -24,6 +24,7 @@ BEGIN
  *              : Rev 19.11.12  help-4845 M_Šé‹Æd“üæ.Á”ïÅ‹æ•ª‚ªŠOÅˆÈŠO‚Ìê‡‚Ì“®ìC³ by —é–Ø
  *              : Rev.22.9.25 No.81 ¿‹ƒVƒXƒeƒ€ŠJ”­x‰‡is-1115j by —é–Ø
  *              : Rev.22.11.07  help-8606 ”ƒŠ|’÷‚ªƒGƒ‰[‚Æ‚È‚è‚Å‚«‚È‚¢ by —é–Ø
+ *              : Rev.23.9.8  help-10020 ¿‹ƒVƒXƒeƒ€˜AŒg‚Ì’²®“`•[Äì¬‚ª³‚µ‚­s‚í‚ê‚È‚¢ by —é–Ø
  ************************************************************************/
     DECLARE @strSQL                     NVARCHAR(MAX)  -- SQL•¶
     DECLARE @strParam                   NVARCHAR(MAX)  -- ƒpƒ‰ƒ[ƒ^
@@ -329,6 +330,7 @@ BEGIN
 					SET @strSQL = @strSQL + '         AND [S_d“ü“`•[»ÌŞHF].[Šé‹Æ“`•[”Ô†] = [S_d“ü“`•[HF].[Šé‹Æ“`•[”Ô†]'
 					SET @strSQL = @strSQL + '       WHERE [S_d“ü“`•[HF].[Šé‹ÆCD]   = @kigyoCode  '
 					SET @strSQL = @strSQL + '         AND [S_d“ü“`•[HF].[d“üæCD] = @shiiresakiCode  '
+					SET @strSQL = @strSQL + '         AND [S_d“ü“`•[HF].[“`•[‹æ•ª] <> 2  '
 					SET @strSQL = @strSQL + '         AND [S_d“ü“`•[HF].[x•¥‹æ•ª] = 0  '
 					SET @strSQL = @strSQL + '         AND [S_d“ü“`•[HF].[‹ŒÅ—¦Ì×¸Ş] = 1  '
 					SET @strSQL = @strSQL + '         AND [S_d“ü“`•[HF].[¸Zd“ü“ú] BETWEEN @getsudoStartDay AND @getsudoEndDay  '
@@ -582,6 +584,7 @@ BEGIN
 							SET @strSQL = @strSQL + '           AND [S_d“ü“`•[MF].[Šé‹Æ“`•[”Ô†] = [S_d“ü“`•[HF].[Šé‹Æ“`•[”Ô†] '  
 							SET @strSQL = @strSQL + '         WHERE [S_d“ü“`•[HF].[Šé‹ÆCD] = @kigyoCode  '
 							SET @strSQL = @strSQL + '           AND [S_d“ü“`•[HF].[d“üæCD] = @shiiresakiCode  '
+							SET @strSQL = @strSQL + '           AND [S_d“ü“`•[HF].[“`•[‹æ•ª] <> 2  '
 							SET @strSQL = @strSQL + '           AND [S_d“ü“`•[HF].[x•¥‹æ•ª] = 0  '
 							SET @strSQL = @strSQL + '           AND [S_d“ü“`•[HF].[‹ŒÅ—¦Ì×¸Ş] = 1  '
 							SET @strSQL = @strSQL + '           AND [S_d“ü“`•[HF].[¸Zd“ü“ú] BETWEEN @getsudoStartDay AND @getsudoEndDay  '
@@ -897,6 +900,7 @@ BEGIN
                     SET @strSQL = @strSQL + '           AND [S_d“ü“`•[HF].[Šé‹Æ“`•[”Ô†] = [S_d“ü“`•[»ÌŞHF].[Šé‹Æ“`•[”Ô†] '  
                     SET @strSQL = @strSQL + '         WHERE [S_d“ü“`•[HF].[Šé‹ÆCD]       = @kigyoCode  '
                     SET @strSQL = @strSQL + '           AND [S_d“ü“`•[HF].[d“üæCD] = @shiiresakiCode  '
+                    SET @strSQL = @strSQL + '           AND [S_d“ü“`•[HF].[“`•[‹æ•ª] <> 2  '
                     SET @strSQL = @strSQL + '           AND [S_d“ü“`•[HF].[x•¥‹æ•ª] = 0  '
                     SET @strSQL = @strSQL + '           AND [S_d“ü“`•[HF].[‹ŒÅ—¦Ì×¸Ş] = 0  '
                     SET @strSQL = @strSQL + '           AND [S_d“ü“`•[HF].[¸Zd“ü“ú] BETWEEN @getsudoStartDay AND @getsudoEndDay  '
@@ -1055,6 +1059,7 @@ BEGIN
                         SET @strSQL = @strSQL + '           AND [S_d“ü“`•[MF].[Šé‹Æ“`•[”Ô†] = [S_d“ü“`•[HF].[Šé‹Æ“`•[”Ô†] '  
                         SET @strSQL = @strSQL + '         WHERE [S_d“ü“`•[HF].[Šé‹ÆCD] = @kigyoCode  '
                         SET @strSQL = @strSQL + '           AND [S_d“ü“`•[HF].[d“üæCD] = @shiiresakiCode  '
+                        SET @strSQL = @strSQL + '           AND [S_d“ü“`•[HF].[“`•[‹æ•ª] <> 2  '
                         SET @strSQL = @strSQL + '           AND [S_d“ü“`•[HF].[x•¥‹æ•ª] = 0  '
 						SET @strSQL = @strSQL + '           AND [S_d“ü“`•[HF].[‹ŒÅ—¦Ì×¸Ş] = 0  '
                         SET @strSQL = @strSQL + '           AND [S_d“ü“`•[HF].[¸Zd“ü“ú] BETWEEN @getsudoStartDay AND @getsudoEndDay  '
@@ -1339,6 +1344,7 @@ BEGIN
                         SET @strSQL = @strSQL + '           AND [S_d“ü“`•[MF].[Šé‹Æ“`•[”Ô†] = [S_d“ü“`•[HF].[Šé‹Æ“`•[”Ô†] '  
                         SET @strSQL = @strSQL + '         WHERE [S_d“ü“`•[HF].[Šé‹ÆCD] = @kigyoCode  '
                         SET @strSQL = @strSQL + '           AND [S_d“ü“`•[HF].[d“üæCD] = @shiiresakiCode  '
+                        SET @strSQL = @strSQL + '           AND [S_d“ü“`•[HF].[“`•[‹æ•ª] <> 2  '
                         SET @strSQL = @strSQL + '           AND [S_d“ü“`•[HF].[x•¥‹æ•ª] = 0  '
 						SET @strSQL = @strSQL + '           AND [S_d“ü“`•[HF].[‹ŒÅ—¦Ì×¸Ş] = 0  '
                         SET @strSQL = @strSQL + '           AND [S_d“ü“`•[HF].[¸Zd“ü“ú] BETWEEN @getsudoStartDay AND @getsudoEndDay  '
