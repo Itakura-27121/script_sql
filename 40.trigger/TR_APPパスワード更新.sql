@@ -1,88 +1,41 @@
-SET QUOTED_IDENTIFIER ON 
-GO
-SET ANSI_NULLS ON 
-GO
-
-DROP TRIGGER TR_APPƒpƒXƒ[ƒhXV
+IF EXISTS (SELECT * FROM dbo.sysobjects WHERE id = object_id(N'[dbo].[TR_APPãƒ‘ã‚¹ãƒ¯ãƒ¼ãƒ‰æ›´æ–°]') AND OBJECTPROPERTY(id, N'IsTrigger') = 1)
+    DROP TRIGGER [dbo].[TR_APPãƒ‘ã‚¹ãƒ¯ãƒ¼ãƒ‰æ›´æ–°]
 GO
 
-CREATE TRIGGER TR_APPƒpƒXƒ[ƒhXV
-ON M_APPƒpƒXƒ[ƒh
-FOR INSERT,UPDATE,DELETE
+
+SET QUOTED_IDENTIFIER ON
+GO
+SET ANSI_NULLS ON
+GO
+
+
+CREATE TRIGGER [dbo].[TR_APPãƒ‘ã‚¹ãƒ¯ãƒ¼ãƒ‰æ›´æ–°]
+    ON [dbo].[M_APPãƒ‘ã‚¹ãƒ¯ãƒ¼ãƒ‰]
+    FOR UPDATE,DELETE
 AS
-/*
-¡¡¡¡¡¡¡¡¡¡¡¡¡¡¡¡¡¡¡¡¡¡¡¡¡¡¡¡¡¡¡¡¡¡
-¡	ŠÖ”–¼		:	TR_APPƒpƒXƒ[ƒhXV
-¡	‹@”\ŠT—v	:	ƒAƒvƒŠƒpƒXƒ[ƒh•ÏXA—š—ğƒe[ƒuƒ‹‚Éƒf[ƒ^‚ğ“o˜^‚·‚é
-¡	”õl		:
-¡	XV—š—ğ	: 	Rev 23.9.10  y•Ûç‘Î‰zV2A9-888 ‹Î‘ÓƒVƒtƒgƒAƒvƒŠ‚ÌƒpƒXƒ[ƒh‰Šú‰»E•ÏX‚Ìˆ—’Ç‰Á‘Î‰ihelp-9243Ahelp-9739j by ¼”ö
-¡¡¡¡¡¡¡¡¡¡¡¡¡¡¡¡¡¡¡¡¡¡¡¡¡¡¡¡¡¡¡¡¡¡
-*/
-
-/* ƒVƒXƒeƒ€“ú•t */
-DECLARE @varSystemDateTime	varchar(26)
-SET @varSystemDateTime = FORMAT(SYSDATETIME(), 'yyyy/MM/dd HH:mm:ss.ffffff')
-
-/* íœ‚³‚ê‚½î•ñ */
-DECLARE @numDeleteKigyoCode numeric(8, 0)
-DECLARE @numDeleteShainCode numeric(8, 0)
-DECLARE @varDeletePasswordHash varchar(255)
-DECLARE @varDeleteUserId nvarchar(9)
-DECLARE @varDeleteUpdateDateTime nvarchar(19)
-
-SET @numDeleteKigyoCode = Null
-SELECT @numDeleteKigyoCode = [Šé‹ÆCD]
-      ,@numDeleteShainCode = [ĞˆõCD]
-      ,@varDeletePasswordHash = [ƒpƒXƒ[ƒhƒnƒbƒVƒ…]
-      ,@varDeleteUserId = [ƒ†[ƒUID]
-      ,@varDeleteUpdateDateTime = [XV“ú•t]
-  FROM DELETED
-
-/* “o˜^‚³‚ê‚½î•ñ */
-DECLARE @numInsertKigyoCode numeric(8, 0)
-DECLARE @numInsertShainCode numeric(8, 0)
-DECLARE @varInsertPasswordHash varchar(255)
-DECLARE @varInsertUserId nvarchar(9)
-DECLARE @varInsertUpdateDateTime nvarchar(19)
-
-SET @numInsertKigyoCode = Null
-SELECT @numInsertKigyoCode = [Šé‹ÆCD]
-      ,@numInsertShainCode = [ĞˆõCD]
-      ,@varInsertPasswordHash = [ƒpƒXƒ[ƒhƒnƒbƒVƒ…]
-      ,@varInsertUserId = [ƒ†[ƒUID]
-      ,@varInsertUpdateDateTime = [XV“ú•t]
-  FROM INSERTED
-
-IF @numDeleteKigyoCode Is Not Null
+/************************************************************************
+ *  ã‚ªãƒ–ã‚¸ã‚§ã‚¯ãƒˆ: [TR_APPãƒ‘ã‚¹ãƒ¯ãƒ¼ãƒ‰æ›´æ–°]
+ *  æ©Ÿèƒ½æ¦‚è¦    : ã‚¢ãƒ—ãƒªãƒ‘ã‚¹ãƒ¯ãƒ¼ãƒ‰å¤‰æ›´æ™‚ã€å±¥æ­´ãƒ†ãƒ¼ãƒ–ãƒ«ã«ãƒ‡ãƒ¼ã‚¿ã‚’ç™»éŒ²ã™ã‚‹
+ *  å‚™è€ƒ        : 
+ *  æ›´æ–°å±¥æ­´    : Rev 23.9.10  ã€ä¿å®ˆå¯¾å¿œã€‘V2A9-888 å‹¤æ€ ã‚·ãƒ•ãƒˆã‚¢ãƒ—ãƒªã®ãƒ‘ã‚¹ãƒ¯ãƒ¼ãƒ‰åˆæœŸåŒ–ãƒ»å¤‰æ›´æ™‚ã®å‡¦ç†è¿½åŠ å¯¾å¿œï¼ˆhelp-9243ã€help-9739ï¼‰ by æ¾å°¾
+ ************************************************************************/
 BEGIN
-	/* íœ—š—ğ‚Ì“o˜^iUPDATE‚Ìê‡AXV‘O‚Ìƒf[ƒ^j */
-	INSERT INTO [M_APPƒpƒXƒ[ƒh•ÏX—š—ğ]
-	VALUES ( @varSystemDateTime
-	        ,1 --íœƒtƒ‰ƒO
-	        ,@numDeleteKigyoCode
-	        ,@numDeleteShainCode
-	        ,@varDeletePasswordHash
-	        ,@varDeleteUserId
-	        ,@varDeleteUpdateDateTime
-	       )
+    /* DELETEDãƒ†ãƒ¼ãƒ–ãƒ«ã‹ã‚‰ãƒ‡ãƒ¼ã‚¿å–å¾—ã—ã¦ç™»éŒ² */
+    INSERT INTO [M_APPãƒ‘ã‚¹ãƒ¯ãƒ¼ãƒ‰å¤‰æ›´å±¥æ­´]
+    (
+         [å¤‰æ›´æ—¥æ™‚]
+        ,[ä¼æ¥­CD]
+        ,[ç¤¾å“¡CD]
+        ,[ãƒ¦ãƒ¼ã‚¶ID]
+        ,[æ›´æ–°æ—¥ä»˜]
+    )
+    SELECT
+         FORMAT(SYSDATETIME(), 'yyyy/MM/dd HH:mm:ss.ffffff') AS å¤‰æ›´æ—¥æ™‚
+        ,[ä¼æ¥­CD]
+        ,[ç¤¾å“¡CD]
+        ,[ãƒ¦ãƒ¼ã‚¶ID]
+        ,[æ›´æ–°æ—¥ä»˜]
+    FROM DELETED
 END
 
-IF @numInsertKigyoCode Is Not Null
-BEGIN
-	/* “o˜^—š—ğ‚Ì“o˜^iUPDATE‚Ìê‡AXVŒã‚Ìƒf[ƒ^j */
-	INSERT INTO [M_APPƒpƒXƒ[ƒh•ÏX—š—ğ]
-	VALUES ( @varSystemDateTime
-	        ,0 --íœƒtƒ‰ƒO
-	        ,@numInsertKigyoCode
-	        ,@numInsertShainCode
-	        ,@varInsertPasswordHash
-	        ,@varInsertUserId
-	        ,@varInsertUpdateDateTime
-	       )
-END
-
-GO
-SET QUOTED_IDENTIFIER OFF 
-GO
-SET ANSI_NULLS ON 
 GO
