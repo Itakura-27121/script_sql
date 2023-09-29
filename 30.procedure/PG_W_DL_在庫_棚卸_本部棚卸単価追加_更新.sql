@@ -267,6 +267,87 @@ BEGIN
 	SET @errorCode = @@error
 	IF @errorCode <> 0 GOTO Error_Back
 
+		--当月末本部月別総平均単価のセット
+	SET @strSQL = ''
+	SET @strSQL = @strSQL + 'UPDATE [W_DL_在庫_棚卸_本部棚卸単価追加] SET '
+	SET @strSQL = @strSQL + '  [当月末本部月別総平均単価] = TMP.[当月末本部月別総平均単価] '
+	SET @strSQL = @strSQL + ' FROM ( '
+	SET @strSQL = @strSQL + '	  SELECT '
+	SET @strSQL = @strSQL + '       WORK.[作成日時] '
+	SET @strSQL = @strSQL + '     , WORK.[SESSIONID] '
+	SET @strSQL = @strSQL + '     , WORK.[サーバー名] '
+	SET @strSQL = @strSQL + '     , WORK.[企業CD] '
+	SET @strSQL = @strSQL + '     , WORK.[店舗CD] '
+	SET @strSQL = @strSQL + '     , WORK.[部門CD] '
+	SET @strSQL = @strSQL + '     , WORK.[年月日] '
+	SET @strSQL = @strSQL + '     , WORK.[企業食材CD] '
+	SET @strSQL = @strSQL + '     , WORK.[変換倍率] '
+	SET @strSQL = @strSQL + '     , WORK.[単位CD] '
+	SET @strSQL = @strSQL + '     , 在庫F.[当月末本部月別総平均単価] '	
+	SET @strSQL = @strSQL + '	  FROM [W_DL_在庫_棚卸_本部棚卸単価追加] AS WORK WITH(NOLOCK) '
+	SET @strSQL = @strSQL + '	  LEFT JOIN ( '
+	SET @strSQL = @strSQL + '		SELECT '
+	SET @strSQL = @strSQL + '		  在庫.[企業CD] '
+	SET @strSQL = @strSQL + '	    , 在庫.[店舗CD] '
+	SET @strSQL = @strSQL + '	    , 在庫.[部門CD] '
+	SET @strSQL = @strSQL + '       , 在庫.[企業食材CD] '
+	SET @strSQL = @strSQL + '       , 在庫.[年月] '
+	SET @strSQL = @strSQL + '       , 在庫.[当月末本部月別総平均単価] '
+	SET @strSQL = @strSQL + '       FROM [G_在庫履歴F] AS 在庫 WITH(NOLOCK) '
+	SET @strSQL = @strSQL + '		LEFT JOIN [M_企業] WITH(NOLOCK) '
+	SET @strSQL = @strSQL + '		  ON [M_企業].[企業CD] = 在庫.[企業CD] '
+	SET @strSQL = @strSQL + '	  ) AS 在庫F '
+	SET @strSQL = @strSQL + '		ON 在庫F.[企業CD] = WORK.[企業CD] '
+	SET @strSQL = @strSQL + '	   AND 在庫F.[店舗CD] = WORK.[店舗CD] '
+	SET @strSQL = @strSQL + '	   AND 在庫F.[部門CD] = WORK.[部門CD] '
+	SET @strSQL = @strSQL + '	   AND 在庫F.[企業食材CD] = WORK.[企業食材CD] '
+	SET @strSQL = @strSQL + '      AND 在庫F.[年月] = WORK.[年月] '
+	SET @strSQL = @strSQL + '	  WHERE WORK.[作成日時] = @createDateTime '
+	SET @strSQL = @strSQL + '       AND WORK.[SESSIONID] = @sessionId '
+	SET @strSQL = @strSQL + '       AND WORK.[サーバー名] = @serverName '
+	SET @strSQL = @strSQL + '       AND WORK.[単価計算区分] = 1 '
+	SET @strSQL = @strSQL + ' ) AS TMP '
+	SET @strSQL = @strSQL + ' '
+	SET @strSQL = @strSQL + ' WHERE TMP.[作成日時] = [W_DL_在庫_棚卸_本部棚卸単価追加].[作成日時] '
+	SET @strSQL = @strSQL + '   AND TMP.[SESSIONID] = [W_DL_在庫_棚卸_本部棚卸単価追加].[SESSIONID] '
+	SET @strSQL = @strSQL + '   AND TMP.[サーバー名] = [W_DL_在庫_棚卸_本部棚卸単価追加].[サーバー名] '
+	SET @strSQL = @strSQL + '   AND TMP.[企業CD] = [W_DL_在庫_棚卸_本部棚卸単価追加].[企業CD] '
+	SET @strSQL = @strSQL + '   AND TMP.[店舗CD] = [W_DL_在庫_棚卸_本部棚卸単価追加].[店舗CD] '
+	SET @strSQL = @strSQL + '   AND TMP.[部門CD] = [W_DL_在庫_棚卸_本部棚卸単価追加].[部門CD] '
+	SET @strSQL = @strSQL + '   AND TMP.[年月日] = [W_DL_在庫_棚卸_本部棚卸単価追加].[年月日] '
+	SET @strSQL = @strSQL + '   AND TMP.[企業食材CD] = [W_DL_在庫_棚卸_本部棚卸単価追加].[企業食材CD] '
+	SET @strSQL = @strSQL + '   AND TMP.[変換倍率] = [W_DL_在庫_棚卸_本部棚卸単価追加].[変換倍率] '
+	SET @strSQL = @strSQL + '   AND TMP.[単位CD] = [W_DL_在庫_棚卸_本部棚卸単価追加].[単位CD] '
+	SET @strSQL = @strSQL + '   AND [W_DL_在庫_棚卸_本部棚卸単価追加].[単価計算区分] = 1 '
+
+	--SQL実行
+	SET @strParam = ''
+	SET @strParam = @strParam + '  @createDateTime			varchar(19) '
+	SET @strParam = @strParam + ', @sessionId				varchar(20) '
+	SET @strParam = @strParam + ', @serverName				varchar(20) '
+	SET @strParam = @strParam + ', @kigyoCode				numeric(8, 0) '
+	SET @strParam = @strParam + ', @userId					varchar(8) '
+	SET @strParam = @strParam + ', @targetKigyoCode			numeric(8, 0) '
+	SET @strParam = @strParam + ', @targetTenpoCode			numeric(4, 0) '
+	SET @strParam = @strParam + ', @targetDateFrom			varchar(10) '
+	SET @strParam = @strParam + ', @targetDateTo			varchar(10) '
+	SET @strParam = @strParam + ', @outputTargetDateFrom	varchar(10) '
+	SET @strParam = @strParam + ', @taskSuccessDateTime		varchar(19) '
+	EXECUTE sp_executesql @strSQL, @strParam
+	, @createDateTime		= @varCreateDateTime
+	, @sessionId			= @varSessionId
+	, @serverName			= @varServerName
+	, @kigyoCode			= @numKigyoCode
+	, @userId				= @varUserId
+	, @targetKigyoCode		= @numTargetKigyoCode
+	, @targetTenpoCode		= @numTargetTenpoCode
+	, @targetDateFrom		= @varTargetDateFrom
+	, @targetDateTo			= @varTargetDateTo
+	, @outputTargetDateFrom	= @varOutputTargetDateFrom
+	, @taskSuccessDateTime	= @varTaskSuccessDateTime
+	SET @errorCode = @@error
+	IF @errorCode <> 0 GOTO Error_Back
+
 	--マスタ単価のセット
 	SET @strSQL = ''
 	SET @strSQL = @strSQL + 'UPDATE [W_DL_在庫_棚卸_本部棚卸単価追加] SET '
