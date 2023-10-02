@@ -45,6 +45,7 @@ BEGIN
  *  備考        : [VG_在庫DL_棚卸_本部棚卸単価追加]の事前実行プロシージャ。
  *  更新履歴    : Rev 19.11.5  No.19_029 棚卸ダウンロードの項目追加(s-929) 新規作成 by 川村
  *              : Rev 22.2.22  No.240 棚卸入力における半製品の評価単価自動更新（s-1100） by 鈴木
+ *              : Rev 23.8.24  V2A9-281 在庫単価計算方法に年別総平均法を追加（s-1110） 鷺山
  ************************************************************************/
  
     DECLARE @strSQL               NVARCHAR(MAX)   -- SQL文
@@ -266,7 +267,6 @@ BEGIN
 	SET @errorCode = @@error
 	IF @errorCode <> 0 GOTO Error_Back
 
-
 	--当月末本部月別総平均単価のセット
 	SET @strSQL = ''
 	SET @strSQL = @strSQL + 'UPDATE [W_DL_在庫_棚卸_本部棚卸単価追加] SET '
@@ -294,26 +294,6 @@ BEGIN
 	SET @strSQL = @strSQL + '       , 在庫.[年月] '
 	SET @strSQL = @strSQL + '       , 在庫.[当月末本部月別総平均単価] '
 	SET @strSQL = @strSQL + '       FROM [G_在庫履歴F] AS 在庫 WITH(NOLOCK) '
-	SET @strSQL = @strSQL + '		LEFT JOIN [M_企業] WITH(NOLOCK) '
-	SET @strSQL = @strSQL + '		  ON [M_企業].[企業CD] = 在庫.[企業CD] '
-	SET @strSQL = @strSQL + @strWhere
-	SET @strSQL = @strSQL + '      UNION ALL '
-	SET @strSQL = @strSQL + '       SELECT '
-	SET @strSQL = @strSQL + '         在庫.[企業CD] '
-	SET @strSQL = @strSQL + '	    , 在庫.[店舗CD] '
-	SET @strSQL = @strSQL + '	    , 在庫.[部門CD] '
-	SET @strSQL = @strSQL + '       , 在庫.[企業食材CD] '
-	SET @strSQL = @strSQL + '       , 在庫.[年月] '
-	SET @strSQL = @strSQL + '       , CONVERT( MONEY '
-	SET @strSQL = @strSQL + '                 ,CASE WHEN ( [当月仕入入庫数] + [当月本部移動入庫数] + [当月移動入庫数] - [当月移動出庫数] + [当月生産入庫数] <= 0 ) '
-	SET @strSQL = @strSQL + '						  OR ( [当月仕入入庫数] + [当月本部移動入庫数] + [当月移動入庫数] - [当月移動出庫数] + [当月生産入庫数] + [前月末棚卸数] = 0 ) '
-	SET @strSQL = @strSQL + '                       THEN [前月末月別総平均単価] '
-	SET @strSQL = @strSQL + '                       ELSE ROUND( ([前月末棚卸数] * [前月末月別総平均単価] + [当月本部仕入入庫金額] + [当月本部移動入庫金額] + [当月移動入庫金額] - [当月移動出庫金額] + [当月生産入庫金額] )'
-	SET @strSQL = @strSQL + '                                   / ([前月末棚卸数] + [当月仕入入庫数] + [当月本部移動入庫数] + [当月移動入庫数] - [当月移動出庫数] + [当月生産入庫数] )'
-	SET @strSQL = @strSQL + '                                  ,2 ) '
-	SET @strSQL = @strSQL + '                  END '
-	SET @strSQL = @strSQL + '         ) AS 当月末本部月別総平均単価 '
-	SET @strSQL = @strSQL + '       FROM [G_在庫F] AS 在庫 WITH(NOLOCK) '
 	SET @strSQL = @strSQL + '		LEFT JOIN [M_企業] WITH(NOLOCK) '
 	SET @strSQL = @strSQL + '		  ON [M_企業].[企業CD] = 在庫.[企業CD] '
 	SET @strSQL = @strSQL + @strWhere
@@ -368,7 +348,6 @@ BEGIN
 	, @taskSuccessDateTime	= @varTaskSuccessDateTime
 	SET @errorCode = @@error
 	IF @errorCode <> 0 GOTO Error_Back
-
 
 	--マスタ単価のセット
 	SET @strSQL = ''
