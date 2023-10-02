@@ -267,7 +267,7 @@ BEGIN
 	SET @errorCode = @@error
 	IF @errorCode <> 0 GOTO Error_Back
 
-		--当月末本部月別総平均単価のセット
+	--当月末本部月別総平均単価のセット
 	SET @strSQL = ''
 	SET @strSQL = @strSQL + 'UPDATE [W_DL_在庫_棚卸_本部棚卸単価追加] SET '
 	SET @strSQL = @strSQL + '  [当月末本部月別総平均単価] = TMP.[当月末本部月別総平均単価] '
@@ -296,6 +296,7 @@ BEGIN
 	SET @strSQL = @strSQL + '       FROM [G_在庫履歴F] AS 在庫 WITH(NOLOCK) '
 	SET @strSQL = @strSQL + '		LEFT JOIN [M_企業] WITH(NOLOCK) '
 	SET @strSQL = @strSQL + '		  ON [M_企業].[企業CD] = 在庫.[企業CD] '
+	SET @strSQL = @strSQL + @strWhere
 	SET @strSQL = @strSQL + '	  ) AS 在庫F '
 	SET @strSQL = @strSQL + '		ON 在庫F.[企業CD] = WORK.[企業CD] '
 	SET @strSQL = @strSQL + '	   AND 在庫F.[店舗CD] = WORK.[店舗CD] '
