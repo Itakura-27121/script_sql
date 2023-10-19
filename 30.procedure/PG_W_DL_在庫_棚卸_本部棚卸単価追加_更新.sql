@@ -271,6 +271,7 @@ BEGIN
 	SET @strSQL = ''
 	SET @strSQL = @strSQL + 'UPDATE [W_DL_在庫_棚卸_本部棚卸単価追加] SET '
 	SET @strSQL = @strSQL + '  [当月末本部月別総平均単価] = TMP.[当月末本部月別総平均単価] '
+	SET @strSQL = @strSQL + ', [当月末本部先入先出法単価] = TMP.[当月末本部月別総平均単価] '
 	SET @strSQL = @strSQL + ' FROM ( '
 	SET @strSQL = @strSQL + '	  SELECT '
 	SET @strSQL = @strSQL + '       WORK.[作成日時] '
@@ -306,7 +307,6 @@ BEGIN
 	SET @strSQL = @strSQL + '	  WHERE WORK.[作成日時] = @createDateTime '
 	SET @strSQL = @strSQL + '       AND WORK.[SESSIONID] = @sessionId '
 	SET @strSQL = @strSQL + '       AND WORK.[サーバー名] = @serverName '
-	SET @strSQL = @strSQL + '       AND WORK.[単価計算区分] = 1 '
 	SET @strSQL = @strSQL + ' ) AS TMP '
 	SET @strSQL = @strSQL + ' '
 	SET @strSQL = @strSQL + ' WHERE TMP.[作成日時] = [W_DL_在庫_棚卸_本部棚卸単価追加].[作成日時] '
@@ -319,7 +319,7 @@ BEGIN
 	SET @strSQL = @strSQL + '   AND TMP.[企業食材CD] = [W_DL_在庫_棚卸_本部棚卸単価追加].[企業食材CD] '
 	SET @strSQL = @strSQL + '   AND TMP.[変換倍率] = [W_DL_在庫_棚卸_本部棚卸単価追加].[変換倍率] '
 	SET @strSQL = @strSQL + '   AND TMP.[単位CD] = [W_DL_在庫_棚卸_本部棚卸単価追加].[単位CD] '
-	SET @strSQL = @strSQL + '   AND [W_DL_在庫_棚卸_本部棚卸単価追加].[単価計算区分] = 1 '
+	SET @strSQL = @strSQL + '   AND [W_DL_在庫_棚卸_本部棚卸単価追加].[単価計算区分] IN (1, 3) '
 
 	--SQL実行
 	SET @strParam = ''
