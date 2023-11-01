@@ -36,6 +36,7 @@ GO
 /*              : 2018/05/02 Rev 18.5.2 by 鈴木 タイムアウト対応(SQLServer2012への入替影響)     */
 /*  　　　　　　: 2019/05/27 Rev 19.5.27 No.18_015 軽減税率対応(s-57) by 石川                   */
 /*  　　　　　　: 2023/04/19 Rev 23.4.19 V2A9-488トーホー様買掛システム（1次フェーズ） by 中間    */
+/*  　　　　　　: 2023/11/01 Rev 23.11.1 【保守対応】売掛照会の検索ができない(help-10391) by 末永 */
 /*☆☆☆☆☆☆☆☆☆☆☆☆☆☆☆☆☆☆☆☆☆☆☆☆☆☆☆☆☆☆☆☆☆☆☆☆☆☆☆☆☆☆☆☆☆☆☆*/
 
 
@@ -172,7 +173,7 @@ IF @agintFlg = 1
                     M_企業仕入先
                 ON (S_仕入伝票HF.企業CD = M_企業仕入先.企業CD)
                AND (S_仕入伝票HF.仕入先CD = M_企業仕入先.仕入先CD)
-              LEFT LOOP JOIN
+              LEFT JOIN
                     S_売上伝票HF
                 ON (CASE WHEN (M_企業仕入先.締日 >= RIGHT(S_仕入伝票HF.精算仕入日,2)) 
                          THEN LEFT(S_仕入伝票HF.精算仕入日,7)
@@ -186,7 +187,7 @@ IF @agintFlg = 1
 			   LEFT JOIN S_売上伝票ｻﾌﾞHF 
 			    ON S_売上伝票HF.企業CD = S_売上伝票ｻﾌﾞHF.企業CD
 			   AND S_売上伝票HF.企業伝票番号 = S_売上伝票ｻﾌﾞHF.企業伝票番号
-              LEFT LOOP JOIN
+              LEFT JOIN
                    S_売上伝票HF CHK_売上
                 ON (CHK_売上.企業CD = S_仕入伝票HF.企業CD)
                AND (CHK_売上.企業伝票番号 = S_仕入伝票HF.企業伝票番号) 
@@ -479,7 +480,7 @@ ELSE
                    M_企業仕入先
                 ON (S_仕入伝票HF.企業CD = M_企業仕入先.企業CD)
                AND (S_仕入伝票HF.仕入先CD = M_企業仕入先.仕入先CD)
-              LEFT LOOP JOIN
+              LEFT JOIN
                    S_売上伝票HF
                 ON (CASE WHEN (M_企業仕入先.締日 >= RIGHT(S_仕入伝票HF.精算仕入日,2)) 
                          THEN LEFT(S_仕入伝票HF.精算仕入日,7)
@@ -493,7 +494,7 @@ ELSE
 			  LEFT JOIN S_売上伝票ｻﾌﾞHF 
 			    ON S_売上伝票HF.企業CD = S_売上伝票ｻﾌﾞHF.企業CD
 			   AND S_売上伝票HF.企業伝票番号 = S_売上伝票ｻﾌﾞHF.企業伝票番号
-              LEFT LOOP JOIN
+              LEFT JOIN
                    S_売上伝票HF CHK_売上
                 ON (CHK_売上.企業CD = S_仕入伝票HF.企業CD)
                AND (CHK_売上.企業伝票番号 = S_仕入伝票HF.企業伝票番号) 
