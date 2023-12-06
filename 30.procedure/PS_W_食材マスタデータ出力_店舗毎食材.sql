@@ -203,6 +203,7 @@ BEGIN
       AND [M_業者企業食材].[企業食材CD] = TMP.[企業食材CD]
     INNER JOIN [M_店舗仕入単価設定] WITH(NOLOCK)
        ON [M_店舗仕入単価設定].[企業CD] = TMP.[企業CD]
+      AND [M_店舗仕入単価設定].[店舗CD] <> 0
     WHERE (EXISTS
     (SELECT * FROM [M_食材マスタ情報出力_検索条件_店舗毎] AS 検索条件 WITH(NOLOCK)
      WHERE 検索条件.[パターンCD] = @numPatternCode
