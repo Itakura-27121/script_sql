@@ -288,7 +288,7 @@ SELECT
 ,@vcrShimeYM
 ,締日
 ,消費税区分
-,消費税計算区分
+,CASE WHEN @TaxKeisanKubun = 9 THEN @TaxKeisanKubun ELSE 消費税計算区分 END
 ,消費税端数処理区分
 ,合計端数桁数
 ,合計端数処理区分
