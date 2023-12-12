@@ -25,6 +25,7 @@ GO
 //              : Rev.18.3.16 【保守対応】伝票取得処理に行ロックとトランザクション処理を追加  by 末永
 //              : Rev.19.5.29  No.18_015 軽減税率対応(s-57)  by 白水
 //              : Rev.19.12.9  help-4989 前月繰越残高の計算式修正 by 鈴木
+//              : Rev.23.12.12 V2A9-861 トーホー様買掛システム（2次フェーズ）（s-1263） by 鈴木
 //⇔⇔⇔⇔⇔⇔⇔⇔⇔⇔⇔⇔⇔⇔⇔⇔⇔⇔⇔⇔⇔⇔⇔⇔⇔⇔⇔⇔⇔⇔⇔⇔⇔*/
 
 CREATE PROCEDURE PK_買掛締F作成
@@ -33,7 +34,7 @@ CREATE PROCEDURE PK_買掛締F作成
     , @vcrShimeYM     varchar(7)      /* 締年月 */
     , @vcrShimeD      varchar(2)      /* 締日 */
     , @ShiiresakiCode numeric(8,0)    /* 仕入先CD */
-    , @TaxKeisanKubun numeric(1,0)    /* 消費税計算区分(0:企業請求単位 1:伝票単位 2:店舗請求単位 3:部門請求単位) */
+    , @TaxKeisanKubun numeric(1,0)    /* 消費税計算区分(0:企業請求単位 1:伝票単位 2:店舗請求単位 3:部門請求単位 9:帳合仕入先請求単位) ※9はGNP060からのコール専用 */
     , @UserID         varchar(8)      /* ユーザーＩＤ */
     , @AspitID        nvarchar(60)    /* AspitID */
     , @intRetFlg      int Output      /* (OUT)戻り値 */
@@ -101,6 +102,7 @@ DECLARE @numOldTaxRateFlg                    numeric(1,0)   /* 旧税率ﾌﾗｸﾞ */
 DECLARE @varShiireDay                        varchar(10)	/* 精算仕入日 */
 DECLARE @numKamokuCode                       numeric(4,0)   /* 科目CD */
 DECLARE @numShiireskiOfficeCode              numeric(8,0)   /* 仕入先営業所CD */
+DECLARE @numChoaiShiireskiCode               numeric(8,0)   /* 帳合仕入先CD */
 DECLARE @monSyohizeiRate                     money          /* 消費税率 */
 DECLARE @monSyohizeiRateReduced              money          /* 消費税率_軽減 */
 DECLARE @numTenpoTotalKingaku                numeric(8,0)   /* 店舗伝票合計金額 */
@@ -286,7 +288,7 @@ SELECT
 ,@vcrShimeYM
 ,締日
 ,消費税区分
-,消費税計算区分
+,CASE WHEN @TaxKeisanKubun = 9 THEN @TaxKeisanKubun ELSE 消費税計算区分 END
 ,消費税端数処理区分
 ,合計端数桁数
 ,合計端数処理区分
@@ -343,7 +345,7 @@ BEGIN
 END
 
 
---M_企業仕入先.消費税計算区分＝0,2,3（企業請求単位／店舗請求単位／部門請求単位計算）時
+--M_企業仕入先.消費税計算区分＝0,2,3,9（企業請求単位／店舗請求単位／部門請求単位／帳合仕入先請求単位計算）時
 IF @TaxKeisanKubun <> 1
 BEGIN
 
@@ -358,6 +360,7 @@ BEGIN
        ,OUT_精算仕入日
        ,OUT_科目CD
        ,OUT_仕入先営業所CD
+       ,OUT_帳合仕入先CD
        ,OUT_消費税率
        ,OUT_消費税率_軽減
        ,OUT_店舗伝票合計金額
@@ -416,6 +419,7 @@ BEGIN
        ,@varShiireDay
        ,@numKamokuCode
        ,@numShiireskiOfficeCode
+       ,@numChoaiShiireskiCode
        ,@monSyohizeiRate
        ,@monSyohizeiRateReduced
        ,@numTenpoTotalKingaku
@@ -605,6 +609,28 @@ BEGIN
                 RETURN 0
             END
 
+            /* S_ﾄｰﾎｰ発注伝票付加情報HF 作成 ※帳合仕入先単位請求時のみ */
+            IF @TaxKeisanKubun = 9
+            BEGIN
+                INSERT INTO S_ﾄｰﾎｰ発注伝票付加情報HF
+                ( 企業CD
+                , 企業伝票番号
+                , 帳合仕入先CD
+                ) VALUES
+                ( @numKigyoCode
+                , @numDenpyoNo
+                , CASE WHEN @numChoaiShiireskiCode = 0 THEN NULL ELSE @numChoaiShiireskiCode END
+                )
+                -- ErrCheck
+                SET @ErrorNo = @@error
+                IF @ErrorNo <> 0
+                BEGIN
+                    SET @intRetFlg = 18
+                    SET @intErrorNo = @ErrorNo 
+                    RETURN 0
+                END
+            END
+
             /* --次データを読み込み  */
             FETCH NEXT FROM csrChoseiDenpyoDate INTO
                 @numKigyoCode 
@@ -615,6 +641,7 @@ BEGIN
                ,@varShiireDay
                ,@numKamokuCode
                ,@numShiireskiOfficeCode
+               ,@numChoaiShiireskiCode
                ,@monSyohizeiRate
                ,@monSyohizeiRateReduced
                ,@numTenpoTotalKingaku
