@@ -37,7 +37,7 @@ BEGIN
 		IF @numInsertFlg = 0
 		BEGIN
 			UPDATE M_請求階層1
-			SET 				 
+			SET 
 				登録番号 = M_企業修正.適格請求書発行事業者登録番号,
 				更新ﾕｰｻﾞID = M_企業.ﾕｰｻﾞID, 
 				更新日時 = M_企業.更新日付
@@ -81,7 +81,7 @@ BEGIN
 				更新日時)
 			SELECT
 				3,
-				企業CD,
+				M_企業.企業CD,
 				1, 
 				企業名称, 
 				企業略称, 
@@ -244,6 +244,7 @@ BEGIN
 		END
 	END
 END
+
 GO
 SET QUOTED_IDENTIFIER OFF
 GO
