@@ -15,7 +15,6 @@ CREATE PROCEDURE PM_請求システム連携_請求階層3
 	,@numKaisou1Cd numeric(8,0)			/* 階層1CD */
 	,@numKaisou2Cd numeric(8,0)			/* 階層2CD */
 	,@numKaisou3Cd numeric(8,0)			/* 階層3CD */
-	,@numInsertFlg  numeric(1,0)		/* 登録フラグ */
 AS
 BEGIN
 
@@ -35,11 +34,11 @@ BEGIN
 	IF  NOT EXISTS (SELECT * FROM M_請求階層1 WHERE M_請求階層1.階層1CD = @numKaisou1Cd AND M_請求階層1.利用者区分 =@numUserKbn)
 		RETURN 0
 
-	/*M_部門⇒M_請求階層3*/
-	IF EXISTS (	SELECT *
-				FROM M_請求階層3
-				WHERE M_請求階層3.階層1CD = @numKaisou1Cd AND M_請求階層3.階層2CD = @numKaisou2Cd AND M_請求階層3.階層3CD = @numKaisou3Cd AND M_請求階層3.利用者区分 = @numUserKbn)
+	IF  EXISTS (SELECT * FROM M_請求階層3 WHERE M_請求階層3.階層1CD = @numKaisou1Cd AND M_請求階層3.階層2CD = @numKaisou2Cd AND M_請求階層3.階層3CD = @numKaisou3Cd AND M_請求階層3.利用者区分 = @numUserKbn)
+		RETURN 0
+
 	BEGIN
+		/*M_部門⇒M_請求階層3*/
 		INSERT INTO M_請求階層3(
 			利用者区分, 
 			階層1CD,
