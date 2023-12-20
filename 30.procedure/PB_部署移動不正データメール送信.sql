@@ -30,6 +30,7 @@ SET NoCount ON
 DECLARE @dateTimeNow datetime	
 SET @dateTimeNow = GETDATE()                                     
 DECLARE @datetimeFrom datetime = DATEADD(MONTH, -3, @dateTimeNow) --現在時刻から3ヶ月前
+DECLARE @updateFrom   datetime = DATEADD(DAY, -1, @dateTimeNow)   --更新があった分を抽出する
 
 	/* ---------------------------------------- */  
 	/* L_ﾒｰﾙＦへの登録対象情報取得              */
@@ -97,7 +98,8 @@ DECLARE @datetimeFrom datetime = DATEADD(MONTH, -3, @dateTimeNow) --現在時刻
 	        AND [M_部署].[部署CD] = [B_勤怠実績F].[部署CD]
 	        AND [TMP_店舗別勤怠基本].[店舗CD] = [B_勤怠実績F].[店舗CD]
 	    )
-	AND [年月日] >= Convert(varchar, @datetimeFrom ,111)
+	AND [年月日]   >= Convert(varchar, @datetimeFrom ,111)
+	AND [更新日付] >= (replace(CONVERT([varchar],@updateFrom,(120)),'-','/'))
        
 	IF @@ERROR <> 0 GOTO Error_EndProc
 	
