@@ -98,8 +98,8 @@ DECLARE @updateFrom   datetime = DATEADD(DAY, -1, @dateTimeNow)   --更新があ
 	        AND [M_部署].[部署CD] = [B_勤怠実績F].[部署CD]
 	        AND [TMP_店舗別勤怠基本].[店舗CD] = [B_勤怠実績F].[店舗CD]
 	    )
-	AND [年月日]   >= Convert(varchar, @datetimeFrom ,111)
-	AND [更新日付] >= (replace(CONVERT([varchar],@updateFrom,(120)),'-','/'))
+	AND [年月日]   >= CONVERT(varchar, @datetimeFrom ,111)
+	AND [更新日付] >= (REPLACE(CONVERT(varchar,@updateFrom,(120)),'-','/'))
        
 	IF @@ERROR <> 0 GOTO Error_EndProc
 	
