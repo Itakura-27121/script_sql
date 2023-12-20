@@ -17,8 +17,8 @@ AS
  *  機能概要    : 部署移動が不正にできた場合検知メールを送信する
  *  引数        : 無し
  *  戻り値      : 0：正常終了、99：異常終了
- *  備考        : メールが届いた時点でアスピットが内容を確認する
- *  更新履歴    : Rev 23.12.19 V2A9-997部署移動の打刻実績の不正データ検知対応 help-10715 by 西野
+ *  備考        : メールが届いた時点でアスピットへ連絡する
+ *  更新履歴    : Rev 23.12.19 V2A9-997 【保守対応】部署移動打刻実績の不正データ検知対応 help-10715 by 西野
  ************************************************************************/
 BEGIN
 SET NoCount ON
@@ -28,16 +28,76 @@ SET NoCount ON
 /*------------------*/
 DECLARE @dateTimeNow datetime	
 SET @dateTimeNow = GETDATE()                                     
-DECLARE @datetimeFrom datetime = DATEADD(YEAR, -1, @dateTimeNow) --現在時刻から1年前
+DECLARE @datetimeFrom datetime = DATEADD(MONTH, -3, @dateTimeNow) --現在時刻から1年前
 
 	/* ---------------------------------------- */  
 	/* L_ﾒｰﾙＦへの登録対象情報取得              */
 	/* ---------------------------------------- */
 	DECLARE @numCount int = 0
 	SELECT @numCount = COUNT(*)
-	  FROM [aspit_kintai].[dbo].[B_勤怠実績F] WITH(NOLOCK)
-	 WHERE LEN([年月日]) <> 10
-	   AND [年月日] >= Convert(varchar, @datetimeFrom ,111)
+SELECT @numCount = COUNT(*)
+FROM
+    B_勤怠実績F WITH(NOLOCK)
+WHERE
+--打刻実績がある
+    (
+        打刻出勤時間 <> ''
+    OR  打刻退勤時間 <> '' 　 　
+    OR  打刻休憩1開始時間 <> '' 　OR 打刻休憩1終了時間 <> ''
+    OR  打刻休憩2開始時間 <> '' 　OR 打刻休憩2終了時間 <> ''
+    OR  打刻休憩3開始時間 <> '' 　OR 打刻休憩3終了時間 <> ''
+    ) 　
+--部署移動の実績がある
+AND EXISTS(
+        SELECT
+            *
+        FROM
+            B_応援実績F WITH(NOLOCK)
+        WHERE
+            B_応援実績F.企業CD = B_勤怠実績F.企業CD
+        AND B_応援実績F.社員CD = B_勤怠実績F.社員CD
+        AND B_応援実績F.年月日 = B_勤怠実績F.年月日
+        AND B_応援実績F.店舗CD = B_勤怠実績F.店舗CD
+        AND B_応援実績F.部署CD <> B_勤怠実績F.部署CD
+    )
+--タイムレコーダの設定は部署移動区分=0(利用しない)
+AND EXISTS(
+        SELECT
+            *
+        FROM
+            VM_ﾀｲﾑﾚｺｰﾀﾞｰ WITH(NOLOCK)
+        WHERE
+            VM_ﾀｲﾑﾚｺｰﾀﾞｰ.企業CD = B_勤怠実績F.企業CD
+        AND VM_ﾀｲﾑﾚｺｰﾀﾞｰ.店舗CD = B_勤怠実績F.店舗CD
+        AND VM_ﾀｲﾑﾚｺｰﾀﾞｰ.部署移動区分 = 0
+    )
+--部署マスタは登録がある(けされていない)
+AND EXISTS(
+        SELECT
+            [M_部署].[企業CD],
+            [M_部署].[部署CD],
+            [TMP_店舗別勤怠基本].[店舗CD]
+        FROM
+            [M_部署] WITH(NOLOCK)
+            LEFT JOIN
+                [TMP_店舗別勤怠基本] WITH(NOLOCK)
+            ON  [TMP_店舗別勤怠基本].[企業CD] = B_勤怠実績F.企業CD
+            AND [TMP_店舗別勤怠基本].[店舗CD] = B_勤怠実績F.店舗CD
+            LEFT JOIN
+                [M_店舗部署設定] WITH(NOLOCK)
+            ON  [M_店舗部署設定].[企業CD] = B_勤怠実績F.企業CD
+            AND [M_店舗部署設定].[店舗CD] = B_勤怠実績F.店舗CD
+            AND [M_店舗部署設定].[部署CD] = [M_部署].[部署CD]
+        WHERE
+            (
+                ISNULL([TMP_店舗別勤怠基本].[部署管理単位], 0) = 0
+            OR  [M_店舗部署設定].[部署表示順] IS NOT NULL
+            )
+        AND [M_部署].企業CD = B_勤怠実績F.[企業CD]
+        AND [M_部署].[部署CD] = B_勤怠実績F.[部署CD]
+        AND [TMP_店舗別勤怠基本].[店舗CD] = B_勤怠実績F.[店舗CD]
+    )
+AND [年月日] >= Convert(varchar, @datetimeFrom ,111)
        
 	IF @@ERROR <> 0 GOTO Error_EndProc
 	
@@ -50,7 +110,7 @@ DECLARE @datetimeFrom datetime = DATEADD(YEAR, -1, @dateTimeNow) --現在時刻�
 		/* L_ﾒｰﾙＦへの登録処理                      */
 		/* ---------------------------------------- */  
 		INSERT INTO L_ﾒｰﾙF (ProgramID,ﾒｰﾙｱﾄﾞﾚｽ,行番号,ﾒｯｾｰｼﾞ,送信者ﾌﾗｸﾞ) 
-		VALUES ('ZZZ999', 'err-aspit@cosmicb.co.jp', 0,  '～勤怠実績不正データメール送信異常終了 ～', 0)
+		VALUES ('ZZZ999', 'err-aspit@cosmicb.co.jp', 0,  '～部署移動不正データ検知メール送信異常終了 ～', 0)
 
 		IF @@ERROR <> 0 GOTO Error_Rollback
 
@@ -60,7 +120,7 @@ DECLARE @datetimeFrom datetime = DATEADD(YEAR, -1, @dateTimeNow) --現在時刻�
 		IF @@ERROR <> 0 GOTO Error_Rollback
 
 		INSERT INTO L_ﾒｰﾙF (ProgramID,ﾒｰﾙｱﾄﾞﾚｽ,行番号,ﾒｯｾｰｼﾞ,送信者ﾌﾗｸﾞ) 
-		VALUES ('ZZZ999', 'err-aspit@cosmicb.co.jp', 99999,  '不正データを退避してください。', 0)
+		VALUES ('ZZZ999', 'err-aspit@cosmicb.co.jp', 99999,  '部署移動データを確認してください。', 0)
 
 		IF @@ERROR <> 0 GOTO Error_Rollback
 
