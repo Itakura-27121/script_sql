@@ -99,8 +99,9 @@ BEGIN
 		FROM M_部門
 		INNER JOIN
 		M_請求階層2
-		ON M_請求階層2.階層2CD = M_部門.店舗CD 
-		WHERE M_部門.企業CD = @numKaisou1Cd AND M_部門.店舗CD = @numKaisou2Cd AND M_部門.部門CD = @numKaisou3Cd
+		ON M_請求階層2.階層1CD = M_部門.企業CD 
+		AND M_請求階層2.階層2CD = M_部門.店舗CD 
+		WHERE M_部門.企業CD = @numKaisou1Cd AND M_部門.店舗CD = @numKaisou2Cd AND M_部門.部門CD = @numKaisou3Cd AND M_請求階層2.利用者区分 = @numUserKbn
 	END
 END
 GO

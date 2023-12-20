@@ -107,7 +107,7 @@ BEGIN
 		INNER JOIN
 		M_請求階層1
 		ON M_請求階層1.階層1CD = M_店舗.企業CD 
-		WHERE M_店舗.企業CD = @numKaisou1Cd AND M_店舗.店舗CD = @numKaisou2Cd
+		WHERE M_店舗.企業CD = @numKaisou1Cd AND M_店舗.店舗CD = @numKaisou2Cd AND M_請求階層1.利用者区分 = @numUserKbn
 	END
 
 	ELSE IF @numUserKbn = 2
@@ -184,7 +184,7 @@ BEGIN
 		INNER JOIN
 		M_請求階層1
 		ON M_請求階層1.階層1CD = M_仕入先営業所.仕入先CD 
-		WHERE M_仕入先営業所.仕入先CD = @numKaisou1Cd AND M_仕入先営業所.営業所CD = @numKaisou2Cd
+		WHERE M_仕入先営業所.仕入先CD = @numKaisou1Cd AND M_仕入先営業所.営業所CD = @numKaisou2Cd AND M_請求階層1.利用者区分 = @numUserKbn
 	END
 END
 GO
