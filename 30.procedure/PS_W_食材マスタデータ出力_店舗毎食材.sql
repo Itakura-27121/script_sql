@@ -201,7 +201,7 @@ BEGIN
     INNER JOIN [M_業者企業食材] WITH(NOLOCK)
        ON [M_業者企業食材].[企業CD] = TMP.[企業CD]
       AND [M_業者企業食材].[企業食材CD] = TMP.[企業食材CD]
-    INNER JOIN (SELECT 企業CD
+    INNER MERGE JOIN (SELECT 企業CD
                      , 店舗CD
                   FROM [M_店舗仕入単価設定]
                  GROUP BY 企業CD, 店舗CD) AS 店舗仕入単価設定
