@@ -60,6 +60,9 @@ DECLARE @updateFrom   datetime = DATEADD(DAY, -1, @dateTimeNow)   --更新があ
 	        AND [B_応援実績F].[年月日] = [B_勤怠実績F].[年月日]
 	        AND [B_応援実績F].[店舗CD] = [B_勤怠実績F].[店舗CD]
 	        AND [B_応援実績F].[部署CD] <> [B_勤怠実績F].[部署CD]
+	        AND (
+	            [打刻出勤時間] <> ''
+	        OR  [打刻退勤時間] <> '' )
 	    )
 	--部署移動区分=1(利用しない)
 	AND EXISTS(
