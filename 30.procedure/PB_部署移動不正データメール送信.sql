@@ -61,7 +61,7 @@ DECLARE @updateFrom   datetime = DATEADD(DAY, -1, @dateTimeNow)   --更新があ
 	        AND [B_応援実績F].[店舗CD] = [B_勤怠実績F].[店舗CD]
 	        AND [B_応援実績F].[部署CD] <> [B_勤怠実績F].[部署CD]
 	    )
-	--部署移動区分=0(利用しない)
+	--部署移動区分=1(利用しない)
 	AND EXISTS(
 	        SELECT
 	            *
@@ -70,7 +70,7 @@ DECLARE @updateFrom   datetime = DATEADD(DAY, -1, @dateTimeNow)   --更新があ
 	        WHERE
 	            [VM_ﾀｲﾑﾚｺｰﾀﾞｰ].[企業CD] = [B_勤怠実績F].[企業CD]
 	        AND [VM_ﾀｲﾑﾚｺｰﾀﾞｰ].[店舗CD] = [B_勤怠実績F].[店舗CD]
-	        AND [VM_ﾀｲﾑﾚｺｰﾀﾞｰ].[部署移動区分] = 0
+	        AND [VM_ﾀｲﾑﾚｺｰﾀﾞｰ].[部署移動区分] = 1
 	    )
 	--部署マスタは登録がある(けされていない)
 	AND EXISTS(
