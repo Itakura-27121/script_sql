@@ -33,7 +33,7 @@ DECLARE @datetimeFrom datetime = DATEADD(MONTH, -3, @dateTimeNow) --現在時刻
 DECLARE @updateFrom   datetime = DATEADD(DAY, -1, @dateTimeNow)   --更新があった分を抽出する
 DECLARE @numKigyoCode numeric(8,0)
     
-	--勤怠2018利用の企業CDを処理
+	--勤怠2018利用の企業CDを処理 TO-DO 企業CDの指定を後で消す
 	DECLARE KIGYOCD CURSOR FOR
 	SELECT
 		企業CD
@@ -182,7 +182,7 @@ DECLARE @numKigyoCode numeric(8,0)
 		BEGIN TRANSACTION	
 
 		/* ---------------------------------------- */  
-		/* L_ﾒｰﾙＦへの登録処理                      */
+		/* L_ﾒｰﾙＦへの登録処理 TO-DOZZZ998はあとでZZZ999にする                     */
 		/* ---------------------------------------- */  
 		INSERT INTO L_ﾒｰﾙF (ProgramID,ﾒｰﾙｱﾄﾞﾚｽ,行番号,ﾒｯｾｰｼﾞ,送信者ﾌﾗｸﾞ) 
 		VALUES ('ZZZ998', 'err-aspit@cosmicb.co.jp', 0,  '～部署移動不正データ検知メール送信異常終了 ～', 0)
