@@ -92,6 +92,23 @@ DECLARE @numKigyoCode numeric(8,0)
 					OR  [打刻退勤時間] <> ''
 					)
 			)
+		--他店他部署の応援実績がある
+		AND EXISTS(
+				SELECT
+					*
+				FROM
+					[B_応援実績F] WITH(NOLOCK)
+				WHERE
+					[B_応援実績F].[企業CD] = [B_勤怠実績F].[企業CD]
+				AND [B_応援実績F].[社員CD] = [B_勤怠実績F].[社員CD]
+				AND [B_応援実績F].[年月日] = [B_勤怠実績F].[年月日]
+				AND [B_応援実績F].[店舗CD] <> [B_勤怠実績F].[店舗CD]
+				AND [B_応援実績F].[部署CD] <> [B_勤怠実績F].[部署CD]
+				AND (
+						[打刻出勤時間] <> ''
+					OR  [打刻退勤時間] <> ''
+					)
+			)
 		--部署移動の打刻がある場合は省く
 		AND NOT EXISTS(
 				SELECT
