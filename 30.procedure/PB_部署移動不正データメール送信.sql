@@ -61,21 +61,21 @@ DECLARE @numKigyoCode numeric(8,0)
 			[B_勤怠実績F] WITH(NOLOCK)
 		WHERE
 			[B_勤怠実績F].[企業CD] = @numKigyoCode
-		  AND [年月日] >= CONVERT(varchar, @datetimeFrom, 111)
-		  AND [更新日付] >= (REPLACE(CONVERT(varchar, @updateFrom,(120)), '-', '/'))
-		  AND
-			--打刻情報がある
-			(
-				[打刻出勤時間] <> ''
-			OR  [打刻退勤時間] <> ''
-			OR  [打刻休憩1開始時間] <> ''
-			OR  [打刻休憩1終了時間] <> ''
-			OR  [打刻休憩2開始時間] <> ''
-			OR  [打刻休憩2終了時間] <> ''
-			OR  [打刻休憩3開始時間] <> ''
-			OR  [打刻休憩3終了時間] <> ''
+		AND [年月日] >= CONVERT(varchar, @datetimeFrom, 111)
+		AND [更新日付] >= (REPLACE(CONVERT(varchar, @updateFrom,(120)), '-', '/'))
+		--自店舗で打刻している
+		AND EXISTS(
+				SELECT
+					企業CD
+				FROM
+					[aspit_kintai].[dbo].[B_ﾀｲﾑﾚｺｰﾀﾞｰF2018] WITH(NOLOCK)
+				WHERE
+					[B_ﾀｲﾑﾚｺｰﾀﾞｰF2018].[企業CD] = [B_勤怠実績F].[企業CD]
+				AND [B_ﾀｲﾑﾚｺｰﾀﾞｰF2018].[社員CD] = [B_勤怠実績F].[社員CD]
+				AND [B_ﾀｲﾑﾚｺｰﾀﾞｰF2018].[年月日] = [B_勤怠実績F].[年月日]
+				AND [B_ﾀｲﾑﾚｺｰﾀﾞｰF2018].[入力店舗CD] = [B_勤怠実績F].[店舗CD]
 			)
-		--部署移動の応援実績がある
+		--部署移動の応援実績が出来てしまっている
 		AND EXISTS(
 				SELECT
 					*
@@ -92,22 +92,18 @@ DECLARE @numKigyoCode numeric(8,0)
 					OR  [打刻退勤時間] <> ''
 					)
 			)
-		--他店他部署の応援実績がある
-		AND EXISTS(
+		--他店他部署の打刻がある場合は省く(応援先の部署を引き継いでいる可能性がある為)
+		AND NOT EXISTS(
 				SELECT
-					*
+					企業CD
 				FROM
-					[B_応援実績F] WITH(NOLOCK)
+					[aspit_kintai].[dbo].[B_ﾀｲﾑﾚｺｰﾀﾞｰF2018] WITH(NOLOCK)
 				WHERE
-					[B_応援実績F].[企業CD] = [B_勤怠実績F].[企業CD]
-				AND [B_応援実績F].[社員CD] = [B_勤怠実績F].[社員CD]
-				AND [B_応援実績F].[年月日] = [B_勤怠実績F].[年月日]
-				AND [B_応援実績F].[店舗CD] <> [B_勤怠実績F].[店舗CD]
-				AND [B_応援実績F].[部署CD] <> [B_勤怠実績F].[部署CD]
-				AND (
-						[打刻出勤時間] <> ''
-					OR  [打刻退勤時間] <> ''
-					)
+					[B_ﾀｲﾑﾚｺｰﾀﾞｰF2018].[企業CD] = [B_勤怠実績F].[企業CD]
+				AND [B_ﾀｲﾑﾚｺｰﾀﾞｰF2018].[社員CD] = [B_勤怠実績F].[社員CD]
+				AND [B_ﾀｲﾑﾚｺｰﾀﾞｰF2018].[年月日] = [B_勤怠実績F].[年月日]
+				AND [B_ﾀｲﾑﾚｺｰﾀﾞｰF2018].[入力店舗CD] <> [B_勤怠実績F].[店舗CD]
+				AND [B_ﾀｲﾑﾚｺｰﾀﾞｰF2018].[入力部署CD] <> [B_勤怠実績F].[部署CD] 　　　　
 			)
 		--部署移動の打刻がある場合は省く
 		AND NOT EXISTS(
