@@ -30,10 +30,10 @@ SET NoCount ON
 DECLARE @dateTimeNow datetime	
 SET @dateTimeNow = GETDATE()                                     
 DECLARE @datetimeFrom datetime = DATEADD(MONTH, -3, @dateTimeNow) --現在時刻から3ヶ月前
-DECLARE @updateFrom   datetime = DATEADD(DAY, -1, @dateTimeNow)   --更新があった分を抽出する
+DECLARE @updateFrom   datetime = DATEADD(DAY, -1, @dateTimeNow)   --前日から更新があった分を抽出する
 DECLARE @numKigyoCode numeric(8,0)
     
-	--勤怠2018利用の企業CDを処理 TO-DO 企業CDの指定を後で消す
+	--勤怠2018利用の企業CDを対象とする
 	DECLARE KIGYOCD CURSOR FOR
 	SELECT
 		企業CD
@@ -41,10 +41,10 @@ DECLARE @numKigyoCode numeric(8,0)
 		M_勤怠基本 WITH(NOLOCK)
 	WHERE
 		勤怠使用区分 = 2
-	AND 企業CD IN(9900000, 60002001)
+
 	OPEN KIGYOCD
 	
-	--企業CD分
+	--企業CD分ループ
 	FETCH NEXT FROM KIGYOCD INTO @numKigyoCode
         
 	WHILE @@FETCH_STATUS = 0
@@ -61,6 +61,8 @@ DECLARE @numKigyoCode numeric(8,0)
 			[B_勤怠実績F] WITH(NOLOCK)
 		WHERE
 			[B_勤怠実績F].[企業CD] = @numKigyoCode
+		  AND [年月日] >= CONVERT(varchar, @datetimeFrom, 111)
+		  AND [更新日付] >= (REPLACE(CONVERT(varchar, @updateFrom,(120)), '-', '/'))
 		  AND
 			--打刻情報がある
 			(
@@ -73,7 +75,7 @@ DECLARE @numKigyoCode numeric(8,0)
 			OR  [打刻休憩3開始時間] <> ''
 			OR  [打刻休憩3終了時間] <> ''
 			)
-		--部署移動の実績がある
+		--部署移動の応援実績がある
 		AND EXISTS(
 				SELECT
 					*
@@ -139,8 +141,6 @@ DECLARE @numKigyoCode numeric(8,0)
 				AND [M_部署].[部署CD] = [B_勤怠実績F].[部署CD]
 				AND [TMP_店舗別勤怠基本].[店舗CD] = [B_勤怠実績F].[店舗CD]
 			)
-		AND [年月日] >= CONVERT(varchar, @datetimeFrom, 111)
-		AND [更新日付] >= (REPLACE(CONVERT(varchar, @updateFrom,(120)), '-', '/'))
 		--既に登録済みのキーは含まない
 		AND NOT EXISTS(
 				SELECT
@@ -155,9 +155,11 @@ DECLARE @numKigyoCode numeric(8,0)
 				AND [B_勤怠実績F].[年月日] = [保守用勤怠警告部署移動].[年月日]
 			)
        
-		--次の企業CDを取得
-		FETCH NEXT FROM KIGYOCD INTO @numKigyoCode
-	END
+			--次の企業CDを取得
+			FETCH NEXT FROM KIGYOCD INTO @numKigyoCode
+		
+		END
+	
 	CLOSE KIGYOCD
 	DEALLOCATE KIGYOCD
 	IF @@ERROR <> 0 GOTO Error_EndProc
@@ -172,7 +174,7 @@ DECLARE @numKigyoCode numeric(8,0)
 	FROM
 		[保守用勤怠警告部署移動] WITH(NOLOCK)
 	WHERE
-		登録日付 >= (REPLACE(CONVERT(varchar, @insertDate,(120)), '-', '/'))
+		[登録日付] >= (REPLACE(CONVERT(varchar, @insertDate,(120)), '-', '/'))
 
     IF @@ERROR <> 0 GOTO Error_EndProc
 	
@@ -182,20 +184,25 @@ DECLARE @numKigyoCode numeric(8,0)
 		BEGIN TRANSACTION	
 
 		/* ---------------------------------------- */  
-		/* L_ﾒｰﾙＦへの登録処理 TO-DOZZZ998はあとでZZZ999にする                     */
+		/* L_ﾒｰﾙＦへの登録処理                         */
 		/* ---------------------------------------- */  
 		INSERT INTO L_ﾒｰﾙF (ProgramID,ﾒｰﾙｱﾄﾞﾚｽ,行番号,ﾒｯｾｰｼﾞ,送信者ﾌﾗｸﾞ) 
-		VALUES ('ZZZ998', 'err-aspit@cosmicb.co.jp', 0,  '～部署移動不正データ検知メール送信異常終了 ～', 0)
+		VALUES ('ZZZ999', 'err-aspit@cosmicb.co.jp', 0,  '～部署移動不正データ検知メール送信異常終了 ～', 0)
 
 		IF @@ERROR <> 0 GOTO Error_Rollback
 
 		INSERT INTO L_ﾒｰﾙF (ProgramID,ﾒｰﾙｱﾄﾞﾚｽ,行番号,ﾒｯｾｰｼﾞ,送信者ﾌﾗｸﾞ) 
-		VALUES ('ZZZ998', 'err-aspit@cosmicb.co.jp', 1,  'B_勤怠実績F.年月日 ' + FORMAT(@datetimeFrom, 'yyyy/MM/dd') + ' 以降に部署移動の不正データが存在します。', 0)
+		VALUES ('ZZZ999', 'err-aspit@cosmicb.co.jp', 1,  'B_勤怠実績F.年月日 ' + FORMAT(@datetimeFrom, 'yyyy/MM/dd') + ' 以降に部署移動の不正データが存在します。', 0)
+
+		IF @@ERROR <> 0 GOTO Error_Rollback
+		
+		INSERT INTO L_ﾒｰﾙF (ProgramID,ﾒｰﾙｱﾄﾞﾚｽ,行番号,ﾒｯｾｰｼﾞ,送信者ﾌﾗｸﾞ) 
+		VALUES ('ZZZ999', 'err-aspit@cosmicb.co.jp', 2,  '保守用勤怠警告部署移動の ' + FORMAT(@dateTimeNow, 'yyyy/MM/dd') + ' に登録されたデータを確認してください。', 0)
 
 		IF @@ERROR <> 0 GOTO Error_Rollback
 
 		INSERT INTO L_ﾒｰﾙF (ProgramID,ﾒｰﾙｱﾄﾞﾚｽ,行番号,ﾒｯｾｰｼﾞ,送信者ﾌﾗｸﾞ) 
-		VALUES ('ZZZ998', 'err-aspit@cosmicb.co.jp', 99999,  '部署移動データを確認してください。', 0)
+		VALUES ('ZZZ999', 'err-aspit@cosmicb.co.jp', 99999,  '部署移動データを確認してください。', 0)
 
 		IF @@ERROR <> 0 GOTO Error_Rollback
 
