@@ -63,7 +63,7 @@ DECLARE @numKigyoCode numeric(8,0)
 			[B_勤怠実績F].[企業CD] = @numKigyoCode
 		AND [B_勤怠実績F].[年月日] >= CONVERT(varchar, @datetimeFrom, 111)
 		AND [B_勤怠実績F].[更新日付] >= (REPLACE(CONVERT(varchar, @updateFrom,(120)), '-', '/'))
-		AND [B_勤怠実績F].[修正ﾌﾗｸﾞ] >= 0
+		AND [B_勤怠実績F].[修正ﾌﾗｸﾞ] = 0
 		--自店舗で打刻している
 		AND EXISTS(
 				SELECT
