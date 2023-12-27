@@ -201,7 +201,7 @@ DECLARE @numKigyoCode numeric(8,0)
 		/* L_ﾒｰﾙＦへの登録処理                         */
 		/* ---------------------------------------- */  
 		INSERT INTO L_ﾒｰﾙF (ProgramID,ﾒｰﾙｱﾄﾞﾚｽ,行番号,ﾒｯｾｰｼﾞ,送信者ﾌﾗｸﾞ) 
-		VALUES ('ZZZ999', 'err-aspit@cosmicb.co.jp', 0,  '～部署移動不正データ検知メール送信異常終了 ～', 0)
+		VALUES ('ZZZ999', 'err-aspit@cosmicb.co.jp', 0,  '～部署移動不正異常データ検知メール送信 ～', 0)
 
 		IF @@ERROR <> 0 GOTO Error_Rollback
 
