@@ -17,6 +17,7 @@ GO
 /*              : @agstrNouhinbiT    varchar(10)  (IN):”[•i“úTO                                 */
 /*              : @agstrNouhinbiT    varchar(10)  (IN):·Šz‚ ‚è‚Ì‚Ý‚©A‚·‚×‚Ä‚©H               */
 /*              : @agstrKingakhyoji  varchar(10)  (IN):‹àŠz•\Ž¦‹æ•ªH                           */
+/*              : @agstrChoaiFlg     int          (IN):’ ‡æƒ‚ƒWƒ…[ƒ‹‚©	                     */
 /*   –ß‚è’l     : –³‚µ                                                                          */
 /*   ”õl       : –³‚µ                                                                          */
 /*   XV—š—ð   : 2001/02/19 Ver001   by —Ñ“c                                                   */
@@ -37,6 +38,7 @@ GO
 /*  @@@@@@: 2019/05/27 Rev 19.5.27 No.18_015 ŒyŒ¸Å—¦‘Î‰ž(s-57) by Îì                   */
 /*  @@@@@@: 2023/04/19 Rev 23.4.19 V2A9-488ƒg[ƒz[—l”ƒŠ|ƒVƒXƒeƒ€i1ŽŸƒtƒF[ƒYj by ’†ŠÔ    */
 /*  @@@@@@: 2023/11/01 Rev 23.11.1 y•ÛŽç‘Î‰žz”„Š|Æ‰ï‚ÌŒŸõ‚ª‚Å‚«‚È‚¢(help-10391) by ––‰i */
+/*              : 2024/01/11 Rev 24.1.11 V2A9-861 ƒg[ƒz[—l”ƒŠ|ƒVƒXƒeƒ€i2ŽŸƒtƒF[ƒYjis-1263j by ‘ºŽR */
 /*™™™™™™™™™™™™™™™™™™™™™™™™™™™™™™™™™™™™™™™™™™™™™™™*/
 
 
@@ -48,7 +50,8 @@ CREATE PROCEDURE PU_”„Š|Æ‰ï
     @agstrNouhinbiF varchar(10),      /* ”[•i“úFROM */
     @agstrNouhinbiT varchar(10),      /* ”[•i“úTO */
     @agintFlg int ,                   /* ·Šz‚ ‚è‚Ì‚Ý‚©A‚·‚×‚Ä‚©H */
-    @agintKingakhyoji int             /* ‹àŠz•\Ž¦‹æ•ª */
+    @agintKingakhyoji int ,           /* ‹àŠz•\Ž¦‹æ•ª */
+    @agstrChoaiFlg int				  /* ’ ‡æƒ‚ƒWƒ…[ƒ‹‚© */
 AS 
 
 IF @agintFlg = 1
@@ -85,7 +88,11 @@ IF @agintFlg = 1
 				 , ISNULL(S_Žd“ü“`•[HF.“`•[ŠOÅÁ”ïÅ‹àŠz,0) + ISNULL(S_Žd“ü“`•[»ÌÞHF.“`•[“àÅÁ”ïÅ‹àŠz,0)
 				 , (ISNULL(S_”„ã“`•[HF.“`•[‡Œv‹àŠz,0) - ISNULL(S_”„ã“`•[»ÌÞHF.“`•[“àÅÁ”ïÅ‹àŠz,0)) - (ISNULL(S_Žd“ü“`•[HF.“`•[‡Œv‹àŠz,0) - ISNULL(S_Žd“ü“`•[»ÌÞHF.“`•[“àÅÁ”ïÅ‹àŠz,0))
 				 , (ISNULL(S_”„ã“`•[HF.“`•[ŠOÅÁ”ïÅ‹àŠz,0) + ISNULL(S_”„ã“`•[»ÌÞHF.“`•[“àÅÁ”ïÅ‹àŠz,0)) - (ISNULL(S_Žd“ü“`•[HF.“`•[ŠOÅÁ”ïÅ‹àŠz,0) + ISNULL(S_Žd“ü“`•[»ÌÞHF.“`•[“àÅÁ”ïÅ‹àŠz,0))
-              FROM M_Šé‹Æ
+                 , S_”„ã“`•[HF.Žd“üæCD AS Žó’Žd“üæCD
+				 , S_”„ã“`•[HF.Žd“üæ‰c‹ÆŠCD AS Žó’‰c‹ÆŠCD
+				 , M_Žd“üæ.Žd“üæ—ªÌ AS Žó’Žd“üæ–¼
+				 , IsNull(M_Žd“üæ‰c‹ÆŠ.‰c‹ÆŠ—ªÌ, '') AS Žó’‰c‹ÆŠ–¼
+			  FROM M_Šé‹Æ
 		      LEFT JOIN
                    M_“X•Ü
                 ON M_Šé‹Æ.Šé‹ÆCD = M_“X•Ü.Šé‹ÆCD  
@@ -118,17 +125,26 @@ IF @agintFlg = 1
                    S_Žd“ü“`•[HF CHK_Žd“ü
                 ON (S_”„ã“`•[HF.Šé‹ÆCD = CHK_Žd“ü.Šé‹ÆCD)
                AND (S_”„ã“`•[HF.Šé‹Æ“`•[”Ô† = CHK_Žd“ü.Šé‹Æ“`•[”Ô†) 
+              LEFT JOIN S_Ä°Î°”­’“`•[•t‰Áî•ñHF
+                ON S_Ä°Î°”­’“`•[•t‰Áî•ñHF.Šé‹ÆCD = S_”„ã“`•[HF.Šé‹ÆCD 
+               AND S_Ä°Î°”­’“`•[•t‰Áî•ñHF.Šé‹Æ“`•[”Ô† = S_”„ã“`•[HF.Šé‹Æ“`•[”Ô†
+              LEFT JOIN M_Žd“üæ 
+                ON M_Žd“üæ.Žd“üæCD = S_”„ã“`•[HF.Žd“üæCD
+              LEFT JOIN M_Žd“üæ‰c‹ÆŠ 
+                ON M_Žd“üæ‰c‹ÆŠ.Žd“üæCD = S_”„ã“`•[HF.Žd“üæCD 
+               AND M_Žd“üæ‰c‹ÆŠ.‰c‹ÆŠCD = S_”„ã“`•[HF.Žd“üæ‰c‹ÆŠCD
               LEFT JOIN M_ºÝÄÛ°Ù
                 ON M_ºÝÄÛ°Ù.ID = 1
 			 WHERE (S_”„ã“`•[HF.”„ã“ú BETWEEN @agstrNouhinbiF  AND  @agstrNouhinbiT )
                AND (S_”„ã“`•[HF.Šé‹ÆCD BETWEEN @agintKigyoCdF AND @agintKigyoCdT)
-               AND (S_”„ã“`•[HF.Žd“üæCD= @agintSiiresakiCd AND (@agintSiiresakiEigyoCd = 9999 OR S_”„ã“`•[HF.Žd“üæ‰c‹ÆŠCD= @agintSiiresakiEigyoCd))               
-			   AND (S_”„ã“`•[HF.Žx•¥‹æ•ª=0)
+               AND (CASE WHEN @agstrChoaiFlg = 1 THEN S_Ä°Î°”­’“`•[•t‰Áî•ñHF.’ ‡Žd“üæCD ELSE S_”„ã“`•[HF.Žd“üæCD END = @agintSiiresakiCd)
+               AND (@agintSiiresakiEigyoCd = 9999 OR S_”„ã“`•[HF.Žd“üæ‰c‹ÆŠCD = @agintSiiresakiEigyoCd)
 			   AND CASE WHEN dbo.fn_GetGetsudo(S_”„ã“`•[HF.”„ã“ú, IsNull(M_Šé‹ÆŽd“üæ.’÷“ú, M_Šé‹Æ.’÷“ú), 1) < LEFT(M_ºÝÄÛ°Ù.ŒyŒ¸Å—¦ŠJŽn“ú, 7)
 			            THEN CASE WHEN (IsNull(S_”„ã“`•[HF.“`•[‡Œv‹àŠz, 0) - IsNull(S_Žd“ü“`•[HF.“`•[‡Œv‹àŠz, 0)) <> 0 THEN 1 ELSE 0 END
 						ELSE CASE WHEN EXISTS (SELECT 'X' FROM S_ˆáŽZ“`•[–¾× WHERE Šé‹ÆCD=S_”„ã“`•[HF.Šé‹ÆCD AND Šé‹Æ“`•[”Ô†=S_”„ã“`•[HF.Šé‹Æ“`•[”Ô†) THEN 1 ELSE 0 END
                     END = 1
-             UNION 
+               AND (IsNull(S_Ä°Î°”­’“`•[•t‰Áî•ñHF.’ ‡Žd“üæCD, 0) = CASE WHEN @agstrChoaiFlg = 1 THEN @agintSiiresakiCd ELSE 0 END)
+             UNION
             SELECT DISTINCT
                    S_”„ã“`•[HF.”„ã“ú
                  , S_Žd“ü“`•[HF.“X•ÜCD
@@ -158,17 +174,21 @@ IF @agintFlg = 1
 				 , ISNULL(S_Žd“ü“`•[HF.“`•[ŠOÅÁ”ïÅ‹àŠz,0) + ISNULL(S_Žd“ü“`•[»ÌÞHF.“`•[“àÅÁ”ïÅ‹àŠz,0)
 				 , (ISNULL(S_”„ã“`•[HF.“`•[‡Œv‹àŠz,0) - ISNULL(S_”„ã“`•[»ÌÞHF.“`•[“àÅÁ”ïÅ‹àŠz,0)) - (ISNULL(S_Žd“ü“`•[HF.“`•[‡Œv‹àŠz,0) - ISNULL(S_Žd“ü“`•[»ÌÞHF.“`•[“àÅÁ”ïÅ‹àŠz,0))
 				 , (ISNULL(S_”„ã“`•[HF.“`•[ŠOÅÁ”ïÅ‹àŠz,0) + ISNULL(S_”„ã“`•[»ÌÞHF.“`•[“àÅÁ”ïÅ‹àŠz,0)) - (ISNULL(S_Žd“ü“`•[HF.“`•[ŠOÅÁ”ïÅ‹àŠz,0) + ISNULL(S_Žd“ü“`•[»ÌÞHF.“`•[“àÅÁ”ïÅ‹àŠz,0))
-              FROM M_Šé‹Æ
+                 , S_”„ã“`•[HF.Žd“üæCD AS Žó’Žd“üæCD
+                 , S_”„ã“`•[HF.Žd“üæ‰c‹ÆŠCD AS Žó’‰c‹ÆŠCD
+                 , M_Žd“üæ.Žd“üæ—ªÌ AS Žó’Žd“üæ–¼
+                 , IsNull(M_Žd“üæ‰c‹ÆŠ.‰c‹ÆŠ—ªÌ, '') AS Žó’‰c‹ÆŠ–¼
+			  FROM M_Šé‹Æ
               LEFT JOIN
                    M_“X•Ü
                 ON (M_Šé‹Æ.Šé‹ÆCD = M_“X•Ü.Šé‹ÆCD)
-			  LEFT JOIN
-			       S_Žd“ü“`•[HF 
+              LEFT JOIN
+                   S_Žd“ü“`•[HF 
                 ON (S_Žd“ü“`•[HF.“X•ÜCD = M_“X•Ü.“X•ÜCD)
                AND (S_Žd“ü“`•[HF.Šé‹ÆCD = M_“X•Ü.Šé‹ÆCD)
-			  LEFT JOIN S_Žd“ü“`•[»ÌÞHF 
-			    ON S_Žd“ü“`•[HF.Šé‹ÆCD = S_Žd“ü“`•[»ÌÞHF.Šé‹ÆCD
-			   AND S_Žd“ü“`•[HF.Šé‹Æ“`•[”Ô† = S_Žd“ü“`•[»ÌÞHF.Šé‹Æ“`•[”Ô†
+              LEFT JOIN S_Žd“ü“`•[»ÌÞHF 
+                ON S_Žd“ü“`•[HF.Šé‹ÆCD = S_Žd“ü“`•[»ÌÞHF.Šé‹ÆCD
+               AND S_Žd“ü“`•[HF.Šé‹Æ“`•[”Ô† = S_Žd“ü“`•[»ÌÞHF.Šé‹Æ“`•[”Ô†
               LEFT JOIN
                     M_Šé‹ÆŽd“üæ
                 ON (S_Žd“ü“`•[HF.Šé‹ÆCD = M_Šé‹ÆŽd“üæ.Šé‹ÆCD)
@@ -191,17 +211,27 @@ IF @agintFlg = 1
                    S_”„ã“`•[HF CHK_”„ã
                 ON (CHK_”„ã.Šé‹ÆCD = S_Žd“ü“`•[HF.Šé‹ÆCD)
                AND (CHK_”„ã.Šé‹Æ“`•[”Ô† = S_Žd“ü“`•[HF.Šé‹Æ“`•[”Ô†) 
+              LEFT JOIN S_Ä°Î°”­’“`•[•t‰Áî•ñHF
+                ON S_Ä°Î°”­’“`•[•t‰Áî•ñHF.Šé‹ÆCD = S_”„ã“`•[HF.Šé‹ÆCD 
+               AND S_Ä°Î°”­’“`•[•t‰Áî•ñHF.Šé‹Æ“`•[”Ô† = S_”„ã“`•[HF.Šé‹Æ“`•[”Ô†
+              LEFT JOIN M_Žd“üæ 
+                ON M_Žd“üæ.Žd“üæCD = S_”„ã“`•[HF.Žd“üæCD
+              LEFT JOIN M_Žd“üæ‰c‹ÆŠ 
+                ON M_Žd“üæ‰c‹ÆŠ.Žd“üæCD = S_”„ã“`•[HF.Žd“üæCD 
+               AND M_Žd“üæ‰c‹ÆŠ.‰c‹ÆŠCD = S_”„ã“`•[HF.Žd“üæ‰c‹ÆŠCD
               LEFT JOIN M_ºÝÄÛ°Ù
                 ON M_ºÝÄÛ°Ù.ID = 1
              WHERE (S_Žd“ü“`•[HF.¸ŽZŽd“ü“ú BETWEEN @agstrNouhinbiF  AND  @agstrNouhinbiT )
                AND (S_Žd“ü“`•[HF.Šé‹ÆCD BETWEEN @agintKigyoCdF AND @agintKigyoCdT)
-               AND (S_Žd“ü“`•[HF.Žd“üæCD=@agintSiiresakiCd AND (@agintSiiresakiEigyoCd = 9999 OR S_Žd“ü“`•[HF.Žd“üæ‰c‹ÆŠCD= @agintSiiresakiEigyoCd))
+               AND (CASE WHEN @agstrChoaiFlg = 1 THEN S_Ä°Î°”­’“`•[•t‰Áî•ñHF.’ ‡Žd“üæCD ELSE S_”„ã“`•[HF.Žd“üæCD END = @agintSiiresakiCd)
+               AND (@agintSiiresakiEigyoCd = 9999 OR S_Žd“ü“`•[HF.Žd“üæ‰c‹ÆŠCD= @agintSiiresakiEigyoCd)
                AND (S_Žd“ü“`•[HF.Žx•¥‹æ•ª=0)
                AND (S_Žd“ü“`•[HF.“`•[‹æ•ª<>2)
 			   AND CASE WHEN dbo.fn_GetGetsudo(S_Žd“ü“`•[HF.¸ŽZŽd“ü“ú, IsNull(M_Šé‹ÆŽd“üæ.’÷“ú, M_Šé‹Æ.’÷“ú), 1) < LEFT(M_ºÝÄÛ°Ù.ŒyŒ¸Å—¦ŠJŽn“ú, 7)
 			            THEN CASE WHEN (IsNull(S_”„ã“`•[HF.“`•[‡Œv‹àŠz, 0) - IsNull(S_Žd“ü“`•[HF.“`•[‡Œv‹àŠz, 0)) <> 0 THEN 1 ELSE 0 END
 						ELSE CASE WHEN EXISTS (SELECT 'X' FROM S_ˆáŽZ“`•[–¾× WHERE Šé‹ÆCD=S_Žd“ü“`•[HF.Šé‹ÆCD AND Šé‹Æ“`•[”Ô†=S_Žd“ü“`•[HF.Šé‹Æ“`•[”Ô†) THEN 1 ELSE 0 END
                     END = 1
+               AND (IsNull(S_Ä°Î°”­’“`•[•t‰Áî•ñHF.’ ‡Žd“üæCD, 0) = CASE WHEN @agstrChoaiFlg = 1 THEN @agintSiiresakiCd ELSE 0 END)
              ORDER BY 
                    ƒ\[ƒg“ú
                  , S_”„ã“`•[HF.“X•ÜCD
@@ -239,7 +269,11 @@ IF @agintFlg = 1
 				 , ISNULL(S_Žd“ü“`•[HF.“X•Ü“`•[ŠOÅÁ”ïÅ‹àŠz,0) + ISNULL(S_Žd“ü“`•[»ÌÞHF.“X•Ü“`•[“àÅÁ”ïÅ‹àŠz,0)
 				 , (ISNULL(S_”„ã“`•[HF.“X•Ü“`•[‡Œv‹àŠz,0) - ISNULL(S_”„ã“`•[»ÌÞHF.“X•Ü“`•[“àÅÁ”ïÅ‹àŠz,0)) - (ISNULL(S_Žd“ü“`•[HF.“X•Ü“`•[‡Œv‹àŠz,0) - ISNULL(S_Žd“ü“`•[»ÌÞHF.“X•Ü“`•[“àÅÁ”ïÅ‹àŠz,0))
 				 , (ISNULL(S_”„ã“`•[HF.“X•Ü“`•[ŠOÅÁ”ïÅ‹àŠz,0) + ISNULL(S_”„ã“`•[»ÌÞHF.“X•Ü“`•[“àÅÁ”ïÅ‹àŠz,0)) - (ISNULL(S_Žd“ü“`•[HF.“X•Ü“`•[ŠOÅÁ”ïÅ‹àŠz,0) + ISNULL(S_Žd“ü“`•[»ÌÞHF.“X•Ü“`•[“àÅÁ”ïÅ‹àŠz,0))
-              FROM M_Šé‹Æ
+                 , S_”„ã“`•[HF.Žd“üæCD AS Žó’Žd“üæCD
+                 , S_”„ã“`•[HF.Žd“üæ‰c‹ÆŠCD AS Žó’‰c‹ÆŠCD
+                 , M_Žd“üæ.Žd“üæ—ªÌ AS Žó’Žd“üæ–¼
+                 , IsNull(M_Žd“üæ‰c‹ÆŠ.‰c‹ÆŠ—ªÌ, '') AS Žó’‰c‹ÆŠ–¼
+			  FROM M_Šé‹Æ
               LEFT JOIN
                    M_“X•Ü
                 ON (M_Šé‹Æ.Šé‹ÆCD = M_“X•Ü.Šé‹ÆCD)
@@ -272,16 +306,26 @@ IF @agintFlg = 1
                    S_Žd“ü“`•[HF CHK_Žd“ü
                 ON (S_”„ã“`•[HF.Šé‹ÆCD = CHK_Žd“ü.Šé‹ÆCD)
                AND (S_”„ã“`•[HF.Šé‹Æ“`•[”Ô† = CHK_Žd“ü.Šé‹Æ“`•[”Ô†) 
+              LEFT JOIN S_Ä°Î°”­’“`•[•t‰Áî•ñHF
+                ON S_Ä°Î°”­’“`•[•t‰Áî•ñHF.Šé‹ÆCD = S_”„ã“`•[HF.Šé‹ÆCD 
+                  AND S_Ä°Î°”­’“`•[•t‰Áî•ñHF.Šé‹Æ“`•[”Ô† = S_”„ã“`•[HF.Šé‹Æ“`•[”Ô†
+              LEFT JOIN M_Žd“üæ 
+                ON M_Žd“üæ.Žd“üæCD = S_”„ã“`•[HF.Žd“üæCD
+              LEFT JOIN M_Žd“üæ‰c‹ÆŠ 
+                ON M_Žd“üæ‰c‹ÆŠ.Žd“üæCD = S_”„ã“`•[HF.Žd“üæCD 
+               AND M_Žd“üæ‰c‹ÆŠ.‰c‹ÆŠCD = S_”„ã“`•[HF.Žd“üæ‰c‹ÆŠCD
               LEFT JOIN M_ºÝÄÛ°Ù
                 ON M_ºÝÄÛ°Ù.ID = 1
              WHERE (S_”„ã“`•[HF.”„ã“ú BETWEEN @agstrNouhinbiF  AND  @agstrNouhinbiT )
                AND (S_”„ã“`•[HF.Šé‹ÆCD BETWEEN @agintKigyoCdF AND @agintKigyoCdT)
-               AND (S_”„ã“`•[HF.Žd“üæCD= @agintSiiresakiCd AND (@agintSiiresakiEigyoCd = 9999 OR S_”„ã“`•[HF.Žd“üæ‰c‹ÆŠCD= @agintSiiresakiEigyoCd))
+               AND (CASE WHEN @agstrChoaiFlg = 1 THEN S_Ä°Î°”­’“`•[•t‰Áî•ñHF.’ ‡Žd“üæCD ELSE S_”„ã“`•[HF.Žd“üæCD END = @agintSiiresakiCd)
+               AND (@agintSiiresakiEigyoCd = 9999 OR S_”„ã“`•[HF.Žd“üæ‰c‹ÆŠCD= @agintSiiresakiEigyoCd)
                AND (S_”„ã“`•[HF.Žx•¥‹æ•ª=0)
 			   AND CASE WHEN dbo.fn_GetGetsudo(S_”„ã“`•[HF.”„ã“ú, IsNull(M_Šé‹ÆŽd“üæ.’÷“ú, M_Šé‹Æ.’÷“ú), 1) < LEFT(M_ºÝÄÛ°Ù.ŒyŒ¸Å—¦ŠJŽn“ú, 7)
 			            THEN CASE WHEN (IsNull(S_”„ã“`•[HF.“X•Ü“`•[‡Œv‹àŠz, 0) - IsNull(S_Žd“ü“`•[HF.“X•Ü“`•[‡Œv‹àŠz, 0)) <> 0 THEN 1 ELSE 0 END
 						ELSE CASE WHEN EXISTS (SELECT 'X' FROM S_ˆáŽZ“`•[–¾× WHERE Šé‹ÆCD=S_”„ã“`•[HF.Šé‹ÆCD AND Šé‹Æ“`•[”Ô†=S_”„ã“`•[HF.Šé‹Æ“`•[”Ô†) THEN 1 ELSE 0 END
                     END = 1
+               AND (IsNull(S_Ä°Î°”­’“`•[•t‰Áî•ñHF.’ ‡Žd“üæCD, 0) = CASE WHEN @agstrChoaiFlg = 1 THEN @agintSiiresakiCd ELSE 0 END)
              UNION 
             SELECT DISTINCT
                    S_”„ã“`•[HF.”„ã“ú
@@ -312,7 +356,11 @@ IF @agintFlg = 1
 				 , ISNULL(S_Žd“ü“`•[HF.“X•Ü“`•[ŠOÅÁ”ïÅ‹àŠz,0) + ISNULL(S_Žd“ü“`•[»ÌÞHF.“X•Ü“`•[“àÅÁ”ïÅ‹àŠz,0)
 				 , (ISNULL(S_”„ã“`•[HF.“X•Ü“`•[‡Œv‹àŠz,0) - ISNULL(S_”„ã“`•[»ÌÞHF.“X•Ü“`•[“àÅÁ”ïÅ‹àŠz,0)) - (ISNULL(S_Žd“ü“`•[HF.“X•Ü“`•[‡Œv‹àŠz,0) - ISNULL(S_Žd“ü“`•[»ÌÞHF.“X•Ü“`•[“àÅÁ”ïÅ‹àŠz,0))
 				 , (ISNULL(S_”„ã“`•[HF.“X•Ü“`•[ŠOÅÁ”ïÅ‹àŠz,0) + ISNULL(S_”„ã“`•[»ÌÞHF.“X•Ü“`•[“àÅÁ”ïÅ‹àŠz,0)) - (ISNULL(S_Žd“ü“`•[HF.“X•Ü“`•[ŠOÅÁ”ïÅ‹àŠz,0) + ISNULL(S_Žd“ü“`•[»ÌÞHF.“X•Ü“`•[“àÅÁ”ïÅ‹àŠz,0))
-              FROM M_Šé‹Æ
+				 , S_”„ã“`•[HF.Žd“üæCD AS Žó’Žd“üæCD
+				 , S_”„ã“`•[HF.Žd“üæ‰c‹ÆŠCD AS Žó’‰c‹ÆŠCD
+				 , M_Žd“üæ.Žd“üæ—ªÌ AS Žó’Žd“üæ–¼
+				 , IsNull(M_Žd“üæ‰c‹ÆŠ.‰c‹ÆŠ—ªÌ, '') AS Žó’‰c‹ÆŠ–¼
+			  FROM M_Šé‹Æ
               LEFT JOIN
                    M_“X•Ü
                 ON (M_Šé‹Æ.Šé‹ÆCD = M_“X•Ü.Šé‹ÆCD)
@@ -345,17 +393,27 @@ IF @agintFlg = 1
                    S_”„ã“`•[HF CHK_”„ã
                 ON (CHK_”„ã.Šé‹ÆCD = S_Žd“ü“`•[HF.Šé‹ÆCD)
                AND (CHK_”„ã.Šé‹Æ“`•[”Ô† = S_Žd“ü“`•[HF.Šé‹Æ“`•[”Ô†) 
+              LEFT JOIN S_Ä°Î°”­’“`•[•t‰Áî•ñHF
+                ON S_Ä°Î°”­’“`•[•t‰Áî•ñHF.Šé‹ÆCD = S_”„ã“`•[HF.Šé‹ÆCD 
+               AND S_Ä°Î°”­’“`•[•t‰Áî•ñHF.Šé‹Æ“`•[”Ô† = S_”„ã“`•[HF.Šé‹Æ“`•[”Ô†
+              LEFT JOIN M_Žd“üæ 
+                ON M_Žd“üæ.Žd“üæCD = S_”„ã“`•[HF.Žd“üæCD
+              LEFT JOIN M_Žd“üæ‰c‹ÆŠ 
+                ON M_Žd“üæ‰c‹ÆŠ.Žd“üæCD = S_”„ã“`•[HF.Žd“üæCD 
+               AND M_Žd“üæ‰c‹ÆŠ.‰c‹ÆŠCD = S_”„ã“`•[HF.Žd“üæ‰c‹ÆŠCD
               LEFT JOIN M_ºÝÄÛ°Ù
                 ON M_ºÝÄÛ°Ù.ID = 1
              WHERE (S_Žd“ü“`•[HF.¸ŽZŽd“ü“ú BETWEEN @agstrNouhinbiF  AND  @agstrNouhinbiT )
                AND (S_Žd“ü“`•[HF.Šé‹ÆCD BETWEEN @agintKigyoCdF AND @agintKigyoCdT)
-               AND (S_Žd“ü“`•[HF.Žd“üæCD=@agintSiiresakiCd AND (@agintSiiresakiEigyoCd = 9999 OR S_Žd“ü“`•[HF.Žd“üæ‰c‹ÆŠCD= @agintSiiresakiEigyoCd))
+               AND (CASE WHEN @agstrChoaiFlg = 1 THEN S_Ä°Î°”­’“`•[•t‰Áî•ñHF.’ ‡Žd“üæCD ELSE S_”„ã“`•[HF.Žd“üæCD END = @agintSiiresakiCd)
+               AND (@agintSiiresakiEigyoCd = 9999 OR S_Žd“ü“`•[HF.Žd“üæ‰c‹ÆŠCD= @agintSiiresakiEigyoCd)
                AND (S_Žd“ü“`•[HF.Žx•¥‹æ•ª=0)
                AND (S_Žd“ü“`•[HF.“`•[‹æ•ª<>2)
 			   AND CASE WHEN dbo.fn_GetGetsudo(S_Žd“ü“`•[HF.¸ŽZŽd“ü“ú, IsNull(M_Šé‹ÆŽd“üæ.’÷“ú, M_Šé‹Æ.’÷“ú), 1) < LEFT(M_ºÝÄÛ°Ù.ŒyŒ¸Å—¦ŠJŽn“ú, 7)
 			            THEN CASE WHEN (IsNull(S_”„ã“`•[HF.“X•Ü“`•[‡Œv‹àŠz, 0) - IsNull(S_Žd“ü“`•[HF.“X•Ü“`•[‡Œv‹àŠz, 0)) <> 0 THEN 1 ELSE 0 END
 						ELSE CASE WHEN EXISTS (SELECT 'X' FROM S_ˆáŽZ“`•[–¾× WHERE Šé‹ÆCD=S_Žd“ü“`•[HF.Šé‹ÆCD AND Šé‹Æ“`•[”Ô†=S_Žd“ü“`•[HF.Šé‹Æ“`•[”Ô†) THEN 1 ELSE 0 END
                     END = 1
+               AND (IsNull(S_Ä°Î°”­’“`•[•t‰Áî•ñHF.’ ‡Žd“üæCD, 0) = CASE WHEN @agstrChoaiFlg = 1 THEN @agintSiiresakiCd ELSE 0 END)
              ORDER BY 
                    ƒ\[ƒg“ú
                  , S_”„ã“`•[HF.“X•ÜCD
@@ -397,7 +455,11 @@ ELSE
 				 , ISNULL(S_Žd“ü“`•[HF.“`•[ŠOÅÁ”ïÅ‹àŠz,0) + ISNULL(S_Žd“ü“`•[»ÌÞHF.“`•[“àÅÁ”ïÅ‹àŠz,0)
 				 , (ISNULL(S_”„ã“`•[HF.“`•[‡Œv‹àŠz,0) - ISNULL(S_”„ã“`•[»ÌÞHF.“`•[“àÅÁ”ïÅ‹àŠz,0)) - (ISNULL(S_Žd“ü“`•[HF.“`•[‡Œv‹àŠz,0) - ISNULL(S_Žd“ü“`•[»ÌÞHF.“`•[“àÅÁ”ïÅ‹àŠz,0))
 				 , (ISNULL(S_”„ã“`•[HF.“`•[ŠOÅÁ”ïÅ‹àŠz,0) + ISNULL(S_”„ã“`•[»ÌÞHF.“`•[“àÅÁ”ïÅ‹àŠz,0)) - (ISNULL(S_Žd“ü“`•[HF.“`•[ŠOÅÁ”ïÅ‹àŠz,0) + ISNULL(S_Žd“ü“`•[»ÌÞHF.“`•[“àÅÁ”ïÅ‹àŠz,0))
-              FROM M_Šé‹Æ
+                 , S_”„ã“`•[HF.Žd“üæCD AS Žó’Žd“üæCD
+                 , S_”„ã“`•[HF.Žd“üæ‰c‹ÆŠCD AS Žó’‰c‹ÆŠCD
+                 , M_Žd“üæ.Žd“üæ—ªÌ AS Žó’Žd“üæ–¼
+                 , IsNull(M_Žd“üæ‰c‹ÆŠ.‰c‹ÆŠ—ªÌ, '') AS Žó’‰c‹ÆŠ–¼
+			  FROM M_Šé‹Æ
               LEFT JOIN
                    M_“X•Ü
                 ON (M_Šé‹Æ.Šé‹ÆCD = M_“X•Ü.Šé‹ÆCD)
@@ -430,10 +492,20 @@ ELSE
                    S_Žd“ü“`•[HF CHK_Žd“ü
                 ON (S_”„ã“`•[HF.Šé‹ÆCD = CHK_Žd“ü.Šé‹ÆCD)
                AND (S_”„ã“`•[HF.Šé‹Æ“`•[”Ô† = CHK_Žd“ü.Šé‹Æ“`•[”Ô†)
+              LEFT JOIN S_Ä°Î°”­’“`•[•t‰Áî•ñHF
+                ON S_Ä°Î°”­’“`•[•t‰Áî•ñHF.Šé‹ÆCD = S_”„ã“`•[HF.Šé‹ÆCD 
+               AND S_Ä°Î°”­’“`•[•t‰Áî•ñHF.Šé‹Æ“`•[”Ô† = S_”„ã“`•[HF.Šé‹Æ“`•[”Ô†
+              LEFT JOIN M_Žd“üæ 
+                ON M_Žd“üæ.Žd“üæCD = S_”„ã“`•[HF.Žd“üæCD
+              LEFT JOIN M_Žd“üæ‰c‹ÆŠ 
+                ON M_Žd“üæ‰c‹ÆŠ.Žd“üæCD = S_”„ã“`•[HF.Žd“üæCD 
+               AND M_Žd“üæ‰c‹ÆŠ.‰c‹ÆŠCD = S_”„ã“`•[HF.Žd“üæ‰c‹ÆŠCD
              WHERE (S_”„ã“`•[HF.”„ã“ú BETWEEN @agstrNouhinbiF AND @agstrNouhinbiT)
                AND (S_”„ã“`•[HF.Šé‹ÆCD BETWEEN @agintKigyoCdF AND @agintKigyoCdT)
-               AND (S_”„ã“`•[HF.Žd“üæCD= @agintSiiresakiCd AND (@agintSiiresakiEigyoCd = 9999 OR S_”„ã“`•[HF.Žd“üæ‰c‹ÆŠCD= @agintSiiresakiEigyoCd))
+               AND (CASE WHEN @agstrChoaiFlg = 1 THEN S_Ä°Î°”­’“`•[•t‰Áî•ñHF.’ ‡Žd“üæCD ELSE S_”„ã“`•[HF.Žd“üæCD END = @agintSiiresakiCd)
+               AND (@agintSiiresakiEigyoCd = 9999 OR S_”„ã“`•[HF.Žd“üæ‰c‹ÆŠCD= @agintSiiresakiEigyoCd)
                AND (S_”„ã“`•[HF.Žx•¥‹æ•ª=0)
+               AND (IsNull(S_Ä°Î°”­’“`•[•t‰Áî•ñHF.’ ‡Žd“üæCD, 0) = CASE WHEN @agstrChoaiFlg = 1 THEN @agintSiiresakiCd ELSE 0 END)
              UNION 
             SELECT DISTINCT
                    S_”„ã“`•[HF.”„ã“ú
@@ -465,7 +537,11 @@ ELSE
 				 , ISNULL(S_Žd“ü“`•[HF.“`•[ŠOÅÁ”ïÅ‹àŠz,0) + ISNULL(S_Žd“ü“`•[»ÌÞHF.“`•[“àÅÁ”ïÅ‹àŠz,0)
 				 , (ISNULL(S_”„ã“`•[HF.“`•[‡Œv‹àŠz,0) - ISNULL(S_”„ã“`•[»ÌÞHF.“`•[“àÅÁ”ïÅ‹àŠz,0)) - (ISNULL(S_Žd“ü“`•[HF.“`•[‡Œv‹àŠz,0) - ISNULL(S_Žd“ü“`•[»ÌÞHF.“`•[“àÅÁ”ïÅ‹àŠz,0))
 				 , (ISNULL(S_”„ã“`•[HF.“`•[ŠOÅÁ”ïÅ‹àŠz,0) + ISNULL(S_”„ã“`•[»ÌÞHF.“`•[“àÅÁ”ïÅ‹àŠz,0)) - (ISNULL(S_Žd“ü“`•[HF.“`•[ŠOÅÁ”ïÅ‹àŠz,0) + ISNULL(S_Žd“ü“`•[»ÌÞHF.“`•[“àÅÁ”ïÅ‹àŠz,0))
-              FROM M_Šé‹Æ
+                 , S_”„ã“`•[HF.Žd“üæCD AS Žó’Žd“üæCD
+                 , S_”„ã“`•[HF.Žd“üæ‰c‹ÆŠCD AS Žó’‰c‹ÆŠCD
+                 , M_Žd“üæ.Žd“üæ—ªÌ AS Žó’Žd“üæ–¼
+                 , IsNull(M_Žd“üæ‰c‹ÆŠ.‰c‹ÆŠ—ªÌ, '') AS Žó’‰c‹ÆŠ–¼
+			  FROM M_Šé‹Æ
 	          LEFT JOIN
                    M_“X•Ü
                 ON (M_Šé‹Æ.Šé‹ÆCD = M_“X•Ü.Šé‹ÆCD)		  
@@ -498,11 +574,21 @@ ELSE
                    S_”„ã“`•[HF CHK_”„ã
                 ON (CHK_”„ã.Šé‹ÆCD = S_Žd“ü“`•[HF.Šé‹ÆCD)
                AND (CHK_”„ã.Šé‹Æ“`•[”Ô† = S_Žd“ü“`•[HF.Šé‹Æ“`•[”Ô†) 
+              LEFT JOIN S_Ä°Î°”­’“`•[•t‰Áî•ñHF
+                ON S_Ä°Î°”­’“`•[•t‰Áî•ñHF.Šé‹ÆCD = S_”„ã“`•[HF.Šé‹ÆCD 
+               AND S_Ä°Î°”­’“`•[•t‰Áî•ñHF.Šé‹Æ“`•[”Ô† = S_”„ã“`•[HF.Šé‹Æ“`•[”Ô†
+              LEFT JOIN M_Žd“üæ 
+                ON M_Žd“üæ.Žd“üæCD = S_”„ã“`•[HF.Žd“üæCD
+              LEFT JOIN M_Žd“üæ‰c‹ÆŠ 
+                ON M_Žd“üæ‰c‹ÆŠ.Žd“üæCD = S_”„ã“`•[HF.Žd“üæCD 
+               AND M_Žd“üæ‰c‹ÆŠ.‰c‹ÆŠCD = S_”„ã“`•[HF.Žd“üæ‰c‹ÆŠCD
              WHERE (S_Žd“ü“`•[HF.¸ŽZŽd“ü“ú BETWEEN @agstrNouhinbiF  AND  @agstrNouhinbiT )
                AND (S_Žd“ü“`•[HF.Šé‹ÆCD BETWEEN @agintKigyoCdF AND @agintKigyoCdT )
-               AND (S_Žd“ü“`•[HF.Žd“üæCD=@agintSiiresakiCd AND (@agintSiiresakiEigyoCd = 9999 OR S_Žd“ü“`•[HF.Žd“üæ‰c‹ÆŠCD= @agintSiiresakiEigyoCd))
+               AND (CASE WHEN @agstrChoaiFlg = 1 THEN S_Ä°Î°”­’“`•[•t‰Áî•ñHF.’ ‡Žd“üæCD ELSE S_”„ã“`•[HF.Žd“üæCD END = @agintSiiresakiCd)
+               AND (@agintSiiresakiEigyoCd = 9999 OR S_Žd“ü“`•[HF.Žd“üæ‰c‹ÆŠCD= @agintSiiresakiEigyoCd)
                AND (S_Žd“ü“`•[HF.Žx•¥‹æ•ª=0)
                AND (S_Žd“ü“`•[HF.“`•[‹æ•ª<>2)
+               AND (IsNull(S_Ä°Î°”­’“`•[•t‰Áî•ñHF.’ ‡Žd“üæCD, 0) = CASE WHEN @agstrChoaiFlg = 1 THEN @agintSiiresakiCd ELSE 0 END)
              ORDER BY 
                    ƒ\[ƒg“ú
                  , S_”„ã“`•[HF.“X•ÜCD
@@ -540,6 +626,10 @@ ELSE
 				 , ISNULL(S_Žd“ü“`•[HF.“X•Ü“`•[ŠOÅÁ”ïÅ‹àŠz,0) + ISNULL(S_Žd“ü“`•[»ÌÞHF.“X•Ü“`•[“àÅÁ”ïÅ‹àŠz,0)
 				 , (ISNULL(S_”„ã“`•[HF.“X•Ü“`•[‡Œv‹àŠz,0) - ISNULL(S_”„ã“`•[»ÌÞHF.“X•Ü“`•[“àÅÁ”ïÅ‹àŠz,0)) - (ISNULL(S_Žd“ü“`•[HF.“X•Ü“`•[‡Œv‹àŠz,0) - ISNULL(S_Žd“ü“`•[»ÌÞHF.“X•Ü“`•[“àÅÁ”ïÅ‹àŠz,0))
 				 , (ISNULL(S_”„ã“`•[HF.“X•Ü“`•[ŠOÅÁ”ïÅ‹àŠz,0) + ISNULL(S_”„ã“`•[»ÌÞHF.“X•Ü“`•[“àÅÁ”ïÅ‹àŠz,0)) - (ISNULL(S_Žd“ü“`•[HF.“X•Ü“`•[ŠOÅÁ”ïÅ‹àŠz,0) + ISNULL(S_Žd“ü“`•[»ÌÞHF.“X•Ü“`•[“àÅÁ”ïÅ‹àŠz,0))
+                 , S_”„ã“`•[HF.Žd“üæCD AS Žó’Žd“üæCD
+                 , S_”„ã“`•[HF.Žd“üæ‰c‹ÆŠCD AS Žó’‰c‹ÆŠCD
+                 , M_Žd“üæ.Žd“üæ—ªÌ AS Žó’Žd“üæ–¼
+                 , IsNull(M_Žd“üæ‰c‹ÆŠ.‰c‹ÆŠ—ªÌ, '') AS Žó’‰c‹ÆŠ–¼
               FROM M_Šé‹Æ
               LEFT JOIN
                    M_“X•Ü
@@ -573,10 +663,20 @@ ELSE
                    S_Žd“ü“`•[HF CHK_Žd“ü
                 ON (S_”„ã“`•[HF.Šé‹ÆCD = CHK_Žd“ü.Šé‹ÆCD)
                AND (S_”„ã“`•[HF.Šé‹Æ“`•[”Ô† = CHK_Žd“ü.Šé‹Æ“`•[”Ô†)
+              LEFT JOIN S_Ä°Î°”­’“`•[•t‰Áî•ñHF
+                ON S_Ä°Î°”­’“`•[•t‰Áî•ñHF.Šé‹ÆCD = S_”„ã“`•[HF.Šé‹ÆCD 
+               AND S_Ä°Î°”­’“`•[•t‰Áî•ñHF.Šé‹Æ“`•[”Ô† = S_”„ã“`•[HF.Šé‹Æ“`•[”Ô†
+              LEFT JOIN M_Žd“üæ 
+                ON M_Žd“üæ.Žd“üæCD = S_”„ã“`•[HF.Žd“üæCD
+              LEFT JOIN M_Žd“üæ‰c‹ÆŠ 
+                ON M_Žd“üæ‰c‹ÆŠ.Žd“üæCD = S_”„ã“`•[HF.Žd“üæCD 
+               AND M_Žd“üæ‰c‹ÆŠ.‰c‹ÆŠCD = S_”„ã“`•[HF.Žd“üæ‰c‹ÆŠCD
              WHERE (S_”„ã“`•[HF.”„ã“ú BETWEEN @agstrNouhinbiF  AND  @agstrNouhinbiT )
                AND (S_”„ã“`•[HF.Šé‹ÆCD BETWEEN @agintKigyoCdF AND @agintKigyoCdT)
-               AND (S_”„ã“`•[HF.Žd“üæCD= @agintSiiresakiCd AND (@agintSiiresakiEigyoCd = 9999 OR S_”„ã“`•[HF.Žd“üæ‰c‹ÆŠCD= @agintSiiresakiEigyoCd))
+               AND (CASE WHEN @agstrChoaiFlg = 1 THEN S_Ä°Î°”­’“`•[•t‰Áî•ñHF.’ ‡Žd“üæCD ELSE S_”„ã“`•[HF.Žd“üæCD END = @agintSiiresakiCd)
+               AND (@agintSiiresakiEigyoCd = 9999 OR S_”„ã“`•[HF.Žd“üæ‰c‹ÆŠCD= @agintSiiresakiEigyoCd)
                AND (S_”„ã“`•[HF.Žx•¥‹æ•ª=0)
+               AND (IsNull(S_Ä°Î°”­’“`•[•t‰Áî•ñHF.’ ‡Žd“üæCD, 0) = CASE WHEN @agstrChoaiFlg = 1 THEN @agintSiiresakiCd ELSE 0 END)
              UNION 
             SELECT DISTINCT
                    S_”„ã“`•[HF.”„ã“ú
@@ -608,6 +708,10 @@ ELSE
 				 , ISNULL(S_Žd“ü“`•[HF.“X•Ü“`•[ŠOÅÁ”ïÅ‹àŠz,0) + ISNULL(S_Žd“ü“`•[»ÌÞHF.“X•Ü“`•[“àÅÁ”ïÅ‹àŠz,0)
 				 , (ISNULL(S_”„ã“`•[HF.“X•Ü“`•[‡Œv‹àŠz,0) - ISNULL(S_”„ã“`•[»ÌÞHF.“X•Ü“`•[“àÅÁ”ïÅ‹àŠz,0)) - (ISNULL(S_Žd“ü“`•[HF.“X•Ü“`•[‡Œv‹àŠz,0) - ISNULL(S_Žd“ü“`•[»ÌÞHF.“X•Ü“`•[“àÅÁ”ïÅ‹àŠz,0))
 				 , (ISNULL(S_”„ã“`•[HF.“X•Ü“`•[ŠOÅÁ”ïÅ‹àŠz,0) + ISNULL(S_”„ã“`•[»ÌÞHF.“X•Ü“`•[“àÅÁ”ïÅ‹àŠz,0)) - (ISNULL(S_Žd“ü“`•[HF.“X•Ü“`•[ŠOÅÁ”ïÅ‹àŠz,0) + ISNULL(S_Žd“ü“`•[»ÌÞHF.“X•Ü“`•[“àÅÁ”ïÅ‹àŠz,0))
+				 , S_”„ã“`•[HF.Žd“üæCD AS Žó’Žd“üæCD
+				 , S_”„ã“`•[HF.Žd“üæ‰c‹ÆŠCD AS Žó’‰c‹ÆŠCD
+				 , M_Žd“üæ.Žd“üæ—ªÌ AS Žó’Žd“üæ–¼
+				 , IsNull(M_Žd“üæ‰c‹ÆŠ.‰c‹ÆŠ—ªÌ, '') AS Žó’‰c‹ÆŠ–¼
               FROM M_Šé‹Æ
               LEFT JOIN
                    M_“X•Ü
@@ -641,11 +745,21 @@ ELSE
                    S_”„ã“`•[HF CHK_”„ã
                 ON (CHK_”„ã.Šé‹ÆCD = S_Žd“ü“`•[HF.Šé‹ÆCD)
                AND (CHK_”„ã.Šé‹Æ“`•[”Ô† = S_Žd“ü“`•[HF.Šé‹Æ“`•[”Ô†) 
+              LEFT JOIN S_Ä°Î°”­’“`•[•t‰Áî•ñHF
+                ON S_Ä°Î°”­’“`•[•t‰Áî•ñHF.Šé‹ÆCD = S_”„ã“`•[HF.Šé‹ÆCD 
+               AND S_Ä°Î°”­’“`•[•t‰Áî•ñHF.Šé‹Æ“`•[”Ô† = S_”„ã“`•[HF.Šé‹Æ“`•[”Ô†
+              LEFT JOIN M_Žd“üæ 
+                ON M_Žd“üæ.Žd“üæCD = S_”„ã“`•[HF.Žd“üæCD
+              LEFT JOIN M_Žd“üæ‰c‹ÆŠ 
+                ON M_Žd“üæ‰c‹ÆŠ.Žd“üæCD = S_”„ã“`•[HF.Žd“üæCD 
+               AND M_Žd“üæ‰c‹ÆŠ.‰c‹ÆŠCD = S_”„ã“`•[HF.Žd“üæ‰c‹ÆŠCD
              WHERE (S_Žd“ü“`•[HF.¸ŽZŽd“ü“ú BETWEEN @agstrNouhinbiF  AND  @agstrNouhinbiT )
                AND (S_Žd“ü“`•[HF.Šé‹ÆCD BETWEEN @agintKigyoCdF AND @agintKigyoCdT )
-               AND (S_Žd“ü“`•[HF.Žd“üæCD=@agintSiiresakiCd AND (@agintSiiresakiEigyoCd = 9999 OR S_Žd“ü“`•[HF.Žd“üæ‰c‹ÆŠCD= @agintSiiresakiEigyoCd))
+               AND (CASE WHEN @agstrChoaiFlg = 1 THEN S_Ä°Î°”­’“`•[•t‰Áî•ñHF.’ ‡Žd“üæCD ELSE S_”„ã“`•[HF.Žd“üæCD END = @agintSiiresakiCd)
+               AND (@agintSiiresakiEigyoCd = 9999 OR S_Žd“ü“`•[HF.Žd“üæ‰c‹ÆŠCD= @agintSiiresakiEigyoCd)
                AND (S_Žd“ü“`•[HF.Žx•¥‹æ•ª=0)
                AND (S_Žd“ü“`•[HF.“`•[‹æ•ª<>2)
+               AND (IsNull(S_Ä°Î°”­’“`•[•t‰Áî•ñHF.’ ‡Žd“üæCD, 0) = CASE WHEN @agstrChoaiFlg = 1 THEN @agintSiiresakiCd ELSE 0 END)
              ORDER BY 
                    ƒ\[ƒg“ú
                  , S_”„ã“`•[HF.“X•ÜCD
