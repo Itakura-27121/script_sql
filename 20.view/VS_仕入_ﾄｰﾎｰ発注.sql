@@ -1,16 +1,18 @@
-USE [aspit]
+if exists (select * from dbo.sysobjects where id = object_id(N'[dbo].[VS_Žd“ü_Ä°Î°”­’]') and OBJECTPROPERTY(id, N'IsView') = 1)
+drop view [dbo].[VS_Žd“ü_Ä°Î°”­’]
 GO
 
-/****** Object:  View [dbo].[VS_Žd“ü_Ä°Î°”­’]    Script Date: 2024/01/17 10:13:34 ******/
 SET ANSI_NULLS ON
 GO
 
 SET QUOTED_IDENTIFIER ON
 GO
+--*************************************************************
+--****** ƒIƒuƒWƒFƒNƒg : [VS_Žd“ü_Ä°Î°”­’]
+--****** XV—š—ð     : 2024/01/17  V2A9-861 ƒg[ƒz[—l”ƒŠ|ƒVƒXƒeƒ€i2ŽŸƒtƒF[ƒYjis-1263j@V‹Kì¬@by ŽR‰º
+--*************************************************************
 
 
-
-/****** ƒIƒuƒWƒFƒNƒg :  ƒrƒ…[ dbo.VS_Žd“ü_Ä°Î°”­’    ƒXƒNƒŠƒvƒg“ú•t : 2005/02/10 18:14 ******/
 
 CREATE VIEW [dbo].[VS_Žd“ü_Ä°Î°”­’]
 
@@ -157,5 +159,8 @@ LEFT JOIN S_Ä°Î°”­’“`•[•t‰Áî•ñHF ON S_Ä°Î°”­’“`•[•t‰Áî•ñHF.Šé‹ÆCD = BK_Žd“ü“
 
 
 GO
-
+SET QUOTED_IDENTIFIER OFF 
+GO
+SET ANSI_NULLS ON 
+GO
 

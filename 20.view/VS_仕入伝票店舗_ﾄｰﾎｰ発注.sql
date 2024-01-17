@@ -1,23 +1,20 @@
-USE [aspit]
-GO
-
-/****** Object:  View [dbo].[VS_仕入伝票店舗_ﾄｰﾎｰ発注]    Script Date: 2024/01/17 10:50:44 ******/
-SET ANSI_NULLS ON
+if exists (select * from dbo.sysobjects where id = object_id(N'[dbo].[VS_仕入伝票店舗_ﾄｰﾎｰ発注]') and OBJECTPROPERTY(id, N'IsView') = 1)
+drop view [dbo].[VS_仕入伝票店舗_ﾄｰﾎｰ発注]
 GO
 
 SET QUOTED_IDENTIFIER ON
 GO
+SET ANSI_NULLS ON
+GO
 
 
-
-/****** オブジェクト :  ビュー dbo.VS_仕入伝票店舗_ﾄｰﾎｰ発注    スクリプト日付 : 2005/02/10 18:14 ******/
 --*************************************************************
 --****** オブジェクト : ビュー [toho].[VS_仕入伝票店舗_ﾄｰﾎｰ発注]
---****** 更新履歴 　　: Rev 24.1.17  V2A9-861 トーホー様買掛システム（2次フェーズ）（s-1263）　by 山下
+--****** 更新履歴 　　: 2024/01/17  V2A9-861 トーホー様買掛システム（2次フェーズ）（s-1263）新規作成　by 山下
 --****** 
 --*************************************************************
 
-CREATE VIEW [dbo].[VS_仕入伝票店舗_ﾄｰﾎｰ発注]
+CREATE VIEW [VS_仕入伝票店舗_ﾄｰﾎｰ発注]
 
 AS
 
@@ -87,5 +84,8 @@ LEFT JOIN S_ﾄｰﾎｰ発注伝票付加情報HF ON S_ﾄｰﾎｰ発注伝票付加情報HF.企業CD = S_仕入伝
 
 
 GO
-
+SET QUOTED_IDENTIFIER OFF 
+GO
+SET ANSI_NULLS ON 
+GO
 

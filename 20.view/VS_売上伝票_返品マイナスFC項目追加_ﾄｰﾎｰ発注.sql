@@ -1,16 +1,14 @@
-USE [aspit]
-GO
-
-/****** Object:  View [dbo].[VS_売上伝票_返品ﾏｲﾅｽFC項目追加_ﾄｰﾎｰ発注]    Script Date: 2024/01/17 11:18:51 ******/
-SET ANSI_NULLS ON
+IF EXISTS (SELECT * FROM dbo.sysobjects WHERE id = object_id(N'[dbo].[VS_売上伝票_返品ﾏｲﾅｽFC項目追加_ﾄｰﾎｰ発注]') AND OBJECTPROPERTY(id, N'IsView') = 1)
+    DROP VIEW [dbo].[VS_売上伝票_返品ﾏｲﾅｽFC項目追加_ﾄｰﾎｰ発注]
 GO
 
 SET QUOTED_IDENTIFIER ON
 GO
+SET ANSI_NULLS ON
+GO
 
 
-
-CREATE VIEW [dbo].[VS_売上伝票_返品ﾏｲﾅｽFC項目追加_ﾄｰﾎｰ発注]
+CREATE VIEW [VS_売上伝票_返品ﾏｲﾅｽFC項目追加_ﾄｰﾎｰ発注]
 AS
 /************************************************************************
  *  オブジェクト: [VS_売上伝票_返品ﾏｲﾅｽFC項目追加_ﾄｰﾎｰ発注]
@@ -111,5 +109,8 @@ LEFT JOIN S_ﾄｰﾎｰ発注伝票付加情報HF ON S_ﾄｰﾎｰ発注伝票付加情報HF.企業CD = S_売上伝
 
 
 GO
-
+SET QUOTED_IDENTIFIER OFF
+GO
+SET ANSI_NULLS ON
+GO
 
