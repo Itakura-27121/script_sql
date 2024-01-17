@@ -1,5 +1,5 @@
-IF EXISTS (SELECT * FROM dbo.sysobjects WHERE id = object_id(N'[dbo].[VS_売上伝票]') AND OBJECTPROPERTY(id, N'IsView') = 1)
-    DROP VIEW [dbo].[VS_売上伝票]
+IF EXISTS (SELECT * FROM dbo.sysobjects WHERE id = object_id(N'[dbo].[VS_����`�[]') AND OBJECTPROPERTY(id, N'IsView') = 1)
+    DROP VIEW [dbo].[VS_����`�[]
 GO
 
 
@@ -9,94 +9,94 @@ SET ANSI_NULLS ON
 GO
 
 
-CREATE VIEW VS_売上伝票
+CREATE VIEW VS_����`�[
 AS
 /************************************************************************
- *  オブジェクト: [VS_売上伝票]
- *  備考        : 
- *  更新履歴    : 2001/05/22 新規作成 yamamura.
- *              : Rev 1.0.1 2001/11/15 部門名取得バグ修正 yamamura.
- *              : Rev 4.4.13 2004/04/13 業者食材名称の取得方法修正 yamamura.
- *              : Rev 6.7.26 2006/07/26 店舗/地区設定されている食材の場合に業者食材名称が取得できていない不具合に対応 by 安倍
- *              : Rev 20.1.14  No.34 店舗価格、本部価格の表示の改修（s-1014）by 川村
+ *  �I�u�W�F�N�g: [VS_����`�[]
+ *  ���l        : 
+ *  �X�V����    : 2001/05/22 �V�K�쐬 yamamura.
+ *              : Rev 1.0.1 2001/11/15 ���喼�擾�o�O�C�� yamamura.
+ *              : Rev 4.4.13 2004/04/13 �ƎҐH�ޖ��̂̎擾���@�C�� yamamura.
+ *              : Rev 6.7.26 2006/07/26 �X��/�n��ݒ肳��Ă���H�ނ̏ꍇ�ɋƎҐH�ޖ��̂��擾�ł��Ă��Ȃ��s��ɑΉ� by ���{
+ *              : Rev 20.1.14  No.34 �X�܉��i�A�{�����i�̕\���̉��C�is-1014�jby �쑺
  ************************************************************************/
 
 SELECT 
-    S_売上伝票HF.企業CD,
-    M_企業.企業略称, 
-    S_売上伝票HF.企業伝票番号,
-    S_売上伝票HF.元企業伝票番号,
-    S_売上伝票HF.仕入先企業伝票番号,
-    S_売上伝票HF.店舗CD,
-    M_店舗.店舗名称,
-    S_売上伝票HF.部門CD,
-    M_部門.部門名称, 
-    S_売上伝票HF.仕入先CD, 
-    S_売上伝票HF.仕入先営業所CD, 
-    M_仕入先営業所.営業所名称, 
-    S_売上伝票HF.科目CD, 
-    M_科目.科目名称, 
-    S_売上伝票HF.発注日, 
-    S_売上伝票HF.出荷日,
-    S_売上伝票HF.売上日,
-    S_売上伝票HF.検品区分,
-    S_売上伝票HF.伝票区分,
-    S_売上伝票HF.支払区分,
-    CASE WHEN M_企業仕入先.店舗仕入単価設定区分 = 1 THEN NULL ELSE S_売上伝票HF.店舗伝票合計金額 END AS 店舗伝票合計金額, 
-    CASE WHEN M_企業仕入先.店舗仕入単価設定区分 = 1 THEN NULL ELSE S_売上伝票HF.店舗伝票外税対象金額 END AS 店舗伝票外税対象金額, 
-    CASE WHEN M_企業仕入先.店舗仕入単価設定区分 = 1 THEN NULL ELSE S_売上伝票HF.店舗伝票外税消費税金額 END AS 店舗伝票外税消費税金額, 
-    S_売上伝票HF.伝票合計金額, 
-    S_売上伝票HF.伝票外税対象金額, 
-    S_売上伝票HF.伝票外税消費税金額, 
-    S_売上伝票HF.確定日時,
-    S_売上伝票HF.伝票発行区分,
-    S_売上伝票MF.行番号,
-    S_売上伝票MF.企業食材CD,
-    S_売上伝票MF.業者食材CD,
-    M_業者企業食材.業者食材名称, 
-    S_売上伝票MF.発注数量,
-    S_売上伝票MF.出荷数量,
-    S_売上伝票MF.売上数量,
-    CASE WHEN M_企業仕入先.店舗仕入単価設定区分 = 1 THEN NULL ELSE S_売上伝票MF.店舗売上単価 END AS 店舗売上単価,
-    CASE WHEN M_企業仕入先.店舗仕入単価設定区分 = 1 THEN NULL ELSE S_売上伝票MF.店舗売上金額 END AS 店舗売上金額,
-    S_売上伝票MF.売上単価,
-    S_売上伝票MF.売上金額
-FROM (((((((S_売上伝票HF LEFT JOIN S_売上伝票MF
-ON  S_売上伝票HF.企業CD=S_売上伝票MF.企業CD 
-AND S_売上伝票HF.企業伝票番号=S_売上伝票MF.企業伝票番号)
-LEFT JOIN M_店舗 ON S_売上伝票HF.企業CD = M_店舗.企業CD 
-    AND   S_売上伝票HF.店舗CD = M_店舗.店舗CD)
-LEFT JOIN M_部門 ON S_売上伝票HF.企業CD = M_部門.企業CD 
-    AND   S_売上伝票HF.店舗CD = M_部門.店舗CD
-    AND   S_売上伝票HF.部門CD = M_部門.部門CD)
-LEFT JOIN M_企業 ON S_売上伝票HF.企業CD = M_企業.企業CD)
-LEFT JOIN M_仕入先営業所 ON S_売上伝票HF.仕入先CD = M_仕入先営業所.仕入先CD 
-    AND   S_売上伝票HF.仕入先営業所CD = M_仕入先営業所.営業所CD)
-LEFT JOIN M_科目 ON S_売上伝票HF.企業CD = M_科目.企業CD 
-    AND   S_売上伝票HF.科目CD = M_科目.科目CD)
-LEFT JOIN M_企業食材 ON S_売上伝票MF.企業CD= M_企業食材.企業CD 
-    AND   S_売上伝票MF.企業CD = M_企業食材.企業CD
-    AND   S_売上伝票MF.企業食材CD = M_企業食材.企業食材CD
-LEFT JOIN M_食材店舗単価 ON S_売上伝票MF.企業CD = M_食材店舗単価.企業CD
-    AND   S_売上伝票MF.企業食材CD = M_食材店舗単価.企業食材CD
-    AND   S_売上伝票HF.店舗CD = M_食材店舗単価.店舗CD
-LEFT JOIN M_食材地区単価 ON S_売上伝票MF.企業CD = M_食材地区単価.企業CD
-    AND   S_売上伝票MF.企業食材CD = M_食材地区単価.企業食材CD
-    AND   M_店舗.地区CD = M_食材地区単価.地区CD
-LEFT JOIN M_業者企業食材 ON 
-    CASE WHEN M_食材店舗単価.新仕入先開始日 IS NOT NULL THEN
-        CASE WHEN S_売上伝票HF.売上日 <= M_食材店舗単価.新仕入先開始日 THEN
-            M_食材店舗単価.旧食材ID ELSE M_食材店舗単価.新食材ID END
+    S_����`�[HF.���CD,
+    M_���.��Ɨ���, 
+    S_����`�[HF.��Ɠ`�[�ԍ�,
+    S_����`�[HF.����Ɠ`�[�ԍ�,
+    S_����`�[HF.�d�����Ɠ`�[�ԍ�,
+    S_����`�[HF.�X��CD,
+    M_�X��.�X�ܖ���,
+    S_����`�[HF.����CD,
+    M_����.���喼��, 
+    S_����`�[HF.�d����CD, 
+    S_����`�[HF.�d����c�Ə�CD, 
+    M_�d����c�Ə�.�c�Ə�����, 
+    S_����`�[HF.�Ȗ�CD, 
+    M_�Ȗ�.�Ȗږ���, 
+    S_����`�[HF.������, 
+    S_����`�[HF.�o�ד�,
+    S_����`�[HF.�����,
+    S_����`�[HF.���i�敪,
+    S_����`�[HF.�`�[�敪,
+    S_����`�[HF.�x���敪,
+    CASE WHEN M_��Ǝd����.�X�܎d���P���ݒ�敪 = 1 THEN NULL ELSE S_����`�[HF.�X�ܓ`�[���v���z END AS �X�ܓ`�[���v���z, 
+    CASE WHEN M_��Ǝd����.�X�܎d���P���ݒ�敪 = 1 THEN NULL ELSE S_����`�[HF.�X�ܓ`�[�O�őΏۋ��z END AS �X�ܓ`�[�O�őΏۋ��z, 
+    CASE WHEN M_��Ǝd����.�X�܎d���P���ݒ�敪 = 1 THEN NULL ELSE S_����`�[HF.�X�ܓ`�[�O�ŏ���ŋ��z END AS �X�ܓ`�[�O�ŏ���ŋ��z, 
+    S_����`�[HF.�`�[���v���z, 
+    S_����`�[HF.�`�[�O�őΏۋ��z, 
+    S_����`�[HF.�`�[�O�ŏ���ŋ��z, 
+    S_����`�[HF.�m�����,
+    S_����`�[HF.�`�[���s�敪,
+    S_����`�[MF.�s�ԍ�,
+    S_����`�[MF.��ƐH��CD,
+    S_����`�[MF.�ƎҐH��CD,
+    M_�ƎҊ�ƐH��.�ƎҐH�ޖ���, 
+    S_����`�[MF.��������,
+    S_����`�[MF.�o�א���,
+    S_����`�[MF.���㐔��,
+    CASE WHEN M_��Ǝd����.�X�܎d���P���ݒ�敪 = 1 THEN NULL ELSE S_����`�[MF.�X�ܔ���P�� END AS �X�ܔ���P��,
+    CASE WHEN M_��Ǝd����.�X�܎d���P���ݒ�敪 = 1 THEN NULL ELSE S_����`�[MF.�X�ܔ�����z END AS �X�ܔ�����z,
+    S_����`�[MF.����P��,
+    S_����`�[MF.������z
+FROM (((((((S_����`�[HF LEFT JOIN S_����`�[MF
+ON  S_����`�[HF.���CD=S_����`�[MF.���CD 
+AND S_����`�[HF.��Ɠ`�[�ԍ�=S_����`�[MF.��Ɠ`�[�ԍ�)
+LEFT JOIN M_�X�� ON S_����`�[HF.���CD = M_�X��.���CD 
+    AND   S_����`�[HF.�X��CD = M_�X��.�X��CD)
+LEFT JOIN M_���� ON S_����`�[HF.���CD = M_����.���CD 
+    AND   S_����`�[HF.�X��CD = M_����.�X��CD
+    AND   S_����`�[HF.����CD = M_����.����CD)
+LEFT JOIN M_��� ON S_����`�[HF.���CD = M_���.���CD)
+LEFT JOIN M_�d����c�Ə� ON S_����`�[HF.�d����CD = M_�d����c�Ə�.�d����CD 
+    AND   S_����`�[HF.�d����c�Ə�CD = M_�d����c�Ə�.�c�Ə�CD)
+LEFT JOIN M_�Ȗ� ON S_����`�[HF.���CD = M_�Ȗ�.���CD 
+    AND   S_����`�[HF.�Ȗ�CD = M_�Ȗ�.�Ȗ�CD)
+LEFT JOIN M_��ƐH�� ON S_����`�[MF.���CD= M_��ƐH��.���CD 
+    AND   S_����`�[MF.���CD = M_��ƐH��.���CD
+    AND   S_����`�[MF.��ƐH��CD = M_��ƐH��.��ƐH��CD
+LEFT JOIN M_�H�ޓX�ܒP�� ON S_����`�[MF.���CD = M_�H�ޓX�ܒP��.���CD
+    AND   S_����`�[MF.��ƐH��CD = M_�H�ޓX�ܒP��.��ƐH��CD
+    AND   S_����`�[HF.�X��CD = M_�H�ޓX�ܒP��.�X��CD
+LEFT JOIN M_�H�ޒn��P�� ON S_����`�[MF.���CD = M_�H�ޒn��P��.���CD
+    AND   S_����`�[MF.��ƐH��CD = M_�H�ޒn��P��.��ƐH��CD
+    AND   M_�X��.�n��CD = M_�H�ޒn��P��.�n��CD
+LEFT JOIN M_�ƎҊ�ƐH�� ON 
+    CASE WHEN M_�H�ޓX�ܒP��.�V�d����J�n�� IS NOT NULL THEN
+        CASE WHEN S_����`�[HF.����� <= M_�H�ޓX�ܒP��.�V�d����J�n�� THEN
+            M_�H�ޓX�ܒP��.���H��ID ELSE M_�H�ޓX�ܒP��.�V�H��ID END
     ELSE
-        CASE WHEN M_食材地区単価.新仕入先開始日 IS NOT NULL THEN
-            CASE WHEN S_売上伝票HF.売上日 <= M_食材地区単価.新仕入先開始日 THEN
-                M_食材地区単価.旧食材ID ELSE M_食材地区単価.新食材ID END
+        CASE WHEN M_�H�ޒn��P��.�V�d����J�n�� IS NOT NULL THEN
+            CASE WHEN S_����`�[HF.����� <= M_�H�ޒn��P��.�V�d����J�n�� THEN
+                M_�H�ޒn��P��.���H��ID ELSE M_�H�ޒn��P��.�V�H��ID END
         ELSE
-            CASE WHEN S_売上伝票HF.売上日 <= M_企業食材.新仕入先開始日 THEN
-                M_企業食材.旧食材ID ELSE M_企業食材.新食材ID END END END = M_業者企業食材.食材ID
-    AND   S_売上伝票HF.仕入先CD=M_業者企業食材.業者CD)
-LEFT JOIN M_企業仕入先 ON S_売上伝票HF.企業CD = M_企業仕入先.企業CD
-    AND   S_売上伝票HF.仕入先CD = M_企業仕入先.仕入先CD
+            CASE WHEN S_����`�[HF.����� <= M_��ƐH��.�V�d����J�n�� THEN
+                M_��ƐH��.���H��ID ELSE M_��ƐH��.�V�H��ID END END END = M_�ƎҊ�ƐH��.�H��ID
+    AND   S_����`�[HF.�d����CD=M_�ƎҊ�ƐH��.�Ǝ�CD)
+LEFT JOIN M_��Ǝd���� ON S_����`�[HF.���CD = M_��Ǝd����.���CD
+    AND   S_����`�[HF.�d����CD = M_��Ǝd����.�d����CD
 
 
 GO
