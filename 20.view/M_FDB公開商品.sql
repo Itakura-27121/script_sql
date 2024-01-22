@@ -1,13 +1,13 @@
 --*************************************************************
---****** オブジェクト : View [VM_FDB公開商品]
+--****** オブジェクト : View [M_FDB公開商品]
 --****** 更新履歴     : 2010/01/25 新規作成 By M.Iiduka
---****** 
+--******              : 2024/01/22 名称を「VM_FDB公開商品」→「M_FDB公開商品」に変更(DBと揃える) By 村山
 --*************************************************************
-if exists (select * from sysobjects where id = object_id('VM_FDB公開商品') and sysstat & 0xf = 2)
-	drop view VM_FDB公開商品
+if exists (select * from sysobjects where id = object_id('M_FDB公開商品') and sysstat & 0xf = 2)
+	drop view M_FDB公開商品
 GO
 
-CREATE VIEW VM_FDB公開商品
+CREATE VIEW M_FDB公開商品
 
 AS
 
