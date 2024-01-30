@@ -114,7 +114,7 @@ BEGIN
         ,[M_業者企業食材].[企業CD]
         ,0 AS 業態CD
         ,0 AS 発注分類CD
-        ,店舗仕入単価設定.[店舗CD] AS 業態最小店舗CD
+        ,TMP.[店舗CD] AS 業態最小店舗CD
         ,[M_業者企業食材].[企業食材CD]
         ,[M_業者企業食材].[業者食材名称]
         ,[M_業者企業食材].[業者食材ｶﾅ名称]
@@ -188,6 +188,7 @@ BEGIN
         SELECT
              [M_食材マスタ情報出力パターン].[パターンCD]
             ,[M_企業食材].[企業CD]
+            ,店舗仕入単価設定.[店舗CD]
             ,[M_企業食材].[企業食材CD]
             ,[M_企業食材].[企業食材名称]
             ,[M_企業食材].[企業食材ｶﾅ名称]
@@ -196,27 +197,53 @@ BEGIN
           FROM [M_企業食材] WITH(NOLOCK)
          INNER JOIN [M_食材マスタ情報出力パターン] WITH(NOLOCK)
             ON [M_食材マスタ情報出力パターン].[企業CD] = [M_企業食材].[企業CD]
+         INNER MERGE JOIN  M_店舗仕入単価設定 店舗仕入単価設定 WITH(NOLOCK)
+            ON 店舗仕入単価設定.[企業CD] = [M_企業食材].[企業CD]
+            AND 店舗仕入単価設定.[店舗CD] <> 0
+            AND 店舗仕入単価設定.[企業食材CD] <> ''
+            AND 店舗仕入単価設定.[企業食材CD] = [M_企業食材].[企業食材CD]
          WHERE [M_食材マスタ情報出力パターン].[パターンCD] = @numPatternCode
+         AND (EXISTS
+        (SELECT * FROM [M_食材マスタ情報出力_検索条件_店舗毎] AS 検索条件 WITH(NOLOCK)
+        WHERE 検索条件.[パターンCD] = @numPatternCode
+        AND 検索条件.[企業CD] = 店舗仕入単価設定.[企業CD]
+        AND 検索条件.[店舗CD] = 店舗仕入単価設定.[店舗CD]
+        ) OR NOT EXISTS
+        (SELECT * FROM [M_食材マスタ情報出力_検索条件_店舗毎] AS 検索条件 WITH(NOLOCK)
+        WHERE 検索条件.[パターンCD] = @numPatternCode
+        ))
+        UNION
+        SELECT
+             [M_食材マスタ情報出力パターン].[パターンCD]
+            ,[M_企業食材].[企業CD]
+            ,店舗仕入単価設定.[店舗CD]
+            ,[M_企業食材].[企業食材CD]
+            ,[M_企業食材].[企業食材名称]
+            ,[M_企業食材].[企業食材ｶﾅ名称]
+            ,[M_企業食材].[大分類CD]
+            ,[M_企業食材].[中分類CD]
+          FROM [M_企業食材] WITH(NOLOCK)
+         INNER JOIN [M_食材マスタ情報出力パターン] WITH(NOLOCK)
+            ON [M_食材マスタ情報出力パターン].[企業CD] = [M_企業食材].[企業CD]
+         INNER MERGE JOIN  M_店舗仕入単価設定 店舗仕入単価設定 WITH(NOLOCK)
+            ON 店舗仕入単価設定.[企業CD] = [M_企業食材].[企業CD]
+            AND 店舗仕入単価設定.[店舗CD] <> 0
+            AND 店舗仕入単価設定.[企業食材CD] = ''
+         WHERE [M_食材マスタ情報出力パターン].[パターンCD] = @numPatternCode
+         AND (EXISTS
+        (SELECT * FROM [M_食材マスタ情報出力_検索条件_店舗毎] AS 検索条件 WITH(NOLOCK)
+        WHERE 検索条件.[パターンCD] = @numPatternCode
+        AND 検索条件.[企業CD] = 店舗仕入単価設定.[企業CD]
+        AND 検索条件.[店舗CD] = 店舗仕入単価設定.[店舗CD]
+        ) OR NOT EXISTS
+        (SELECT * FROM [M_食材マスタ情報出力_検索条件_店舗毎] AS 検索条件 WITH(NOLOCK)
+        WHERE 検索条件.[パターンCD] = @numPatternCode
+        ))
     ) AS TMP
     INNER JOIN [M_業者企業食材] WITH(NOLOCK)
        ON [M_業者企業食材].[企業CD] = TMP.[企業CD]
       AND [M_業者企業食材].[企業食材CD] = TMP.[企業食材CD]
-    INNER MERGE JOIN (SELECT 企業CD
-                     , 店舗CD
-                  FROM [M_店舗仕入単価設定]
-                 GROUP BY 企業CD, 店舗CD) AS 店舗仕入単価設定
-       ON 店舗仕入単価設定.[企業CD] = TMP.[企業CD]
-      AND 店舗仕入単価設定.[店舗CD] <> 0
-    WHERE (EXISTS
-    (SELECT * FROM [M_食材マスタ情報出力_検索条件_店舗毎] AS 検索条件 WITH(NOLOCK)
-     WHERE 検索条件.[パターンCD] = @numPatternCode
-     AND 検索条件.[企業CD] = 店舗仕入単価設定.[企業CD]
-     AND 検索条件.[店舗CD] = 店舗仕入単価設定.[店舗CD]
-    ) OR NOT EXISTS
-    (SELECT * FROM [M_食材マスタ情報出力_検索条件_店舗毎] AS 検索条件 WITH(NOLOCK)
-     WHERE 検索条件.[パターンCD] = @numPatternCode
-    ))
-    AND [M_業者企業食材].[取扱開始日] <= CONVERT(VARCHAR, GETDATE(), 111)
+    WHERE [M_業者企業食材].[取扱開始日] <= CONVERT(VARCHAR, GETDATE(), 111)
     AND [M_業者企業食材].[取扱終了日] >= CONVERT(VARCHAR, GETDATE(), 111)
     
     
