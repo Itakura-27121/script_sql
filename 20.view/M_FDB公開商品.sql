@@ -2,6 +2,7 @@
 --****** オブジェクト : View [M_FDB公開商品]
 --****** 更新履歴     : 2010/01/25 新規作成 By M.Iiduka
 --******              : 2024/01/22 名称を「VM_FDB公開商品」→「M_FDB公開商品」に変更(DBと揃える) By 村山
+--******              : Rev 24.1.31  V2A9-98 食の安心情報サービス　リニューアル（s-1162） by 松尾
 --*************************************************************
 if exists (select * from sysobjects where id = object_id('M_FDB公開商品') and sysstat & 0xf = 2)
 	drop view M_FDB公開商品
@@ -63,7 +64,7 @@ FROM (
 						共通商品コード,
 						品質非公開ﾌﾗｸﾞ,
 						価格非公開ﾌﾗｸﾞ 
-					 FROM M_FDBﾒｰｶｰ登録商品 WHERE 指定業者CD=0 AND ASPITﾒｰｶｰCD=0) M_0FDBﾒｰｶｰ登録商品
+					 FROM VM_FDBﾒｰｶｰ登録商品 WHERE 指定業者CD=0 AND ASPITﾒｰｶｰCD=0) M_0FDBﾒｰｶｰ登録商品
 			) M_0FDBﾒｰｶｰ登録商品
 			LEFT JOIN (	SELECT 
 							ASPITﾒｰｶｰCD,
@@ -71,7 +72,7 @@ FROM (
 							メーカープライベートコード,
 							共通商品コード,
 							指定業者CD 仕入先CD
-						FROM M_FDBﾒｰｶｰ登録商品 WHERE 指定業者CD<>0 AND ASPITﾒｰｶｰCD=0) M_0FDBﾒｰｶｰ登録商品SUB
+						FROM VM_FDBﾒｰｶｰ登録商品 WHERE 指定業者CD<>0 AND ASPITﾒｰｶｰCD=0) M_0FDBﾒｰｶｰ登録商品SUB
 			ON M_0FDBﾒｰｶｰ登録商品.ASPITﾒｰｶｰCD=M_0FDBﾒｰｶｰ登録商品SUB.ASPITﾒｰｶｰCD
 			AND M_0FDBﾒｰｶｰ登録商品.メーカーコード=M_0FDBﾒｰｶｰ登録商品SUB.メーカーコード
 			AND M_0FDBﾒｰｶｰ登録商品.メーカープライベートコード=M_0FDBﾒｰｶｰ登録商品SUB.メーカープライベートコード
@@ -88,7 +89,7 @@ FROM (
 				品質非公開ﾌﾗｸﾞ,
 				価格非公開ﾌﾗｸﾞ,
 				指定業者CD 仕入先CD
-			FROM M_FDBﾒｰｶｰ登録商品 WHERE 指定業者CD<>0 AND ASPITﾒｰｶｰCD=0
+			FROM VM_FDBﾒｰｶｰ登録商品 WHERE 指定業者CD<>0 AND ASPITﾒｰｶｰCD=0
 		) M_FDBﾒｰｶｰ登録商品ALL
 	) M_FDBﾒｰｶｰ登録商品1
 	ON  M_FDB企業紐付商品.業者CD = M_FDBﾒｰｶｰ登録商品1.業者CD
@@ -110,7 +111,7 @@ FROM (
 						共通商品コード,
 						品質非公開ﾌﾗｸﾞ,
 						価格非公開ﾌﾗｸﾞ 
-					 FROM M_FDBﾒｰｶｰ登録商品 WHERE 指定業者CD=0 AND ASPITﾒｰｶｰCD<>0) M_0FDBﾒｰｶｰ登録商品
+					 FROM VM_FDBﾒｰｶｰ登録商品 WHERE 指定業者CD=0 AND ASPITﾒｰｶｰCD<>0) M_0FDBﾒｰｶｰ登録商品
 			) M_0FDBﾒｰｶｰ登録商品
 			LEFT JOIN (	SELECT 
 							ASPITﾒｰｶｰCD,
@@ -118,7 +119,7 @@ FROM (
 							メーカープライベートコード,
 							共通商品コード,
 							指定業者CD 仕入先CD
-						FROM M_FDBﾒｰｶｰ登録商品 WHERE 指定業者CD<>0 AND ASPITﾒｰｶｰCD<>0) M_0FDBﾒｰｶｰ登録商品SUB
+						FROM VM_FDBﾒｰｶｰ登録商品 WHERE 指定業者CD<>0 AND ASPITﾒｰｶｰCD<>0) M_0FDBﾒｰｶｰ登録商品SUB
 			ON M_0FDBﾒｰｶｰ登録商品.ASPITﾒｰｶｰCD=M_0FDBﾒｰｶｰ登録商品SUB.ASPITﾒｰｶｰCD
 			AND M_0FDBﾒｰｶｰ登録商品.メーカーコード=M_0FDBﾒｰｶｰ登録商品SUB.メーカーコード
 			AND M_0FDBﾒｰｶｰ登録商品.メーカープライベートコード=M_0FDBﾒｰｶｰ登録商品SUB.メーカープライベートコード
@@ -135,7 +136,7 @@ FROM (
 				品質非公開ﾌﾗｸﾞ,
 				価格非公開ﾌﾗｸﾞ,
 				指定業者CD 仕入先CD
-			FROM M_FDBﾒｰｶｰ登録商品 WHERE 指定業者CD<>0 AND ASPITﾒｰｶｰCD<>0
+			FROM VM_FDBﾒｰｶｰ登録商品 WHERE 指定業者CD<>0 AND ASPITﾒｰｶｰCD<>0
 		) M_FDBﾒｰｶｰ登録商品ALL
 	) M_FDBﾒｰｶｰ登録商品2
 	ON  M_FDB企業紐付商品.業者CD = M_FDBﾒｰｶｰ登録商品2.業者CD
