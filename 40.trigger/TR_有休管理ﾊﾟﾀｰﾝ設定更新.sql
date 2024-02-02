@@ -44,7 +44,7 @@ BEGIN
         ,[更新日付]
     )
     SELECT
-	     FORMAT(SYSDATETIME(), 'yyyy/MM/dd HH:mm:ss.ffffff') AS 変更日時
+         FORMAT(SYSDATETIME(), 'yyyy/MM/dd HH:mm:ss.ffffff') AS 変更日時
         ,[企業CD]
         ,[有給ﾊﾟﾀｰﾝCD]
         ,[企業設定区分]
