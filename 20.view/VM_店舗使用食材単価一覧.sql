@@ -39,6 +39,8 @@ SELECT WK_TBL.企業CD
      , WK_TBL.取扱終了日_在庫
      , WK_TBL.配送区分
      , WK_TBL.配送部門CD
+     , WK_TBL.調理単位CD
+     , WK_TBL.調理倍率
      , WK_TBL.企業食材CD
      , WK_TBL.企業食材名称
      , WK_TBL.企業食材ｶﾅ名称
@@ -51,8 +53,14 @@ SELECT WK_TBL.企業CD
      , WK_TBL.新振替単価開始日
      , WK_TBL.振替単価
      , WK_TBL.振替単価適用区分
+     , WK_TBL.新振替単価
+     , WK_TBL.新振替単価適用区分
+     , WK_TBL.新半製品開始日
      , WK_TBL.半製品原価
+     , WK_TBL.新半製品原価
      , WK_TBL.本部配送ﾊﾟﾀｰﾝCD
+     , WK_TBL.ロス管理対象区分
+     , WK_TBL.廃棄率
      , WK_TBL.業者食材CD
      , WK_TBL.業者食材名称
      , WK_TBL.業者食材ｶﾅ名称
@@ -66,14 +74,9 @@ SELECT WK_TBL.企業CD
                                   , VM_店舗仕入単価設定.UP額
                                   , VM_店舗仕入単価端数設定.端数処理区分
                                   , VM_店舗仕入単価端数設定.端数桁数) AS 店舗売価
-     , WK_TBL.単価単位
-     , WK_TBL.発注入数
-     , WK_TBL.発注単位
-     , WK_TBL.消費税区分
-     , WK_TBL.発注区分
-     , WK_TBL.諸口区分
-     , WK_TBL.相場品区分
-     , WK_TBL.配送ﾊﾟﾀｰﾝCD
+     , WK_TBL.元店舗旧売価
+     , WK_TBL.新単価開始日
+     , WK_TBL.元店舗新売価
      , WK_TBL.前回本部旧売価
      , WK_TBL.前回本部新売価
      , WK_TBL.前回店舗旧売価
@@ -88,22 +91,19 @@ SELECT WK_TBL.企業CD
      , WK_TBL.業者前回店舗新売価
      , WK_TBL.業者店舗旧単価適用区分
      , WK_TBL.業者店舗新単価適用区分
-     , WK_TBL.ロス管理対象区分
-     , WK_TBL.元店舗新売価
-     , WK_TBL.元店舗旧売価
-     , WK_TBL.半製品取扱終了日
-     , WK_TBL.半製品取扱開始日
-     , WK_TBL.廃棄率
-     , WK_TBL.新半製品原価
-     , WK_TBL.新半製品開始日
-     , WK_TBL.新単価開始日
-     , WK_TBL.新振替単価
-     , WK_TBL.新振替単価適用区分
-     , WK_TBL.新消費税区分
+     , WK_TBL.単価単位
+     , WK_TBL.発注入数
+     , WK_TBL.発注単位
+     , WK_TBL.消費税区分
+     , WK_TBL.発注区分
+     , WK_TBL.諸口区分
+     , WK_TBL.相場品区分
+     , WK_TBL.配送ﾊﾟﾀｰﾝCD
      , WK_TBL.新消費税区分開始日
+     , WK_TBL.新消費税区分
      , WK_TBL.消費税率区分
-     , WK_TBL.調理倍率
-     , WK_TBL.調理単位CD
+     , WK_TBL.半製品取扱開始日
+     , WK_TBL.半製品取扱終了日
   FROM (SELECT WK_企業店舗食材.企業CD
              , M_企業.企業名称
              , WK_企業店舗食材.店舗CD
