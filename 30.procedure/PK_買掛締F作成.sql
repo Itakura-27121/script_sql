@@ -616,10 +616,14 @@ BEGIN
                 ( 企業CD
                 , 企業伝票番号
                 , 帳合仕入先CD
+                , ﾕｰｻﾞID
+                , 更新日付
                 ) VALUES
                 ( @numKigyoCode
                 , @numDenpyoNo
                 , CASE WHEN @numChoaiShiireskiCode = 0 THEN NULL ELSE @numChoaiShiireskiCode END
+                , @UserID
+                , @varSysDate
                 )
                 -- ErrCheck
                 SET @ErrorNo = @@error
