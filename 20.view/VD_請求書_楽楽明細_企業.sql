@@ -69,6 +69,10 @@ WHERE
     AND D_請求書履歴明細.請求金額 <> 0 
     AND D_請求書履歴明細.行番号 <> 10001 
     AND D_請求書履歴明細.明細名称 != '' 
-    AND D_請求書履歴明細.明細名称 IS NOT NULL 
-    AND (前月ﾌﾗｸﾞ = 0 OR 行番号 < 9999)
+    AND D_請求書履歴明細.明細名称 IS NOT NULL
+	AND (前月ﾌﾗｸﾞ = 0 OR 行番号 < 9999)
+ORDER BY
+    請求書番号
+    , 行番号 OFFSET 0 ROWS 
+
 GO
