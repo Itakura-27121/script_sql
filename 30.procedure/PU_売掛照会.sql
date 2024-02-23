@@ -144,40 +144,46 @@ IF @agintFlg = 1
 						ELSE CASE WHEN EXISTS (SELECT 'X' FROM S_違算伝票明細 WHERE 企業CD=S_売上伝票HF.企業CD AND 企業伝票番号=S_売上伝票HF.企業伝票番号) THEN 1 ELSE 0 END
                     END = 1
                AND (S_売上伝票HF.支払区分=0)
-               /* 帳合伝票の確認 */
-               AND (CASE WHEN @agintChoaiFlg = 1 THEN S_ﾄｰﾎｰ発注伝票付加情報HF.帳合仕入先CD ELSE S_売上伝票HF.仕入先CD END = @agintSiiresakiCd)
-               AND (CASE WHEN @agintChoaiFlg = 1 THEN @agintSiiresakiCd ELSE 0 END = IsNull(S_ﾄｰﾎｰ発注伝票付加情報HF.帳合仕入先CD, 0))
-               /* 発注グループ対応 */
-               AND ( 
-                    CASE WHEN @agintLogonEigyoCd = 0 THEN
-                        CASE @agintSiiresakiEigyoCd 
-                            WHEN 0 THEN 
-                                CASE WHEN S_売上伝票HF.仕入先営業所CD = @agintLogonEigyoCd THEN 1
-                                ELSE 0
-                                END
-                            WHEN 9999 THEN
-                                CASE WHEN M_仕入先.営業所無しユーザ全営業所操作フラグ = 1 THEN 1
-                                ELSE CASE WHEN S_売上伝票HF.仕入先営業所CD = @agintLogonEigyoCd THEN 1 ELSE 0 END
-                                END
-                            ELSE
-                                CASE WHEN S_売上伝票HF.仕入先営業所CD = @agintSiiresakiEigyoCd AND M_企業仕入先.ﾄｰﾎｰ発注グループ利用フラグ = 1 THEN 1 ELSE 0 END
-                        END
-                    ELSE
-                        CASE @agintSiiresakiEigyoCd
-                        WHEN @agintLogonEigyoCd THEN
-                            CASE WHEN S_売上伝票HF.仕入先営業所CD = @agintLogonEigyoCd THEN 1
-                            ELSE 0
-                            END
-                        WHEN 9999 THEN
-                            CASE WHEN S_売上伝票HF.仕入先営業所CD = @agintLogonEigyoCd OR M_企業仕入先.ﾄｰﾎｰ発注グループ利用フラグ = 1 THEN 1
-                            ELSE 0
-                            END
-                        ELSE CASE WHEN S_売上伝票HF.仕入先営業所CD = @agintSiiresakiEigyoCd AND M_企業仕入先.ﾄｰﾎｰ発注グループ利用フラグ = 1 THEN 1
-                            ELSE 0
-                            END
-                        END
+               /* 帳合モード対応 ※同様の条件記載箇所において全て同期をとる事 */
+               /*
+               帳合モードではない場合
+               　　⇒帳合CDがセットされていない伝票のみを抽出とする
+               帳合モードの場合
+               　　⇒ログイン仕入先が帳合仕入先の伝票のみを抽出する
+               */
+               AND CASE WHEN @agintChoaiFlg = 1 AND IsNull(S_ﾄｰﾎｰ発注伝票付加情報HF.帳合仕入先CD, 0) = @agintSiiresakiCd THEN 1
+                        WHEN @agintChoaiFlg = 0 AND S_売上伝票HF.仕入先CD = @agintSiiresakiCd AND IsNull(S_ﾄｰﾎｰ発注伝票付加情報HF.帳合仕入先CD, 0) = 0 THEN 1
+                        ELSE 0
                     END = 1
-               )
+               /* 営業所絞り込み ※同様の条件記載箇所において全て同期をとる事 */
+               /*
+               ログオンユーザ営業所無し、かつ全営業所操作フラグがONの仕入先の場合
+               　　かつ営業所セレクトで"すべての営業所"を選択している場合
+               　　　　⇒営業所の絞り込み不要
+               　　上記以外（営業所セレクトの選択がある）
+               　　　　⇒営業所CD＝ログオン営業所で絞り込み
+               上記以外
+               　　営業所セレクトボックスで"すべての営業所"を選択している場合
+               　　　　⇒営業所CD＝ログオン営業所 または トーホー発注G利用フラグがONの企業仕入先 で絞り込み
+               　　上記以外
+               　　　　営業所セレクトボックの選択値とログオン営業所が同一（営業所セレクトボックスが非表示の場合もこの分岐）
+               　　　　　　⇒営業所CD＝ログオン営業所で絞り込み
+               　　　　上記以外（営業所セレクトボックの選択値とログオン営業所が異なる）
+               　　　　　　⇒営業所CD＝ログオン営業所 かつ トーホー発注G利用フラグがONの企業仕入先 で絞り込み
+               */
+               AND (CASE WHEN @agintLogonEigyoCd = 0 AND M_仕入先.営業所無しユーザ全営業所操作フラグ = 1
+                         THEN CASE WHEN @agintSiiresakiEigyoCd = 9999 THEN 1
+                                   ELSE CASE WHEN S_売上伝票HF.仕入先営業所CD = @agintSiiresakiEigyoCd THEN 1 ELSE 0 END
+                               END 
+                         ELSE CASE WHEN @agintSiiresakiEigyoCd = 9999 
+                                   THEN CASE WHEN S_売上伝票HF.仕入先営業所CD = @agintLogonEigyoCd OR M_企業仕入先.ﾄｰﾎｰ発注グループ利用フラグ = 1 THEN 1 ELSE 0 END
+                                             ELSE CASE WHEN @agintLogonEigyoCd = @agintSiiresakiEigyoCd
+                                                       THEN CASE WHEN S_売上伝票HF.仕入先営業所CD = @agintLogonEigyoCd THEN 1 ELSE 0 END
+                                                       ELSE CASE WHEN S_売上伝票HF.仕入先営業所CD = @agintSiiresakiEigyoCd AND M_企業仕入先.ﾄｰﾎｰ発注グループ利用フラグ = 1 THEN 1 ELSE 0
+                                                   END 
+                                         END 
+                               END 
+                     END ) = 1
              UNION
             SELECT DISTINCT
                    S_売上伝票HF.売上日
@@ -263,40 +269,25 @@ IF @agintFlg = 1
 			            THEN CASE WHEN (IsNull(S_売上伝票HF.伝票合計金額, 0) - IsNull(S_仕入伝票HF.伝票合計金額, 0)) <> 0 THEN 1 ELSE 0 END
 						ELSE CASE WHEN EXISTS (SELECT 'X' FROM S_違算伝票明細 WHERE 企業CD=S_仕入伝票HF.企業CD AND 企業伝票番号=S_仕入伝票HF.企業伝票番号) THEN 1 ELSE 0 END
                         END = 1
-               /* 帳合伝票の確認 */
-               AND (CASE WHEN @agintChoaiFlg = 1 THEN S_ﾄｰﾎｰ発注伝票付加情報HF.帳合仕入先CD ELSE S_仕入伝票HF.仕入先CD END = @agintSiiresakiCd)
-               AND (CASE WHEN @agintChoaiFlg = 1 THEN @agintSiiresakiCd ELSE 0 END = IsNull(S_ﾄｰﾎｰ発注伝票付加情報HF.帳合仕入先CD, 0))
-               /* 発注グループ対応 */
-               AND ( 
-                    CASE WHEN @agintLogonEigyoCd = 0 THEN
-                        CASE @agintSiiresakiEigyoCd 
-                            WHEN 0 THEN 
-                                CASE WHEN S_仕入伝票HF.仕入先営業所CD = @agintLogonEigyoCd THEN 1
-                                ELSE 0
-                                END
-                            WHEN 9999 THEN
-                                CASE WHEN M_仕入先.営業所無しユーザ全営業所操作フラグ = 1 THEN 1
-                                ELSE CASE WHEN S_仕入伝票HF.仕入先営業所CD = @agintLogonEigyoCd THEN 1 ELSE 0 END
-                                END
-                            ELSE
-                                CASE WHEN S_仕入伝票HF.仕入先営業所CD = @agintSiiresakiEigyoCd AND M_企業仕入先.ﾄｰﾎｰ発注グループ利用フラグ = 1 THEN 1 ELSE 0 END
-                        END
-                    ELSE
-                        CASE @agintSiiresakiEigyoCd
-                        WHEN @agintLogonEigyoCd THEN
-                            CASE WHEN S_仕入伝票HF.仕入先営業所CD = @agintLogonEigyoCd THEN 1
-                            ELSE 0
-                            END
-                        WHEN 9999 THEN
-                            CASE WHEN S_仕入伝票HF.仕入先営業所CD = @agintLogonEigyoCd OR M_企業仕入先.ﾄｰﾎｰ発注グループ利用フラグ = 1 THEN 1
-                            ELSE 0
-                            END
-                        ELSE CASE WHEN S_仕入伝票HF.仕入先営業所CD = @agintSiiresakiEigyoCd AND M_企業仕入先.ﾄｰﾎｰ発注グループ利用フラグ = 1 THEN 1
-                            ELSE 0
-                            END
-                        END
+               /* 帳合モード対応 */
+               AND CASE WHEN @agintChoaiFlg = 1 AND IsNull(S_ﾄｰﾎｰ発注伝票付加情報HF.帳合仕入先CD, 0) = @agintSiiresakiCd THEN 1
+                        WHEN @agintChoaiFlg = 0 AND S_仕入伝票HF.仕入先CD = @agintSiiresakiCd AND IsNull(S_ﾄｰﾎｰ発注伝票付加情報HF.帳合仕入先CD, 0) = 0 THEN 1
+                        ELSE 0
                     END = 1
-               )
+               /* 営業所絞り込み */
+               AND (CASE WHEN @agintLogonEigyoCd = 0 AND M_仕入先.営業所無しユーザ全営業所操作フラグ = 1
+                         THEN CASE WHEN @agintSiiresakiEigyoCd = 9999 THEN 1
+                                   ELSE CASE WHEN S_仕入伝票HF.仕入先営業所CD = @agintSiiresakiEigyoCd THEN 1 ELSE 0 END
+                               END 
+                         ELSE CASE WHEN @agintSiiresakiEigyoCd = 9999 
+                                   THEN CASE WHEN S_仕入伝票HF.仕入先営業所CD = @agintLogonEigyoCd OR M_企業仕入先.ﾄｰﾎｰ発注グループ利用フラグ = 1 THEN 1 ELSE 0 END
+                                             ELSE CASE WHEN @agintLogonEigyoCd = @agintSiiresakiEigyoCd
+                                                       THEN CASE WHEN S_仕入伝票HF.仕入先営業所CD = @agintLogonEigyoCd THEN 1 ELSE 0 END
+                                                       ELSE CASE WHEN S_仕入伝票HF.仕入先営業所CD = @agintSiiresakiEigyoCd AND M_企業仕入先.ﾄｰﾎｰ発注グループ利用フラグ = 1 THEN 1 ELSE 0
+                                                   END 
+                                         END 
+                               END 
+                     END ) = 1
              ORDER BY 
                    ソート日
                  , S_売上伝票HF.店舗CD
@@ -388,40 +379,25 @@ IF @agintFlg = 1
 			            THEN CASE WHEN (IsNull(S_売上伝票HF.店舗伝票合計金額, 0) - IsNull(S_仕入伝票HF.店舗伝票合計金額, 0)) <> 0 THEN 1 ELSE 0 END
 						ELSE CASE WHEN EXISTS (SELECT 'X' FROM S_違算伝票明細 WHERE 企業CD=S_売上伝票HF.企業CD AND 企業伝票番号=S_売上伝票HF.企業伝票番号) THEN 1 ELSE 0 END
                     END = 1
-               /* 帳合伝票の確認 */
-               AND (CASE WHEN @agintChoaiFlg = 1 THEN S_ﾄｰﾎｰ発注伝票付加情報HF.帳合仕入先CD ELSE S_売上伝票HF.仕入先CD END = @agintSiiresakiCd)
-               AND (CASE WHEN @agintChoaiFlg = 1 THEN @agintSiiresakiCd ELSE 0 END = IsNull(S_ﾄｰﾎｰ発注伝票付加情報HF.帳合仕入先CD, 0))
-               /* 発注グループ対応 */
-               AND ( 
-                    CASE WHEN @agintLogonEigyoCd = 0 THEN
-                        CASE @agintSiiresakiEigyoCd 
-                            WHEN 0 THEN 
-                                CASE WHEN S_売上伝票HF.仕入先営業所CD = @agintLogonEigyoCd THEN 1
-                                ELSE 0
-                                END
-                            WHEN 9999 THEN
-                                CASE WHEN M_仕入先.営業所無しユーザ全営業所操作フラグ = 1 THEN 1
-                                ELSE CASE WHEN S_売上伝票HF.仕入先営業所CD = @agintLogonEigyoCd THEN 1 ELSE 0 END
-                                END
-                            ELSE
-                                CASE WHEN S_売上伝票HF.仕入先営業所CD = @agintSiiresakiEigyoCd AND M_企業仕入先.ﾄｰﾎｰ発注グループ利用フラグ = 1 THEN 1 ELSE 0 END
-                        END
-                    ELSE
-                        CASE @agintSiiresakiEigyoCd
-                        WHEN @agintLogonEigyoCd THEN
-                            CASE WHEN S_売上伝票HF.仕入先営業所CD = @agintLogonEigyoCd THEN 1
-                            ELSE 0
-                            END
-                        WHEN 9999 THEN
-                            CASE WHEN S_売上伝票HF.仕入先営業所CD = @agintLogonEigyoCd OR M_企業仕入先.ﾄｰﾎｰ発注グループ利用フラグ = 1 THEN 1
-                            ELSE 0
-                            END
-                        ELSE CASE WHEN S_売上伝票HF.仕入先営業所CD = @agintSiiresakiEigyoCd AND M_企業仕入先.ﾄｰﾎｰ発注グループ利用フラグ = 1 THEN 1
-                            ELSE 0
-                            END
-                        END
+               /* 帳合モード対応 */
+               AND CASE WHEN @agintChoaiFlg = 1 AND IsNull(S_ﾄｰﾎｰ発注伝票付加情報HF.帳合仕入先CD, 0) = @agintSiiresakiCd THEN 1
+                        WHEN @agintChoaiFlg = 0 AND S_売上伝票HF.仕入先CD = @agintSiiresakiCd AND IsNull(S_ﾄｰﾎｰ発注伝票付加情報HF.帳合仕入先CD, 0) = 0 THEN 1
+                        ELSE 0
                     END = 1
-               )
+               /* 営業所絞り込み */
+               AND (CASE WHEN @agintLogonEigyoCd = 0 AND M_仕入先.営業所無しユーザ全営業所操作フラグ = 1
+                         THEN CASE WHEN @agintSiiresakiEigyoCd = 9999 THEN 1
+                                   ELSE CASE WHEN S_売上伝票HF.仕入先営業所CD = @agintSiiresakiEigyoCd THEN 1 ELSE 0 END
+                               END 
+                         ELSE CASE WHEN @agintSiiresakiEigyoCd = 9999 
+                                   THEN CASE WHEN S_売上伝票HF.仕入先営業所CD = @agintLogonEigyoCd OR M_企業仕入先.ﾄｰﾎｰ発注グループ利用フラグ = 1 THEN 1 ELSE 0 END
+                                             ELSE CASE WHEN @agintLogonEigyoCd = @agintSiiresakiEigyoCd
+                                                       THEN CASE WHEN S_売上伝票HF.仕入先営業所CD = @agintLogonEigyoCd THEN 1 ELSE 0 END
+                                                       ELSE CASE WHEN S_売上伝票HF.仕入先営業所CD = @agintSiiresakiEigyoCd AND M_企業仕入先.ﾄｰﾎｰ発注グループ利用フラグ = 1 THEN 1 ELSE 0
+                                                   END 
+                                         END 
+                               END 
+                     END ) = 1
              UNION 
             SELECT DISTINCT
                    S_売上伝票HF.売上日
@@ -507,40 +483,25 @@ IF @agintFlg = 1
 			            THEN CASE WHEN (IsNull(S_売上伝票HF.店舗伝票合計金額, 0) - IsNull(S_仕入伝票HF.店舗伝票合計金額, 0)) <> 0 THEN 1 ELSE 0 END
 						ELSE CASE WHEN EXISTS (SELECT 'X' FROM S_違算伝票明細 WHERE 企業CD=S_仕入伝票HF.企業CD AND 企業伝票番号=S_仕入伝票HF.企業伝票番号) THEN 1 ELSE 0 END
                     END = 1
-               /* 帳合伝票の確認 */
-               AND (CASE WHEN @agintChoaiFlg = 1 THEN S_ﾄｰﾎｰ発注伝票付加情報HF.帳合仕入先CD ELSE S_仕入伝票HF.仕入先CD END = @agintSiiresakiCd)
-               AND (CASE WHEN @agintChoaiFlg = 1 THEN @agintSiiresakiCd ELSE 0 END = IsNull(S_ﾄｰﾎｰ発注伝票付加情報HF.帳合仕入先CD, 0))
-               /* 発注グループ対応 */
-               AND ( 
-                    CASE WHEN @agintLogonEigyoCd = 0 THEN
-                        CASE @agintSiiresakiEigyoCd 
-                            WHEN 0 THEN 
-                                CASE WHEN S_仕入伝票HF.仕入先営業所CD = @agintLogonEigyoCd THEN 1
-                                ELSE 0
-                                END
-                            WHEN 9999 THEN
-                                CASE WHEN M_仕入先.営業所無しユーザ全営業所操作フラグ = 1 THEN 1
-                                ELSE CASE WHEN S_仕入伝票HF.仕入先営業所CD = @agintLogonEigyoCd THEN 1 ELSE 0 END
-                                END
-                            ELSE
-                                CASE WHEN S_仕入伝票HF.仕入先営業所CD = @agintSiiresakiEigyoCd AND M_企業仕入先.ﾄｰﾎｰ発注グループ利用フラグ = 1 THEN 1 ELSE 0 END
-                        END
-                    ELSE
-                        CASE @agintSiiresakiEigyoCd
-                        WHEN @agintLogonEigyoCd THEN
-                            CASE WHEN S_仕入伝票HF.仕入先営業所CD = @agintLogonEigyoCd THEN 1
-                            ELSE 0
-                            END
-                        WHEN 9999 THEN
-                            CASE WHEN S_仕入伝票HF.仕入先営業所CD = @agintLogonEigyoCd OR M_企業仕入先.ﾄｰﾎｰ発注グループ利用フラグ = 1 THEN 1
-                            ELSE 0
-                            END
-                        ELSE CASE WHEN S_仕入伝票HF.仕入先営業所CD = @agintSiiresakiEigyoCd AND M_企業仕入先.ﾄｰﾎｰ発注グループ利用フラグ = 1 THEN 1
-                            ELSE 0
-                            END
-                        END
+               /* 帳合モード対応 */
+               AND CASE WHEN @agintChoaiFlg = 1 AND IsNull(S_ﾄｰﾎｰ発注伝票付加情報HF.帳合仕入先CD, 0) = @agintSiiresakiCd THEN 1
+                        WHEN @agintChoaiFlg = 0 AND S_仕入伝票HF.仕入先CD = @agintSiiresakiCd AND IsNull(S_ﾄｰﾎｰ発注伝票付加情報HF.帳合仕入先CD, 0) = 0 THEN 1
+                        ELSE 0
                     END = 1
-               )
+               /* 営業所絞り込み */
+               AND (CASE WHEN @agintLogonEigyoCd = 0 AND M_仕入先.営業所無しユーザ全営業所操作フラグ = 1
+                         THEN CASE WHEN @agintSiiresakiEigyoCd = 9999 THEN 1
+                                   ELSE CASE WHEN S_仕入伝票HF.仕入先営業所CD = @agintSiiresakiEigyoCd THEN 1 ELSE 0 END
+                               END 
+                         ELSE CASE WHEN @agintSiiresakiEigyoCd = 9999 
+                                   THEN CASE WHEN S_仕入伝票HF.仕入先営業所CD = @agintLogonEigyoCd OR M_企業仕入先.ﾄｰﾎｰ発注グループ利用フラグ = 1 THEN 1 ELSE 0 END
+                                             ELSE CASE WHEN @agintLogonEigyoCd = @agintSiiresakiEigyoCd
+                                                       THEN CASE WHEN S_仕入伝票HF.仕入先営業所CD = @agintLogonEigyoCd THEN 1 ELSE 0 END
+                                                       ELSE CASE WHEN S_仕入伝票HF.仕入先営業所CD = @agintSiiresakiEigyoCd AND M_企業仕入先.ﾄｰﾎｰ発注グループ利用フラグ = 1 THEN 1 ELSE 0
+                                                   END 
+                                         END 
+                               END 
+                     END ) = 1
              ORDER BY 
                    ソート日
                  , S_売上伝票HF.店舗CD
@@ -630,40 +591,25 @@ ELSE
              WHERE (S_売上伝票HF.売上日 BETWEEN @agstrNouhinbiF AND @agstrNouhinbiT)
                AND (S_売上伝票HF.企業CD BETWEEN @agintKigyoCdF AND @agintKigyoCdT)
                AND (S_売上伝票HF.支払区分=0)
-               /* 帳合伝票の確認 */
-               AND (CASE WHEN @agintChoaiFlg = 1 THEN S_ﾄｰﾎｰ発注伝票付加情報HF.帳合仕入先CD ELSE S_売上伝票HF.仕入先CD END = @agintSiiresakiCd)
-               AND (CASE WHEN @agintChoaiFlg = 1 THEN @agintSiiresakiCd ELSE 0 END = IsNull(S_ﾄｰﾎｰ発注伝票付加情報HF.帳合仕入先CD, 0))
-               /* 発注グループ対応 */
-               AND ( 
-                    CASE WHEN @agintLogonEigyoCd = 0 THEN
-                        CASE @agintSiiresakiEigyoCd 
-                            WHEN 0 THEN 
-                                CASE WHEN S_売上伝票HF.仕入先営業所CD = @agintLogonEigyoCd THEN 1
-                                ELSE 0
-                                END
-                            WHEN 9999 THEN
-                                CASE WHEN M_仕入先.営業所無しユーザ全営業所操作フラグ = 1 THEN 1
-                                ELSE CASE WHEN S_売上伝票HF.仕入先営業所CD = @agintLogonEigyoCd THEN 1 ELSE 0 END
-                                END
-                            ELSE
-                                CASE WHEN S_売上伝票HF.仕入先営業所CD = @agintSiiresakiEigyoCd AND M_企業仕入先.ﾄｰﾎｰ発注グループ利用フラグ = 1 THEN 1 ELSE 0 END
-                        END
-                    ELSE
-                        CASE @agintSiiresakiEigyoCd
-                        WHEN @agintLogonEigyoCd THEN
-                            CASE WHEN S_売上伝票HF.仕入先営業所CD = @agintLogonEigyoCd THEN 1
-                            ELSE 0
-                            END
-                        WHEN 9999 THEN
-                            CASE WHEN S_売上伝票HF.仕入先営業所CD = @agintLogonEigyoCd OR M_企業仕入先.ﾄｰﾎｰ発注グループ利用フラグ = 1 THEN 1
-                            ELSE 0
-                            END
-                        ELSE CASE WHEN S_売上伝票HF.仕入先営業所CD = @agintSiiresakiEigyoCd AND M_企業仕入先.ﾄｰﾎｰ発注グループ利用フラグ = 1 THEN 1
-                            ELSE 0
-                            END
-                        END
+               /* 帳合モード対応 */
+               AND CASE WHEN @agintChoaiFlg = 1 AND IsNull(S_ﾄｰﾎｰ発注伝票付加情報HF.帳合仕入先CD, 0) = @agintSiiresakiCd THEN 1
+                        WHEN @agintChoaiFlg = 0 AND S_売上伝票HF.仕入先CD = @agintSiiresakiCd AND IsNull(S_ﾄｰﾎｰ発注伝票付加情報HF.帳合仕入先CD, 0) = 0 THEN 1
+                        ELSE 0
                     END = 1
-               )
+               /* 営業所絞り込み */
+               AND (CASE WHEN @agintLogonEigyoCd = 0 AND M_仕入先.営業所無しユーザ全営業所操作フラグ = 1
+                         THEN CASE WHEN @agintSiiresakiEigyoCd = 9999 THEN 1
+                                   ELSE CASE WHEN S_売上伝票HF.仕入先営業所CD = @agintSiiresakiEigyoCd THEN 1 ELSE 0 END
+                               END 
+                         ELSE CASE WHEN @agintSiiresakiEigyoCd = 9999 
+                                   THEN CASE WHEN S_売上伝票HF.仕入先営業所CD = @agintLogonEigyoCd OR M_企業仕入先.ﾄｰﾎｰ発注グループ利用フラグ = 1 THEN 1 ELSE 0 END
+                                             ELSE CASE WHEN @agintLogonEigyoCd = @agintSiiresakiEigyoCd
+                                                       THEN CASE WHEN S_売上伝票HF.仕入先営業所CD = @agintLogonEigyoCd THEN 1 ELSE 0 END
+                                                       ELSE CASE WHEN S_売上伝票HF.仕入先営業所CD = @agintSiiresakiEigyoCd AND M_企業仕入先.ﾄｰﾎｰ発注グループ利用フラグ = 1 THEN 1 ELSE 0
+                                                   END 
+                                         END 
+                               END 
+                     END ) = 1
              UNION 
             SELECT DISTINCT
                    S_売上伝票HF.売上日
@@ -744,40 +690,25 @@ ELSE
                AND (S_仕入伝票HF.企業CD BETWEEN @agintKigyoCdF AND @agintKigyoCdT )
                AND (S_仕入伝票HF.支払区分=0)
                AND (S_仕入伝票HF.伝票区分<>2)
-               /* 帳合伝票の確認 */
-               AND (CASE WHEN @agintChoaiFlg = 1 THEN S_ﾄｰﾎｰ発注伝票付加情報HF.帳合仕入先CD ELSE S_仕入伝票HF.仕入先CD END = @agintSiiresakiCd)
-               AND (CASE WHEN @agintChoaiFlg = 1 THEN @agintSiiresakiCd ELSE 0 END = IsNull(S_ﾄｰﾎｰ発注伝票付加情報HF.帳合仕入先CD, 0))
-               /* 発注グループ対応 */
-               AND ( 
-                    CASE WHEN @agintLogonEigyoCd = 0 THEN
-                        CASE @agintSiiresakiEigyoCd 
-                            WHEN 0 THEN 
-                                CASE WHEN S_仕入伝票HF.仕入先営業所CD = @agintLogonEigyoCd THEN 1
-                                ELSE 0
-                                END
-                            WHEN 9999 THEN
-                                CASE WHEN M_仕入先.営業所無しユーザ全営業所操作フラグ = 1 THEN 1
-                                ELSE CASE WHEN S_仕入伝票HF.仕入先営業所CD = @agintLogonEigyoCd THEN 1 ELSE 0 END
-                                END
-                            ELSE
-                                CASE WHEN S_仕入伝票HF.仕入先営業所CD = @agintSiiresakiEigyoCd AND M_企業仕入先.ﾄｰﾎｰ発注グループ利用フラグ = 1 THEN 1 ELSE 0 END
-                        END
-                    ELSE
-                        CASE @agintSiiresakiEigyoCd
-                        WHEN @agintLogonEigyoCd THEN
-                            CASE WHEN S_仕入伝票HF.仕入先営業所CD = @agintLogonEigyoCd THEN 1
-                            ELSE 0
-                            END
-                        WHEN 9999 THEN
-                            CASE WHEN S_仕入伝票HF.仕入先営業所CD = @agintLogonEigyoCd OR M_企業仕入先.ﾄｰﾎｰ発注グループ利用フラグ = 1 THEN 1
-                            ELSE 0
-                            END
-                        ELSE CASE WHEN S_仕入伝票HF.仕入先営業所CD = @agintSiiresakiEigyoCd AND M_企業仕入先.ﾄｰﾎｰ発注グループ利用フラグ = 1 THEN 1
-                            ELSE 0
-                            END
-                        END
+               /* 帳合モード対応 */
+               AND CASE WHEN @agintChoaiFlg = 1 AND IsNull(S_ﾄｰﾎｰ発注伝票付加情報HF.帳合仕入先CD, 0) = @agintSiiresakiCd THEN 1
+                        WHEN @agintChoaiFlg = 0 AND S_仕入伝票HF.仕入先CD = @agintSiiresakiCd AND IsNull(S_ﾄｰﾎｰ発注伝票付加情報HF.帳合仕入先CD, 0) = 0 THEN 1
+                        ELSE 0
                     END = 1
-               )
+               /* 営業所絞り込み */
+               AND (CASE WHEN @agintLogonEigyoCd = 0 AND M_仕入先.営業所無しユーザ全営業所操作フラグ = 1
+                         THEN CASE WHEN @agintSiiresakiEigyoCd = 9999 THEN 1
+                                   ELSE CASE WHEN S_仕入伝票HF.仕入先営業所CD = @agintSiiresakiEigyoCd THEN 1 ELSE 0 END
+                               END 
+                         ELSE CASE WHEN @agintSiiresakiEigyoCd = 9999 
+                                   THEN CASE WHEN S_仕入伝票HF.仕入先営業所CD = @agintLogonEigyoCd OR M_企業仕入先.ﾄｰﾎｰ発注グループ利用フラグ = 1 THEN 1 ELSE 0 END
+                                             ELSE CASE WHEN @agintLogonEigyoCd = @agintSiiresakiEigyoCd
+                                                       THEN CASE WHEN S_仕入伝票HF.仕入先営業所CD = @agintLogonEigyoCd THEN 1 ELSE 0 END
+                                                       ELSE CASE WHEN S_仕入伝票HF.仕入先営業所CD = @agintSiiresakiEigyoCd AND M_企業仕入先.ﾄｰﾎｰ発注グループ利用フラグ = 1 THEN 1 ELSE 0
+                                                   END 
+                                         END 
+                               END 
+                     END ) = 1
              ORDER BY 
                    ソート日
                  , S_売上伝票HF.店舗CD
@@ -863,40 +794,25 @@ ELSE
              WHERE (S_売上伝票HF.売上日 BETWEEN @agstrNouhinbiF  AND  @agstrNouhinbiT )
                AND (S_売上伝票HF.企業CD BETWEEN @agintKigyoCdF AND @agintKigyoCdT)
                AND (S_売上伝票HF.支払区分=0)
-               /* 帳合伝票の確認 */
-               AND (CASE WHEN @agintChoaiFlg = 1 THEN S_ﾄｰﾎｰ発注伝票付加情報HF.帳合仕入先CD ELSE S_売上伝票HF.仕入先CD END = @agintSiiresakiCd)
-               AND (CASE WHEN @agintChoaiFlg = 1 THEN @agintSiiresakiCd ELSE 0 END = IsNull(S_ﾄｰﾎｰ発注伝票付加情報HF.帳合仕入先CD, 0))
-               /* 発注グループ対応 */
-               AND ( 
-                    CASE WHEN @agintLogonEigyoCd = 0 THEN
-                        CASE @agintSiiresakiEigyoCd 
-                            WHEN 0 THEN 
-                                CASE WHEN S_売上伝票HF.仕入先営業所CD = @agintLogonEigyoCd THEN 1
-                                ELSE 0
-                                END
-                            WHEN 9999 THEN
-                                CASE WHEN M_仕入先.営業所無しユーザ全営業所操作フラグ = 1 THEN 1
-                                ELSE CASE WHEN S_売上伝票HF.仕入先営業所CD = @agintLogonEigyoCd THEN 1 ELSE 0 END
-                                END
-                            ELSE
-                                CASE WHEN S_売上伝票HF.仕入先営業所CD = @agintSiiresakiEigyoCd AND M_企業仕入先.ﾄｰﾎｰ発注グループ利用フラグ = 1 THEN 1 ELSE 0 END
-                        END
-                    ELSE
-                        CASE @agintSiiresakiEigyoCd
-                        WHEN @agintLogonEigyoCd THEN
-                            CASE WHEN S_売上伝票HF.仕入先営業所CD = @agintLogonEigyoCd THEN 1
-                            ELSE 0
-                            END
-                        WHEN 9999 THEN
-                            CASE WHEN S_売上伝票HF.仕入先営業所CD = @agintLogonEigyoCd OR M_企業仕入先.ﾄｰﾎｰ発注グループ利用フラグ = 1 THEN 1
-                            ELSE 0
-                            END
-                        ELSE CASE WHEN S_売上伝票HF.仕入先営業所CD = @agintSiiresakiEigyoCd AND M_企業仕入先.ﾄｰﾎｰ発注グループ利用フラグ = 1 THEN 1
-                            ELSE 0
-                            END
-                        END
+               /* 帳合モード対応 */
+               AND CASE WHEN @agintChoaiFlg = 1 AND IsNull(S_ﾄｰﾎｰ発注伝票付加情報HF.帳合仕入先CD, 0) = @agintSiiresakiCd THEN 1
+                        WHEN @agintChoaiFlg = 0 AND S_売上伝票HF.仕入先CD = @agintSiiresakiCd AND IsNull(S_ﾄｰﾎｰ発注伝票付加情報HF.帳合仕入先CD, 0) = 0 THEN 1
+                        ELSE 0
                     END = 1
-               )
+               /* 営業所絞り込み */
+               AND (CASE WHEN @agintLogonEigyoCd = 0 AND M_仕入先.営業所無しユーザ全営業所操作フラグ = 1
+                         THEN CASE WHEN @agintSiiresakiEigyoCd = 9999 THEN 1
+                                   ELSE CASE WHEN S_売上伝票HF.仕入先営業所CD = @agintSiiresakiEigyoCd THEN 1 ELSE 0 END
+                               END 
+                         ELSE CASE WHEN @agintSiiresakiEigyoCd = 9999 
+                                   THEN CASE WHEN S_売上伝票HF.仕入先営業所CD = @agintLogonEigyoCd OR M_企業仕入先.ﾄｰﾎｰ発注グループ利用フラグ = 1 THEN 1 ELSE 0 END
+                                             ELSE CASE WHEN @agintLogonEigyoCd = @agintSiiresakiEigyoCd
+                                                       THEN CASE WHEN S_売上伝票HF.仕入先営業所CD = @agintLogonEigyoCd THEN 1 ELSE 0 END
+                                                       ELSE CASE WHEN S_売上伝票HF.仕入先営業所CD = @agintSiiresakiEigyoCd AND M_企業仕入先.ﾄｰﾎｰ発注グループ利用フラグ = 1 THEN 1 ELSE 0
+                                                   END 
+                                         END 
+                               END 
+                     END ) = 1
              UNION 
             SELECT DISTINCT
                    S_売上伝票HF.売上日
@@ -977,40 +893,25 @@ ELSE
                AND (S_仕入伝票HF.企業CD BETWEEN @agintKigyoCdF AND @agintKigyoCdT )
                AND (S_仕入伝票HF.支払区分=0)
                AND (S_仕入伝票HF.伝票区分<>2)
-               /* 帳合伝票の確認 */
-               AND (CASE WHEN @agintChoaiFlg = 1 THEN S_ﾄｰﾎｰ発注伝票付加情報HF.帳合仕入先CD ELSE S_仕入伝票HF.仕入先CD END = @agintSiiresakiCd)
-               AND (CASE WHEN @agintChoaiFlg = 1 THEN @agintSiiresakiCd ELSE 0 END = IsNull(S_ﾄｰﾎｰ発注伝票付加情報HF.帳合仕入先CD, 0))
-               /* 発注グループ対応 */
-               AND ( 
-                    CASE WHEN @agintLogonEigyoCd = 0 THEN
-                        CASE @agintSiiresakiEigyoCd 
-                            WHEN 0 THEN 
-                                CASE WHEN S_仕入伝票HF.仕入先営業所CD = @agintLogonEigyoCd THEN 1
-                                ELSE 0
-                                END
-                            WHEN 9999 THEN
-                                CASE WHEN M_仕入先.営業所無しユーザ全営業所操作フラグ = 1 THEN 1
-                                ELSE CASE WHEN S_仕入伝票HF.仕入先営業所CD = @agintLogonEigyoCd THEN 1 ELSE 0 END
-                                END
-                            ELSE
-                                CASE WHEN S_仕入伝票HF.仕入先営業所CD = @agintSiiresakiEigyoCd AND M_企業仕入先.ﾄｰﾎｰ発注グループ利用フラグ = 1 THEN 1 ELSE 0 END
-                        END
-                    ELSE
-                        CASE @agintSiiresakiEigyoCd
-                        WHEN @agintLogonEigyoCd THEN
-                            CASE WHEN S_仕入伝票HF.仕入先営業所CD = @agintLogonEigyoCd THEN 1
-                            ELSE 0
-                            END
-                        WHEN 9999 THEN
-                            CASE WHEN S_仕入伝票HF.仕入先営業所CD = @agintLogonEigyoCd OR M_企業仕入先.ﾄｰﾎｰ発注グループ利用フラグ = 1 THEN 1
-                            ELSE 0
-                            END
-                        ELSE CASE WHEN S_仕入伝票HF.仕入先営業所CD = @agintSiiresakiEigyoCd AND M_企業仕入先.ﾄｰﾎｰ発注グループ利用フラグ = 1 THEN 1
-                            ELSE 0
-                            END
-                        END
+               /* 帳合モード対応 */
+               AND CASE WHEN @agintChoaiFlg = 1 AND IsNull(S_ﾄｰﾎｰ発注伝票付加情報HF.帳合仕入先CD, 0) = @agintSiiresakiCd THEN 1
+                        WHEN @agintChoaiFlg = 0 AND S_仕入伝票HF.仕入先CD = @agintSiiresakiCd AND IsNull(S_ﾄｰﾎｰ発注伝票付加情報HF.帳合仕入先CD, 0) = 0 THEN 1
+                        ELSE 0
                     END = 1
-               )
+               /* 営業所絞り込み */
+               AND (CASE WHEN @agintLogonEigyoCd = 0 AND M_仕入先.営業所無しユーザ全営業所操作フラグ = 1
+                         THEN CASE WHEN @agintSiiresakiEigyoCd = 9999 THEN 1
+                                   ELSE CASE WHEN S_仕入伝票HF.仕入先営業所CD = @agintSiiresakiEigyoCd THEN 1 ELSE 0 END
+                               END 
+                         ELSE CASE WHEN @agintSiiresakiEigyoCd = 9999 
+                                   THEN CASE WHEN S_仕入伝票HF.仕入先営業所CD = @agintLogonEigyoCd OR M_企業仕入先.ﾄｰﾎｰ発注グループ利用フラグ = 1 THEN 1 ELSE 0 END
+                                             ELSE CASE WHEN @agintLogonEigyoCd = @agintSiiresakiEigyoCd
+                                                       THEN CASE WHEN S_仕入伝票HF.仕入先営業所CD = @agintLogonEigyoCd THEN 1 ELSE 0 END
+                                                       ELSE CASE WHEN S_仕入伝票HF.仕入先営業所CD = @agintSiiresakiEigyoCd AND M_企業仕入先.ﾄｰﾎｰ発注グループ利用フラグ = 1 THEN 1 ELSE 0
+                                                   END 
+                                         END 
+                               END 
+                     END ) = 1
              ORDER BY 
                    ソート日
                  , S_売上伝票HF.店舗CD
