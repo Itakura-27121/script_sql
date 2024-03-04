@@ -12,7 +12,7 @@ GO
 CREATE FUNCTION [dbo].[fn_Get未来直近日](
      @targetDate  AS DATE
     ,@varMonthDay AS VARCHAR(5)
-	,@bitInclude  AS BIT = 0
+    ,@bitInclude  AS BIT = 0
 )
 RETURNS varchar(10)
 AS
@@ -28,9 +28,9 @@ AS
  ************************************************************************/
 BEGIN
     RETURN CASE WHEN @bitInclude = 1
-	THEN FORMAT(DATEADD(YEAR, (CASE WHEN FORMAT(@targetDate,'MM/dd') <= @varMonthDay THEN 0 ELSE 1 END), FORMAT(@targetDate,'yyyy/') + @varMonthDay),'yyyy/MM/dd')
-	ELSE FORMAT(DATEADD(YEAR, (CASE WHEN FORMAT(@targetDate,'MM/dd') < @varMonthDay THEN 0 ELSE 1 END), FORMAT(@targetDate,'yyyy/') + @varMonthDay),'yyyy/MM/dd')
-	END
+    THEN FORMAT(DATEADD(YEAR, (CASE WHEN FORMAT(@targetDate,'MM/dd') <= @varMonthDay THEN 0 ELSE 1 END), FORMAT(@targetDate,'yyyy/') + @varMonthDay),'yyyy/MM/dd')
+    ELSE FORMAT(DATEADD(YEAR, (CASE WHEN FORMAT(@targetDate,'MM/dd') < @varMonthDay THEN 0 ELSE 1 END), FORMAT(@targetDate,'yyyy/') + @varMonthDay),'yyyy/MM/dd')
+    END
 END
 
 GO
