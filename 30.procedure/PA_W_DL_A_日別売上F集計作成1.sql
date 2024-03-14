@@ -153,7 +153,7 @@ BEGIN
 	 LEFT JOIN
 	      (SELECT W_DL_抽出対象企業店舗年月日.企業CD
 	            , W_DL_抽出対象企業店舗年月日.店舗CD
-	            , sum(A_日別売上F.客数) as 客数合計
+	            , sum(ISNULL(A_日別売上F.客数, 0)) as 客数合計
 	         FROM W_DL_抽出対象企業店舗年月日 WITH(NOLOCK)
 	         LEFT JOIN A_日別売上F WITH(NOLOCK)
 	                ON A_日別売上F.企業CD = W_DL_抽出対象企業店舗年月日.企業CD
