@@ -8,7 +8,6 @@ GO
 
 /*☆☆☆☆☆☆☆☆☆☆☆☆☆☆☆☆☆☆☆☆☆☆☆☆☆☆☆☆☆☆☆☆☆☆☆☆☆☆☆☆☆☆☆☆☆☆☆*/
 /*   関数名     : PU_売掛照会                                                                   */
-/*   版数       : 003                                                                           */
 /*   機能概要   : 売掛照会(GUF010)の表示                                                        */
 /*   引数       : @agintKigyoCd      int               (IN):企業コード                          */
 /*              : @agintSiiresakiCd  varchar(8)    (IN):仕入先コード                            */
@@ -17,10 +16,9 @@ GO
 /*              : @agstrNouhinbiT    varchar(10)  (IN):納品日TO                                 */
 /*              : @agstrNouhinbiT    varchar(10)  (IN):差額ありのみか、すべてか？               */
 /*              : @agstrKingakhyoji  varchar(10)  (IN):金額表示区分？                           */
-/*              : @agintChoaiFlg     int          (IN):帳合先モジュールか	                     */
-/*              : @agintLogonEigyoCd int          (IN):ログオン営業所CD	                       */
+/*              : @agintLogonEigyoCd int          (IN):ログオン営業所CD                         */
 /*   戻り値     : 無し                                                                          */
-/*   備考       : 無し                                                                          */
+/*   備考       : 修正の際は [PU_売掛照会_帳合用] と同期をとる事                               */
 /*   更新履歴   : 2001/02/19 Ver001   by 林田                                                   */
 /*              : 2001/04/12 Ver002   by 山村 自営業所のみ表示するように修正                    */
 /*              : 2001/11/05 Rev 1.1.1 by 山村 バグ修正  検品前の伝票の表示がおかしい           */
@@ -40,6 +38,7 @@ GO
 /*  　　　　　　: 2023/04/19 Rev 23.4.19 V2A9-488トーホー様買掛システム（1次フェーズ） by 中間    */
 /*  　　　　　　: 2023/11/01 Rev 23.11.1 【保守対応】売掛照会の検索ができない(help-10391) by 末永 */
 /*              : 2024/01/11 Rev 24.1.11 V2A9-861 トーホー様買掛システム（2次フェーズ）（s-1263） by 村山 */
+/*              : 2024/03/18 Rev 24.3.18 V2A9-861 トーホー様買掛システム（2次フェーズ）（s-1263） リリース後修正 by 鈴木 */
 /*☆☆☆☆☆☆☆☆☆☆☆☆☆☆☆☆☆☆☆☆☆☆☆☆☆☆☆☆☆☆☆☆☆☆☆☆☆☆☆☆☆☆☆☆☆☆☆*/
 
 
@@ -52,7 +51,6 @@ CREATE PROCEDURE PU_売掛照会
     @agstrNouhinbiT varchar(10),      /* 納品日TO */
     @agintFlg int ,                   /* 差額ありのみか、すべてか？ */
     @agintKingakhyoji int ,           /* 金額表示区分 */
-    @agintChoaiFlg int ,				      /* 帳合先モジュールか */
     @agintLogonEigyoCd int            /* ログオン営業所CD */
 AS 
 
@@ -144,17 +142,11 @@ IF @agintFlg = 1
 						ELSE CASE WHEN EXISTS (SELECT 'X' FROM S_違算伝票明細 WHERE 企業CD=S_売上伝票HF.企業CD AND 企業伝票番号=S_売上伝票HF.企業伝票番号) THEN 1 ELSE 0 END
                     END = 1
                AND (S_売上伝票HF.支払区分=0)
-               /* 帳合モード対応 ※同様の条件記載箇所において全て同期をとる事 */
+               AND S_売上伝票HF.仕入先CD = @agintSiiresakiCd
                /*
-               帳合モードではない場合
-               　　⇒帳合CDがセットされていない伝票のみを抽出とする
-               帳合モードの場合
-               　　⇒ログイン仕入先が帳合仕入先の伝票のみを抽出する
+               帳合モードではないので、帳合CDがセットされていない伝票のみを抽出とする
                */
-               AND CASE WHEN @agintChoaiFlg = 1 AND IsNull(S_ﾄｰﾎｰ発注伝票付加情報HF.帳合仕入先CD, 0) = @agintSiiresakiCd THEN 1
-                        WHEN @agintChoaiFlg = 0 AND S_売上伝票HF.仕入先CD = @agintSiiresakiCd AND IsNull(S_ﾄｰﾎｰ発注伝票付加情報HF.帳合仕入先CD, 0) = 0 THEN 1
-                        ELSE 0
-                    END = 1
+               AND IsNull(S_ﾄｰﾎｰ発注伝票付加情報HF.帳合仕入先CD, 0) = 0
                /* 営業所絞り込み ※同様の条件記載箇所において全て同期をとる事 */
                /*
                ログオンユーザ営業所無し、かつ全営業所操作フラグがONの仕入先の場合
@@ -269,11 +261,8 @@ IF @agintFlg = 1
 			            THEN CASE WHEN (IsNull(S_売上伝票HF.伝票合計金額, 0) - IsNull(S_仕入伝票HF.伝票合計金額, 0)) <> 0 THEN 1 ELSE 0 END
 						ELSE CASE WHEN EXISTS (SELECT 'X' FROM S_違算伝票明細 WHERE 企業CD=S_仕入伝票HF.企業CD AND 企業伝票番号=S_仕入伝票HF.企業伝票番号) THEN 1 ELSE 0 END
                         END = 1
-               /* 帳合モード対応 */
-               AND CASE WHEN @agintChoaiFlg = 1 AND IsNull(S_ﾄｰﾎｰ発注伝票付加情報HF.帳合仕入先CD, 0) = @agintSiiresakiCd THEN 1
-                        WHEN @agintChoaiFlg = 0 AND S_仕入伝票HF.仕入先CD = @agintSiiresakiCd AND IsNull(S_ﾄｰﾎｰ発注伝票付加情報HF.帳合仕入先CD, 0) = 0 THEN 1
-                        ELSE 0
-                    END = 1
+               AND S_仕入伝票HF.仕入先CD = @agintSiiresakiCd
+               AND IsNull(S_ﾄｰﾎｰ発注伝票付加情報HF.帳合仕入先CD, 0) = 0
                /* 営業所絞り込み */
                AND (CASE WHEN @agintLogonEigyoCd = 0 AND M_仕入先.営業所無しユーザ全営業所操作フラグ = 1
                          THEN CASE WHEN @agintSiiresakiEigyoCd = 9999 THEN 1
@@ -379,11 +368,8 @@ IF @agintFlg = 1
 			            THEN CASE WHEN (IsNull(S_売上伝票HF.店舗伝票合計金額, 0) - IsNull(S_仕入伝票HF.店舗伝票合計金額, 0)) <> 0 THEN 1 ELSE 0 END
 						ELSE CASE WHEN EXISTS (SELECT 'X' FROM S_違算伝票明細 WHERE 企業CD=S_売上伝票HF.企業CD AND 企業伝票番号=S_売上伝票HF.企業伝票番号) THEN 1 ELSE 0 END
                     END = 1
-               /* 帳合モード対応 */
-               AND CASE WHEN @agintChoaiFlg = 1 AND IsNull(S_ﾄｰﾎｰ発注伝票付加情報HF.帳合仕入先CD, 0) = @agintSiiresakiCd THEN 1
-                        WHEN @agintChoaiFlg = 0 AND S_売上伝票HF.仕入先CD = @agintSiiresakiCd AND IsNull(S_ﾄｰﾎｰ発注伝票付加情報HF.帳合仕入先CD, 0) = 0 THEN 1
-                        ELSE 0
-                    END = 1
+               AND S_売上伝票HF.仕入先CD = @agintSiiresakiCd
+               AND IsNull(S_ﾄｰﾎｰ発注伝票付加情報HF.帳合仕入先CD, 0) = 0
                /* 営業所絞り込み */
                AND (CASE WHEN @agintLogonEigyoCd = 0 AND M_仕入先.営業所無しユーザ全営業所操作フラグ = 1
                          THEN CASE WHEN @agintSiiresakiEigyoCd = 9999 THEN 1
@@ -483,11 +469,8 @@ IF @agintFlg = 1
 			            THEN CASE WHEN (IsNull(S_売上伝票HF.店舗伝票合計金額, 0) - IsNull(S_仕入伝票HF.店舗伝票合計金額, 0)) <> 0 THEN 1 ELSE 0 END
 						ELSE CASE WHEN EXISTS (SELECT 'X' FROM S_違算伝票明細 WHERE 企業CD=S_仕入伝票HF.企業CD AND 企業伝票番号=S_仕入伝票HF.企業伝票番号) THEN 1 ELSE 0 END
                     END = 1
-               /* 帳合モード対応 */
-               AND CASE WHEN @agintChoaiFlg = 1 AND IsNull(S_ﾄｰﾎｰ発注伝票付加情報HF.帳合仕入先CD, 0) = @agintSiiresakiCd THEN 1
-                        WHEN @agintChoaiFlg = 0 AND S_仕入伝票HF.仕入先CD = @agintSiiresakiCd AND IsNull(S_ﾄｰﾎｰ発注伝票付加情報HF.帳合仕入先CD, 0) = 0 THEN 1
-                        ELSE 0
-                    END = 1
+               AND S_仕入伝票HF.仕入先CD = @agintSiiresakiCd
+               AND IsNull(S_ﾄｰﾎｰ発注伝票付加情報HF.帳合仕入先CD, 0) = 0
                /* 営業所絞り込み */
                AND (CASE WHEN @agintLogonEigyoCd = 0 AND M_仕入先.営業所無しユーザ全営業所操作フラグ = 1
                          THEN CASE WHEN @agintSiiresakiEigyoCd = 9999 THEN 1
@@ -591,11 +574,8 @@ ELSE
              WHERE (S_売上伝票HF.売上日 BETWEEN @agstrNouhinbiF AND @agstrNouhinbiT)
                AND (S_売上伝票HF.企業CD BETWEEN @agintKigyoCdF AND @agintKigyoCdT)
                AND (S_売上伝票HF.支払区分=0)
-               /* 帳合モード対応 */
-               AND CASE WHEN @agintChoaiFlg = 1 AND IsNull(S_ﾄｰﾎｰ発注伝票付加情報HF.帳合仕入先CD, 0) = @agintSiiresakiCd THEN 1
-                        WHEN @agintChoaiFlg = 0 AND S_売上伝票HF.仕入先CD = @agintSiiresakiCd AND IsNull(S_ﾄｰﾎｰ発注伝票付加情報HF.帳合仕入先CD, 0) = 0 THEN 1
-                        ELSE 0
-                    END = 1
+               AND S_売上伝票HF.仕入先CD = @agintSiiresakiCd
+               AND IsNull(S_ﾄｰﾎｰ発注伝票付加情報HF.帳合仕入先CD, 0) = 0
                /* 営業所絞り込み */
                AND (CASE WHEN @agintLogonEigyoCd = 0 AND M_仕入先.営業所無しユーザ全営業所操作フラグ = 1
                          THEN CASE WHEN @agintSiiresakiEigyoCd = 9999 THEN 1
@@ -690,11 +670,8 @@ ELSE
                AND (S_仕入伝票HF.企業CD BETWEEN @agintKigyoCdF AND @agintKigyoCdT )
                AND (S_仕入伝票HF.支払区分=0)
                AND (S_仕入伝票HF.伝票区分<>2)
-               /* 帳合モード対応 */
-               AND CASE WHEN @agintChoaiFlg = 1 AND IsNull(S_ﾄｰﾎｰ発注伝票付加情報HF.帳合仕入先CD, 0) = @agintSiiresakiCd THEN 1
-                        WHEN @agintChoaiFlg = 0 AND S_仕入伝票HF.仕入先CD = @agintSiiresakiCd AND IsNull(S_ﾄｰﾎｰ発注伝票付加情報HF.帳合仕入先CD, 0) = 0 THEN 1
-                        ELSE 0
-                    END = 1
+               AND S_仕入伝票HF.仕入先CD = @agintSiiresakiCd
+               AND IsNull(S_ﾄｰﾎｰ発注伝票付加情報HF.帳合仕入先CD, 0) = 0
                /* 営業所絞り込み */
                AND (CASE WHEN @agintLogonEigyoCd = 0 AND M_仕入先.営業所無しユーザ全営業所操作フラグ = 1
                          THEN CASE WHEN @agintSiiresakiEigyoCd = 9999 THEN 1
@@ -794,11 +771,8 @@ ELSE
              WHERE (S_売上伝票HF.売上日 BETWEEN @agstrNouhinbiF  AND  @agstrNouhinbiT )
                AND (S_売上伝票HF.企業CD BETWEEN @agintKigyoCdF AND @agintKigyoCdT)
                AND (S_売上伝票HF.支払区分=0)
-               /* 帳合モード対応 */
-               AND CASE WHEN @agintChoaiFlg = 1 AND IsNull(S_ﾄｰﾎｰ発注伝票付加情報HF.帳合仕入先CD, 0) = @agintSiiresakiCd THEN 1
-                        WHEN @agintChoaiFlg = 0 AND S_売上伝票HF.仕入先CD = @agintSiiresakiCd AND IsNull(S_ﾄｰﾎｰ発注伝票付加情報HF.帳合仕入先CD, 0) = 0 THEN 1
-                        ELSE 0
-                    END = 1
+               AND S_売上伝票HF.仕入先CD = @agintSiiresakiCd
+               AND IsNull(S_ﾄｰﾎｰ発注伝票付加情報HF.帳合仕入先CD, 0) = 0
                /* 営業所絞り込み */
                AND (CASE WHEN @agintLogonEigyoCd = 0 AND M_仕入先.営業所無しユーザ全営業所操作フラグ = 1
                          THEN CASE WHEN @agintSiiresakiEigyoCd = 9999 THEN 1
@@ -893,11 +867,8 @@ ELSE
                AND (S_仕入伝票HF.企業CD BETWEEN @agintKigyoCdF AND @agintKigyoCdT )
                AND (S_仕入伝票HF.支払区分=0)
                AND (S_仕入伝票HF.伝票区分<>2)
-               /* 帳合モード対応 */
-               AND CASE WHEN @agintChoaiFlg = 1 AND IsNull(S_ﾄｰﾎｰ発注伝票付加情報HF.帳合仕入先CD, 0) = @agintSiiresakiCd THEN 1
-                        WHEN @agintChoaiFlg = 0 AND S_仕入伝票HF.仕入先CD = @agintSiiresakiCd AND IsNull(S_ﾄｰﾎｰ発注伝票付加情報HF.帳合仕入先CD, 0) = 0 THEN 1
-                        ELSE 0
-                    END = 1
+               AND S_仕入伝票HF.仕入先CD = @agintSiiresakiCd
+               AND IsNull(S_ﾄｰﾎｰ発注伝票付加情報HF.帳合仕入先CD, 0) = 0
                /* 営業所絞り込み */
                AND (CASE WHEN @agintLogonEigyoCd = 0 AND M_仕入先.営業所無しユーザ全営業所操作フラグ = 1
                          THEN CASE WHEN @agintSiiresakiEigyoCd = 9999 THEN 1
