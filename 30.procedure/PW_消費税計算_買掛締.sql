@@ -1735,7 +1735,7 @@ BEGIN
                         SET @strSQL = @strSQL + '                         )'
                         SET @strSQL = @strSQL + '                 ) '
                         SET @strSQL = @strSQL + '            ELSE (SELECT MIN(ìXï‹CD) '
-                        IF @numInTaxCalculationKubun = 9
+                        IF @numInTaxCalculationKubun = 4
                         BEGIN
                             SET @strSQL = @strSQL + '                    FROM M_édì¸êÊâcã∆èäê›íË WITH (NOLOCK) '
                             SET @strSQL = @strSQL + '                   WHERE M_édì¸êÊâcã∆èäê›íË.äÈã∆CD = @kigyoCode'
