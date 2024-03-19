@@ -30,7 +30,7 @@ CREATE PROCEDURE PU_売掛照会_帳合用
     @agstrNouhinbiF varchar(10),      /* 納品日FROM */
     @agstrNouhinbiT varchar(10),      /* 納品日TO */
     @agintFlg int ,                   /* 差額ありのみか、すべてか？ */
-    @agintKingakhyoji int ,           /* 金額表示区分 */
+    @agintKingakhyoji int             /* 金額表示区分 */
 AS 
 
 IF @agintFlg = 1
