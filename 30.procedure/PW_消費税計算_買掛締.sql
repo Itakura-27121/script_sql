@@ -1719,7 +1719,7 @@ BEGIN
                     SET @strSQL = @strSQL + 'SELECT [W_消費税計算_買掛締].[作成日時] '     
                     SET @strSQL = @strSQL + '     , [W_消費税計算_買掛締].[AspitID] '     
                     SET @strSQL = @strSQL + '     , [W_消費税計算_買掛締_計算_現行集計].[TMP_企業CD] '     
-                    IF @numInTaxCalculationKubun IN (4, 9)
+                    IF @numInTaxCalculationKubun = 4
                     BEGIN
                         SET @strSQL = @strSQL + '     , CASE WHEN [W_消費税計算_買掛締_計算_現行集計].TMP_仕入先営業所CD = 0 '
                         SET @strSQL = @strSQL + '            THEN (SELECT MIN(店舗CD) '
@@ -1735,20 +1735,28 @@ BEGIN
                         SET @strSQL = @strSQL + '                         )'
                         SET @strSQL = @strSQL + '                 ) '
                         SET @strSQL = @strSQL + '            ELSE (SELECT MIN(店舗CD) '
-                        IF @numInTaxCalculationKubun = 4
-                        BEGIN
-                            SET @strSQL = @strSQL + '                    FROM M_仕入先営業所設定 WITH (NOLOCK) '
-                            SET @strSQL = @strSQL + '                   WHERE M_仕入先営業所設定.企業CD = @kigyoCode'
-                            SET @strSQL = @strSQL + '                     AND M_仕入先営業所設定.仕入先CD = @shiiresakiCode'
-                            SET @strSQL = @strSQL + '                     AND M_仕入先営業所設定.営業所CD = [W_消費税計算_買掛締_計算_現行集計].TMP_仕入先営業所CD'
-                        END
-                        ELSE
-                        BEGIN
-                            SET @strSQL = @strSQL + '                    FROM M_ﾄｰﾎｰ取引帳合先店舗関連 WITH (NOLOCK) '
-                            SET @strSQL = @strSQL + '                   WHERE M_ﾄｰﾎｰ取引帳合先店舗関連.企業CD = @kigyoCode'
-                            SET @strSQL = @strSQL + '                     AND M_ﾄｰﾎｰ取引帳合先店舗関連.メーカー仕入先CD = @shiiresakiCode'
-                            SET @strSQL = @strSQL + '                     AND M_ﾄｰﾎｰ取引帳合先店舗関連.帳合仕入先CD = [W_消費税計算_買掛締_計算_現行集計].TMP_帳合仕入先CD'
-                        END
+                        SET @strSQL = @strSQL + '                    FROM M_仕入先営業所設定 WITH (NOLOCK) '
+                        SET @strSQL = @strSQL + '                   WHERE M_仕入先営業所設定.企業CD = @kigyoCode'
+                        SET @strSQL = @strSQL + '                     AND M_仕入先営業所設定.仕入先CD = @shiiresakiCode'
+                        SET @strSQL = @strSQL + '                     AND M_仕入先営業所設定.営業所CD = [W_消費税計算_買掛締_計算_現行集計].TMP_仕入先営業所CD'
+                        SET @strSQL = @strSQL + '                 ) '
+                        SET @strSQL = @strSQL + '         END AS 店舗CD '
+                    END
+                    ELSE IF  @numInTaxCalculationKubun = 9
+                    BEGIN
+                        SET @strSQL = @strSQL + '     , CASE WHEN [W_消費税計算_買掛締_計算_現行集計].TMP_帳合仕入先CD = 0 '
+                        SET @strSQL = @strSQL + '            THEN CASE WHEN IsNull([W_消費税計算_買掛締].[IN_M企業仕入先_調整伝票出力店舗], 0) = 0'
+                        SET @strSQL = @strSQL + '                      THEN (SELECT MIN(店舗CD) '
+                        SET @strSQL = @strSQL + '                              FROM M_店舗 WITH (NOLOCK) '
+                        SET @strSQL = @strSQL + '                             WHERE 企業CD = @kigyoCode '
+                        SET @strSQL = @strSQL + '                           ) '
+                        SET @strSQL = @strSQL + '                      ELSE [W_消費税計算_買掛締].[IN_M企業仕入先_調整伝票出力店舗] '
+                        SET @strSQL = @strSQL + '                  END '
+                        SET @strSQL = @strSQL + '            ELSE (SELECT MIN(店舗CD) '
+                        SET @strSQL = @strSQL + '                    FROM M_ﾄｰﾎｰ取引帳合先店舗関連 WITH (NOLOCK) '
+                        SET @strSQL = @strSQL + '                   WHERE M_ﾄｰﾎｰ取引帳合先店舗関連.企業CD = @kigyoCode'
+                        SET @strSQL = @strSQL + '                     AND M_ﾄｰﾎｰ取引帳合先店舗関連.メーカー仕入先CD = @shiiresakiCode'
+                        SET @strSQL = @strSQL + '                     AND M_ﾄｰﾎｰ取引帳合先店舗関連.帳合仕入先CD = [W_消費税計算_買掛締_計算_現行集計].TMP_帳合仕入先CD'
                         SET @strSQL = @strSQL + '                 ) '
                         SET @strSQL = @strSQL + '         END AS 店舗CD '
                     END
