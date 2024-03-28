@@ -35,6 +35,8 @@ BEGIN
     RETURN  CASE
             WHEN @intKessanTsuki = 12 AND @intKessanbi = 99
             THEN FORMAT(CONVERT(DATE, @varNendo + '/01/01'), 'yyyy/MM/dd')
+            WHEN @intKessanTsuki = 12 AND @intKessanbi < 99
+            THEN FORMAT(DATEADD(DAY, 1, DATEADD(YEAR, -1, DATEADD(MONTH, 1 - @intGetsudoFlg, CONVERT(DATE, @varNendo + '/' + CONVERT(varchar, @intKessanTsuki) + '/' + CONVERT(varchar, @intKessanbi))))), 'yyyy/MM/dd')
             WHEN @intKessanTsuki < 12 AND @intKessanbi = 99
             THEN FORMAT(DATEADD(YEAR, -1 * @intNendoFlg, DATEADD(MONTH, 1, CONVERT(DATE, @varNendo + '/' + CONVERT(varchar, @intKessanTsuki) + '/01'))), 'yyyy/MM/dd')
             ELSE FORMAT(DATEADD(DAY, 1, DATEADD(YEAR, -1 * @intNendoFlg, DATEADD(MONTH, 1 - @intGetsudoFlg, CONVERT(DATE, @varNendo + '/' + CONVERT(varchar, @intKessanTsuki) + '/' + CONVERT(varchar, @intKessanbi))))), 'yyyy/MM/dd')
