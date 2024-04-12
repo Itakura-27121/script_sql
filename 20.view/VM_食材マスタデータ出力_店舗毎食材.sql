@@ -99,7 +99,6 @@ SELECT
 FROM WM_業態OB食材マスタデータ出力 WITH (NOLOCK)
 LEFT JOIN M_単位  発注単位 WITH (NOLOCK)
 ON 発注単位.単位CD=WM_業態OB食材マスタデータ出力.発注単位
-WHERE 現店舗発注単価 <> 現本部発注単価
 GO
 SET QUOTED_IDENTIFIER OFF 
 GO
