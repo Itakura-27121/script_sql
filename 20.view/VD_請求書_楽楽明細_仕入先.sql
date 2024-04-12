@@ -21,6 +21,7 @@ select
     , D_請求書履歴.郵便番号
     , D_請求書履歴.住所1
     , D_請求書履歴.住所2
+    , M_仕入先.仕入先名称 AS 会社名
     , D_請求.社名 AS 請求書名称
     , D_請求書履歴.部署
     , D_請求書履歴.役職
@@ -56,7 +57,7 @@ select
     , VD_請求残照会.当月請求金額 + VD_請求残照会.消費税額 + VD_請求残照会.前月課金差額 AS 今回ご請求金額
     , (VD_請求残照会.前月残 - VD_請求残照会.入金) + ( 
         VD_請求残照会.当月請求金額 + VD_請求残照会.消費税額 + VD_請求残照会.前月課金差額
-    ) AS 合計ご請求金額
+    ) AS 合計ご請求金額 
 from
     VD_請求書履歴明細 AS D_請求書履歴明細 with (nolock) 
     inner join VD_請求書履歴_適格請求書 AS D_請求書履歴 with (nolock) 
@@ -66,6 +67,8 @@ from
     inner join D_請求 with (nolock) 
         on D_請求.企業区分 = D_請求書履歴.企業区分 
         and D_請求.企業CD = D_請求書履歴.企業CD 
+    inner join M_仕入先 with (nolock) 
+        on M_仕入先.仕入先CD = D_請求書履歴.企業CD
 WHERE
     D_請求書履歴.企業区分 = 2 
     AND D_請求書履歴明細.請求金額 <> 0 
@@ -76,5 +79,5 @@ WHERE
 ORDER BY
     請求書番号
     , 行番号 OFFSET 0 ROWS 
-
+    
 GO
