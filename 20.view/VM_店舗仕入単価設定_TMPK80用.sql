@@ -23,10 +23,12 @@ SELECT DISTINCT
      , IsNull(WK_店舗仕入単価設定_店舗_仕入先_食材.UP額  , IsNull(WK_店舗仕入単価設定_FC_仕入先_食材.UP額  , IsNull(WK_店舗仕入単価設定_店舗_仕入先_大分類.UP額  , IsNull(WK_店舗仕入単価設定_FC_仕入先_大分類.UP額  , IsNull(WK_店舗仕入単価設定_店舗_食材.UP額  , IsNull(WK_店舗仕入単価設定_FC_食材.UP額  , IsNull(WK_店舗仕入単価設定_店舗_大分類.UP額  , IsNull(WK_店舗仕入単価設定_FC_大分類.UP額  , IsNull(WK_店舗仕入単価設定_店舗_仕入先.UP額  , IsNull(WK_店舗仕入単価設定_FC_仕入先.UP額  , IsNull(WK_店舗仕入単価設定_店舗.UP額  , WK_店舗仕入単価設定_FC.UP額  ))))))))))) AS UP額
      , CASE WHEN WK_店舗仕入単価設定_FC.店舗CD IS NOT NULL THEN 1 
 	 ELSE CASE WHEN WK_店舗仕入単価設定_FC_大分類.店舗CD IS NOT NULL THEN 1 
-	 ELSE CASE WHEN WK_店舗仕入単価設定_FC_仕入先_大分類.店舗CD IS NOT NULL THEN 1 
 	 ELSE CASE WHEN WK_店舗仕入単価設定_FC_食材.店舗CD IS NOT NULL THEN 1 
-	 ELSE 0 END END END END AS 店舗価格マスタ_FC指定
-     , CASE WHEN ISNULL(WK_店舗仕入単価設定_FC_仕入先.店舗CD, WK_店舗仕入単価設定_店舗_仕入先.店舗CD) IS NOT NULL THEN 1 ELSE 0 END AS 店舗価格マスタ_仕入先指定
+	 ELSE 0 END END END AS 店舗価格マスタ_FC指定
+     , CASE WHEN WK_店舗仕入単価設定_FC_仕入先.店舗CD IS NOT NULL THEN 1 
+	 ELSE CASE WHEN WK_店舗仕入単価設定_FC_仕入先_大分類.店舗CD IS NOT NULL THEN 1 
+	 ELSE CASE WHEN WK_店舗仕入単価設定_FC_仕入先_食材.店舗CD IS NOT NULL THEN 1 
+	 ELSE 0 END END END AS 店舗価格マスタ_仕入先指定
      , CASE WHEN WK_店舗仕入単価設定_店舗.店舗CD IS NOT NULL THEN 1 
 	 ELSE CASE WHEN WK_店舗仕入単価設定_店舗_仕入先.店舗CD IS NOT NULL THEN 1 
 	 ELSE CASE WHEN WK_店舗仕入単価設定_店舗_大分類.店舗CD IS NOT NULL THEN 1 
