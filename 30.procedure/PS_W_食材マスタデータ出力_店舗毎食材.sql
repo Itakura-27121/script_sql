@@ -263,8 +263,6 @@ BEGIN
 			THEN ISNULL([M_食材店舗単価].[新食材ID], ISNULL([M_食材地区単価].[新食材ID], TMP.[新食材ID]))
 			ELSE ISNULL([M_食材店舗単価].[旧食材ID], ISNULL([M_食材地区単価].[旧食材ID], TMP.[旧食材ID]))
 			END
-        AND [M_業者企業食材].[企業CD] = TMP.[企業CD]
-        AND [M_業者企業食材].[企業食材CD] = TMP.[企業食材CD]
         
     IF @@error = 0
     BEGIN
