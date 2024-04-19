@@ -194,6 +194,9 @@ BEGIN
             ,[M_企業食材].[企業食材ｶﾅ名称]
             ,[M_企業食材].[大分類CD]
             ,[M_企業食材].[中分類CD]
+            ,[M_企業食材].[旧食材ID]
+            ,[M_企業食材].[新食材ID]
+            ,[M_企業食材].[新仕入先開始日]
           FROM [M_企業食材] WITH(NOLOCK)
          INNER JOIN [M_食材マスタ情報出力パターン] WITH(NOLOCK)
             ON [M_食材マスタ情報出力パターン].[企業CD] = [M_企業食材].[企業CD]
@@ -222,6 +225,9 @@ BEGIN
             ,[M_企業食材].[企業食材ｶﾅ名称]
             ,[M_企業食材].[大分類CD]
             ,[M_企業食材].[中分類CD]
+            ,[M_企業食材].[旧食材ID]
+            ,[M_企業食材].[新食材ID]
+            ,[M_企業食材].[新仕入先開始日]
           FROM [M_企業食材] WITH(NOLOCK)
          INNER JOIN [M_食材マスタ情報出力パターン] WITH(NOLOCK)
             ON [M_食材マスタ情報出力パターン].[企業CD] = [M_企業食材].[企業CD]
@@ -240,13 +246,26 @@ BEGIN
         WHERE 検索条件.[パターンCD] = @numPatternCode
         ))
     ) AS TMP
+    INNER JOIN [M_店舗] WITH(NOLOCK)
+        ON [M_店舗].[企業CD] = TMP.[企業CD]
+        AND [M_店舗].[店舗CD] = TMP.[店舗CD]
+    LEFT JOIN [M_食材店舗単価] WITH(NOLOCK)
+		ON [M_食材店舗単価].[企業CD] = [M_店舗].[企業CD]
+		AND [M_食材店舗単価].[店舗CD] = [M_店舗].[店舗CD]
+		AND [M_食材店舗単価].[企業食材CD] = TMP.[企業食材CD]
+    LEFT JOIN [M_食材地区単価] WITH(NOLOCK)
+		ON [M_食材地区単価].[企業CD] = [M_店舗].[企業CD]
+		AND [M_食材地区単価].[企業食材CD] = TMP.[企業食材CD]
+		AND [M_食材地区単価].[地区CD] = [M_店舗].[地区CD]
     INNER JOIN [M_業者企業食材] WITH(NOLOCK)
-       ON [M_業者企業食材].[企業CD] = TMP.[企業CD]
-      AND [M_業者企業食材].[企業食材CD] = TMP.[企業食材CD]
-    WHERE [M_業者企業食材].[取扱開始日] <= CONVERT(VARCHAR, GETDATE(), 111)
-    AND [M_業者企業食材].[取扱終了日] >= CONVERT(VARCHAR, GETDATE(), 111)
-    
-    
+		ON [M_業者企業食材].[食材ID]
+		= CASE WHEN ISNULL([M_食材店舗単価].[新仕入先開始日], ISNULL([M_食材地区単価].[新仕入先開始日], TMP.[新仕入先開始日])) <= CONVERT(VARCHAR, GETDATE(), 111)
+			THEN ISNULL([M_食材店舗単価].[新食材ID], ISNULL([M_食材地区単価].[新食材ID], TMP.[新食材ID]))
+			ELSE ISNULL([M_食材店舗単価].[旧食材ID], ISNULL([M_食材地区単価].[旧食材ID], TMP.[旧食材ID]))
+			END
+        AND [M_業者企業食材].[企業CD] = TMP.[企業CD]
+        AND [M_業者企業食材].[企業食材CD] = TMP.[企業食材CD]
+        
     IF @@error = 0
     BEGIN
         RETURN 0
