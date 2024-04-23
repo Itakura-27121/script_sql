@@ -20,7 +20,6 @@ AS
     SELECT
           [WB_有休管理表].[作成日時]
         , [WB_有休管理表].[AspitID]
-        , SUBSTRING([WB_有休管理表].[作成日時], 1, 10) AS 出力日
         , JSON_VALUE([W_抽出条件].[オプション条件],'$.nendo') AS 年度
         , [WB_有休管理表].[企業CD]
         , [M_企業].[企業名称]
