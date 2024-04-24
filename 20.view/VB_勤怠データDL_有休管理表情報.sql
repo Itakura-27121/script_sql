@@ -22,7 +22,7 @@ AS
         , [WB_有休管理表].[AspitID]
         , JSON_VALUE([W_抽出条件].[オプション条件],'$.nendo') AS 年度
         , [WB_有休管理表].[企業CD]
-        , [M_企業].[企業略称]
+        , [WB_有休管理表].[企業略称] AS 企業名称
         , [WB_有休管理表].[表示用社員CD]
         , [WB_有休管理表].[氏名]
         , [WB_有休管理表].[社員区分]
@@ -47,8 +47,6 @@ AS
      LEFT JOIN [W_抽出条件] WITH(NOLOCK)
        ON [W_抽出条件].[作成日時] = [WB_有休管理表].[作成日時]
       AND [W_抽出条件].[AspitID] = [WB_有休管理表].[AspitID]
-     LEFT JOIN [M_企業] WITH(NOLOCK)
-       ON [M_企業].[企業CD] = [WB_有休管理表].[企業CD]
     
 GO
 SET QUOTED_IDENTIFIER OFF
