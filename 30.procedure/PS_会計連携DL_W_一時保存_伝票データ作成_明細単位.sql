@@ -11,7 +11,7 @@ CREATE  PROCEDURE PS_会計連携DL_W_一時保存_伝票データ作成_明細単位
 	@aspitId			varchar(60),		/* AspitID */
 	@serverName         varchar(20),		/* サーバー名 */
 	@kigyoCode			numeric(8, 0),		/* 処理対象企業CD */
-	@targetDate			varchar(10)	,		/* 処理対象日（yyyy/MM/dd） */
+	@targetDate			varchar(10),		/* 処理対象日（yyyy/MM/dd） */
 	@SeikyuApproveData	numeric(1, 0)		/* 請求書システム承認済データ抽出 (0:抽出無し,1:抽出有り) */
 AS
 /************************************************************************
@@ -23,9 +23,9 @@ AS
  *              : @targetDate     : 処理対象日（yyyy/MM/dd）
  *  戻り値      : エラーコード（正常時 0）
  *  備考        : タイムアウトエラーを避けるため、対象期間指定は単日指定とする。
- *				: "[ASPITDBEXT2019].[aspit_seikyu]."とべた書きしている箇所がある
+ *              : "[ASPITDBEXT2019].[aspit_seikyu]."とべた書きしている箇所がある
  *  更新履歴    : Rev 19.11.28 No.26 会計連携ダウンロードタイムアウトエラーの改善（s-1011） 新規作成 by 松尾
- *				: Rev 24.05.09 V2A9-981 会計連携ダウンロード 承認済み請求データの抽出（s-1287） by 山下
+ *              : Rev 24.05.09 V2A9-981 会計連携ダウンロード 承認済み請求データの抽出（s-1287） by 山下
  ************************************************************************/
 
 SET NoCount ON
@@ -158,14 +158,14 @@ BEGIN
 		,MF.[店舗単価消費税]
 	FROM [S_仕入伝票HF] AS HF
 	LEFT JOIN [S_仕入伝票ｻﾌﾞHF] AS ｻﾌﾞHF
-		ON HF.[企業CD]       = ｻﾌﾞHF.[企業CD]
+	    ON HF.[企業CD]       = ｻﾌﾞHF.[企業CD]
 	   AND HF.[企業伝票番号] = ｻﾌﾞHF.[企業伝票番号]
 	LEFT JOIN [S_仕入伝票MF] AS MF
-		ON HF.[企業CD]       = MF.[企業CD]
+	    ON HF.[企業CD]       = MF.[企業CD]
 	   AND HF.[企業伝票番号] = MF.[企業伝票番号]
 	 WHERE HF.[企業CD]     = @kigyoCode
 	   AND HF.[精算仕入日] = @targetDate
-		AND EXISTS ( 
+	   AND EXISTS ( 
 			SELECT
 				* 
 			FROM
@@ -181,7 +181,7 @@ BEGIN
 					FROM
 						[ASPITDBEXT2019].[aspit_seikyu].[dbo].[T_公開請求]
 					WHERE
-						TASPIT.発行先CD = [T_公開請求].階層1CD 
+						TASPIT.発行元CD = [T_公開請求].階層1CD 
 						AND TASPIT.請求書番号 = [T_公開請求].請求書番号
 						AND [T_公開請求].受取ｽﾃｰﾀｽ = 4
 						AND [T_公開請求].最新ﾌﾗｸﾞ = 1
@@ -316,10 +316,10 @@ BEGIN
 		,MF.[店舗単価消費税]
 	FROM [S_仕入伝票HF] AS HF
 	LEFT JOIN [S_仕入伝票ｻﾌﾞHF] AS ｻﾌﾞHF
-		ON HF.[企業CD]       = ｻﾌﾞHF.[企業CD]
+	    ON HF.[企業CD]       = ｻﾌﾞHF.[企業CD]
 	   AND HF.[企業伝票番号] = ｻﾌﾞHF.[企業伝票番号]
 	LEFT JOIN [S_仕入伝票MF] AS MF
-		ON HF.[企業CD]       = MF.[企業CD]
+	    ON HF.[企業CD]       = MF.[企業CD]
 	   AND HF.[企業伝票番号] = MF.[企業伝票番号]
 	 WHERE HF.[企業CD]     = @kigyoCode
 	   AND HF.[精算仕入日] = @targetDate
