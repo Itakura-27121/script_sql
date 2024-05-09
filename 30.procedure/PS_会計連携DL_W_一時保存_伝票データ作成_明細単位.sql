@@ -11,7 +11,9 @@ CREATE  PROCEDURE PS_会計連携DL_W_一時保存_伝票データ作成_明細単位
 	@aspitId			varchar(60),		/* AspitID */
 	@serverName         varchar(20),		/* サーバー名 */
 	@kigyoCode			numeric(8, 0),		/* 処理対象企業CD */
-	@targetDate			varchar(10)			/* 処理対象日（yyyy/MM/dd） */
+	@targetDate			varchar(10)	,		/* 処理対象日（yyyy/MM/dd） */
+	@SeikyuApproveData	numeric(1, 0),		/* 請求書システム承認済データ抽出 */
+	@DBServerSeikyu 	varchar(20)			/* サーバー名(請求DB) */
 AS
 /************************************************************************
  *  オブジェクト: [PS_会計連携DL_W_一時保存_伝票データ作成_明細単位]
@@ -160,6 +162,30 @@ SELECT @createDateTime		AS 作成日時
    AND HF.[企業伝票番号] = MF.[企業伝票番号]
  WHERE HF.[企業CD]     = @kigyoCode
    AND HF.[精算仕入日] = @targetDate
+   AND EXISTS ( 
+        SELECT
+            * 
+        FROM
+            @DBServerSeikyu.[T_ASPIT請求明細] AS TASPIT WITH (NOLOCK)
+        WHERE
+            HF.[企業CD] = TASPIT.[発行先CD] 
+            AND HF.[精算仕入日] = TASPIT.[取引日付] 
+            AND HF.[企業伝票番号] = TASPIT.[伝票番号] 
+            AND MF.[行番号] = TASPIT.[行番号] 
+            AND EXISTS ( 
+                SELECT
+                    * 
+                FROM
+                    @DBServerSeikyu.[T_公開請求] WITH (NOLOCK)
+                WHERE
+                    TASPIT.発行先CD = [T_公開請求].階層1CD 
+                    AND TASPIT.請求書番号 = [T_公開請求].請求書番号
+					AND [T_公開請求].受取ｽﾃｰﾀｽ = 4
+					AND [T_公開請求].最新ﾌﾗｸﾞ = 1
+					AND [T_公開請求].削除ﾌﾗｸﾞ = 0
+					AND [T_公開請求].利用者区分 =3
+            )
+    )
 
 SET @intError = @@ERROR
 RETURN @intError
