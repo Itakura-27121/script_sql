@@ -58,6 +58,7 @@ select
     , (VD_請求残照会.前月残 - VD_請求残照会.入金) + ( 
         VD_請求残照会.当月請求金額 + VD_請求残照会.消費税額 + VD_請求残照会.前月課金差額
     ) AS 合計ご請求金額 
+    , D_請求書履歴.WEB発行済ﾌﾗｸﾞ AS Web発行
 from
     VD_請求書履歴明細 AS D_請求書履歴明細 with (nolock) 
     inner join VD_請求書履歴_適格請求書 AS D_請求書履歴 with (nolock) 
