@@ -12,18 +12,19 @@ CREATE  PROCEDURE PS_会計連携DL_W_一時保存_伝票データ作成_伝票単位
 	@serverName         varchar(20),		/* サーバー名 */
 	@kigyoCode			numeric(8, 0),		/* 処理対象企業CD */
 	@targetDate			varchar(10)	,		/* 処理対象日（yyyy/MM/dd） */
-	@SeikyuApproveData	numeric(1, 0)		/* 請求書システム承認済データ抽出 (0:抽出無し,1:抽出有り) */
+	@seikyuApproveData	numeric(1, 0)		/* 請求書システム承認済データ抽出 (0:抽出無し,1:抽出有り) */
 AS
 /************************************************************************
  *  オブジェクト: [PS_会計連携DL_W_一時保存_伝票データ作成_伝票単位]
  *  機能概要    : S_仕入伝票から [W_一時保存_伝票データ] に伝票単位のデータを登録する。
- *  引数        : @createDateTime : 作成日時（yyyy/MM/dd HH:mm:ss）
- *              : @aspitID        : AspitID
- *              : @kigyoCode      : 処理対象企業CD
- *              : @targetDate     : 処理対象日（yyyy/MM/dd）
+ *  引数        : @createDateTime        : 作成日時（yyyy/MM/dd HH:mm:ss）
+ *              : @aspitID               : AspitID
+ *              : @kigyoCode             : 処理対象企業CD
+ *              : @targetDate            : 処理対象日（yyyy/MM/dd）
+ *              : @seikyuApproveData     : 請求書システム承認済データ抽出 (0:抽出無し,1:抽出有り)
  *  戻り値      : エラーコード（正常時 0）
  *  備考        : タイムアウトエラーを避けるため、対象期間指定は単日指定とする。
- *              : "[ASPITDBEXT2019].[aspit_seikyu]."とべた書きしている箇所がある
+ *              : "[ASPITDBEXT2019].[aspit_seikyu]."とべた書きしている箇所があるため、リリース時は環境に合わせて書き換えの必要有
  *  更新履歴    : Rev 19.11.28 No.26 会計連携ダウンロードタイムアウトエラーの改善（s-1011） 新規作成 by 松尾
  *              : Rev 24.05.08 V2A9-981 会計連携ダウンロード 承認済み請求データの抽出（s-1287） by 山下
  ************************************************************************/
@@ -32,7 +33,7 @@ SET NoCount ON
 
 DECLARE @intError int	/* エラーコード */
 
-IF @SeikyuApproveData = 1 
+IF @seikyuApproveData = 1 
 BEGIN
 	INSERT INTO [W_一時保存_伝票データ]
 		( [作成日時]
