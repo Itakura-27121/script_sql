@@ -164,7 +164,7 @@ SELECT W_一時保存_伝票データ.作成日時
    AND TMP_取引情報.仕入先CD   = M_企業仕入先.仕入先CD
   LEFT JOIN 
        M_仕入先 WITH(NOLOCK)
-    ON W_一時保存_伝票データ.仕入先CD = M_仕入先.仕入先CD 
+    ON TMP_取引情報.仕入先CD = M_仕入先.仕入先CD 
 
 GO
 
