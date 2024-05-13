@@ -156,6 +156,19 @@ LEFT JOIN [S_仕入伝票ｻﾌﾞHF] AS ｻﾌﾞHF
 						AND [T_公開請求].削除ﾌﾗｸﾞ = 0
 						AND [T_公開請求].利用者区分 =3
 				)
+				AND NOT EXISTS ( 
+					SELECT
+						* 
+					FROM
+						[ASPITDBEXT2019].[aspit_seikyu].[dbo].[M_請求書発行個別設定]
+					WHERE
+						TASPIT.発行元CD = [M_請求書発行個別設定].階層1CD 
+						AND TASPIT.発行先CD = [M_請求書発行個別設定].受取階層1CD
+						AND [M_請求書発行個別設定].利用者区分 = 3
+						AND [M_請求書発行個別設定].消費税計算単位 = 1
+						AND [M_請求書発行個別設定].請求書出力ﾊﾟﾀｰﾝ = 'D'
+					
+				)
 		)
 	)
 SET @intError = @@ERROR
