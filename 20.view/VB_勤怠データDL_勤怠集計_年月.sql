@@ -315,13 +315,13 @@ GO
          END AS 研修後労働時間
         ,CASE [M_社員].[社員区分] WHEN 0 
          THEN CASE WHEN dbo.fn_Get月度開始日([W_DL_B_勤怠実績締集計F].[年月],[M_勤怠基本].[締日],[M_勤怠基本].[月度ﾌﾗｸﾞ]) < [W_DL_B_勤怠実績締集計F].[新単価開始日] 
-                   THEN [W_DL_B_勤怠実績締集計F].[ﾏｽﾀ基本単価] 
+              THEN [W_DL_B_勤怠実績締集計F].[ﾏｽﾀ基本単価] 
               ELSE [W_DL_B_勤怠実績締集計F].[ﾏｽﾀ新基本単価] 
-               END
+              END
          ELSE CASE WHEN dbo.fn_Get月度開始日([W_DL_B_勤怠実績締集計F].[年月],[M_勤怠基本].[締日PA],[M_勤怠基本].[月度ﾌﾗｸﾞPA]) < [W_DL_B_勤怠実績締集計F].[新単価開始日] 
-                   THEN [W_DL_B_勤怠実績締集計F].[ﾏｽﾀ基本単価] 
+              THEN [W_DL_B_勤怠実績締集計F].[ﾏｽﾀ基本単価] 
               ELSE [W_DL_B_勤怠実績締集計F].[ﾏｽﾀ新基本単価] 
-               END
+              END
          END AS ﾏｽﾀ基本単価_当月度開始時点
         ,[W_DL_B_勤怠実績締集計F].[年月] + '/01' AS 年月日
         ,ISNULL([M_社員].[店舗CD], 0) AS 店舗CD
