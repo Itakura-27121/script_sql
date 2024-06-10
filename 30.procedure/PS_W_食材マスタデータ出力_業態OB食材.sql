@@ -23,6 +23,7 @@ BEGIN
  *  戻り値      : 正常終了：0  異常終了：-1
  *  備考        : 
  *  更新履歴    : Rev 18.9.4   No.18_032  ウオクニ様献立ソフト連携用データ出力機能追加(s-864)・新規作成 by 吉村
+ *  更新履歴    : Rev 24.6.10  V2A9-720 献立ソフト連携用データの出力仕様変更対応（s-1233） by 末永
  ************************************************************************/
     DECLARE @numKigyoCode numeric(8,0)
     DECLARE @numGyotaiCode numeric(4,0)
@@ -337,7 +338,7 @@ BEGIN
                       (SELECT * FROM [M_店舗詳細] WITH(NOLOCK)
                         WHERE [M_店舗詳細].[企業CD] = [M_店舗].[企業CD]
                           AND [M_店舗詳細].[店舗CD] = [M_店舗].[店舗CD]
-                          AND [M_店舗詳細].[aspitデータ終了日付] <= CONVERT(VARCHAR, GETDATE(), 111)
+                          AND [M_店舗詳細].[aspitデータ終了日付] < CONVERT(VARCHAR, GETDATE(), 111)
                       )
                   AND
                   (
