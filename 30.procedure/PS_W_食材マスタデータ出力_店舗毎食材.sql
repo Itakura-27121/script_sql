@@ -265,7 +265,14 @@ BEGIN
 			END
         AND [M_業者企業食材].[取扱開始日] <= CONVERT(VARCHAR, GETDATE(), 111)
         AND [M_業者企業食材].[取扱終了日] >= CONVERT(VARCHAR, GETDATE(), 111)
-        
+     WHERE --現時点の閉店店舗を除外
+     NOT EXISTS
+         (SELECT * FROM [M_店舗詳細] WITH(NOLOCK)
+             WHERE [M_店舗詳細].[企業CD] = [M_店舗].[企業CD]
+                 AND [M_店舗詳細].[店舗CD] = [M_店舗].[店舗CD]
+                 AND [M_店舗詳細].[aspitデータ終了日付] <= CONVERT(VARCHAR, GETDATE(), 111)
+         )   
+         
     IF @@error = 0
     BEGIN
         RETURN 0
