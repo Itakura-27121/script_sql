@@ -31,14 +31,14 @@ BEGIN
     DECLARE @strSQL                     NVARCHAR(MAX)  -- SQL文
     DECLARE @strParam                   NVARCHAR(MAX)  -- パラメータ
     DECLARE @errorCode                  INT            -- エラーコード
-    
+
     DECLARE @vcrReducedTaxStartDate     varchar(10)    -- 軽減税率開始日
     DECLARE @vcrNewTaxStartDate         varchar(10)    -- 新消費税開始日
     DECLARE @monOldTaxRate              money          -- 旧消費税率
     DECLARE @monNewTaxRate              money          -- 新消費税率
     DECLARE @monOldReducedTaxRate       money          -- 旧軽減税率
     DECLARE @monNewReducedTaxRate       money          -- 新軽減税率
-    
+
     DECLARE @numKigyoCode               numeric(8,0)   -- 企業CD
     DECLARE @numShiiresakiCode          numeric(8,0)   -- 仕入先CD
     DECLARE @numOutTaxCalculationKubun  numeric(1,0)   -- OUT_消費税計算方法区分
@@ -53,16 +53,16 @@ BEGIN
     DECLARE @numTaxKubun                numeric(1,0)   -- IN_M企業仕入先_消費税区分
     DECLARE @varGetsudoStartDay         varchar(10)    -- TMP_買掛締月度開始日
     DECLARE @varGetsudoEndDay           varchar(10)    -- TMP_買掛締月度終了日
-    
-    
+
+
     DECLARE @intDataCount               int            -- データ数
-    
-    
+
+
     /*--------------------------------------------------------------------------------
      * システム設定値を取得
      *--------------------------------------------------------------------------------*/
     BEGIN  --M_ｺﾝﾄﾛｰﾙより軽減税率開始日、新消費税開始日、旧消費税率、新消費税率、旧軽減税率、新軽減税率を取得する
-        
+
         SET @strSQL = ''
         SET @strSQL = @strSQL + 'SELECT @reducedTaxStartDate = [軽減税率開始日] '
         SET @strSQL = @strSQL + '     , @newTaxStartDate     = [新消費税開始日] '
@@ -89,15 +89,15 @@ BEGIN
         , @newReducedTaxRate   = @monNewReducedTaxRate OUTPUT
         SET @errorCode = @@error
         IF @errorCode <> 0 GOTO Error_Back
-        
+
     END
-    
-    
+
+
     /*--------------------------------------------------------------------------------
      * データ登録先となるワークテーブルの事前削除
      *--------------------------------------------------------------------------------*/
     BEGIN
-        
+
         SET @strSQL = ''
         SET @strSQL = @strSQL + 'DELETE '
         SET @strSQL = @strSQL + '  FROM [W_消費税計算_買掛締_計算_現行集計] '
@@ -112,8 +112,8 @@ BEGIN
         , @aspitID        = @varAspitId
         SET @errorCode = @@error
         IF @errorCode <> 0 GOTO Error_Back
-        
-        
+
+
         SET @strSQL = ''
         SET @strSQL = @strSQL + 'DELETE '
         SET @strSQL = @strSQL + '  FROM [W_消費税計算_買掛締_計算_再計算] '
@@ -128,8 +128,8 @@ BEGIN
         , @aspitID        = @varAspitId
         SET @errorCode = @@error
         IF @errorCode <> 0 GOTO Error_Back
-        
-        
+
+
         SET @strSQL = ''
         SET @strSQL = @strSQL + 'DELETE '
         SET @strSQL = @strSQL + '  FROM [W_消費税計算_買掛締_調整伝票HF] '
@@ -144,15 +144,15 @@ BEGIN
         , @aspitID        = @varAspitId
         SET @errorCode = @@error
         IF @errorCode <> 0 GOTO Error_Back
-        
+
     END
-    
-    
+
+
     /*--------------------------------------------------------------------------------
      * CTRL01　計算に利用する項目の更新
      *--------------------------------------------------------------------------------*/
     BEGIN
-        
+
         SET @strSQL = ''
         SET @strSQL = @strSQL + 'UPDATE [W_消費税計算_買掛締] ' 
         SET @strSQL = @strSQL + '   SET [TMP_買掛締月度開始日] = LEFT(dbo.fn_GetGetsudoHanni2(IN_買掛締月度, IN_M企業仕入先_締日, 1),10) '
@@ -176,10 +176,10 @@ BEGIN
         , @aspitID             = @varAspitId
         SET @errorCode = @@error
         IF @errorCode <> 0 GOTO Error_Back
-        
+
     END
-    
-    
+
+
     /*--------------------------------------------------------------------------------
      * 企業仕入先リストを取得
      *--------------------------------------------------------------------------------*/
@@ -200,12 +200,12 @@ BEGIN
           FROM [W_消費税計算_買掛締] WITH(NOLOCK)
          WHERE [作成日時] = @varCreateDateTime
            AND [AspitID] = @varAspitId
-        
+
     END
-    
+
     --カーソルのオープン 
     OPEN csrKigyoShiiresakiCode
-    
+
     --レコードデータの読込み 
     FETCH NEXT FROM csrKigyoShiiresakiCode 
           INTO @numKigyoCode,
@@ -220,22 +220,22 @@ BEGIN
                @numTaxKubun,
                @varGetsudoStartDay,
                @varGetsudoEndDay
-    
+
     --対象データがある場合のみ処理 
     IF @@FETCH_STATUS <> -1 
     BEGIN
-    
+
         --取得件数分繰り返す 
         WHILE @@FETCH_STATUS <> -1  
         BEGIN
-            
+
             /*--------------------------------------------------------------------------------
              * CTRL02　【旧税率】計算ワークデータを登録
              *--------------------------------------------------------------------------------*/
             BEGIN
-            
+
                 BEGIN --（１）現行集計ワークを登録
-                    
+
                     SET @strSQL = ''
                     SET @strSQL = @strSQL + 'INSERT INTO [W_消費税計算_買掛締_計算_現行集計] ( '
                     SET @strSQL = @strSQL + '       [作成日時] '
@@ -395,14 +395,14 @@ BEGIN
                     , @getsudoEndDay     = @varGetsudoEndDay
                     SET @errorCode = @@error
                     IF @errorCode <> 0 GOTO Error_Back
-                    
+
                 END
-                
+
                 BEGIN --（２）再計算ワークを登録（消費税再計算を同時に行う）
-                    
+
                     IF @numOutTaxCalculationKubun = 1
                     BEGIN --軽減税率開始前の場合、再計算ワーク登録と同時に消費税計算を実行
-                        
+
                         SET @strSQL = ''
                         SET @strSQL = @strSQL + 'INSERT INTO [W_消費税計算_買掛締_計算_再計算] ( '
                         SET @strSQL = @strSQL + '       [作成日時] '
@@ -423,7 +423,7 @@ BEGIN
                         SET @strSQL = @strSQL + '     , [TMP_店舗伝票外税消費税金額] '
                         SET @strSQL = @strSQL + '     , [TMP_伝票外税消費税金額] '
                         SET @strSQL = @strSQL + '     ) '
-                    SET @strSQL = @strSQL + 'SELECT [作成日時] '
+                        SET @strSQL = @strSQL + 'SELECT [作成日時] '
                         SET @strSQL = @strSQL + '     , [AspitID] '
                         SET @strSQL = @strSQL + '     , [TMP_企業CD] '
                         SET @strSQL = @strSQL + '     , [TMP_店舗CD] '
@@ -742,11 +742,11 @@ BEGIN
                             , @shiiresakiCode     = @numShiiresakiCode
                             SET @errorCode = @@error
                             IF @errorCode <> 0 GOTO Error_Back
-                    
+
                         END
-                
+
                         BEGIN --③再計算ワーク内の集計計算
-                    
+
                             SET @strSQL = ''
                             SET @strSQL = @strSQL + 'UPDATE [W_消費税計算_買掛締_計算_再計算] ' 
                             SET @strSQL = @strSQL + '   SET [TMP_店舗伝票合計金額]       =   TMP_店舗伝票外税対象金額'
@@ -773,13 +773,13 @@ BEGIN
                             , @shiiresakiCode = @numShiiresakiCode
                             SET @errorCode = @@error
                             IF @errorCode <> 0 GOTO Error_Back
-                    
+
                         END
-                
+
                     END
-                    
+
                 END
-            
+
             END
 
             /*--------------------------------------------------------------------------------
@@ -789,9 +789,9 @@ BEGIN
                @numOutTaxCalculationKubun = 3 OR
                @numOutTaxCalculationKubun = 4
             BEGIN
-                
+
                 BEGIN --（１）現行集計ワークを登録
-                    
+
                     SET @strSQL = ''
                     SET @strSQL = @strSQL + 'INSERT INTO [W_消費税計算_買掛締_計算_現行集計]'
                     SET @strSQL = @strSQL + '     ( [作成日時] '
@@ -1005,16 +1005,16 @@ BEGIN
                     , @getsudoEndDay     = @varGetsudoEndDay
                     SET @errorCode = @@error
                     IF @errorCode <> 0 GOTO Error_Back
-                    
+
                 END
-                
+
                 --OUT_消費税計算方法区分によって登録内容を変える
                 --旧消費税計算・軽減税率開始後
                 IF @numOutTaxCalculationKubun = 2 
                 BEGIN
-                
+
                     BEGIN --（２）再計算ワークを登録（旧計算方法）
-                        
+
                         SET @strSQL = ''
                         SET @strSQL = @strSQL + 'INSERT INTO [W_消費税計算_買掛締_計算_再計算]'
                         SET @strSQL = @strSQL + '     ( [作成日時] '
@@ -1178,18 +1178,18 @@ BEGIN
                         , @getsudoEndDay     = @varGetsudoEndDay
                         SET @errorCode = @@error
                         IF @errorCode <> 0 GOTO Error_Back
-                        
+
                     END
-                    
+
                 END
-                
+
                 --軽減税率開始以降
                 IF @numOutTaxCalculationKubun = 3 OR
                    @numOutTaxCalculationKubun = 4
                 BEGIN
-                    
+
                     BEGIN --初めに再集計要否を判定する
-                        
+
                         SET @strSQL = ''
                         SET @strSQL = @strSQL + 'SELECT @dataCount = COUNT([TMP_企業CD]) '
                         SET @strSQL = @strSQL + '  FROM [W_消費税計算_買掛締_計算_現行集計] WITH(NOLOCK)'
@@ -1217,13 +1217,13 @@ BEGIN
                         , @shiiresakiCode = @numShiiresakiCode
                         SET @errorCode = @@error
                         IF @errorCode <> 0 GOTO Error_Back
-                        
+
                     END
-                    
+
                     --レコードが存在した場合　再集計を行う
                     IF @intDataCount > 0 
                     BEGIN --（２）再計算ワークを登録（インボイス対応・再集計する場合）
-                            
+
                         SET @strSQL = ''
                         SET @strSQL = @strSQL + 'INSERT INTO [W_消費税計算_買掛締_計算_再計算]'
                         SET @strSQL = @strSQL + '     ( [作成日時] '
@@ -1485,7 +1485,7 @@ BEGIN
                     END
                     ELSE
                     BEGIN --（２）再計算ワークを登録（インボイス対応・再集計しない場合）
-                            
+
                         SET @strSQL = ''
                         SET @strSQL = @strSQL + 'INSERT INTO [W_消費税計算_買掛締_計算_再計算]'
                         SET @strSQL = @strSQL + '     ( [作成日時] '
@@ -1550,13 +1550,13 @@ BEGIN
                         , @shiiresakiCode = @numShiiresakiCode
                         SET @errorCode = @@error
                         IF @errorCode <> 0 GOTO Error_Back
-                        
+
                     END
-                    
+
                 END
-                
+
                 BEGIN --（３）消費税の再計算を行う
-                    
+
                     SET @strSQL = ''
                     SET @strSQL = @strSQL + 'UPDATE [W_消費税計算_買掛締_計算_再計算] ' 
                     IF @numTaxKubun = 0
@@ -1607,11 +1607,11 @@ BEGIN
                     , @shiiresakiCode     = @numShiiresakiCode
                     SET @errorCode = @@error
                     IF @errorCode <> 0 GOTO Error_Back
-                    
+
                 END
-                
+
                 BEGIN --（４）再計算ワーク内の集計計算
-                    
+
                     SET @strSQL = ''
                     SET @strSQL = @strSQL + 'UPDATE [W_消費税計算_買掛締_計算_再計算] ' 
                     SET @strSQL = @strSQL + '   SET [TMP_店舗伝票合計金額]       =   TMP_店舗伝票外税対象金額_標準税率対象'
@@ -1658,21 +1658,21 @@ BEGIN
                     , @shiiresakiCode = @numShiiresakiCode
                     SET @errorCode = @@error
                     IF @errorCode <> 0 GOTO Error_Back
-                    
+
                 END
-                
+
             END
-            
-            
+
+
             /*--------------------------------------------------------------------------------
              * CTRL04　調整伝票ワークテーブルを登録
              *--------------------------------------------------------------------------------*/
             --伝票単位以外の場合のみ調整伝票登録を行う
             IF @numInTaxCalculationKubun <> 1
             BEGIN
-                
+
                 BEGIN --（１）　調整伝票ワークテーブルを登録
-                    
+
                     SET @strSQL = ''
                     SET @strSQL = @strSQL + 'INSERT INTO [W_消費税計算_買掛締_調整伝票HF] ( '
                     SET @strSQL = @strSQL + '    [作成日時] '
@@ -1862,11 +1862,11 @@ BEGIN
                     , @shiiresakiCode = @numShiiresakiCode
                     SET @errorCode = @@error
                     IF @errorCode <> 0 GOTO Error_Back
-                    
+
                 END
-                
+
                 BEGIN --（２）　調整額が"0"のレコード削除
-                    
+
                     SET @strSQL = ''
                     SET @strSQL = @strSQL + 'DELETE '
                     SET @strSQL = @strSQL + '  FROM [W_消費税計算_買掛締_調整伝票HF] '
@@ -1915,11 +1915,11 @@ BEGIN
                     , @shiiresakiCode = @numShiiresakiCode
                     SET @errorCode = @@error
                     IF @errorCode <> 0 GOTO Error_Back
-                    
+
                 END
-                
+
                 BEGIN --（３）　その他項目の更新
-                    
+
                     SET @strSQL = ''
                     SET @strSQL = @strSQL + 'UPDATE [W_消費税計算_買掛締_調整伝票HF] ' 
                     SET @strSQL = @strSQL + '   SET [W_消費税計算_買掛締_調整伝票HF].[OUT_科目CD] =  最小科目.[科目CD]'
@@ -1975,18 +1975,18 @@ BEGIN
                     , @getsudoStartDay =@varGetsudoStartDay
                     SET @errorCode = @@error
                     IF @errorCode <> 0 GOTO Error_Back
-                    
+
                 END
-                
+
             END
-            
+
 
             /*--------------------------------------------------------------------------------
              * CTRL05　買掛締ワークテーブルを登録（S_買掛締F用） 
              *--------------------------------------------------------------------------------*/
-                
+
             BEGIN --（１）買掛締ワークテーブルを登録（S_買掛締F用）
-                    
+
                 SET @strSQL = ''
                 SET @strSQL = @strSQL + 'UPDATE [W_消費税計算_買掛締] ' 
                 SET @strSQL = @strSQL + '   SET [W_消費税計算_買掛締].[OUT_当月仕入金額]                      = IsNull(WK_計算.当月仕入金額, 0) '
@@ -2086,9 +2086,9 @@ BEGIN
                 , @shiiresakiCode = @numShiiresakiCode
                 SET @errorCode = @@error
                 IF @errorCode <> 0 GOTO Error_Back
-          
+
             END
-            
+
             --次データを読み込み 
             FETCH NEXT FROM csrKigyoShiiresakiCode 
                   INTO @numKigyoCode,
@@ -2104,15 +2104,15 @@ BEGIN
                        @varGetsudoStartDay,
                        @varGetsudoEndDay
         END
-    
+
     END
-    
+
     --カーソルを閉じる
     Close csrKigyoShiiresakiCode
-    
+
     --カーソルを削除
     DEALLOCATE csrKigyoShiiresakiCode  
-    
+
     --正常終了
     RETURN 0
 
@@ -2121,7 +2121,7 @@ Error_Back:
     --カーソルが開いていれば削除
     IF CURSOR_STATUS('loacl', 'csrKigyoShiiresakiCode') >= -1
         DEALLOCATE csrKigyoShiiresakiCode  
-    
+
     --エラー原因に応じた戻り値をセット
     IF @errorCode = 1205 RETURN 2003    --デッドロック
     IF @errorCode = -2   RETURN 2002    --タイムアウト
