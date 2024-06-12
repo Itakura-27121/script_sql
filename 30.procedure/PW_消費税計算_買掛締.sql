@@ -246,8 +246,8 @@ BEGIN
                     SET @strSQL = @strSQL + '     , [TMP_部門CD] '
                     SET @strSQL = @strSQL + '     , [TMP_仕入先CD] '
                     SET @strSQL = @strSQL + '     , [TMP_仕入先営業所CD] '
-                    SET @strSQL = @strSQL + '     , [TMP_FCｵｰﾅｰ企業CD] '
                     SET @strSQL = @strSQL + '     , [TMP_帳合仕入先CD] '
+                    SET @strSQL = @strSQL + '     , [TMP_FCｵｰﾅｰ企業CD] '
                     SET @strSQL = @strSQL + '     , [TMP_旧税率フラグ] '
                     SET @strSQL = @strSQL + '     , [TMP_消費税率] '
                     SET @strSQL = @strSQL + '     , [TMP_消費税率_軽減] '
@@ -274,8 +274,8 @@ BEGIN
                     SET @strSQL = @strSQL + '     , 仕入伝票HF.[部門CD] AS 部門CD '
                     SET @strSQL = @strSQL + '     , [W_消費税計算_買掛締].[IN_仕入先CD] '
                     SET @strSQL = @strSQL + '     , 仕入伝票HF.[仕入先営業所CD] AS 仕入先営業所CD '
-                    SET @strSQL = @strSQL + '     , 仕入伝票HF.[FCｵｰﾅｰ企業CD] '
                     SET @strSQL = @strSQL + '     , 仕入伝票HF.[帳合仕入先CD] AS 帳合仕入先CD '
+                    SET @strSQL = @strSQL + '     , 仕入伝票HF.[FCｵｰﾅｰ企業CD] '
                     SET @strSQL = @strSQL + '     , 仕入伝票HF.[旧税率フラグ]'
                     SET @strSQL = @strSQL + '     , 8 AS 消費税率 '
                     SET @strSQL = @strSQL + '     , 8 AS 消費税率_軽減 '
@@ -301,19 +301,19 @@ BEGIN
                     --消費税計算区分毎に集計単位を設定
                     SET @strSQL = @strSQL + CASE @numInTaxCalculationKubun
                                                  --企業請求単位
-                                                 WHEN 0 THEN ', 0 AS [店舗CD]          , 0 AS [部門CD]          , 0 AS [仕入先営業所CD]                                         , 0 AS [FCｵｰﾅｰ企業CD]                               , 0 AS [帳合仕入先CD] '
+                                                 WHEN 0 THEN ', 0 AS [店舗CD]          , 0 AS [部門CD]          , 0 AS [仕入先営業所CD]                                         , 0 AS [帳合仕入先CD]                                                   , 0 AS [FCｵｰﾅｰ企業CD] '
                                                  --店舗請求単位
-                                                 WHEN 2 THEN ', [S_仕入伝票HF].[店舗CD], 0 AS [部門CD]          , 0 AS [仕入先営業所CD]                                         , 0 AS [FCｵｰﾅｰ企業CD]                               , 0 AS [帳合仕入先CD] '
+                                                 WHEN 2 THEN ', [S_仕入伝票HF].[店舗CD], 0 AS [部門CD]          , 0 AS [仕入先営業所CD]                                         , 0 AS [帳合仕入先CD]                                                   , 0 AS [FCｵｰﾅｰ企業CD] '
                                                  --営業所請求単位
-                                                 WHEN 4 THEN ', 0 AS [店舗CD]          , 0 AS [部門CD]          , IsNull([M_仕入先営業所設定].[営業所CD], 0) AS [仕入先営業所CD], 0 AS [FCｵｰﾅｰ企業CD]                               , 0 AS [帳合仕入先CD] '
+                                                 WHEN 4 THEN ', 0 AS [店舗CD]          , 0 AS [部門CD]          , IsNull([M_仕入先営業所設定].[営業所CD], 0) AS [仕入先営業所CD], 0 AS [帳合仕入先CD]                                                   , 0 AS [FCｵｰﾅｰ企業CD] '
                                                  --FCオーナー企業請求単位
-                                                 WHEN 5 THEN ', 0 AS [店舗CD]          , 0 AS [部門CD]          , 0 AS [仕入先営業所CD]                                         , IsNull(FC店舗.[FCｵｰﾅｰ企業CD], 0) AS [FCｵｰﾅｰ企業CD], 0 AS [帳合仕入先CD] '
+                                                 WHEN 5 THEN ', 0 AS [店舗CD]          , 0 AS [部門CD]          , 0 AS [仕入先営業所CD]                                         , 0 AS [帳合仕入先CD]                                                   , IsNull(FC店舗.[FCｵｰﾅｰ企業CD], 0) AS [FCｵｰﾅｰ企業CD] '
                                                  --FCオーナー店舗請求単位
-                                                 WHEN 6 THEN ', [S_仕入伝票HF].[店舗CD], 0 AS [部門CD]          , 0 AS [仕入先営業所CD]                                         , 0 AS [FCｵｰﾅｰ企業CD]                               , 0 AS [帳合仕入先CD] '
+                                                 WHEN 6 THEN ', [S_仕入伝票HF].[店舗CD], 0 AS [部門CD]          , 0 AS [仕入先営業所CD]                                         , 0 AS [帳合仕入先CD]                                                   , 0 AS [FCｵｰﾅｰ企業CD] '
                                                  --帳合仕入先請求単位
-                                                 WHEN 9 THEN ', 0 AS [店舗CD]          , 0 AS [部門CD]          , 0 AS [仕入先営業所CD]                                         , 0 AS [FCｵｰﾅｰ企業CD]                               , IsNull([S_ﾄｰﾎｰ発注伝票付加情報HF].[帳合仕入先CD], 0) AS [帳合仕入先CD] '
+                                                 WHEN 9 THEN ', 0 AS [店舗CD]          , 0 AS [部門CD]          , 0 AS [仕入先営業所CD]                                         , IsNull([S_ﾄｰﾎｰ発注伝票付加情報HF].[帳合仕入先CD], 0) AS [帳合仕入先CD], 0 AS [FCｵｰﾅｰ企業CD] '
                                                  --伝票単位、部門請求単位、FCオーナー部門請求単位
-                                                 ELSE        ', [S_仕入伝票HF].[店舗CD], [S_仕入伝票HF].[部門CD], 0 AS [仕入先営業所CD]                                         , 0 AS [FCｵｰﾅｰ企業CD]                               , 0 AS [帳合仕入先CD] '
+                                                 ELSE        ', [S_仕入伝票HF].[店舗CD], [S_仕入伝票HF].[部門CD], 0 AS [仕入先営業所CD]                                         , 0 AS [帳合仕入先CD]                                                   , 0 AS [FCｵｰﾅｰ企業CD] '
                                              END 
 
                     SET @strSQL = @strSQL + '             , [S_仕入伝票HF].[仕入先CD] '
@@ -436,8 +436,8 @@ BEGIN
                         SET @strSQL = @strSQL + '     , [TMP_部門CD] '
                         SET @strSQL = @strSQL + '     , [TMP_仕入先CD] '
                         SET @strSQL = @strSQL + '     , [TMP_仕入先営業所CD] '
-                        SET @strSQL = @strSQL + '     , [TMP_FCｵｰﾅｰ企業CD] '
                         SET @strSQL = @strSQL + '     , [TMP_帳合仕入先CD] '
+                        SET @strSQL = @strSQL + '     , [TMP_FCｵｰﾅｰ企業CD] '
                         SET @strSQL = @strSQL + '     , [TMP_旧税率フラグ] '
                         SET @strSQL = @strSQL + '     , [TMP_消費税率] '
                         SET @strSQL = @strSQL + '     , [TMP_消費税率_軽減] '
@@ -455,8 +455,8 @@ BEGIN
                         SET @strSQL = @strSQL + '     , [TMP_部門CD] '
                         SET @strSQL = @strSQL + '     , [TMP_仕入先CD] '
                         SET @strSQL = @strSQL + '     , [TMP_仕入先営業所CD] '
-                        SET @strSQL = @strSQL + '     , [TMP_FCｵｰﾅｰ企業CD] '
                         SET @strSQL = @strSQL + '     , [TMP_帳合仕入先CD] '
+                        SET @strSQL = @strSQL + '     , [TMP_FCｵｰﾅｰ企業CD] '
                         SET @strSQL = @strSQL + '     , [TMP_旧税率フラグ] '
                         SET @strSQL = @strSQL + '     , [TMP_消費税率] '
                         SET @strSQL = @strSQL + '     , [TMP_消費税率_軽減] '
@@ -509,8 +509,8 @@ BEGIN
                             SET @strSQL = @strSQL + '     , [TMP_部門CD] '
                             SET @strSQL = @strSQL + '     , [TMP_仕入先CD] '
                             SET @strSQL = @strSQL + '     , [TMP_仕入先営業所CD] '
-                            SET @strSQL = @strSQL + '     , [TMP_FCｵｰﾅｰ企業CD] '
                             SET @strSQL = @strSQL + '     , [TMP_帳合仕入先CD] '
+                            SET @strSQL = @strSQL + '     , [TMP_FCｵｰﾅｰ企業CD] '
                             SET @strSQL = @strSQL + '     , [TMP_旧税率フラグ] '
                             SET @strSQL = @strSQL + '     , [TMP_消費税率] '
                             SET @strSQL = @strSQL + '     , [TMP_消費税率_軽減] '
@@ -536,8 +536,8 @@ BEGIN
                             SET @strSQL = @strSQL + '     , 仕入伝票.[部門CD] AS 部門CD '
                             SET @strSQL = @strSQL + '     , [W_消費税計算_買掛締].[IN_仕入先CD] '
                             SET @strSQL = @strSQL + '     , 仕入伝票.[仕入先営業所CD] AS 仕入先営業所CD '
-                            SET @strSQL = @strSQL + '     , 仕入伝票.[FCｵｰﾅｰ企業CD] AS FCｵｰﾅｰ企業CD '
                             SET @strSQL = @strSQL + '     , 仕入伝票.[帳合仕入先CD] AS 帳合仕入先CD '
+                            SET @strSQL = @strSQL + '     , 仕入伝票.[FCｵｰﾅｰ企業CD] '
                             SET @strSQL = @strSQL + '     , 仕入伝票.[旧税率フラグ] '
                             SET @strSQL = @strSQL + '     , 仕入伝票.[消費税率] '
                             SET @strSQL = @strSQL + '     , 仕入伝票.[消費税率_軽減] '    
@@ -560,21 +560,21 @@ BEGIN
                             SET @strSQL = @strSQL + '       (SELECT [S_仕入伝票HF].[企業CD] '
 
                             --消費税計算区分毎に集計単位を設定
-                            SET @strSQL = @strSQL + CASE @numInTaxCalculationKubun
+                            SET @strSQL = @strSQL +CASE @numInTaxCalculationKubun
                                                          --企業請求単位
-                                                         WHEN 0 THEN ', 0 AS [店舗CD]          , 0 AS [部門CD]          , 0 AS [仕入先営業所CD]                                         , 0 AS [FCｵｰﾅｰ企業CD]                               , 0 AS [帳合仕入先CD] '
+                                                         WHEN 0 THEN ', 0 AS [店舗CD]          , 0 AS [部門CD]          , 0 AS [仕入先営業所CD]                                         , 0 AS [帳合仕入先CD]                                                   , 0 AS [FCｵｰﾅｰ企業CD] '
                                                          --店舗請求単位
-                                                         WHEN 2 THEN ', [S_仕入伝票HF].[店舗CD], 0 AS [部門CD]          , 0 AS [仕入先営業所CD]                                         , 0 AS [FCｵｰﾅｰ企業CD]                               , 0 AS [帳合仕入先CD] '
+                                                         WHEN 2 THEN ', [S_仕入伝票HF].[店舗CD], 0 AS [部門CD]          , 0 AS [仕入先営業所CD]                                         , 0 AS [帳合仕入先CD]                                                   , 0 AS [FCｵｰﾅｰ企業CD] '
                                                          --営業所請求単位
-                                                         WHEN 4 THEN ', 0 AS [店舗CD]          , 0 AS [部門CD]          , IsNull([M_仕入先営業所設定].[営業所CD], 0) AS [仕入先営業所CD], 0 AS [FCｵｰﾅｰ企業CD]                               , 0 AS [帳合仕入先CD] '
+                                                         WHEN 4 THEN ', 0 AS [店舗CD]          , 0 AS [部門CD]          , IsNull([M_仕入先営業所設定].[営業所CD], 0) AS [仕入先営業所CD], 0 AS [帳合仕入先CD]                                                   , 0 AS [FCｵｰﾅｰ企業CD] '
                                                          --FCオーナー企業請求単位
-                                                         WHEN 5 THEN ', 0 AS [店舗CD]          , 0 AS [部門CD]          , 0 AS [仕入先営業所CD]                                         , IsNull(FC店舗.[FCｵｰﾅｰ企業CD], 0) AS [FCｵｰﾅｰ企業CD], 0 AS [帳合仕入先CD] '
+                                                         WHEN 5 THEN ', 0 AS [店舗CD]          , 0 AS [部門CD]          , 0 AS [仕入先営業所CD]                                         , 0 AS [帳合仕入先CD]                                                   , IsNull(FC店舗.[FCｵｰﾅｰ企業CD], 0) AS [FCｵｰﾅｰ企業CD] '
                                                          --FCオーナー店舗請求単位
-                                                         WHEN 6 THEN ', [S_仕入伝票HF].[店舗CD], 0 AS [部門CD]          , 0 AS [仕入先営業所CD]                                         , 0 AS [FCｵｰﾅｰ企業CD]                               , 0 AS [帳合仕入先CD] '
+                                                         WHEN 6 THEN ', [S_仕入伝票HF].[店舗CD], 0 AS [部門CD]          , 0 AS [仕入先営業所CD]                                         , 0 AS [帳合仕入先CD]                                                   , 0 AS [FCｵｰﾅｰ企業CD] '
                                                          --帳合仕入先請求単位
-                                                         WHEN 9 THEN ', 0 AS [店舗CD]          , 0 AS [部門CD]          , 0 AS [仕入先営業所CD]                                         , 0 AS [FCｵｰﾅｰ企業CD]                               , IsNull([S_ﾄｰﾎｰ発注伝票付加情報HF].[帳合仕入先CD], 0) AS [帳合仕入先CD] '
+                                                         WHEN 9 THEN ', 0 AS [店舗CD]          , 0 AS [部門CD]          , 0 AS [仕入先営業所CD]                                         , IsNull([S_ﾄｰﾎｰ発注伝票付加情報HF].[帳合仕入先CD], 0) AS [帳合仕入先CD], 0 AS [FCｵｰﾅｰ企業CD] '
                                                          --伝票単位、部門請求単位、FCオーナー部門請求単位
-                                                         ELSE        ', [S_仕入伝票HF].[店舗CD], [S_仕入伝票HF].[部門CD], 0 AS [仕入先営業所CD]                                         , 0 AS [FCｵｰﾅｰ企業CD]                               , 0 AS [帳合仕入先CD] '
+                                                         ELSE        ', [S_仕入伝票HF].[店舗CD], [S_仕入伝票HF].[部門CD], 0 AS [仕入先営業所CD]                                         , 0 AS [帳合仕入先CD]                                                   , 0 AS [FCｵｰﾅｰ企業CD] '
                                                      END 
 
                             SET @strSQL = @strSQL + '             , [S_仕入伝票HF].[仕入先CD] '
@@ -850,8 +850,8 @@ BEGIN
                     SET @strSQL = @strSQL + '     , [TMP_部門CD] '
                     SET @strSQL = @strSQL + '     , [TMP_仕入先CD] '
                     SET @strSQL = @strSQL + '     , [TMP_仕入先営業所CD] '
-                    SET @strSQL = @strSQL + '     , [TMP_FCｵｰﾅｰ企業CD] '
                     SET @strSQL = @strSQL + '     , [TMP_帳合仕入先CD] '
+                    SET @strSQL = @strSQL + '     , [TMP_FCｵｰﾅｰ企業CD] '
                     SET @strSQL = @strSQL + '     , [TMP_旧税率フラグ] '
                     SET @strSQL = @strSQL + '     , [TMP_消費税率] '
                     SET @strSQL = @strSQL + '     , [TMP_消費税率_軽減] '
@@ -891,8 +891,8 @@ BEGIN
                     SET @strSQL = @strSQL + '     , 仕入伝票.[部門CD] AS 部門CD '
                     SET @strSQL = @strSQL + '     , [W_消費税計算_買掛締].[IN_仕入先CD] '
                     SET @strSQL = @strSQL + '     , 仕入伝票.[仕入先営業所CD] AS 仕入先営業所CD '
-                    SET @strSQL = @strSQL + '     , 仕入伝票.[FCｵｰﾅｰ企業CD] AS FCｵｰﾅｰ企業CD '
                     SET @strSQL = @strSQL + '     , 仕入伝票.[帳合仕入先CD] AS 帳合仕入先CD '
+                    SET @strSQL = @strSQL + '     , 仕入伝票.[FCｵｰﾅｰ企業CD] '
                     SET @strSQL = @strSQL + '     , 仕入伝票.[旧税率フラグ] '
                     SET @strSQL = @strSQL + '     , 仕入伝票.[消費税率] '
                     SET @strSQL = @strSQL + '     , 仕入伝票.[消費税率_軽減] '
@@ -931,19 +931,19 @@ BEGIN
                     --消費税計算区分毎に集計単位を設定
                     SET @strSQL = @strSQL + CASE @numInTaxCalculationKubun
                                                  --企業請求単位
-                                                 WHEN 0 THEN ', 0 AS [店舗CD]          , 0 AS [部門CD]          , 0 AS [仕入先営業所CD]                                         , 0 AS [FCｵｰﾅｰ企業CD]                               , 0 AS [帳合仕入先CD] '
+                                                 WHEN 0 THEN ', 0 AS [店舗CD]          , 0 AS [部門CD]          , 0 AS [仕入先営業所CD]                                         , 0 AS [帳合仕入先CD]                                                   , 0 AS [FCｵｰﾅｰ企業CD] '
                                                  --店舗請求単位
-                                                 WHEN 2 THEN ', [S_仕入伝票HF].[店舗CD], 0 AS [部門CD]          , 0 AS [仕入先営業所CD]                                         , 0 AS [FCｵｰﾅｰ企業CD]                               , 0 AS [帳合仕入先CD] '
+                                                 WHEN 2 THEN ', [S_仕入伝票HF].[店舗CD], 0 AS [部門CD]          , 0 AS [仕入先営業所CD]                                         , 0 AS [帳合仕入先CD]                                                   , 0 AS [FCｵｰﾅｰ企業CD] '
                                                  --営業所請求単位
-                                                 WHEN 4 THEN ', 0 AS [店舗CD]          , 0 AS [部門CD]          , IsNull([M_仕入先営業所設定].[営業所CD], 0) AS [仕入先営業所CD], 0 AS [FCｵｰﾅｰ企業CD]                               , 0 AS [帳合仕入先CD] '
+                                                 WHEN 4 THEN ', 0 AS [店舗CD]          , 0 AS [部門CD]          , IsNull([M_仕入先営業所設定].[営業所CD], 0) AS [仕入先営業所CD], 0 AS [帳合仕入先CD]                                                   , 0 AS [FCｵｰﾅｰ企業CD] '
                                                  --FCオーナー企業請求単位
-                                                 WHEN 5 THEN ', 0 AS [店舗CD]          , 0 AS [部門CD]          , 0 AS [仕入先営業所CD]                                         , IsNull(FC店舗.[FCｵｰﾅｰ企業CD], 0) AS [FCｵｰﾅｰ企業CD], 0 AS [帳合仕入先CD] '
+                                                 WHEN 5 THEN ', 0 AS [店舗CD]          , 0 AS [部門CD]          , 0 AS [仕入先営業所CD]                                         , 0 AS [帳合仕入先CD]                                                   , IsNull(FC店舗.[FCｵｰﾅｰ企業CD], 0) AS [FCｵｰﾅｰ企業CD] '
                                                  --FCオーナー店舗請求単位
-                                                 WHEN 6 THEN ', [S_仕入伝票HF].[店舗CD], 0 AS [部門CD]          , 0 AS [仕入先営業所CD]                                         , 0 AS [FCｵｰﾅｰ企業CD]                               , 0 AS [帳合仕入先CD] '
+                                                 WHEN 6 THEN ', [S_仕入伝票HF].[店舗CD], 0 AS [部門CD]          , 0 AS [仕入先営業所CD]                                         , 0 AS [帳合仕入先CD]                                                   , 0 AS [FCｵｰﾅｰ企業CD] '
                                                  --帳合仕入先請求単位
-                                                 WHEN 9 THEN ', 0 AS [店舗CD]          , 0 AS [部門CD]          , 0 AS [仕入先営業所CD]                                         , 0 AS [FCｵｰﾅｰ企業CD]                               , IsNull([S_ﾄｰﾎｰ発注伝票付加情報HF].[帳合仕入先CD], 0) AS [帳合仕入先CD] '
+                                                 WHEN 9 THEN ', 0 AS [店舗CD]          , 0 AS [部門CD]          , 0 AS [仕入先営業所CD]                                         , IsNull([S_ﾄｰﾎｰ発注伝票付加情報HF].[帳合仕入先CD], 0) AS [帳合仕入先CD], 0 AS [FCｵｰﾅｰ企業CD] '
                                                  --伝票単位、部門請求単位、FCオーナー部門請求単位
-                                                 ELSE        ', [S_仕入伝票HF].[店舗CD], [S_仕入伝票HF].[部門CD], 0 AS [仕入先営業所CD]                                         , 0 AS [FCｵｰﾅｰ企業CD]                               , 0 AS [帳合仕入先CD] '
+                                                 ELSE        ', [S_仕入伝票HF].[店舗CD], [S_仕入伝票HF].[部門CD], 0 AS [仕入先営業所CD]                                         , 0 AS [帳合仕入先CD]                                                   , 0 AS [FCｵｰﾅｰ企業CD] '
                                              END 
 
                     SET @strSQL = @strSQL + '             , [S_仕入伝票HF].[仕入先CD] '
@@ -1096,8 +1096,8 @@ BEGIN
                         SET @strSQL = @strSQL + '     , [TMP_部門CD] '
                         SET @strSQL = @strSQL + '     , [TMP_仕入先CD] '
                         SET @strSQL = @strSQL + '     , [TMP_仕入先営業所CD] '
-                        SET @strSQL = @strSQL + '     , [TMP_FCｵｰﾅｰ企業CD] '
                         SET @strSQL = @strSQL + '     , [TMP_帳合仕入先CD] '
+                        SET @strSQL = @strSQL + '     , [TMP_FCｵｰﾅｰ企業CD] '
                         SET @strSQL = @strSQL + '     , [TMP_旧税率フラグ] '
                         SET @strSQL = @strSQL + '     , [TMP_消費税率] '
                         SET @strSQL = @strSQL + '     , [TMP_消費税率_軽減] '
@@ -1119,8 +1119,8 @@ BEGIN
                         SET @strSQL = @strSQL + '     , 仕入伝票.[部門CD] AS 部門CD '
                         SET @strSQL = @strSQL + '     , [W_消費税計算_買掛締].[IN_仕入先CD] '
                         SET @strSQL = @strSQL + '     , 仕入伝票.[仕入先営業所CD] AS 仕入先営業所CD '
-                        SET @strSQL = @strSQL + '     , 仕入伝票.[FCｵｰﾅｰ企業CD] AS FCｵｰﾅｰ企業CD '
                         SET @strSQL = @strSQL + '     , 仕入伝票.[帳合仕入先CD] AS 帳合仕入先CD '
+                        SET @strSQL = @strSQL + '     , 仕入伝票.[FCｵｰﾅｰ企業CD] '
                         SET @strSQL = @strSQL + '     , 仕入伝票.[旧税率フラグ] '
                         SET @strSQL = @strSQL + '     , 仕入伝票.[消費税率] '
                         SET @strSQL = @strSQL + '     , 仕入伝票.[消費税率_軽減] '
@@ -1141,19 +1141,19 @@ BEGIN
                         --消費税計算区分毎に集計単位を設定
                         SET @strSQL = @strSQL + CASE @numInTaxCalculationKubun
                                                      --企業請求単位
-                                                     WHEN 0 THEN ', 0 AS [店舗CD]          , 0 AS [部門CD]          , 0 AS [仕入先営業所CD]                                         , 0 AS [FCｵｰﾅｰ企業CD]                               , 0 AS [帳合仕入先CD] '
+                                                     WHEN 0 THEN ', 0 AS [店舗CD]          , 0 AS [部門CD]          , 0 AS [仕入先営業所CD]                                         , 0 AS [帳合仕入先CD]                                                   , 0 AS [FCｵｰﾅｰ企業CD] '
                                                      --店舗請求単位
-                                                     WHEN 2 THEN ', [S_仕入伝票HF].[店舗CD], 0 AS [部門CD]          , 0 AS [仕入先営業所CD]                                         , 0 AS [FCｵｰﾅｰ企業CD]                               , 0 AS [帳合仕入先CD] '
+                                                     WHEN 2 THEN ', [S_仕入伝票HF].[店舗CD], 0 AS [部門CD]          , 0 AS [仕入先営業所CD]                                         , 0 AS [帳合仕入先CD]                                                   , 0 AS [FCｵｰﾅｰ企業CD] '
                                                      --営業所請求単位
-                                                     WHEN 4 THEN ', 0 AS [店舗CD]          , 0 AS [部門CD]          , IsNull([M_仕入先営業所設定].[営業所CD], 0) AS [仕入先営業所CD], 0 AS [FCｵｰﾅｰ企業CD]                               , 0 AS [帳合仕入先CD] '
+                                                     WHEN 4 THEN ', 0 AS [店舗CD]          , 0 AS [部門CD]          , IsNull([M_仕入先営業所設定].[営業所CD], 0) AS [仕入先営業所CD], 0 AS [帳合仕入先CD]                                                   , 0 AS [FCｵｰﾅｰ企業CD] '
                                                      --FCオーナー企業請求単位
-                                                     WHEN 5 THEN ', 0 AS [店舗CD]          , 0 AS [部門CD]          , 0 AS [仕入先営業所CD]                                         , IsNull(FC店舗.[FCｵｰﾅｰ企業CD], 0) AS [FCｵｰﾅｰ企業CD], 0 AS [帳合仕入先CD] '
+                                                     WHEN 5 THEN ', 0 AS [店舗CD]          , 0 AS [部門CD]          , 0 AS [仕入先営業所CD]                                         , 0 AS [帳合仕入先CD]                                                   , IsNull(FC店舗.[FCｵｰﾅｰ企業CD], 0) AS [FCｵｰﾅｰ企業CD] '
                                                      --FCオーナー店舗請求単位
-                                                     WHEN 6 THEN ', [S_仕入伝票HF].[店舗CD], 0 AS [部門CD]          , 0 AS [仕入先営業所CD]                                         , 0 AS [FCｵｰﾅｰ企業CD]                               , 0 AS [帳合仕入先CD] '
+                                                     WHEN 6 THEN ', [S_仕入伝票HF].[店舗CD], 0 AS [部門CD]          , 0 AS [仕入先営業所CD]                                         , 0 AS [帳合仕入先CD]                                                   , 0 AS [FCｵｰﾅｰ企業CD] '
                                                      --帳合仕入先請求単位
-                                                     WHEN 9 THEN ', 0 AS [店舗CD]          , 0 AS [部門CD]          , 0 AS [仕入先営業所CD]                                         , 0 AS [FCｵｰﾅｰ企業CD]                               , IsNull([S_ﾄｰﾎｰ発注伝票付加情報HF].[帳合仕入先CD], 0) AS [帳合仕入先CD] '
+                                                     WHEN 9 THEN ', 0 AS [店舗CD]          , 0 AS [部門CD]          , 0 AS [仕入先営業所CD]                                         , IsNull([S_ﾄｰﾎｰ発注伝票付加情報HF].[帳合仕入先CD], 0) AS [帳合仕入先CD], 0 AS [FCｵｰﾅｰ企業CD] '
                                                      --伝票単位、部門請求単位、FCオーナー部門請求単位
-                                                     ELSE        ', [S_仕入伝票HF].[店舗CD], [S_仕入伝票HF].[部門CD], 0 AS [仕入先営業所CD]                                         , 0 AS [FCｵｰﾅｰ企業CD]                               , 0 AS [帳合仕入先CD] '
+                                                     ELSE        ', [S_仕入伝票HF].[店舗CD], [S_仕入伝票HF].[部門CD], 0 AS [仕入先営業所CD]                                         , 0 AS [帳合仕入先CD]                                                   , 0 AS [FCｵｰﾅｰ企業CD] '
                                                  END 
 
                         SET @strSQL = @strSQL + '             , [S_仕入伝票HF].[仕入先CD] '
@@ -1328,8 +1328,8 @@ BEGIN
                         SET @strSQL = @strSQL + '     , [TMP_部門CD] '
                         SET @strSQL = @strSQL + '     , [TMP_仕入先CD] '
                         SET @strSQL = @strSQL + '     , [TMP_仕入先営業所CD] '
-                        SET @strSQL = @strSQL + '     , [TMP_FCｵｰﾅｰ企業CD] '
                         SET @strSQL = @strSQL + '     , [TMP_帳合仕入先CD] '
+                        SET @strSQL = @strSQL + '     , [TMP_FCｵｰﾅｰ企業CD] '
                         SET @strSQL = @strSQL + '     , [TMP_旧税率フラグ] '
                         SET @strSQL = @strSQL + '     , [TMP_消費税率] '
                         SET @strSQL = @strSQL + '     , [TMP_消費税率_軽減] '
@@ -1361,8 +1361,8 @@ BEGIN
                         SET @strSQL = @strSQL + '     , 仕入伝票.[部門CD] AS 部門CD '
                         SET @strSQL = @strSQL + '     , [W_消費税計算_買掛締].[IN_仕入先CD] '
                         SET @strSQL = @strSQL + '     , 仕入伝票.[仕入先営業所CD] AS 仕入先営業所CD '
-                        SET @strSQL = @strSQL + '     , 仕入伝票.[FCｵｰﾅｰ企業CD] AS FCｵｰﾅｰ企業CD '
                         SET @strSQL = @strSQL + '     , 仕入伝票.[帳合仕入先CD] AS 帳合仕入先CD '
+                        SET @strSQL = @strSQL + '     , 仕入伝票.[FCｵｰﾅｰ企業CD] '
                         SET @strSQL = @strSQL + '     , 仕入伝票.[旧税率フラグ] '
                         SET @strSQL = @strSQL + '     , 仕入伝票.[消費税率] '
                         SET @strSQL = @strSQL + '     , 仕入伝票.[消費税率_軽減] '    
@@ -1393,19 +1393,19 @@ BEGIN
                         --消費税計算区分毎に集計単位を設定
                         SET @strSQL = @strSQL + CASE @numInTaxCalculationKubun
                                                      --企業請求単位
-                                                     WHEN 0 THEN ', 0 AS [店舗CD]          , 0 AS [部門CD]          , 0 AS [仕入先営業所CD]                                         , 0 AS [FCｵｰﾅｰ企業CD]                               , 0 AS [帳合仕入先CD] '
+                                                     WHEN 0 THEN ', 0 AS [店舗CD]          , 0 AS [部門CD]          , 0 AS [仕入先営業所CD]                                         , 0 AS [帳合仕入先CD]                                                   , 0 AS [FCｵｰﾅｰ企業CD] '
                                                      --店舗請求単位
-                                                     WHEN 2 THEN ', [S_仕入伝票HF].[店舗CD], 0 AS [部門CD]          , 0 AS [仕入先営業所CD]                                         , 0 AS [FCｵｰﾅｰ企業CD]                               , 0 AS [帳合仕入先CD] '
+                                                     WHEN 2 THEN ', [S_仕入伝票HF].[店舗CD], 0 AS [部門CD]          , 0 AS [仕入先営業所CD]                                         , 0 AS [帳合仕入先CD]                                                   , 0 AS [FCｵｰﾅｰ企業CD] '
                                                      --営業所請求単位
-                                                     WHEN 4 THEN ', 0 AS [店舗CD]          , 0 AS [部門CD]          , IsNull([M_仕入先営業所設定].[営業所CD], 0) AS [仕入先営業所CD], 0 AS [FCｵｰﾅｰ企業CD]                               , 0 AS [帳合仕入先CD] '
+                                                     WHEN 4 THEN ', 0 AS [店舗CD]          , 0 AS [部門CD]          , IsNull([M_仕入先営業所設定].[営業所CD], 0) AS [仕入先営業所CD], 0 AS [帳合仕入先CD]                                                   , 0 AS [FCｵｰﾅｰ企業CD] '
                                                      --FCオーナー企業請求単位
-                                                     WHEN 5 THEN ', 0 AS [店舗CD]          , 0 AS [部門CD]          , 0 AS [仕入先営業所CD]                                         , IsNull(FC店舗.[FCｵｰﾅｰ企業CD], 0) AS [FCｵｰﾅｰ企業CD], 0 AS [帳合仕入先CD] '
+                                                     WHEN 5 THEN ', 0 AS [店舗CD]          , 0 AS [部門CD]          , 0 AS [仕入先営業所CD]                                         , 0 AS [帳合仕入先CD]                                                   , IsNull(FC店舗.[FCｵｰﾅｰ企業CD], 0) AS [FCｵｰﾅｰ企業CD] '
                                                      --FCオーナー店舗請求単位
-                                                     WHEN 6 THEN ', [S_仕入伝票HF].[店舗CD], 0 AS [部門CD]          , 0 AS [仕入先営業所CD]                                         , 0 AS [FCｵｰﾅｰ企業CD]                               , 0 AS [帳合仕入先CD] '
+                                                     WHEN 6 THEN ', [S_仕入伝票HF].[店舗CD], 0 AS [部門CD]          , 0 AS [仕入先営業所CD]                                         , 0 AS [帳合仕入先CD]                                                   , 0 AS [FCｵｰﾅｰ企業CD] '
                                                      --帳合仕入先請求単位
-                                                     WHEN 9 THEN ', 0 AS [店舗CD]          , 0 AS [部門CD]          , 0 AS [仕入先営業所CD]                                         , 0 AS [FCｵｰﾅｰ企業CD]                               , IsNull([S_ﾄｰﾎｰ発注伝票付加情報HF].[帳合仕入先CD], 0) AS [帳合仕入先CD] '
+                                                     WHEN 9 THEN ', 0 AS [店舗CD]          , 0 AS [部門CD]          , 0 AS [仕入先営業所CD]                                         , IsNull([S_ﾄｰﾎｰ発注伝票付加情報HF].[帳合仕入先CD], 0) AS [帳合仕入先CD], 0 AS [FCｵｰﾅｰ企業CD] '
                                                      --伝票単位、部門請求単位、FCオーナー部門請求単位
-                                                     ELSE        ', [S_仕入伝票HF].[店舗CD], [S_仕入伝票HF].[部門CD], 0 AS [仕入先営業所CD]                                         , 0 AS [FCｵｰﾅｰ企業CD]                               , 0 AS [帳合仕入先CD] '
+                                                     ELSE        ', [S_仕入伝票HF].[店舗CD], [S_仕入伝票HF].[部門CD], 0 AS [仕入先営業所CD]                                         , 0 AS [帳合仕入先CD]                                                   , 0 AS [FCｵｰﾅｰ企業CD] '
                                                  END 
 
                         SET @strSQL = @strSQL + '             , [S_仕入伝票HF].[仕入先CD] '
@@ -1613,8 +1613,8 @@ BEGIN
                         SET @strSQL = @strSQL + '     , [TMP_部門CD] '
                         SET @strSQL = @strSQL + '     , [TMP_仕入先CD] '
                         SET @strSQL = @strSQL + '     , [TMP_仕入先営業所CD] '
-                        SET @strSQL = @strSQL + '     , [TMP_FCｵｰﾅｰ企業CD] '
                         SET @strSQL = @strSQL + '     , [TMP_帳合仕入先CD] '
+                        SET @strSQL = @strSQL + '     , [TMP_FCｵｰﾅｰ企業CD] '
                         SET @strSQL = @strSQL + '     , [TMP_旧税率フラグ] '
                         SET @strSQL = @strSQL + '     , [TMP_消費税率] '
                         SET @strSQL = @strSQL + '     , [TMP_消費税率_軽減] '
@@ -1636,8 +1636,8 @@ BEGIN
                         SET @strSQL = @strSQL + '     , [TMP_部門CD] '
                         SET @strSQL = @strSQL + '     , [TMP_仕入先CD] '
                         SET @strSQL = @strSQL + '     , [TMP_仕入先営業所CD] '
-                        SET @strSQL = @strSQL + '     , [TMP_FCｵｰﾅｰ企業CD] '
                         SET @strSQL = @strSQL + '     , [TMP_帳合仕入先CD] '
+                        SET @strSQL = @strSQL + '     , [TMP_FCｵｰﾅｰ企業CD] '
                         SET @strSQL = @strSQL + '     , [TMP_旧税率フラグ] '
                         SET @strSQL = @strSQL + '     , [TMP_消費税率] '
                         SET @strSQL = @strSQL + '     , [TMP_消費税率_軽減] '
@@ -1802,8 +1802,8 @@ BEGIN
                     SET @strSQL = @strSQL + '   ,[OUT_部門CD] '
                     SET @strSQL = @strSQL + '   ,[OUT_仕入先CD] '
                     SET @strSQL = @strSQL + '   ,[OUT_仕入先営業所CD] '
-                    SET @strSQL = @strSQL + '   ,[OUT_FCｵｰﾅｰ企業CD] '
                     SET @strSQL = @strSQL + '   ,[OUT_帳合仕入先CD] '
+                    SET @strSQL = @strSQL + '   ,[OUT_FCｵｰﾅｰ企業CD] '
                     SET @strSQL = @strSQL + '   ,[OUT_旧税率フラグ] '
                     SET @strSQL = @strSQL + '   ,[OUT_精算仕入日] '
                     SET @strSQL = @strSQL + '   ,[OUT_消費税率] '
@@ -1917,8 +1917,8 @@ BEGIN
                     SET @strSQL = @strSQL + '     , [W_消費税計算_買掛締_計算_現行集計].[TMP_部門CD] '     
                     SET @strSQL = @strSQL + '     , [W_消費税計算_買掛締_計算_現行集計].[TMP_仕入先CD] '     
                     SET @strSQL = @strSQL + '     , [W_消費税計算_買掛締_計算_現行集計].[TMP_仕入先営業所CD] '
-                    SET @strSQL = @strSQL + '     , [W_消費税計算_買掛締_計算_現行集計].[TMP_FCｵｰﾅｰ企業CD] '
                     SET @strSQL = @strSQL + '     , [W_消費税計算_買掛締_計算_現行集計].[TMP_帳合仕入先CD] '
+                    SET @strSQL = @strSQL + '     , [W_消費税計算_買掛締_計算_現行集計].[TMP_FCｵｰﾅｰ企業CD] '
                     SET @strSQL = @strSQL + '     , [W_消費税計算_買掛締_計算_現行集計].[TMP_旧税率フラグ] '     
                     SET @strSQL = @strSQL + '     , [W_消費税計算_買掛締].[TMP_買掛締月度終了日] '     
                     SET @strSQL = @strSQL + '     , [W_消費税計算_買掛締_計算_現行集計].[TMP_消費税率] '     
@@ -1981,8 +1981,8 @@ BEGIN
                     SET @strSQL = @strSQL + '   AND [W_消費税計算_買掛締_計算_現行集計].[TMP_企業CD]         = [W_消費税計算_買掛締_計算_再計算].[TMP_企業CD] ' 
                     SET @strSQL = @strSQL + '   AND [W_消費税計算_買掛締_計算_現行集計].[TMP_仕入先CD]       = [W_消費税計算_買掛締_計算_再計算].[TMP_仕入先CD] '
                     SET @strSQL = @strSQL + '   AND [W_消費税計算_買掛締_計算_現行集計].[TMP_仕入先営業所CD] = [W_消費税計算_買掛締_計算_再計算].[TMP_仕入先営業所CD] '
-                    SET @strSQL = @strSQL + '   AND [W_消費税計算_買掛締_計算_現行集計].[TMP_FCｵｰﾅｰ企業CD]   = [W_消費税計算_買掛締_計算_再計算].[TMP_FCｵｰﾅｰ企業CD] '
                     SET @strSQL = @strSQL + '   AND [W_消費税計算_買掛締_計算_現行集計].[TMP_帳合仕入先CD]   = [W_消費税計算_買掛締_計算_再計算].[TMP_帳合仕入先CD] '
+                    SET @strSQL = @strSQL + '   AND [W_消費税計算_買掛締_計算_現行集計].[TMP_FCｵｰﾅｰ企業CD]   = [W_消費税計算_買掛締_計算_再計算].[TMP_FCｵｰﾅｰ企業CD] '
                     SET @strSQL = @strSQL + '   AND [W_消費税計算_買掛締_計算_現行集計].[TMP_店舗CD]         = [W_消費税計算_買掛締_計算_再計算].[TMP_店舗CD] '
                     SET @strSQL = @strSQL + '   AND [W_消費税計算_買掛締_計算_現行集計].[TMP_部門CD]         = [W_消費税計算_買掛締_計算_再計算].[TMP_部門CD] '
                     SET @strSQL = @strSQL + '   AND [W_消費税計算_買掛締_計算_現行集計].[TMP_旧税率フラグ]   = [W_消費税計算_買掛締_計算_再計算].[TMP_旧税率フラグ] '
