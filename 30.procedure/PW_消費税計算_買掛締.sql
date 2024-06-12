@@ -560,7 +560,7 @@ BEGIN
                             SET @strSQL = @strSQL + '       (SELECT [S_仕入伝票HF].[企業CD] '
 
                             --消費税計算区分毎に集計単位を設定
-                            SET @strSQL = @strSQL +CASE @numInTaxCalculationKubun
+                            SET @strSQL = @strSQL + CASE @numInTaxCalculationKubun
                                                          --企業請求単位
                                                          WHEN 0 THEN ', 0 AS [店舗CD]          , 0 AS [部門CD]          , 0 AS [仕入先営業所CD]                                         , 0 AS [帳合仕入先CD]                                                   , 0 AS [FCｵｰﾅｰ企業CD] '
                                                          --店舗請求単位
