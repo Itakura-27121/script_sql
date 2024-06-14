@@ -1929,7 +1929,10 @@ BEGIN
                         SET @strSQL = @strSQL + '            ELSE [W_消費税計算_買掛締_計算_現行集計].[TMP_店舗CD] '
                         SET @strSQL = @strSQL + '        END AS 店舗CD '
                     END
-                    SET @strSQL = @strSQL + '     , [W_消費税計算_買掛締_計算_現行集計].[TMP_部門CD] '     
+                    IF @numInTaxCalculationKubun = 0
+                        SET @strSQL = @strSQL + '     , [W_消費税計算_買掛締].[IN_M企業仕入先_調整伝票出力部門] '     
+                    ELSE
+                        SET @strSQL = @strSQL + '     , [W_消費税計算_買掛締_計算_現行集計].[TMP_部門CD] '     
                     IF @numInTaxCalculationKubun IN (0, 2, 3)
                         SET @strSQL = @strSQL + '     , [W_消費税計算_買掛締].[IN_M企業仕入先_調整伝票出力科目] '     
                     ELSE
@@ -2090,7 +2093,7 @@ BEGIN
                        @numInAdjustmentDenpyoKamoku = 0 -- 選択無し
                         SET @strSQL = @strSQL + '     , [W_消費税計算_買掛締_調整伝票HF].[OUT_科目CD] =  最小科目.[科目CD]'
                     --消費税計算単位が企業請求単位（部門選択あり）・部門請求単位・FCオーナー部門請求単位以外の場合、部門CDを更新する
-                    IF NOT(@numInTaxCalculationKubun = 2 AND @numInAdjustmentDenpyoBumon <> 0) AND
+                    IF NOT(@numInTaxCalculationKubun = 0 AND @numInAdjustmentDenpyoBumon <> 0) AND
                        @numInTaxCalculationKubun <> 3 AND @numInTaxCalculationKubun <> 7
                         SET @strSQL = @strSQL + '    ,[W_消費税計算_買掛締_調整伝票HF].[OUT_部門CD]         = IsNull(最小部門.[部門CD], 0)'
                     --消費税計算単位が営業所単位以外の場合、営業所CDを更新する
