@@ -1812,6 +1812,7 @@ BEGIN
                     SET @strSQL = @strSQL + '   ,[OUT_企業CD] '
                     SET @strSQL = @strSQL + '   ,[OUT_店舗CD] '
                     SET @strSQL = @strSQL + '   ,[OUT_部門CD] '
+                    SET @strSQL = @strSQL + '   ,[OUT_科目CD] '
                     SET @strSQL = @strSQL + '   ,[OUT_仕入先CD] '
                     SET @strSQL = @strSQL + '   ,[OUT_仕入先営業所CD] '
                     SET @strSQL = @strSQL + '   ,[OUT_帳合仕入先CD] '
@@ -1927,6 +1928,10 @@ BEGIN
                         SET @strSQL = @strSQL + '        END AS 店舗CD '
                     END
                     SET @strSQL = @strSQL + '     , [W_消費税計算_買掛締_計算_現行集計].[TMP_部門CD] '     
+                    IF @numInTaxCalculationKubun IN (0, 2, 3)
+                        SET @strSQL = @strSQL + '     , [W_消費税計算_買掛締].[IN_M企業仕入先_調整伝票出力科目] '     
+                    ELSE
+                        SET @strSQL = @strSQL + '     , NULL '
                     SET @strSQL = @strSQL + '     , [W_消費税計算_買掛締_計算_現行集計].[TMP_仕入先CD] '     
                     SET @strSQL = @strSQL + '     , [W_消費税計算_買掛締_計算_現行集計].[TMP_仕入先営業所CD] '
                     SET @strSQL = @strSQL + '     , [W_消費税計算_買掛締_計算_現行集計].[TMP_帳合仕入先CD] '
@@ -2077,7 +2082,11 @@ BEGIN
 
                     SET @strSQL = ''
                     SET @strSQL = @strSQL + 'UPDATE [W_消費税計算_買掛締_調整伝票HF] ' 
-                    SET @strSQL = @strSQL + '   SET [W_消費税計算_買掛締_調整伝票HF].[OUT_科目CD] =  最小科目.[科目CD]'
+                    SET @strSQL = @strSQL + '   SET [W_消費税計算_買掛締_調整伝票HF].[作成日時] = [W_消費税計算_買掛締_調整伝票HF].[作成日時]'
+                    -- 消費税計算単位が［企業請求単位、店舗請求単位、部門請求単位］以外の場合、科目CDを更新する
+                    IF @numInTaxCalculationKubun NOT IN (0, 2, 3) OR
+                       @numInAdjustmentDenpyoKamoku = 0 -- 選択無し
+                        SET @strSQL = @strSQL + '     , [W_消費税計算_買掛締_調整伝票HF].[OUT_科目CD] =  最小科目.[科目CD]'
                     --消費税計算単位が部門請求単位・FCオーナー部門請求単位以外の場合、部門CDを更新する
                     IF @numInTaxCalculationKubun <> 3 AND @numInTaxCalculationKubun <> 7
                         SET @strSQL = @strSQL + '    ,[W_消費税計算_買掛締_調整伝票HF].[OUT_部門CD]         = IsNull(最小部門.[部門CD], 0)'
@@ -2088,6 +2097,10 @@ BEGIN
                     IF @numInTaxCalculationKubun = 6 OR @numInTaxCalculationKubun = 7
                         SET @strSQL = @strSQL + '    ,[W_消費税計算_買掛締_調整伝票HF].[OUT_FCｵｰﾅｰ企業CD]   = IsNull(FC店舗.[FCｵｰﾅｰ企業CD], 0)'
                     SET @strSQL = @strSQL + '  FROM [W_消費税計算_買掛締_調整伝票HF] WITH (NOLOCK) '
+                    -- 科目CD
+                    IF @numInTaxCalculationKubun NOT IN (0, 2, 3) OR
+                       @numInAdjustmentDenpyoKamoku = 0 -- 選択無し
+                    BEGIN
                     SET @strSQL = @strSQL + '  LEFT JOIN'
                     SET @strSQL = @strSQL + '       (SELECT 企業CD '
                     SET @strSQL = @strSQL + '             , MIN([科目CD]) AS 科目CD '
@@ -2095,6 +2108,8 @@ BEGIN
                     SET @strSQL = @strSQL + '         GROUP BY 企業CD '
                     SET @strSQL = @strSQL + '       ) AS  最小科目  '
                     SET @strSQL = @strSQL + '    ON [W_消費税計算_買掛締_調整伝票HF].[OUT_企業CD] = 最小科目.[企業CD]  '
+                    END
+                    -- 営業所CD
                     SET @strSQL = @strSQL + '  LEFT JOIN'
                     SET @strSQL = @strSQL + '       [M_仕入先営業所設定] WITH (NOLOCK)'
                     SET @strSQL = @strSQL + '    ON [W_消費税計算_買掛締_調整伝票HF].[OUT_企業CD]   = [M_仕入先営業所設定].[企業CD]'
