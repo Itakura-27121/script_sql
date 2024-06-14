@@ -2085,7 +2085,7 @@ BEGIN
                     SET @strSQL = ''
                     SET @strSQL = @strSQL + 'UPDATE [W_消費税計算_買掛締_調整伝票HF] ' 
                     SET @strSQL = @strSQL + '   SET [W_消費税計算_買掛締_調整伝票HF].[作成日時] = [W_消費税計算_買掛締_調整伝票HF].[作成日時]'
-                    -- 消費税計算単位が［企業請求単位、店舗請求単位、部門請求単位］以外の場合、科目CDを更新する
+                    -- 消費税計算単位が企業請求単位・店舗請求単位・部門請求単位以外の場合、科目CDを更新する
                     IF @numInTaxCalculationKubun NOT IN (0, 2, 3) OR
                        @numInAdjustmentDenpyoKamoku = 0 -- 選択無し
                         SET @strSQL = @strSQL + '     , [W_消費税計算_買掛締_調整伝票HF].[OUT_科目CD] =  最小科目.[科目CD]'
