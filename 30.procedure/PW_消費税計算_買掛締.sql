@@ -2089,8 +2089,9 @@ BEGIN
                     IF @numInTaxCalculationKubun NOT IN (0, 2, 3) OR
                        @numInAdjustmentDenpyoKamoku = 0 -- 選択無し
                         SET @strSQL = @strSQL + '     , [W_消費税計算_買掛締_調整伝票HF].[OUT_科目CD] =  最小科目.[科目CD]'
-                    --消費税計算単位が部門請求単位・FCオーナー部門請求単位以外の場合、部門CDを更新する
-                    IF @numInTaxCalculationKubun <> 3 AND @numInTaxCalculationKubun <> 7
+                    --消費税計算単位が企業請求単位（部門選択あり）・部門請求単位・FCオーナー部門請求単位以外の場合、部門CDを更新する
+                    IF NOT(@numInTaxCalculationKubun = 2 AND @numInAdjustmentDenpyoBumon <> 0) AND
+                       @numInTaxCalculationKubun <> 3 AND @numInTaxCalculationKubun <> 7
                         SET @strSQL = @strSQL + '    ,[W_消費税計算_買掛締_調整伝票HF].[OUT_部門CD]         = IsNull(最小部門.[部門CD], 0)'
                     --消費税計算単位が営業所単位以外の場合、営業所CDを更新する
                     IF @numInTaxCalculationKubun <> 4
@@ -2117,16 +2118,21 @@ BEGIN
                     SET @strSQL = @strSQL + '    ON [W_消費税計算_買掛締_調整伝票HF].[OUT_企業CD]   = [M_仕入先営業所設定].[企業CD]'
                     SET @strSQL = @strSQL + '   AND [W_消費税計算_買掛締_調整伝票HF].[OUT_仕入先CD] = [M_仕入先営業所設定].[仕入先CD]'
                     SET @strSQL = @strSQL + '   AND [W_消費税計算_買掛締_調整伝票HF].[OUT_店舗CD]   = [M_仕入先営業所設定].[店舗CD]'
-                    SET @strSQL = @strSQL + '  LEFT JOIN'
-                    SET @strSQL = @strSQL + '       (SELECT 企業CD '
-                    SET @strSQL = @strSQL + '             , 店舗CD'
-                    SET @strSQL = @strSQL + '             , MIN([部門CD]) AS 部門CD '
-                    SET @strSQL = @strSQL + '          FROM [M_部門] WITH (NOLOCK) '
-                    SET @strSQL = @strSQL + '         WHERE 終了日付 >= @getsudoStartDay'
-                    SET @strSQL = @strSQL + '         GROUP BY 企業CD, 店舗CD '
-                    SET @strSQL = @strSQL + '       ) AS  最小部門  '
-                    SET @strSQL = @strSQL + '    ON [W_消費税計算_買掛締_調整伝票HF].[OUT_企業CD] = 最小部門.[企業CD]  '
-                    SET @strSQL = @strSQL + '   AND [W_消費税計算_買掛締_調整伝票HF].[OUT_店舗CD] = 最小部門.[店舗CD]  '
+                    -- 部門CD
+                    IF NOT(@numInTaxCalculationKubun = 2 AND @numInAdjustmentDenpyoBumon <> 0) AND
+                       @numInTaxCalculationKubun <> 3 AND @numInTaxCalculationKubun <> 7
+                    BEGIN
+                        SET @strSQL = @strSQL + '  LEFT JOIN'
+                        SET @strSQL = @strSQL + '       (SELECT 企業CD '
+                        SET @strSQL = @strSQL + '             , 店舗CD'
+                        SET @strSQL = @strSQL + '             , MIN([部門CD]) AS 部門CD '
+                        SET @strSQL = @strSQL + '          FROM [M_部門] WITH (NOLOCK) '
+                        SET @strSQL = @strSQL + '         WHERE 終了日付 >= @getsudoStartDay'
+                        SET @strSQL = @strSQL + '         GROUP BY 企業CD, 店舗CD '
+                        SET @strSQL = @strSQL + '       ) AS  最小部門  '
+                        SET @strSQL = @strSQL + '    ON [W_消費税計算_買掛締_調整伝票HF].[OUT_企業CD] = 最小部門.[企業CD]  '
+                        SET @strSQL = @strSQL + '   AND [W_消費税計算_買掛締_調整伝票HF].[OUT_店舗CD] = 最小部門.[店舗CD]  '
+                    END
                     SET @strSQL = @strSQL + '  LEFT JOIN '
                     SET @strSQL = @strSQL + '       (SELECT [M_店舗].[企業CD] '
                     SET @strSQL = @strSQL + '             , [M_店舗].[店舗CD] '
