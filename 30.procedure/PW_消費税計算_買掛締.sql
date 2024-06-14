@@ -45,6 +45,8 @@ BEGIN
     DECLARE @numKigyoCode               numeric(8,0)   -- 企業CD
     DECLARE @numShiiresakiCode          numeric(8,0)   -- 仕入先CD
     DECLARE @numOutTaxCalculationKubun  numeric(1,0)   -- OUT_消費税計算方法区分
+    DECLARE @numInAdjustmentDenpyoBumon  numeric(4,0)   -- IN_M企業仕入先_調整伝票出力部門
+    DECLARE @numInAdjustmentDenpyoKamoku numeric(4,0)   -- IN_M企業仕入先_調整伝票出力科目
     DECLARE @numInTaxCalculationKubun   numeric(1,0)   -- IN_M企業仕入先_消費税計算区分（0:企業請求単位 1:伝票単位 2:店舗請求単位 3:部門請求単位 4:営業所請求単位 5:FCオーナー企業請求単位 6:FCオーナー店舗請求単位 7:FCオーナー部門請求単位 9:帳合仕入先請求単位）
                                                        --   ※4、5、6、7はM_企業仕入先には存在しないが、請求システム連携用に準備
                                                        --   ※9はM_企業仕入先には存在しないが、TOHOホスト連携用に準備
@@ -191,6 +193,8 @@ BEGIN
         SELECT [IN_企業CD] 
              , [IN_仕入先CD] 
              , [OUT_消費税計算方法区分] 
+             , ISNULL([IN_M企業仕入先_調整伝票出力部門], 0) AS IN_M企業仕入先_調整伝票出力部門
+             , ISNULL([IN_M企業仕入先_調整伝票出力科目], 0) AS IN_M企業仕入先_調整伝票出力科目
              , [IN_M企業仕入先_消費税計算区分] 
              , [IN_M企業仕入先_消費税端数処理区分] 
              , [IN_M企業仕入先_消費税端数桁数]
@@ -214,6 +218,8 @@ BEGIN
           INTO @numKigyoCode,
                @numShiiresakiCode,
                @numOutTaxCalculationKubun,
+               @numInAdjustmentDenpyoBumon,
+               @numInAdjustmentDenpyoKamoku,
                @numInTaxCalculationKubun,
                @numTaxRoundMethodKbn,
                @numTaxRoundKeta,
@@ -2252,6 +2258,8 @@ BEGIN
                   INTO @numKigyoCode,
                        @numShiiresakiCode,
                        @numOutTaxCalculationKubun,
+                       @numInAdjustmentDenpyoBumon,
+                       @numInAdjustmentDenpyoKamoku,
                        @numInTaxCalculationKubun,
                        @numTaxRoundMethodKbn,
                        @numTaxRoundKeta,
