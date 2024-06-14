@@ -1853,7 +1853,9 @@ BEGIN
                     SET @strSQL = @strSQL + 'SELECT [W_消費税計算_買掛締].[作成日時] '     
                     SET @strSQL = @strSQL + '     , [W_消費税計算_買掛締].[AspitID] '     
                     SET @strSQL = @strSQL + '     , [W_消費税計算_買掛締_計算_現行集計].[TMP_企業CD] '     
-                    IF @numInTaxCalculationKubun = 4
+                    IF @numInTaxCalculationKubun = 0
+                        SET @strSQL = @strSQL + '     , [W_消費税計算_買掛締].[IN_M企業仕入先_調整伝票出力店舗] '
+                    ELSE IF @numInTaxCalculationKubun = 4
                     BEGIN
                         SET @strSQL = @strSQL + '     , CASE WHEN [W_消費税計算_買掛締_計算_現行集計].TMP_仕入先営業所CD = 0 '
                         SET @strSQL = @strSQL + '            THEN (SELECT MIN(店舗CD) '
