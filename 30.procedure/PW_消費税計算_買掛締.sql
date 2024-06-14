@@ -52,7 +52,6 @@ BEGIN
     DECLARE @numSumRoundKeta            numeric(1,0)   -- IN_M企業仕入先_合計端数桁数
     DECLARE @varNewMethodStartDate      varchar(10)    -- 消費税計算方法切替日（IN_M企業仕入先_消費税計算方法切替月度、IN_M企業仕入先_締日）
     DECLARE @numTaxKubun                numeric(1,0)   -- IN_M企業仕入先_消費税区分
-    DECLARE @numReferenceKbn            numeric(1,0)   -- IN_参照先有無区分
     DECLARE @varGetsudoStartDay         varchar(10)    -- TMP_買掛締月度開始日
     DECLARE @varGetsudoEndDay           varchar(10)    -- TMP_買掛締月度終了日
 
@@ -197,7 +196,6 @@ BEGIN
              , [IN_M企業仕入先_合計端数桁数]
              , LEFT(dbo.fn_GetGetsudoHanni2([IN_M企業仕入先_消費税計算方法切替月度], [IN_M企業仕入先_締日], 1), 10) AS 消費税計算方法切替日
              , [IN_M企業仕入先_消費税区分] 
-             , [IN_参照先有無区分] 
              , [TMP_買掛締月度開始日] 
              , [TMP_買掛締月度終了日] 
           FROM [W_消費税計算_買掛締] WITH(NOLOCK)
@@ -221,7 +219,6 @@ BEGIN
                @numSumRoundKeta,
                @varNewMethodStartDate,
                @numTaxKubun,
-               @numReferenceKbn,
                @varGetsudoStartDay,
                @varGetsudoEndDay
 
@@ -2020,9 +2017,6 @@ BEGIN
                     --消費税計算単位が営業所請求単位以外の場合、営業所CDを更新する
                     IF @numInTaxCalculationKubun <> 4
                         SET @strSQL = @strSQL + '    ,[W_消費税計算_買掛締_調整伝票HF].[OUT_仕入先営業所CD] = IsNull([M_仕入先営業所設定].[営業所CD], 0)'
-                    --消費税計算単位がFCオーナー企業単位以外かつ参照先有無区分=1の場合、FCｵｰﾅｰ企業CDを更新する
-                    IF @numInTaxCalculationKubun <> 5 And @numReferenceKbn = 1
-                        SET @strSQL = @strSQL + '    ,[W_消費税計算_買掛締_調整伝票HF].[OUT_FCｵｰﾅｰ企業CD]   = IsNull([M_店舗].[FCｵｰﾅｰ企業CD], 0)'
                     SET @strSQL = @strSQL + '  FROM [W_消費税計算_買掛締_調整伝票HF] WITH (NOLOCK) '
                     SET @strSQL = @strSQL + '  LEFT JOIN'
                     SET @strSQL = @strSQL + '       (SELECT 企業CD '
@@ -2046,10 +2040,6 @@ BEGIN
                     SET @strSQL = @strSQL + '       ) AS  最小部門  '
                     SET @strSQL = @strSQL + '    ON [W_消費税計算_買掛締_調整伝票HF].[OUT_企業CD] = 最小部門.[企業CD]  '
                     SET @strSQL = @strSQL + '   AND [W_消費税計算_買掛締_調整伝票HF].[OUT_店舗CD] = 最小部門.[店舗CD]  '
-                    SET @strSQL = @strSQL + '  LEFT JOIN '
-                    SET @strSQL = @strSQL + '       [M_店舗] WITH (NOLOCK) '
-                    SET @strSQL = @strSQL + '    ON [W_消費税計算_買掛締_調整伝票HF].[OUT_企業CD] = [M_店舗].[企業CD] '
-                    SET @strSQL = @strSQL + '   AND [W_消費税計算_買掛締_調整伝票HF].[OUT_店舗CD] = [M_店舗].[店舗CD] '
                     SET @strSQL = @strSQL + ' WHERE [W_消費税計算_買掛締_調整伝票HF].[作成日時]     = @createDateTime '
                     SET @strSQL = @strSQL + '   AND [W_消費税計算_買掛締_調整伝票HF].[AspitID]      = @aspitID '
                     SET @strSQL = @strSQL + '   AND [W_消費税計算_買掛締_調整伝票HF].[OUT_企業CD]   = @kigyoCode '
@@ -2195,7 +2185,6 @@ BEGIN
                        @numSumRoundKeta,
                        @varNewMethodStartDate,
                        @numTaxKubun,
-                       @numReferenceKbn,
                        @varGetsudoStartDay,
                        @varGetsudoEndDay
         END
