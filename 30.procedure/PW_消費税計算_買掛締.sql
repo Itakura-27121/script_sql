@@ -2011,19 +2011,15 @@ BEGIN
                     SET @strSQL = ''
                     SET @strSQL = @strSQL + 'UPDATE [W_消費税計算_買掛締_調整伝票HF] ' 
                     SET @strSQL = @strSQL + '   SET [W_消費税計算_買掛締_調整伝票HF].[OUT_科目CD] =  最小科目.[科目CD]'
-                    IF @numInTaxCalculationKubun <> 4
-                    BEGIN--営業所単位の場合、営業所CDの更新は不要
-                        SET @strSQL = @strSQL + '     , [W_消費税計算_買掛締_調整伝票HF].[OUT_仕入先営業所CD]   =  '
-                        SET @strSQL = @strSQL + '          CASE WHEN [M_仕入先営業所設定].[営業所CD] IS NULL THEN 0  '
-                        SET @strSQL = @strSQL + '               ELSE [M_仕入先営業所設定].[営業所CD]  '
-                        SET @strSQL = @strSQL + '          END '
-                    END
                     --消費税計算単位が部門請求単位以外の場合、部門CDを更新する
                     IF @numInTaxCalculationKubun <> 3
-                        SET @strSQL = @strSQL + '      ,[W_消費税計算_買掛締_調整伝票HF].[OUT_部門CD] = IsNull([最小部門].[部門CD], 0)'
+                        SET @strSQL = @strSQL + '    ,[W_消費税計算_買掛締_調整伝票HF].[OUT_部門CD] = IsNull(最小部門.[部門CD], 0)'
+                    --消費税計算単位が営業所単位以外の場合、仕入先営業所CDを更新する
+                    IF @numInTaxCalculationKubun <> 4
+                        SET @strSQL = @strSQL + '    ,[W_消費税計算_買掛締_調整伝票HF].[OUT_仕入先営業所CD] = IsNull([M_仕入先営業所設定].[営業所CD], 0)'
                     --消費税計算単位がFCオーナー企業請求単位以外の場合、FCｵｰﾅｰ企業CDを更新する
                     IF @numInTaxCalculationKubun <> 5
-                        SET @strSQL = @strSQL + '      ,[W_消費税計算_買掛締_調整伝票HF].[OUT_FCｵｰﾅｰ企業CD] = IsNull([M_店舗].[FCｵｰﾅｰ企業CD], 0)'
+                        SET @strSQL = @strSQL + '    ,[W_消費税計算_買掛締_調整伝票HF].[OUT_FCｵｰﾅｰ企業CD] = IsNull([M_店舗].[FCｵｰﾅｰ企業CD], 0)'
                     SET @strSQL = @strSQL + '  FROM [W_消費税計算_買掛締_調整伝票HF] WITH (NOLOCK) '
                     SET @strSQL = @strSQL + '  LEFT JOIN'
                     SET @strSQL = @strSQL + '       (SELECT 企業CD '
