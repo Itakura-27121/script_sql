@@ -2021,6 +2021,9 @@ BEGIN
                     --Á”ïÅŒvŽZ’PˆÊ‚ª•”–å¿‹’PˆÊˆÈŠO‚Ìê‡A•”–åCD‚ðXV‚·‚é
                     IF @numInTaxCalculationKubun <> 3
                         SET @strSQL = @strSQL + '      ,[W_Á”ïÅŒvŽZ_”ƒŠ|’÷_’²®“`•[HF].[OUT_•”–åCD] = IsNull([Å¬•”–å].[•”–åCD], 0)'
+                    --Á”ïÅŒvŽZ’PˆÊ‚ªFCƒI[ƒi[Šé‹Æ¿‹’PˆÊˆÈŠO‚Ìê‡AFCµ°Å°Šé‹ÆCD‚ðXV‚·‚é
+                    IF @numInTaxCalculationKubun <> 5
+                        SET @strSQL = @strSQL + '      ,[W_Á”ïÅŒvŽZ_”ƒŠ|’÷_’²®“`•[HF].[OUT_FCµ°Å°Šé‹ÆCD] = IsNull([M_“X•Ü].[FCµ°Å°Šé‹ÆCD], 0)'
                     SET @strSQL = @strSQL + '  FROM [W_Á”ïÅŒvŽZ_”ƒŠ|’÷_’²®“`•[HF] WITH (NOLOCK) '
                     SET @strSQL = @strSQL + '  LEFT JOIN'
                     SET @strSQL = @strSQL + '       (SELECT Šé‹ÆCD '
@@ -2044,6 +2047,10 @@ BEGIN
                     SET @strSQL = @strSQL + '       ) AS  Å¬•”–å  '
                     SET @strSQL = @strSQL + '    ON [W_Á”ïÅŒvŽZ_”ƒŠ|’÷_’²®“`•[HF].[OUT_Šé‹ÆCD] = Å¬•”–å.[Šé‹ÆCD]  '
                     SET @strSQL = @strSQL + '   AND [W_Á”ïÅŒvŽZ_”ƒŠ|’÷_’²®“`•[HF].[OUT_“X•ÜCD] = Å¬•”–å.[“X•ÜCD]  '
+                    SET @strSQL = @strSQL + '  LEFT JOIN'
+                    SET @strSQL = @strSQL + '       [M_“X•Ü] WITH (NOLOCK)'
+                    SET @strSQL = @strSQL + '    ON [W_Á”ïÅŒvŽZ_”ƒŠ|’÷_’²®“`•[HF].[OUT_Šé‹ÆCD] = [M_“X•Ü].[Šé‹ÆCD]'
+                    SET @strSQL = @strSQL + '   AND [W_Á”ïÅŒvŽZ_”ƒŠ|’÷_’²®“`•[HF].[OUT_“X•ÜCD] = [M_“X•Ü].[“X•ÜCD]'
                     SET @strSQL = @strSQL + ' WHERE [W_Á”ïÅŒvŽZ_”ƒŠ|’÷_’²®“`•[HF].[ì¬“úŽž]     = @createDateTime '
                     SET @strSQL = @strSQL + '   AND [W_Á”ïÅŒvŽZ_”ƒŠ|’÷_’²®“`•[HF].[AspitID]      = @aspitID '
                     SET @strSQL = @strSQL + '   AND [W_Á”ïÅŒvŽZ_”ƒŠ|’÷_’²®“`•[HF].[OUT_Šé‹ÆCD]   = @kigyoCode '
