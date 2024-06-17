@@ -1819,7 +1819,7 @@ BEGIN
                         SET @strSQL = @strSQL + '            THEN (SELECT MIN(“X•ÜCD) '
                         SET @strSQL = @strSQL + '                    FROM M_“X•Ü WITH (NOLOCK) '
                         SET @strSQL = @strSQL + '                   WHERE Šé‹ÆCD = @kigyoCode '
-                        SET @strSQL = @strSQL + '                     AND FCµ°Å°Šé‹ÆCD = 0 '
+                        SET @strSQL = @strSQL + '                     AND IsNull(FCµ°Å°Šé‹ÆCD, 0) = 0 '
                         SET @strSQL = @strSQL + '                 ) '
                         SET @strSQL = @strSQL + '            ELSE (SELECT MIN(“X•ÜCD) '
                         SET @strSQL = @strSQL + '                    FROM M_“X•Ü WITH (NOLOCK) '
