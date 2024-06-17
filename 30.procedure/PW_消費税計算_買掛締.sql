@@ -1191,7 +1191,7 @@ BEGIN
                             SET @strSQL = @strSQL + '         AND [M_d“üæ‰c‹ÆŠİ’è].[d“üæCD] = [S_d“ü“`•[HF].[d“üæCD]'
                             SET @strSQL = @strSQL + '         AND [M_d“üæ‰c‹ÆŠİ’è].[“X•ÜCD] = [S_d“ü“`•[HF].[“X•ÜCD]'
                         END
-                        IF @numInTaxCalculationKubun = 5 
+                        IF @numInTaxCalculationKubun = 5
                         BEGIN
                             SET @strSQL = @strSQL + '        LEFT JOIN'
                             SET @strSQL = @strSQL + '             (SELECT [M_“X•Ü].[Šé‹ÆCD]'
@@ -1515,7 +1515,7 @@ BEGIN
                             SET @strSQL = @strSQL + '         AND [M_d“üæ‰c‹ÆŠİ’è].[d“üæCD] = [S_d“ü“`•[HF].[d“üæCD]'
                             SET @strSQL = @strSQL + '         AND [M_d“üæ‰c‹ÆŠİ’è].[“X•ÜCD] = [S_d“ü“`•[HF].[“X•ÜCD]'
                         END
-                        IF @numInTaxCalculationKubun = 5 
+                        IF @numInTaxCalculationKubun = 5
                         BEGIN
                             SET @strSQL = @strSQL + '        LEFT JOIN'
                             SET @strSQL = @strSQL + '             (SELECT [M_“X•Ü].[Šé‹ÆCD]'
@@ -2122,7 +2122,7 @@ BEGIN
                     SET @strSQL = @strSQL + '   AND [W_Á”ïÅŒvZ_”ƒŠ|’÷_’²®“`•[HF].[OUT_d“üæCD] = [M_d“üæ‰c‹ÆŠİ’è].[d“üæCD]'
                     SET @strSQL = @strSQL + '   AND [W_Á”ïÅŒvZ_”ƒŠ|’÷_’²®“`•[HF].[OUT_“X•ÜCD]   = [M_d“üæ‰c‹ÆŠİ’è].[“X•ÜCD]'
                     -- •”–åCD
-                    IF NOT(@numInTaxCalculationKubun = 2 AND @numInAdjustmentDenpyoBumon <> 0) AND
+                    IF NOT(@numInTaxCalculationKubun = 0 AND @numInAdjustmentDenpyoBumon <> 0) AND
                        @numInTaxCalculationKubun <> 3 AND @numInTaxCalculationKubun <> 7
                     BEGIN
                         SET @strSQL = @strSQL + '  LEFT JOIN'
