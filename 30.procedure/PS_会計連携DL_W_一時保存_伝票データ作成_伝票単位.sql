@@ -138,7 +138,7 @@ LEFT JOIN [S_仕入伝票ｻﾌﾞHF] AS ｻﾌﾞHF
 			SELECT
 				* 
 			FROM
-				[ASPITDBEXT2019].[aspit_seikyu].[dbo].[T_ASPIT請求明細] AS TASPIT
+				[ASPITDBEXT2019].[aspit_seikyu].[dbo].[T_ASPIT請求明細] AS TASPIT WITH(NOLOCK)
 			WHERE
 				TASPIT.[発行元CD] = HF.仕入先CD
 				AND TASPIT.[発行元営業所CD] IN (0, HF.仕入先営業所CD)
@@ -155,7 +155,7 @@ LEFT JOIN [S_仕入伝票ｻﾌﾞHF] AS ｻﾌﾞHF
 					SELECT
 						* 
 					FROM
-						[ASPITDBEXT2019].[aspit_seikyu].[dbo].[T_公開請求]
+						[ASPITDBEXT2019].[aspit_seikyu].[dbo].[T_公開請求] WITH(NOLOCK)
 					WHERE
 						TASPIT.発行元CD = [T_公開請求].階層1CD 
 						AND TASPIT.請求書番号 = [T_公開請求].請求書番号
@@ -170,7 +170,7 @@ LEFT JOIN [S_仕入伝票ｻﾌﾞHF] AS ｻﾌﾞHF
 					SELECT
 						* 
 					FROM
-						[ASPITDBEXT2019].[aspit_seikyu].[dbo].[M_請求書発行個別設定]
+						[ASPITDBEXT2019].[aspit_seikyu].[dbo].[M_請求書発行個別設定] WITH(NOLOCK)
 					WHERE
 						TASPIT.発行元CD = [M_請求書発行個別設定].階層1CD 
 						AND TASPIT.発行先CD = [M_請求書発行個別設定].受取階層1CD
