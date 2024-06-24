@@ -171,9 +171,16 @@ LEFT JOIN [S_仕入伝票MF] AS MF
 			FROM
 				[ASPITDBEXT2019].[aspit_seikyu].[dbo].[T_ASPIT請求明細] AS TASPIT
 			WHERE
-				HF.[企業CD] = TASPIT.[発行先CD] 
-				AND HF.[精算仕入日] = TASPIT.[取引日付] 
-				AND HF.[企業伝票番号] = TASPIT.[伝票番号] 
+				TASPIT.[発行元CD] = HF.仕入先CD
+				AND TASPIT.[発行元営業所CD] IN (0, HF.仕入先営業所CD)
+				AND TASPIT.[発行元部門CD] = 0
+				AND TASPIT.[発行先CD]  = HF.[企業CD]
+				AND TASPIT.[発行先店舗CD]  IN (0, HF.[店舗CD])
+				AND TASPIT.[発行先部門CD]  IN (0, HF.[部門CD])
+				AND TASPIT.発行先科目CD = 0
+				AND TASPIT.利用者区分  = 2
+				AND TASPIT.[取引日付] = HF.[精算仕入日]
+				AND TASPIT.[伝票番号]  = HF.[企業伝票番号]
 				AND MF.[行番号] = TASPIT.[行番号] 
 				AND EXISTS ( 
 				--請求書発行システムで承認完了したデータのみを抽出
