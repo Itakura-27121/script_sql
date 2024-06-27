@@ -1,5 +1,5 @@
-IF EXISTS (SELECT * FROM dbo.sysobjects WHERE id = object_id(N'[dbo].[VS_検品済伝票（営業所指定）_自社管理コード追加]') AND OBJECTPROPERTY(id, N'IsView') = 1)
-    DROP VIEW [dbo].[VS_検品済伝票（営業所指定）_自社管理コード追加]
+IF EXISTS (SELECT * FROM dbo.sysobjects WHERE id = object_id(N'[dbo].[VS_検品伝票_自社管理コード]') AND OBJECTPROPERTY(id, N'IsView') = 1)
+    DROP VIEW [dbo].[VS_検品伝票_自社管理コード]
 GO
 
 
@@ -9,10 +9,10 @@ SET ANSI_NULLS ON
 GO
 
 
-CREATE VIEW [VS_検品済伝票（営業所指定）_自社管理コード追加]
+CREATE VIEW [VS_検品伝票_自社管理コード]
 AS
 /************************************************************************
- *  オブジェクト: [VS_検品済伝票（営業所指定）_自社管理コード追加]
+ *  オブジェクト: [VS_検品伝票_自社管理コード]
  *  備考        : 
  *  更新履歴    : Rev 24.3.14  V2A9-470 仕入先自社管理コードの項目追加（s-1198）新規作成 by 鶴丸
  ************************************************************************/
