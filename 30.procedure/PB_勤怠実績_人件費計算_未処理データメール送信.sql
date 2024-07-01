@@ -15,7 +15,8 @@ AS
  *  機能概要    : 前日までの人件費計算の未処理データを検知して、メールを送信する。
  *  引数        : 無し
  *  戻り値      : 0：正常終了、99：異常終了
- *  備考        : メールが届いた時点で、未処理データが作成された経緯を調査する。
+ *  備考        : メールが届いた時点で、未処理データが作成された経緯を調査(実施時間以降に更新されていない事の確認)
+ *              : 及び再処理を実施する。
  *  更新履歴    : Rev 24.6.27  help-11789 勤怠入力のエラー検索について by 白水
  ************************************************************************/
 SET NoCount ON
@@ -29,6 +30,7 @@ DECLARE @dateTimeNow datetime
 SET @dateTimeNow = GETDATE()
 DECLARE @datetimeFrom datetime = DATEADD(day, -1, @dateTimeNow) --現在時刻から1日前
 DECLARE @intShoriId        int                /* 処理ID */
+DECLARE @intCount          int                /* カウント数(行番号) */
 
     /* ---------------------------------------- */
     /* 未処理データ対象情報取得                 */
@@ -44,7 +46,7 @@ DECLARE @intShoriId        int                /* 処理ID */
      SELECT Convert(Numeric, Replace(コマンド, 'C:\SRC\BATCH\Kintai2Batch\Kintai2Batch.exe ', '')) 処理ID
      FROM Z_バッチ起動サービス管理 WITH(NOLOCK)
      WHERE ステータス = 0
-     AND 実行日時     >= Convert(varchar, @datetimeFrom ,111)
+     AND Convert(varchar, 実行日時 ,111) = Convert(varchar, @datetimeFrom ,111)
      AND コマンド     LIKE 'C:\SRC\BATCH\Kintai2Batch\Kintai2Batch.exe %'
     )
     AND NOT EXISTS (
@@ -80,16 +82,19 @@ DECLARE @intShoriId        int                /* 処理ID */
         IF @@ERROR <> 0 GOTO Error_Rollback
 
         INSERT INTO L_ﾒｰﾙF (ProgramID,ﾒｰﾙｱﾄﾞﾚｽ,行番号,ﾒｯｾｰｼﾞ,送信者ﾌﾗｸﾞ) 
-        VALUES ('ZZZ999', 'err-aspit@cosmicb.co.jp', 0,  '以下のL_勤怠共通管理F.処理IDのデータが未処理となってます。', 0)
+        VALUES ('ZZZ999', 'err-aspit@cosmicb.co.jp', 1,  '以下のL_勤怠共通管理F.処理IDのデータが未処理となってます。', 0)
 
         IF @@ERROR <> 0 GOTO Error_Rollback
+
+        /* 行番号を設定 */
+        SET @intCount = 2
 
         /* 取得件数分繰り返す */
         WHILE @@FETCH_STATUS <> -1 
         BEGIN
 
             INSERT INTO L_ﾒｰﾙF (ProgramID,ﾒｰﾙｱﾄﾞﾚｽ,行番号,ﾒｯｾｰｼﾞ,送信者ﾌﾗｸﾞ) 
-            VALUES ('ZZZ999', 'err-aspit@cosmicb.co.jp', 1, '・' + Convert(varchar,@intShoriId) , 0)
+            VALUES ('ZZZ999', 'err-aspit@cosmicb.co.jp', @intCount, '・' + Convert(varchar,@intShoriId) , 0)
 
             IF @@ERROR <> 0 GOTO Error_Rollback
 
@@ -97,15 +102,17 @@ DECLARE @intShoriId        int                /* 処理ID */
             FETCH NEXT FROM csrMishoriData INTO
                 @intShoriId
 
+            SET @intCount = @intCount + 1
+
         END
         
         INSERT INTO L_ﾒｰﾙF (ProgramID,ﾒｰﾙｱﾄﾞﾚｽ,行番号,ﾒｯｾｰｼﾞ,送信者ﾌﾗｸﾞ) 
-        VALUES ('ZZZ999', 'err-aspit@cosmicb.co.jp', 99999,  '調査手順：L_勤怠共通管理Fの作成日時、AspitIDと同じWB_勤怠実績ﾃﾞｰﾀ更新Fのデータを参照し、', 0)
+        VALUES ('ZZZ999', 'err-aspit@cosmicb.co.jp', 99998,  '調査手順：L_勤怠共通管理Fの作成日時、AspitIDと同じWB_勤怠実績ﾃﾞｰﾀ更新Fのデータを参照し、', 0)
 
         IF @@ERROR <> 0 GOTO Error_Rollback
 
         INSERT INTO L_ﾒｰﾙF (ProgramID,ﾒｰﾙｱﾄﾞﾚｽ,行番号,ﾒｯｾｰｼﾞ,送信者ﾌﾗｸﾞ) 
-        VALUES ('ZZZ999', 'err-aspit@cosmicb.co.jp', 99999,  '未処理となっている企業CD・社員CD・年月日のデータを調査する', 0)
+        VALUES ('ZZZ999', 'err-aspit@cosmicb.co.jp', 99999,  '未処理となっている企業CD・社員CD・年月日のデータを確認してください', 0)
 
         IF @@ERROR <> 0 GOTO Error_Rollback
 
