@@ -25,15 +25,15 @@ BEGIN
 /*------------------*/
 /*  定  義          */
 /*------------------*/
-DECLARE @dateTimeNow datetime	
-SET @dateTimeNow = GETDATE()                                     
+DECLARE @dateTimeNow datetime
+SET @dateTimeNow = GETDATE()
 DECLARE @datetimeFrom datetime = DATEADD(day, -1, @dateTimeNow) --現在時刻から1日前
-DECLARE @intShoriId		int				/* 処理ID */
+DECLARE @intShoriId        int                /* 処理ID */
 
-	/* ---------------------------------------- */  
-	/* 未処理データ対象情報取得              */
-	/* ---------------------------------------- */
-	DECLARE csrMishoriData CURSOR FOR 
+    /* ---------------------------------------- */
+    /* 未処理データ対象情報取得                 */
+    /* ---------------------------------------- */
+    DECLARE csrMishoriData CURSOR FOR 
     SELECT DISTINCT
         MAIN_TBL.処理ID
     FROM L_勤怠共通管理F MAIN_TBL WITH(NOLOCK)
@@ -58,63 +58,63 @@ DECLARE @intShoriId		int				/* 処理ID */
      AND SUB_WORK.年月日   = MAIN_WORK.年月日
     )
 
-	/* カーソルのオープン */
-	OPEN csrMishoriData	
+    /* カーソルのオープン */
+    OPEN csrMishoriData
 
-	/* レコードデータの読込み */
-	FETCH NEXT FROM csrMishoriData 
-	    INTO @intShoriId
-	
+    /* レコードデータの読込み */
+    FETCH NEXT FROM csrMishoriData 
+        INTO @intShoriId
+    
     --対象データがある場合のみ処理 
     IF @@FETCH_STATUS <> -1 
     BEGIN
-		--トランザクション
-		BEGIN TRANSACTION	
+        --トランザクション
+        BEGIN TRANSACTION
 
-		/* ---------------------------------------- */  
-		/* L_ﾒｰﾙＦへの登録処理                      */
-		/* ---------------------------------------- */  
-		INSERT INTO L_ﾒｰﾙF (ProgramID,ﾒｰﾙｱﾄﾞﾚｽ,行番号,ﾒｯｾｰｼﾞ,送信者ﾌﾗｸﾞ) 
-		VALUES ('ZZZ999', 'err-aspit@cosmicb.co.jp', 0,  '～勤怠実績_人件費計算(Kintai2Batch)_未処理データ_メール送信～', 0)
+        /* ---------------------------------------- */
+        /* L_ﾒｰﾙＦへの登録処理                      */
+        /* ---------------------------------------- */
+        INSERT INTO L_ﾒｰﾙF (ProgramID,ﾒｰﾙｱﾄﾞﾚｽ,行番号,ﾒｯｾｰｼﾞ,送信者ﾌﾗｸﾞ) 
+        VALUES ('ZZZ999', 'err-aspit@cosmicb.co.jp', 0,  '～勤怠実績_人件費計算(Kintai2Batch)_未処理データ_メール送信～', 0)
 
-		IF @@ERROR <> 0 GOTO Error_Rollback
+        IF @@ERROR <> 0 GOTO Error_Rollback
 
-		INSERT INTO L_ﾒｰﾙF (ProgramID,ﾒｰﾙｱﾄﾞﾚｽ,行番号,ﾒｯｾｰｼﾞ,送信者ﾌﾗｸﾞ) 
-		VALUES ('ZZZ999', 'err-aspit@cosmicb.co.jp', 0,  '以下のL_勤怠共通管理F.処理IDのデータが未処理となってます。', 0)
+        INSERT INTO L_ﾒｰﾙF (ProgramID,ﾒｰﾙｱﾄﾞﾚｽ,行番号,ﾒｯｾｰｼﾞ,送信者ﾌﾗｸﾞ) 
+        VALUES ('ZZZ999', 'err-aspit@cosmicb.co.jp', 0,  '以下のL_勤怠共通管理F.処理IDのデータが未処理となってます。', 0)
 
-		IF @@ERROR <> 0 GOTO Error_Rollback
+        IF @@ERROR <> 0 GOTO Error_Rollback
 
         /* 取得件数分繰り返す */
-	    WHILE @@FETCH_STATUS <> -1 
-	    BEGIN
+        WHILE @@FETCH_STATUS <> -1 
+        BEGIN
 
-	        INSERT INTO L_ﾒｰﾙF (ProgramID,ﾒｰﾙｱﾄﾞﾚｽ,行番号,ﾒｯｾｰｼﾞ,送信者ﾌﾗｸﾞ) 
-	        VALUES ('ZZZ999', 'err-aspit@cosmicb.co.jp', 1, '・' + Convert(varchar,@intShoriId) , 0)
+            INSERT INTO L_ﾒｰﾙF (ProgramID,ﾒｰﾙｱﾄﾞﾚｽ,行番号,ﾒｯｾｰｼﾞ,送信者ﾌﾗｸﾞ) 
+            VALUES ('ZZZ999', 'err-aspit@cosmicb.co.jp', 1, '・' + Convert(varchar,@intShoriId) , 0)
 
-	        IF @@ERROR <> 0 GOTO Error_Rollback
+            IF @@ERROR <> 0 GOTO Error_Rollback
 
             /* 次レコードデータの読込 */
             FETCH NEXT FROM csrMishoriData INTO
                 @intShoriId
 
         END
-		
-	    INSERT INTO L_ﾒｰﾙF (ProgramID,ﾒｰﾙｱﾄﾞﾚｽ,行番号,ﾒｯｾｰｼﾞ,送信者ﾌﾗｸﾞ) 
-	    VALUES ('ZZZ999', 'err-aspit@cosmicb.co.jp', 99999,  '調査手順：L_勤怠共通管理Fの作成日時、AspitIDと同じWB_勤怠実績ﾃﾞｰﾀ更新Fのデータを参照し、', 0)
+        
+        INSERT INTO L_ﾒｰﾙF (ProgramID,ﾒｰﾙｱﾄﾞﾚｽ,行番号,ﾒｯｾｰｼﾞ,送信者ﾌﾗｸﾞ) 
+        VALUES ('ZZZ999', 'err-aspit@cosmicb.co.jp', 99999,  '調査手順：L_勤怠共通管理Fの作成日時、AspitIDと同じWB_勤怠実績ﾃﾞｰﾀ更新Fのデータを参照し、', 0)
 
-	    IF @@ERROR <> 0 GOTO Error_Rollback
+        IF @@ERROR <> 0 GOTO Error_Rollback
 
-	    INSERT INTO L_ﾒｰﾙF (ProgramID,ﾒｰﾙｱﾄﾞﾚｽ,行番号,ﾒｯｾｰｼﾞ,送信者ﾌﾗｸﾞ) 
-	    VALUES ('ZZZ999', 'err-aspit@cosmicb.co.jp', 99999,  '未処理となっている企業CD・社員CD・年月日のデータを調査する', 0)
+        INSERT INTO L_ﾒｰﾙF (ProgramID,ﾒｰﾙｱﾄﾞﾚｽ,行番号,ﾒｯｾｰｼﾞ,送信者ﾌﾗｸﾞ) 
+        VALUES ('ZZZ999', 'err-aspit@cosmicb.co.jp', 99999,  '未処理となっている企業CD・社員CD・年月日のデータを調査する', 0)
 
-	    IF @@ERROR <> 0 GOTO Error_Rollback
+        IF @@ERROR <> 0 GOTO Error_Rollback
 
-	    --コミット
-	    COMMIT TRANSACTION
-	
-	END
-	
-	/* カーソルを閉じる */
+        --コミット
+        COMMIT TRANSACTION
+    
+    END
+    
+    /* カーソルを閉じる */
     Close csrMishoriData
 
     /* カーソルを削除 */
@@ -122,10 +122,10 @@ DECLARE @intShoriId		int				/* 処理ID */
 
     RETURN 0
 Error_Rollback:
-	--ロールバック
-	BEGIN
-		ROLLBACK TRANSACTION
-	END
+    --ロールバック
+    BEGIN
+        ROLLBACK TRANSACTION
+    END
 Error_EndProc:
     RETURN 99
 END
