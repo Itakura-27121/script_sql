@@ -1,5 +1,5 @@
-IF EXISTS (SELECT * FROM dbo.sysobjects WHERE id = object_id(N'[dbo].[勤怠実績_人件費計算_未処理データ]') AND OBJECTPROPERTY(id, N'IsProcedure') = 1)
-    DROP PROCEDURE [dbo].[勤怠実績_人件費計算_未処理データ]
+IF EXISTS (SELECT * FROM dbo.sysobjects WHERE id = object_id(N'[dbo].[PB_勤怠実績_人件費計算_未処理データメール送信]') AND OBJECTPROPERTY(id, N'IsProcedure') = 1)
+    DROP PROCEDURE [dbo].[PB_勤怠実績_人件費計算_未処理データメール送信]
 GO
 
 SET QUOTED_IDENTIFIER ON
@@ -7,12 +7,12 @@ GO
 SET ANSI_NULLS ON
 GO
 
-CREATE PROCEDURE [dbo].[勤怠実績_人件費計算_未処理データ]
+CREATE PROCEDURE [dbo].[PB_勤怠実績_人件費計算_未処理データメール送信]
 
 AS
 /************************************************************************
- *  オブジェクト: [勤怠実績_人件費計算_未処理データ]
- *  機能概要    : 前日までの人件費計算の未処理データを検知してメールを送信する。
+ *  オブジェクト: [PB_勤怠実績_人件費計算_未処理データメール送信]
+ *  機能概要    : 前日までの人件費計算の未処理データを検知して、メールを送信する。
  *  引数        : 無し
  *  戻り値      : 0：正常終了、99：異常終了
  *  備考        : メールが届いた時点で、未処理データが作成された経緯を調査する。
@@ -75,12 +75,12 @@ DECLARE @intShoriId		int				/* 処理ID */
 		/* L_ﾒｰﾙＦへの登録処理                      */
 		/* ---------------------------------------- */  
 		INSERT INTO L_ﾒｰﾙF (ProgramID,ﾒｰﾙｱﾄﾞﾚｽ,行番号,ﾒｯｾｰｼﾞ,送信者ﾌﾗｸﾞ) 
-		VALUES ('ZZZ888', 'err-aspit@xxxx.xx.xx', 0,  '～勤怠実績_人件費計算(Kintai2Batch)_未処理データ_メール送信～', 0)
+		VALUES ('ZZZ999', 'err-aspit@cosmicb.co.jp', 0,  '～勤怠実績_人件費計算(Kintai2Batch)_未処理データ_メール送信～', 0)
 
 		IF @@ERROR <> 0 GOTO Error_Rollback
 
 		INSERT INTO L_ﾒｰﾙF (ProgramID,ﾒｰﾙｱﾄﾞﾚｽ,行番号,ﾒｯｾｰｼﾞ,送信者ﾌﾗｸﾞ) 
-		VALUES ('ZZZ888', 'err-aspit@xxxx.xx.xx', 0,  '以下のL_勤怠共通管理F.処理IDのデータが未処理となってます。', 0)
+		VALUES ('ZZZ999', 'err-aspit@cosmicb.co.jp', 0,  '以下のL_勤怠共通管理F.処理IDのデータが未処理となってます。', 0)
 
 		IF @@ERROR <> 0 GOTO Error_Rollback
 
@@ -89,7 +89,7 @@ DECLARE @intShoriId		int				/* 処理ID */
 	    BEGIN
 
 	        INSERT INTO L_ﾒｰﾙF (ProgramID,ﾒｰﾙｱﾄﾞﾚｽ,行番号,ﾒｯｾｰｼﾞ,送信者ﾌﾗｸﾞ) 
-	        VALUES ('ZZZ888', 'err-aspit@xxxx.xx.xx', 1, '・' + Convert(varchar,@intShoriId) , 0)
+	        VALUES ('ZZZ999', 'err-aspit@cosmicb.co.jp', 1, '・' + Convert(varchar,@intShoriId) , 0)
 
 	        IF @@ERROR <> 0 GOTO Error_Rollback
 
@@ -100,12 +100,12 @@ DECLARE @intShoriId		int				/* 処理ID */
         END
 		
 	    INSERT INTO L_ﾒｰﾙF (ProgramID,ﾒｰﾙｱﾄﾞﾚｽ,行番号,ﾒｯｾｰｼﾞ,送信者ﾌﾗｸﾞ) 
-	    VALUES ('ZZZ888', 'err-aspit@xxxx.xx.xx', 99999,  '調査手順：L_勤怠共通管理Fの作成日時、AspitIDと同じWB_勤怠実績ﾃﾞｰﾀ更新Fのデータを参照し、', 0)
+	    VALUES ('ZZZ999', 'err-aspit@cosmicb.co.jp', 99999,  '調査手順：L_勤怠共通管理Fの作成日時、AspitIDと同じWB_勤怠実績ﾃﾞｰﾀ更新Fのデータを参照し、', 0)
 
 	    IF @@ERROR <> 0 GOTO Error_Rollback
 
 	    INSERT INTO L_ﾒｰﾙF (ProgramID,ﾒｰﾙｱﾄﾞﾚｽ,行番号,ﾒｯｾｰｼﾞ,送信者ﾌﾗｸﾞ) 
-	    VALUES ('ZZZ888', 'err-aspit@xxxx.xx.xx', 99999,  '未処理となっている企業CD・社員CD・年月日のデータを調査する', 0)
+	    VALUES ('ZZZ999', 'err-aspit@cosmicb.co.jp', 99999,  '未処理となっている企業CD・社員CD・年月日のデータを調査する', 0)
 
 	    IF @@ERROR <> 0 GOTO Error_Rollback
 
