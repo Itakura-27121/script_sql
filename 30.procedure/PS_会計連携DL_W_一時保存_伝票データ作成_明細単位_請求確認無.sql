@@ -3,10 +3,10 @@ GO
 SET ANSI_NULLS ON 
 GO
 
-DROP PROCEDURE PS_会計連携DL_W_一時保存_伝票データ作成_明細単位
+DROP PROCEDURE PS_会計連携DL_W_一時保存_伝票データ作成_明細単位_請求確認無
 GO
 
-CREATE  PROCEDURE PS_会計連携DL_W_一時保存_伝票データ作成_明細単位
+CREATE  PROCEDURE PS_会計連携DL_W_一時保存_伝票データ作成_明細単位_請求確認無
 	@createDateTime		varchar(19),		/* 作成日時（yyyy/MM/dd HH:mm:ss） */
 	@aspitId			varchar(60),		/* AspitID */
 	@serverName         varchar(20),		/* サーバー名 */
@@ -15,7 +15,7 @@ CREATE  PROCEDURE PS_会計連携DL_W_一時保存_伝票データ作成_明細単位
 	@seikyuApproveData	numeric(1, 0)		/* 請求書システム承認済データ抽出 (0:抽出無し,1:抽出有り) */
 AS
 /************************************************************************
- *  オブジェクト: [PS_会計連携DL_W_一時保存_伝票データ作成_明細単位]
+ *  オブジェクト: [PS_会計連携DL_W_一時保存_伝票データ作成_明細単位_請求確認無]
  *  機能概要    : S_仕入伝票から [W_一時保存_伝票データ] に明細単位のデータを登録する。
  *  引数        : @createDateTime        : 作成日時（yyyy/MM/dd HH:mm:ss）
  *              : @aspitID               : AspitID
