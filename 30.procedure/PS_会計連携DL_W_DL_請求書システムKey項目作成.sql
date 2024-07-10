@@ -12,6 +12,7 @@ AS
  *  機能概要    : [ASPITDBEXT2019].[aspit_seikyu]から [W_DL_請求書システムKey項目] に伝票単位のデータを登録する。
  *  引数        : @createDateTime        : 作成日時（yyyy/MM/dd HH:mm:ss）
  *              : @aspitID               : AspitID
+ *              : @serverName            : サーバー名
  *              : @kigyoCode             : 処理対象企業CD
  *              : @targetDateFrom        : 処理対象日From（yyyy/MM/dd）
  *              : @targetDateTo          : 処理対象日To（yyyy/MM/dd）
@@ -46,7 +47,7 @@ SELECT DISTINCT @createDateTime AS 作成日時
      , TASPIT.[発行先部門CD]
      , FORMAT( TASPIT.[取引日付], 'yyyy/MM/dd' ) AS 取引日付
      , TASPIT.[伝票番号]
-  FROM [ASPITDBEXT2019].[aspit_seikyu].[dbo].[T_ASPIT請求明細] AS TASPIT
+  FROM [ASPITDBEXT2019].[aspit_seikyu].[dbo].[T_ASPIT請求明細] AS TASPIT WITH(NOLOCK)
  WHERE TASPIT.[発行元部門CD] = 0
     AND TASPIT.[発行先CD]  = @kigyoCode
     AND TASPIT.発行先科目CD = 0
@@ -55,7 +56,7 @@ SELECT DISTINCT @createDateTime AS 作成日時
     AND EXISTS ( 
     --請求書発行システムで承認完了したデータのみを抽出
         SELECT * 
-          FROM [ASPITDBEXT2019].[aspit_seikyu].[dbo].[T_公開請求]
+          FROM [ASPITDBEXT2019].[aspit_seikyu].[dbo].[T_公開請求]  WITH(NOLOCK)
          WHERE TASPIT.発行元CD = [T_公開請求].階層1CD 
            AND TASPIT.請求書番号 = [T_公開請求].請求書番号
            AND [T_公開請求].受取ｽﾃｰﾀｽ = 4
@@ -66,7 +67,7 @@ SELECT DISTINCT @createDateTime AS 作成日時
     --受発注と請求書発行システムで消費税計算単位が異なる企業仕入先の場合、データ抽出は行わない
     --『消費税計算単位』=1（企業単位）かつ『請求書出力パターン』＝D（発行元営業所>発行先企業）の場合、消費税計算単位が異なると判断
         SELECT * 
-          FROM [ASPITDBEXT2019].[aspit_seikyu].[dbo].[M_請求書発行個別設定]
+          FROM [ASPITDBEXT2019].[aspit_seikyu].[dbo].[M_請求書発行個別設定]  WITH(NOLOCK)
          WHERE TASPIT.発行元CD = [M_請求書発行個別設定].階層1CD 
            AND TASPIT.発行先CD = [M_請求書発行個別設定].受取階層1CD
            AND [M_請求書発行個別設定].利用者区分 = 2
