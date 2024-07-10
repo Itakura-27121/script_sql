@@ -138,7 +138,10 @@ LEFT JOIN [S_仕入伝票ｻﾌﾞHF] AS ｻﾌﾞHF
 		OR EXISTS ( 
 			SELECT * 
 			FROM   W_DL_請求書システムKey項目 AS 請求書システム WITH(NOLOCK)
-			WHERE  請求書システム.[発行元CD] = HF.仕入先CD
+			WHERE  請求書システム.作成日時 = @createDateTime
+				AND 請求書システム.SESSIONID = @aspitId
+				AND 請求書システム.サーバー名 = @serverName
+				AND 請求書システム.[発行元CD] = HF.仕入先CD
 				AND 請求書システム.[発行元営業所CD] IN (0, HF.仕入先営業所CD)
 				AND 請求書システム.[発行先CD]  = HF.[企業CD]
 				AND 請求書システム.[発行先店舗CD]  IN (0, HF.[店舗CD])
