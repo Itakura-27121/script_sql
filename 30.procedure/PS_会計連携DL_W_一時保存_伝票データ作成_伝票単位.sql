@@ -27,6 +27,7 @@ AS
  *              : ★★"[ASPITDBEXT2019].[aspit_seikyu]."とべた書きしている箇所があるため、リリース時は環境に合わせて書き換えの必要有★★
  *  更新履歴    : Rev 19.11.28 No.26 会計連携ダウンロードタイムアウトエラーの改善（s-1011） 新規作成 by 松尾
  *              : Rev 24.05.08 V2A9-981 会計連携ダウンロード 承認済み請求データの抽出（s-1287） by 山下
+ *              : Rev 24.07.10 V2A9-1078 会計連携ダウンロードタイムアウトレスポンス対応（help-11954） by 森口
  ************************************************************************/
 
 SET NoCount ON
@@ -135,51 +136,18 @@ LEFT JOIN [S_仕入伝票ｻﾌﾞHF] AS ｻﾌﾞHF
 	AND HF.[精算仕入日] = @targetDate
 	AND (@seikyuApproveData <> 1
 		OR EXISTS ( 
-			SELECT
-				* 
-			FROM
-				[ASPITDBEXT2019].[aspit_seikyu].[dbo].[T_ASPIT請求明細] AS TASPIT WITH(NOLOCK)
-			WHERE
-				TASPIT.[発行元CD] = HF.仕入先CD
-				AND TASPIT.[発行元営業所CD] IN (0, HF.仕入先営業所CD)
-				AND TASPIT.[発行元部門CD] = 0
-				AND TASPIT.[発行先CD]  = HF.[企業CD]
-				AND TASPIT.[発行先店舗CD]  IN (0, HF.[店舗CD])
-				AND TASPIT.[発行先部門CD]  IN (0, HF.[部門CD])
-				AND TASPIT.発行先科目CD = 0
-				AND TASPIT.利用者区分  = 2
-				AND TASPIT.[取引日付] = HF.[精算仕入日]
-				AND TASPIT.[伝票番号]  = HF.[企業伝票番号]
-				AND EXISTS ( 
-				--請求書発行システムで承認完了したデータのみを抽出
-					SELECT
-						* 
-					FROM
-						[ASPITDBEXT2019].[aspit_seikyu].[dbo].[T_公開請求] WITH(NOLOCK)
-					WHERE
-						TASPIT.発行元CD = [T_公開請求].階層1CD 
-						AND TASPIT.請求書番号 = [T_公開請求].請求書番号
-						AND [T_公開請求].受取ｽﾃｰﾀｽ = 4
-						AND [T_公開請求].最新ﾌﾗｸﾞ = 1
-						AND [T_公開請求].削除ﾌﾗｸﾞ = 0
-						AND [T_公開請求].受取先利用者区分 =3
-				)
-				AND NOT EXISTS ( 
-				--受発注と請求書発行システムで消費税計算単位が異なる企業仕入先の場合、データ抽出は行わない
-				--『消費税計算単位』=1（企業単位）かつ『請求書出力パターン』＝D（発行元営業所>発行先企業）の場合、消費税計算単位が異なると判断
-					SELECT
-						* 
-					FROM
-						[ASPITDBEXT2019].[aspit_seikyu].[dbo].[M_請求書発行個別設定] WITH(NOLOCK)
-					WHERE
-						TASPIT.発行元CD = [M_請求書発行個別設定].階層1CD 
-						AND TASPIT.発行先CD = [M_請求書発行個別設定].受取階層1CD
-						AND [M_請求書発行個別設定].利用者区分 = 2
-						AND [M_請求書発行個別設定].受取利用者区分 = 3
-						AND [M_請求書発行個別設定].消費税計算単位 = 1
-						AND [M_請求書発行個別設定].請求書出力ﾊﾟﾀｰﾝ = 'D'
-					
-				)
+			SELECT * 
+			FROM   W_DL_請求書システムKey項目 AS 請求書システム WITH(NOLOCK)
+			WHERE  請求書システム.作成日時 = @createDateTime
+				AND 請求書システム.SESSIONID = @aspitId
+				AND 請求書システム.サーバー名 = @serverName
+				AND 請求書システム.[発行元CD] = HF.仕入先CD
+				AND 請求書システム.[発行元営業所CD] IN (0, HF.仕入先営業所CD)
+				AND 請求書システム.[発行先CD]  = HF.[企業CD]
+				AND 請求書システム.[発行先店舗CD]  IN (0, HF.[店舗CD])
+				AND 請求書システム.[発行先部門CD]  IN (0, HF.[部門CD])
+				AND 請求書システム.[取引日付] = HF.[精算仕入日]
+				AND 請求書システム.[伝票番号]  = HF.[企業伝票番号]
 		)
 	)
 SET @intError = @@ERROR
