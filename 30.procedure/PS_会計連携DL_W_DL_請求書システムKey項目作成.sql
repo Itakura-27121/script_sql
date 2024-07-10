@@ -1,11 +1,11 @@
 
 CREATE  PROCEDURE PS_会計連携DL_W_DL_請求書システムKey項目作成
-	@createDateTime		varchar(19),		/* 作成日時（yyyy/MM/dd HH:mm:ss） */
-	@aspitId			varchar(60),		/* AspitID */
-	@serverName         varchar(20),		/* サーバー名 */
-	@kigyoCode			numeric(8, 0),		/* 処理対象企業CD */
-	@targetDateFrom		varchar(10)	,		/* 処理対象日From（yyyy/MM/dd） */
-	@targetDateTo		varchar(10)			/* 処理対象日To（yyyy/MM/dd） */
+    @createDateTime     varchar(19),        /* 作成日時（yyyy/MM/dd HH:mm:ss） */
+    @aspitId            varchar(60),        /* AspitID */
+    @serverName         varchar(20),        /* サーバー名 */
+    @kigyoCode          numeric(8, 0),      /* 処理対象企業CD */
+    @targetDateFrom     varchar(10),        /* 処理対象日From（yyyy/MM/dd） */
+    @targetDateTo       varchar(10)         /* 処理対象日To（yyyy/MM/dd） */
 AS
 /************************************************************************
  *  オブジェクト: [PS_会計連携DL_W_DL_請求書システムKey項目作成]
