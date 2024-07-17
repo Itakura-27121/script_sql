@@ -105,7 +105,7 @@ BEGIN
         ,[現本部発注単価]
         ,[更新日付]
     )
-    SELECT
+    SELECT DISTINCT
          @varCreateDateTime AS 作成日時
         ,@varAspitID AS AspitID
         ,TMP.[パターンCD]
@@ -265,9 +265,14 @@ BEGIN
 			END
         AND [M_業者企業食材].[取扱開始日] <= CONVERT(VARCHAR, GETDATE(), 111)
         AND [M_業者企業食材].[取扱終了日] >= CONVERT(VARCHAR, GETDATE(), 111)
-    --オーダーブックを加味
-    INNER JOIN [M_業態ｵｰﾀﾞﾌﾞｯｸ] WITH(NOLOCK)
+    --オーダーブックを加味※ウオクニ様要望対応（発注入力画面と同様の食材が出力されるようにする）
+    LEFT JOIN [M_ｵｰﾀﾞﾌﾞｯｸ] WITH(NOLOCK)
+       ON [M_ｵｰﾀﾞﾌﾞｯｸ].[企業CD] = TMP.[企業CD]
+      AND [M_ｵｰﾀﾞﾌﾞｯｸ].[店舗CD] = TMP.[店舗CD] 
+      AND [M_ｵｰﾀﾞﾌﾞｯｸ].[食材CD] = TMP.[企業食材CD] 
+    LEFT JOIN [M_業態ｵｰﾀﾞﾌﾞｯｸ] WITH(NOLOCK)
        ON [M_業態ｵｰﾀﾞﾌﾞｯｸ].[企業CD] = TMP.[企業CD]
+      AND [M_業態ｵｰﾀﾞﾌﾞｯｸ].[業態CD] = [M_店舗].[業態CD] 
       AND [M_業態ｵｰﾀﾞﾌﾞｯｸ].[食材CD] = TMP.[企業食材CD] 
      WHERE --現時点の閉店店舗を除外
      NOT EXISTS
@@ -284,9 +289,9 @@ BEGIN
               AND [M_店舗仕入先選択].[仕入先CD] = [M_業者企業食材].[業者CD]
               AND [M_店舗仕入先選択].[取引終了日] >= CONVERT(VARCHAR, GETDATE(), 111)
           )
-     -- 大分類CDが700以上のデータは除く
+     -- 大分類CDが700以上のデータは除く ※ウオクニ様要望対応(「事務手数料」「その他仕入」「その他　雑貨類」の文字が含まれる食材は除外する)
      AND TMP.大分類CD < 700
-    
+     AND (M_ｵｰﾀﾞﾌﾞｯｸ.食材CD IS NOT NULL OR M_業態ｵｰﾀﾞﾌﾞｯｸ.食材CD IS NOT NULL)
          
     IF @@error = 0
     BEGIN
