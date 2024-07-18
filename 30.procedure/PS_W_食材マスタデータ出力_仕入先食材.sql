@@ -113,7 +113,7 @@ BEGIN
         ,[現本部発注単価]
         ,[更新日付]
     )
-    SELECT DISTINCT
+    SELECT
          @varCreateDateTime AS 作成日時
         ,@varAspitID AS AspitID
         ,TMP.[パターンCD]
@@ -209,14 +209,6 @@ BEGIN
     INNER JOIN [M_業者企業食材] WITH(NOLOCK)
        ON [M_業者企業食材].[企業CD] = TMP.[企業CD]
       AND [M_業者企業食材].[企業食材CD] = TMP.[企業食材CD] 
-    --オーダーブックを加味※ウオクニ様要望対応（発注入力画面と同様の食材が出力されるようにする）
-    INNER JOIN (
-        SELECT 企業CD, 食材CD FROM M_ｵｰﾀﾞﾌﾞｯｸ WITH(NOLOCK)
-        UNION 
-        SELECT 企業CD, 食材CD FROM M_業態ｵｰﾀﾞﾌﾞｯｸ WITH(NOLOCK)
-    ) AS OB
-       ON OB.[企業CD] = TMP.[企業CD]
-      AND OB.[食材CD] = TMP.[企業食材CD] 
     WHERE (EXISTS
     (SELECT * FROM [M_食材マスタ情報出力_検索条件_仕入先] AS 検索条件 WITH(NOLOCK)
      WHERE 検索条件.[パターンCD] = @numPatternCode
@@ -227,6 +219,17 @@ BEGIN
     ))
     AND [M_業者企業食材].[取扱開始日] <= CONVERT(VARCHAR, GETDATE(), 111)
     AND [M_業者企業食材].[取扱終了日] >= CONVERT(VARCHAR, GETDATE(), 111)
+    --オーダーブックを加味※ウオクニ様要望対応（発注入力画面と同様の食材が出力されるようにする）
+    AND (EXISTS
+         (SELECT * FROM M_ｵｰﾀﾞﾌﾞｯｸ WITH(NOLOCK)
+          WHERE [M_ｵｰﾀﾞﾌﾞｯｸ].[企業CD] = TMP.[企業CD]
+            AND [M_ｵｰﾀﾞﾌﾞｯｸ].[食材CD] = TMP.[企業食材CD]
+			UNION ALL
+			SELECT * FROM M_業態ｵｰﾀﾞﾌﾞｯｸ WITH(NOLOCK)
+          WHERE [M_業態ｵｰﾀﾞﾌﾞｯｸ].[企業CD] = TMP.[企業CD]
+            AND [M_業態ｵｰﾀﾞﾌﾞｯｸ].[食材CD] = TMP.[企業食材CD]
+         )
+        )
     --現時点で閉店していない店舗が存在する場合は抽出対象とする。
     AND EXISTS
          (SELECT * FROM [M_店舗詳細] WITH(NOLOCK)
