@@ -208,7 +208,7 @@ BEGIN
     ) AS TMP
     INNER JOIN [M_業者企業食材] WITH(NOLOCK)
        ON [M_業者企業食材].[企業CD] = TMP.[企業CD]
-      AND [M_業者企業食材].[企業食材CD] = TMP.[企業食材CD]
+      AND [M_業者企業食材].[企業食材CD] = TMP.[企業食材CD] 
     WHERE (EXISTS
     (SELECT * FROM [M_食材マスタ情報出力_検索条件_仕入先] AS 検索条件 WITH(NOLOCK)
      WHERE 検索条件.[パターンCD] = @numPatternCode
@@ -219,7 +219,33 @@ BEGIN
     ))
     AND [M_業者企業食材].[取扱開始日] <= CONVERT(VARCHAR, GETDATE(), 111)
     AND [M_業者企業食材].[取扱終了日] >= CONVERT(VARCHAR, GETDATE(), 111)
-    
+    --オーダーブックを加味※ウオクニ様要望対応（発注入力画面と同様の食材が出力されるようにする）
+    AND (EXISTS
+         (SELECT * FROM M_ｵｰﾀﾞﾌﾞｯｸ WITH(NOLOCK)
+          WHERE [M_ｵｰﾀﾞﾌﾞｯｸ].[企業CD] = TMP.[企業CD]
+            AND [M_ｵｰﾀﾞﾌﾞｯｸ].[食材CD] = TMP.[企業食材CD]
+			UNION ALL
+			SELECT * FROM M_業態ｵｰﾀﾞﾌﾞｯｸ WITH(NOLOCK)
+          WHERE [M_業態ｵｰﾀﾞﾌﾞｯｸ].[企業CD] = TMP.[企業CD]
+            AND [M_業態ｵｰﾀﾞﾌﾞｯｸ].[食材CD] = TMP.[企業食材CD]
+         )
+        )
+    --現時点で閉店していない店舗が存在する場合は抽出対象とする。
+    AND EXISTS
+         (SELECT * FROM [M_店舗詳細] WITH(NOLOCK)
+             INNER JOIN [M_企業仕入先] WITH(NOLOCK)
+                ON [M_企業仕入先].企業CD = [M_店舗詳細].[企業CD]
+               AND [M_企業仕入先].[仕入先CD] = [M_業者企業食材].[業者CD]
+             INNER JOIN [M_店舗仕入先選択] WITH(NOLOCK)
+                ON [M_店舗仕入先選択].[企業CD] = [M_店舗詳細].[企業CD]
+               AND [M_店舗仕入先選択].[店舗CD] = [M_店舗詳細].[店舗CD]
+               AND [M_店舗仕入先選択].[仕入先CD] = [M_業者企業食材].[業者CD]
+             WHERE [M_店舗詳細].[企業CD] = [M_店舗仕入先選択].[企業CD]
+                 AND [M_店舗詳細].[店舗CD] = [M_店舗仕入先選択].[店舗CD]
+                 AND [M_店舗詳細].[aspitデータ終了日付] >= CONVERT(VARCHAR, GETDATE(), 111)
+         )   
+    -- 大分類CDが700以上のデータは除く ※ウオクニ様要望対応(「事務手数料」「その他仕入」「その他　雑貨類」の文字が含まれる食材は除外する)
+    AND TMP.大分類CD < 700
     
     IF @@error = 0
     BEGIN
