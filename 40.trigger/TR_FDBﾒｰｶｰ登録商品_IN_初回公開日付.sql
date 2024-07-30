@@ -32,7 +32,7 @@ WHERE
         AND INSERTED.[共通商品コード] = DELETED.[共通商品コード] 
         AND INSERTED.[指定業者CD] = DELETED.[指定業者CD] 
         -- 新規登録時に[非公開ﾌﾗｸﾞ] = 0 でレコードが登録された場合 or 更新時に[非公開ﾌﾗｸﾞ] = 1 から [非公開ﾌﾗｸﾞ] = 0 に変更された場合
-        WHERE ((INSERTED.[非公開ﾌﾗｸﾞ] = 0 AND DELETED.[非公開フラグ] IS NULL) OR (INSERTED.[非公開ﾌﾗｸﾞ] = 1 AND DELETED.[非公開ﾌﾗｸﾞ] = 0))
+        WHERE ((INSERTED.[非公開ﾌﾗｸﾞ] = 0 AND DELETED.[非公開ﾌﾗｸﾞ] IS NULL) OR (INSERTED.[非公開ﾌﾗｸﾞ] = 1 AND DELETED.[非公開ﾌﾗｸﾞ] = 0))
         AND [M_FDBﾒｰｶｰ登録商品_IN].[ASPITﾒｰｶｰCD] = INSERTED.[ASPITﾒｰｶｰCD] 
         AND [M_FDBﾒｰｶｰ登録商品_IN].[メーカーコード] = INSERTED.[メーカーコード] 
         AND [M_FDBﾒｰｶｰ登録商品_IN].[メーカープライベートコード] = INSERTED.[メーカープライベートコード] 
