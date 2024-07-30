@@ -25,7 +25,7 @@ WHERE
     EXISTS ( 
         SELECT 'X'
         FROM INSERTED 
-	    LEFT JOIN DELETED 
+        LEFT JOIN DELETED 
         ON INSERTED.[ASPITﾒｰｶｰCD] = DELETED.[ASPITﾒｰｶｰCD] 
         AND INSERTED.[メーカーコード] = DELETED.[メーカーコード] 
         AND INSERTED.[メーカープライベートコード] = DELETED.[メーカープライベートコード] 
