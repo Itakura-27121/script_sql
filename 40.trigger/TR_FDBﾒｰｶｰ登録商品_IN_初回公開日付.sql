@@ -18,27 +18,32 @@ AS
 ■	更新履歴	: 	Rev 24.7.30  V2A9-98 食の安心情報サービス リニューアル（s-1162） by 村山
 ■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■
 */
-UPDATE [dbo].[M_FDBﾒｰｶｰ登録商品_IN] 
-SET
-    [初回公開日付] = FORMAT(getdate(), 'yyyy/MM/dd HH:mm:ss') 
-WHERE
-    EXISTS ( 
-        SELECT 'X'
-        FROM INSERTED 
-        LEFT JOIN DELETED 
-        ON INSERTED.[ASPITﾒｰｶｰCD] = DELETED.[ASPITﾒｰｶｰCD] 
-        AND INSERTED.[メーカーコード] = DELETED.[メーカーコード] 
-        AND INSERTED.[メーカープライベートコード] = DELETED.[メーカープライベートコード] 
-        AND INSERTED.[共通商品コード] = DELETED.[共通商品コード] 
-        AND INSERTED.[指定業者CD] = DELETED.[指定業者CD] 
-        -- 新規登録時に[非公開ﾌﾗｸﾞ] = 0 でレコードが登録された場合 or 更新時に[非公開ﾌﾗｸﾞ] = 1 から [非公開ﾌﾗｸﾞ] = 0 に変更された場合
-        WHERE ((INSERTED.[非公開ﾌﾗｸﾞ] = 0 AND DELETED.[非公開ﾌﾗｸﾞ] IS NULL) OR (INSERTED.[非公開ﾌﾗｸﾞ] = 1 AND DELETED.[非公開ﾌﾗｸﾞ] = 0))
-        AND [M_FDBﾒｰｶｰ登録商品_IN].[ASPITﾒｰｶｰCD] = INSERTED.[ASPITﾒｰｶｰCD] 
-        AND [M_FDBﾒｰｶｰ登録商品_IN].[メーカーコード] = INSERTED.[メーカーコード] 
-        AND [M_FDBﾒｰｶｰ登録商品_IN].[メーカープライベートコード] = INSERTED.[メーカープライベートコード] 
-        AND [M_FDBﾒｰｶｰ登録商品_IN].[共通商品コード] = INSERTED.[共通商品コード] 
-        AND [M_FDBﾒｰｶｰ登録商品_IN].[指定業者CD] = INSERTED.[指定業者CD]
-    )
+UPDATE [M_FDBﾒｰｶｰ登録商品_IN] 
+SET [初回公開日付] = FORMAT(getdate(), 'yyyy/MM/dd HH:mm:ss') 
+FROM [M_FDBﾒｰｶｰ登録商品_IN] 
+INNER JOIN ( 
+    SELECT
+        更新後.[ASPITﾒｰｶｰCD]
+        , 更新後.[メーカーコード]
+        , 更新後.[メーカープライベートコード]
+        , 更新後.[共通商品コード]
+        , 更新後.[指定業者CD] 
+    FROM INSERTED AS 更新後 
+    LEFT JOIN DELETED AS 更新前 
+        ON 更新後.[ASPITﾒｰｶｰCD] = 更新前.[ASPITﾒｰｶｰCD] 
+        AND 更新後.[メーカーコード] = 更新前.[メーカーコード] 
+        AND 更新後.[メーカープライベートコード] = 更新前.[メーカープライベートコード] 
+        AND 更新後.[共通商品コード] = 更新前.[共通商品コード] 
+        AND 更新後.[指定業者CD] = 更新前.[指定業者CD] 
+    WHERE
+        (更新後.[非公開ﾌﾗｸﾞ] = 0 AND 更新前.[非公開ﾌﾗｸﾞ] IS NULL) -- 新規レコード登録時
+        OR (更新後.[非公開ﾌﾗｸﾞ] = 0 AND 更新前.[非公開ﾌﾗｸﾞ] = 1) -- 非公開フラグが1から0へと変更される時
+) AS 更新対象 
+    ON [M_FDBﾒｰｶｰ登録商品_IN].[ASPITﾒｰｶｰCD] = 更新対象.[ASPITﾒｰｶｰCD] 
+    AND [M_FDBﾒｰｶｰ登録商品_IN].[メーカーコード] = 更新対象.[メーカーコード] 
+    AND [M_FDBﾒｰｶｰ登録商品_IN].[メーカープライベートコード] = 更新対象.[メーカープライベートコード] 
+    AND [M_FDBﾒｰｶｰ登録商品_IN].[共通商品コード] = 更新対象.[共通商品コード] 
+    AND [M_FDBﾒｰｶｰ登録商品_IN].[指定業者CD] = 更新対象.[指定業者CD]
 
 GO
 
