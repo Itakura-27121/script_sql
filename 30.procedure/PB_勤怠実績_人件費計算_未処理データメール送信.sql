@@ -18,6 +18,7 @@ AS
  *  備考        : メールが届いた時点で、未処理データが作成された経緯を調査(実施時間以降に更新されていない事の確認)
  *              : 及び再処理を実施する。
  *  更新履歴    : Rev 24.6.27  help-11789 勤怠入力のエラー検索について by 白水
+ *              : Rev 24.8.26  help-11789 勤怠入力のエラー検索について 宛先追加 by 白水 
  ************************************************************************/
 SET NoCount ON
 
@@ -31,6 +32,10 @@ SET @dateTimeNow = GETDATE()
 DECLARE @datetimeFrom datetime = DATEADD(day, -1, @dateTimeNow) --現在時刻から1日前
 DECLARE @intShoriId        int                /* 処理ID */
 DECLARE @intCount          int                /* カウント数(行番号) */
+DECLARE @strMailAddress1   varchar(500)       /* ﾒｰﾙｱﾄﾞﾚｽ */
+SET @strMailAddress1 = 'err-aspit@cosmicb.co.jp'
+DECLARE @strMailAddress2   varchar(500)       /* ﾒｰﾙｱﾄﾞﾚｽ */
+SET @strMailAddress2 = 'aspit_system.ml@f-aspit.com'
 
     /* ---------------------------------------- */
     /* 未処理データ対象情報取得                 */
@@ -77,14 +82,14 @@ DECLARE @intCount          int                /* カウント数(行番号) */
         /* L_ﾒｰﾙＦへの登録処理                      */
         /* ---------------------------------------- */
         INSERT INTO L_ﾒｰﾙF (ProgramID,ﾒｰﾙｱﾄﾞﾚｽ,行番号,ﾒｯｾｰｼﾞ,送信者ﾌﾗｸﾞ) 
-        VALUES ('ZZZ999', 'err-aspit@cosmicb.co.jp', 0,  '～勤怠実績_人件費計算(Kintai2Batch)_未処理データ_メール送信～', 0)
-              ,('ZZZ999', 'aspit_system.ml@f-aspit.com', 0,  '～勤怠実績_人件費計算(Kintai2Batch)_未処理データ_メール送信～', 0)
+        VALUES ('ZZZ999', @strMailAddress1, 0,  '～勤怠実績_人件費計算(Kintai2Batch)_未処理データ_メール送信～', 0)
+              ,('ZZZ999', @strMailAddress2, 0,  '～勤怠実績_人件費計算(Kintai2Batch)_未処理データ_メール送信～', 0)
 
         IF @@ERROR <> 0 GOTO Error_Rollback
 
         INSERT INTO L_ﾒｰﾙF (ProgramID,ﾒｰﾙｱﾄﾞﾚｽ,行番号,ﾒｯｾｰｼﾞ,送信者ﾌﾗｸﾞ) 
-        VALUES ('ZZZ999', 'err-aspit@cosmicb.co.jp', 1,  '以下のL_勤怠共通管理F.処理IDのデータが未処理となってます。', 0)
-              ,('ZZZ999', 'aspit_system.ml@f-aspit.com', 1,  '以下のL_勤怠共通管理F.処理IDのデータが未処理となってます。', 0)
+        VALUES ('ZZZ999', @strMailAddress1, 1,  '以下のL_勤怠共通管理F.処理IDのデータが未処理となってます。', 0)
+              ,('ZZZ999', @strMailAddress2, 1,  '以下のL_勤怠共通管理F.処理IDのデータが未処理となってます。', 0)
 
         IF @@ERROR <> 0 GOTO Error_Rollback
 
@@ -96,8 +101,8 @@ DECLARE @intCount          int                /* カウント数(行番号) */
         BEGIN
 
             INSERT INTO L_ﾒｰﾙF (ProgramID,ﾒｰﾙｱﾄﾞﾚｽ,行番号,ﾒｯｾｰｼﾞ,送信者ﾌﾗｸﾞ) 
-            VALUES ('ZZZ999', 'err-aspit@cosmicb.co.jp', @intCount, '・' + Convert(varchar,@intShoriId) , 0)
-                  ,('ZZZ999', 'aspit_system.ml@f-aspit.com', @intCount, '・' + Convert(varchar,@intShoriId) , 0)
+            VALUES ('ZZZ999', @strMailAddress1, @intCount, '・' + Convert(varchar,@intShoriId) , 0)
+                  ,('ZZZ999', @strMailAddress2, @intCount, '・' + Convert(varchar,@intShoriId) , 0)
 
             IF @@ERROR <> 0 GOTO Error_Rollback
 
@@ -110,14 +115,14 @@ DECLARE @intCount          int                /* カウント数(行番号) */
         END
         
         INSERT INTO L_ﾒｰﾙF (ProgramID,ﾒｰﾙｱﾄﾞﾚｽ,行番号,ﾒｯｾｰｼﾞ,送信者ﾌﾗｸﾞ) 
-        VALUES ('ZZZ999', 'err-aspit@cosmicb.co.jp', 99998,  '調査手順：L_勤怠共通管理Fの作成日時、AspitIDと同じWB_勤怠実績ﾃﾞｰﾀ更新Fのデータを参照し、', 0)
-              ,('ZZZ999', 'aspit_system.ml@f-aspit.com', 99998,  '調査手順：L_勤怠共通管理Fの作成日時、AspitIDと同じWB_勤怠実績ﾃﾞｰﾀ更新Fのデータを参照し、', 0)
+        VALUES ('ZZZ999', @strMailAddress1, 99998,  '調査手順：L_勤怠共通管理Fの作成日時、AspitIDと同じWB_勤怠実績ﾃﾞｰﾀ更新Fのデータを参照し、', 0)
+              ,('ZZZ999', @strMailAddress2, 99998,  '調査手順：L_勤怠共通管理Fの作成日時、AspitIDと同じWB_勤怠実績ﾃﾞｰﾀ更新Fのデータを参照し、', 0)
 
         IF @@ERROR <> 0 GOTO Error_Rollback
 
         INSERT INTO L_ﾒｰﾙF (ProgramID,ﾒｰﾙｱﾄﾞﾚｽ,行番号,ﾒｯｾｰｼﾞ,送信者ﾌﾗｸﾞ) 
-        VALUES ('ZZZ999', 'err-aspit@cosmicb.co.jp', 99999,  '未処理となっている企業CD・社員CD・年月日のデータを確認してください', 0)
-              ,('ZZZ999', 'aspit_system.ml@f-aspit.com', 99999,  '未処理となっている企業CD・社員CD・年月日のデータを確認してください', 0)
+        VALUES ('ZZZ999', @strMailAddress1, 99999,  '未処理となっている企業CD・社員CD・年月日のデータを確認してください', 0)
+              ,('ZZZ999', @strMailAddress2, 99999,  '未処理となっている企業CD・社員CD・年月日のデータを確認してください', 0)
 
         IF @@ERROR <> 0 GOTO Error_Rollback
 
