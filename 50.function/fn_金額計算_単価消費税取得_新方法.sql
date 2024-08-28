@@ -24,15 +24,15 @@ AS
  *              : @numShoriKubun     : M_企業仕入先.消費税端数処理区分（0:切捨て 1:四捨五入 2:切上げ）
  *  戻り値      : 単価消費税
  *  備考        : 端数処理桁数は小数2位で固定
- *  更新履歴    : Rev19.3.18 No.18_015 軽減税率対応(s-57) 新規作成 by 鈴木
+ *  更新履歴    : Rev24.8.28  V2A9-1064 半製品生産入力、調理工程表からメニューレシピ設定への遷移画面の表示方法統一対応 (s-1337) by 白水
  ************************************************************************/
 BEGIN
     RETURN CASE @numTaxKubun
                --外税
                WHEN 0 THEN dbo.fn_CalculateHasuuDecimal((@monTanka * @monTaxRate) / 100, 3, @numShoriKubun)
-               --外税
+               --内税
                WHEN 1 THEN @monTanka - dbo.fn_CalculateHasuuDecimal((@monTanka * 100) / (100 + @monTaxRate), 3, @numShoriKubun)
-               --外税
+               --非課税
                ELSE 0
            END 
 END
