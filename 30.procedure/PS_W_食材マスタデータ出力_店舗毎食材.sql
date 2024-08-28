@@ -1,3 +1,11 @@
+if exists (select * from dbo.sysobjects where id = object_id(N'[dbo].[PS_W_食材マスタデータ出力_店舗毎食材]') and OBJECTPROPERTY(id, N'IsProcedure') = 1)
+    drop procedure [dbo].[PS_W_食材マスタデータ出力_店舗毎食材]
+GO
+
+SET QUOTED_IDENTIFIER ON
+GO
+SET ANSI_NULLS ON
+GO
 
 
 CREATE  PROCEDURE PS_W_食材マスタデータ出力_店舗毎食材
@@ -295,6 +303,8 @@ BEGIN
           )
      -- 大分類CDが700以上のデータは除く ※ウオクニ様要望対応(「事務手数料」「その他仕入」「その他　雑貨類」の文字が含まれる食材は除外する)
      AND TMP.大分類CD < 700
+     -- 大分類CDが29～38のデータは除く ※ウオクニ様要望対応(「衣類」～「調理用品」は除外する)
+     AND NOT TMP.大分類CD BETWEEN 29 AND 38
          
     IF @@error = 0
     BEGIN

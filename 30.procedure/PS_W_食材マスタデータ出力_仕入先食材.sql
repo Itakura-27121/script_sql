@@ -201,14 +201,20 @@ BEGIN
             ,[M_企業食材].[企業食材ｶﾅ名称]
             ,[M_企業食材].[大分類CD]
             ,[M_企業食材].[中分類CD]
+            ,[M_企業食材].[新食材ID]
+            ,[M_企業食材].[旧食材ID]
+            ,[M_企業食材].[新仕入先開始日]
           FROM [M_企業食材] WITH(NOLOCK)
          INNER JOIN [M_食材マスタ情報出力パターン] WITH(NOLOCK)
             ON [M_食材マスタ情報出力パターン].[企業CD] = [M_企業食材].[企業CD]
          WHERE [M_食材マスタ情報出力パターン].[パターンCD] = @numPatternCode
     ) AS TMP
     INNER JOIN [M_業者企業食材] WITH(NOLOCK)
-       ON [M_業者企業食材].[企業CD] = TMP.[企業CD]
-      AND [M_業者企業食材].[企業食材CD] = TMP.[企業食材CD] 
+       ON [M_業者企業食材].[食材ID]
+        = CASE WHEN TMP.[新仕入先開始日] <= CONVERT(VARCHAR, GETDATE(), 111)
+          THEN TMP.[新食材ID]
+          ELSE TMP.[旧食材ID]
+      END
     WHERE (EXISTS
     (SELECT * FROM [M_食材マスタ情報出力_検索条件_仕入先] AS 検索条件 WITH(NOLOCK)
      WHERE 検索条件.[パターンCD] = @numPatternCode
@@ -246,7 +252,8 @@ BEGIN
          )   
     -- 大分類CDが700以上のデータは除く ※ウオクニ様要望対応(「事務手数料」「その他仕入」「その他　雑貨類」の文字が含まれる食材は除外する)
     AND TMP.大分類CD < 700
-    
+    -- 大分類CDが29～38のデータは除く ※ウオクニ様要望対応(「衣類」～「調理用品」は除外する)
+    AND NOT TMP.大分類CD BETWEEN 29 AND 38    
     IF @@error = 0
     BEGIN
         RETURN 0
