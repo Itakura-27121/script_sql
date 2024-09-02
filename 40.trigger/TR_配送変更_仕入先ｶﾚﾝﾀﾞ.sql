@@ -56,9 +56,8 @@ DECLARE @varSysDate    varchar(19)        /* ｼｽﾃﾑ日付 */
         BEGIN
         /* DELETEDテーブルからデータ取得 */
         SELECT @Kigyo = 企業CD, @Siire = 仕入先CD, @varDate = 日付 FROM DELETED
-        IF @Kigyo IS Not Null
-        /* システム日付の3年前の01/01以降のみ */
-        AND @varDate >= DATEFROMPARTS(year(DATEADD(year, -3, GETDATE())), 1, 1)
+        /* 企業CDが非NULLで、日付がシステム日付の3年前の01/01以降のもののみ */
+        IF @Kigyo IS Not Null AND @varDate >= FORMAT(DATEADD(YEAR, -3, GETDATE()), 'yyyy/01/01')
             BEGIN
             IF (@Kigyo = 0)
                 BEGIN
