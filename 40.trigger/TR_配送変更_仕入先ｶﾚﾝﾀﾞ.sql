@@ -26,7 +26,7 @@ DECLARE @varSysDate    varchar(19)        /* ｼｽﾃﾑ日付 */
     SET @varSysDate=REPLACE(CONVERT(varchar,GETDATE(),120),'-','/')        /* SYSTEM日付取得 */
     SET @Kigyo = Null
     SET @Siire = Null
-	SET @varDate = Null
+    SET @varDate = Null
 
     /* INSERTEDテーブルからデータ取得 */
     SELECT @Kigyo = 企業CD, @Siire = 仕入先CD FROM INSERTED
@@ -57,8 +57,8 @@ DECLARE @varSysDate    varchar(19)        /* ｼｽﾃﾑ日付 */
         /* DELETEDテーブルからデータ取得 */
         SELECT @Kigyo = 企業CD, @Siire = 仕入先CD, @varDate = 日付 FROM DELETED
         IF @Kigyo IS Not Null
-		/* システム日付の3年前の01/01以降のみ */
-		AND @varDate >= DATEFROMPARTS(year(DATEADD(year, -3, GETDATE())), 1, 1)
+        /* システム日付の3年前の01/01以降のみ */
+        AND @varDate >= DATEFROMPARTS(year(DATEADD(year, -3, GETDATE())), 1, 1)
             BEGIN
             IF (@Kigyo = 0)
                 BEGIN
