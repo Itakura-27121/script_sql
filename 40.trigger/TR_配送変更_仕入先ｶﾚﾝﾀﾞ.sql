@@ -20,7 +20,7 @@ AS
  ************************************************************************/
 DECLARE @Kigyo    int
 DECLARE @Siire    int
-DECLARE @varDate    varchar(19)
+DECLARE @varDate    varchar(10)
 DECLARE @varSysDate    varchar(19)        /* ¼½ÃÑ“ú•t */
 
     SET @varSysDate=REPLACE(CONVERT(varchar,GETDATE(),120),'-','/')        /* SYSTEM“ú•tŽæ“¾ */
