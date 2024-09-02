@@ -24,7 +24,7 @@ AS
     SELECT 仕入先CD,営業所CD,店舗CD,日付,休日区分,企業CD,配送ﾊﾟﾀｰﾝCD,発注日,納品日,ﾕｰｻﾞID,更新日付
     FROM DELETED
     /* システム日付の3年前の01/01以降のみ */
-    WHERE 日付 >= DATEFROMPARTS(year(DATEADD(year, -3, GETDATE())), 1, 1)
+    WHERE 日付 >= FORMAT(DATEADD(YEAR, -3, GETDATE()), 'yyyy/01/01')
 
 
 GO
