@@ -389,6 +389,7 @@ BEGIN
                   (SELECT * FROM [M_食材マスタ情報出力_検索条件_対象外大分類] WITH(NOLOCK)
                     WHERE [M_食材マスタ情報出力_検索条件_対象外大分類].[企業CD] = [M_企業食材].[企業CD]
                       AND [M_食材マスタ情報出力_検索条件_対象外大分類].[大分類CD] = [M_企業食材].[大分類CD]
+                      AND [M_食材マスタ情報出力_検索条件_対象外大分類].[パターンCD] = @numPatternCode
                   )
             ) AS 業態OB食材情報
             GROUP BY
