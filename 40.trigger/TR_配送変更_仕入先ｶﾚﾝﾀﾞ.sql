@@ -54,11 +54,14 @@ DECLARE @varSysDate    varchar(19)        /* ｼｽﾃﾑ日付 */
     
     ELSE
         BEGIN
-        /* DELETEDテーブルからデータ取得 */
-        SELECT @Kigyo = 企業CD, @Siire = 仕入先CD, @varDate = 日付 FROM DELETED
-        /* 企業CDが非NULLで、日付がシステム日付の3年前の01/01以降のもののみ */
-        IF @Kigyo IS Not Null AND @varDate >= FORMAT(DATEADD(YEAR, -3, GETDATE()), 'yyyy/01/01')
-            BEGIN
+            /* DELETEDテーブルからデータ取得 */
+            /* 企業CDが非NULLで、日付がシステム日付の3年前の01/01以降のもののみ */
+            SELECT
+                  @Kigyo = 企業CD
+                , @Siire = 仕入先CD
+            FROM DELETED
+            WHERE 企業CD >= 0
+              AND 日付 >= FORMAT(DATEADD(YEAR, -3, GETDATE()), 'yyyy/01/01')
             IF (@Kigyo = 0)
                 BEGIN
                     /* 仕入先に関連する企業分Delete-Insert */
@@ -78,7 +81,6 @@ DECLARE @varSysDate    varchar(19)        /* ｼｽﾃﾑ日付 */
                     FROM DELETED
                     GROUP BY 企業CD,仕入先CD
                 END
-            END
         END
 
 
