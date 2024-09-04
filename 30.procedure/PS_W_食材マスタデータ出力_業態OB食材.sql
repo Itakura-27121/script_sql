@@ -47,18 +47,19 @@ BEGIN
         SELECT DISTINCT
              [企業CD]
             ,[業態CD]
-            ,[発注分類CD]
+            ,MIN([M_業態ｵｰﾀﾞﾌﾞｯｸ].[発注分類CD]) AS [発注分類CD]
             ,CASE WHEN EXISTS
              (SELECT * FROM [M_食材マスタ情報出力_検索条件_業態OB] AS 検索条件 WITH(NOLOCK)
                WHERE 検索条件.[パターンCD] = @numPatternCode
                  AND 検索条件.[業態CD] = [M_業態ｵｰﾀﾞﾌﾞｯｸ].[業態CD]
-                 AND 検索条件.[発注分類] = [M_業態ｵｰﾀﾞﾌﾞｯｸ].[発注分類CD]
+                 AND 検索条件.[発注分類] = MIN([M_業態ｵｰﾀﾞﾌﾞｯｸ].[発注分類CD])
              )
              THEN 1
              ELSE 0
              END AS 検索条件存在フラグ
           FROM [M_業態ｵｰﾀﾞﾌﾞｯｸ] WITH(NOLOCK)
          WHERE [企業CD] = @numKigyoCode
+         GROUP BY [企業CD],[業態CD]
     
     OPEN GYOTAI_OB_CURSOR
         --企業CD,業態CD,発注分類CD,検索条件存在フラグを取得
