@@ -124,7 +124,12 @@ BEGIN
 	SET @sqlQuery = @sqlQuery + '      [W_抽出条件_選択店舗].[作成日時] = @varCreateDate '
 	SET @sqlQuery = @sqlQuery + '      AND [W_抽出条件_選択店舗].[AspitID] = @varAspitID '
 	SET @sqlQuery = @sqlQuery + '      AND [W_抽出条件_選択店舗].[選択企業CD] = [M_社員].[企業CD]  '
-	SET @sqlQuery = @sqlQuery + '      AND ( [W_抽出条件_選択店舗].[選択店舗CD] = [M_社員].[店舗CD] OR [W_抽出条件_選択店舗].[選択店舗CD] = [M_社員].[新店舗CD] ) '
+	SET @sqlQuery = @sqlQuery + '      AND ( [W_抽出条件_選択店舗].[選択店舗CD] = [M_社員].[店舗CD] '
+	SET @sqlQuery = @sqlQuery + '           OR [W_抽出条件_選択店舗].[選択店舗CD] = CASE WHEN [M_社員].[新店舗開始日] = ''9999/99/99'' THEN [M_社員].[店舗CD] '
+	SET @sqlQuery = @sqlQuery + '               ELSE [M_社員].[新店舗CD] '
+	SET @sqlQuery = @sqlQuery + '               END  )'
+
+	
 	SET @sqlQuery = @sqlQuery + '  )  '
 	SET @sqlQuery = @sqlQuery + '   '
     -- ・対象部署の絞り込み
@@ -137,8 +142,14 @@ BEGIN
 	SET @sqlQuery = @sqlQuery + '      [W_抽出条件_選択部署].[作成日時] = @varCreateDate '
 	SET @sqlQuery = @sqlQuery + '      AND [W_抽出条件_選択部署].[AspitID] = @varAspitID '
 	SET @sqlQuery = @sqlQuery + '      AND [W_抽出条件_選択部署].[選択企業CD] = [M_社員].[企業CD]  '
-	SET @sqlQuery = @sqlQuery + '      AND  ( [W_抽出条件_選択部署].[選択部署CD] = [M_社員].[部署CD] OR [W_抽出条件_選択部署].[選択部署CD] = [M_社員].[新部署CD] ) '
+	SET @sqlQuery = @sqlQuery + '      AND ( [W_抽出条件_選択部署].[選択部署CD] = [M_社員].[部署CD]  '
+	SET @sqlQuery = @sqlQuery + '           OR [W_抽出条件_選択部署].[選択部署CD] =  CASE WHEN [M_社員].[新店舗開始日] = ''9999/99/99'' THEN [W_抽出条件_選択部署].[選択部署CD] '
+	SET @sqlQuery = @sqlQuery + '               ELSE [M_社員].[新部署CD] '
+	SET @sqlQuery = @sqlQuery + '               END  )'
+	
 	SET @sqlQuery = @sqlQuery + '  )  '
+	SET @sqlQuery = @sqlQuery + '   '
+
     -- ・対象期間の絞り込み
 	SET @sqlQuery = @sqlQuery + '  AND [WZ_年月日].[年月日] >= (  '
 	SET @sqlQuery = @sqlQuery + '    CASE  '
