@@ -42,6 +42,7 @@ BEGIN
  *              : Rev 19.01.31 No.18_050 国分様商品情報検索機能改修(s-892) by 松尾み
  *              : Rev 20.7.31  No.148 商品情報検索機能の税率項目追加とデータ連携仕様改修（s-1064） by 鈴木
  *              : Rev 21.12.13 No.210 商品情報検索機能のPBサイン仕様改修（s-1088）
+ *              : Rev 24.9.27 V2A9-1079 商品情報検索システム PB商品項目の定義変更対応（s-1088） by 村山
  ************************************************************************/
 BEGIN
 SELECT
@@ -78,7 +79,7 @@ SELECT
 	                 WHEN '2' THEN '国分オリジナル商品'
 	                 WHEN '3' THEN '留型'
 	                 WHEN '4' THEN '手印'
-	                 WHEN '7' THEN 'ＮＢ'
+	                 WHEN '7' THEN 'ＦＳ'
 	                 WHEN '8' THEN '物流受託用'
 	                 WHEN '9' THEN 'PB（企業PB）'
 	                 ELSE ''
@@ -88,7 +89,7 @@ SELECT
 	                 WHEN '2' THEN '国分オリジナル商品'
 	                 WHEN '3' THEN '留型'
 	                 WHEN '4' THEN '手印'
-	                 WHEN '7' THEN 'ＮＢ'
+	                 WHEN '7' THEN 'ＦＳ'
 	                 WHEN '8' THEN '物流受託用'
 	                 WHEN '9' THEN 'PB（企業PB）'
 	                 ELSE ''
