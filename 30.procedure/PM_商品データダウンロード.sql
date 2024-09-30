@@ -46,6 +46,7 @@ BEGIN
  *                : Rev 21.11.11 【保守対応】「ネット通販サイン」ラベル変更のお願い by 鈴木
  *                : Rev 21.12.13 No.210 商品情報検索機能のPBサイン仕様改修（s-1088）
  *                :              No.275 商品情報検索 要注意仕入先仕様の改修（s-1127）by 鈴木
+ *                : V2A9-1079 商品情報検索システム PB商品項目の定義変更対応（s-1351）by 村山
  ************************************************************************/
 DECLARE @return_value		int
 DECLARE @varKaikeiTaniNm	varchar(40)
@@ -223,7 +224,7 @@ DECLARE @varYobiArea		varchar(1)
 					 WHEN '2' THEN '国分オリジナル商品'
 					 WHEN '3' THEN '留型'
 					 WHEN '4' THEN '手印'
-					 WHEN '7' THEN 'ＮＢ'
+					 WHEN '7' THEN 'ＦＳ'
 					 WHEN '8' THEN '物流受託用'
 					 WHEN '9' THEN 'PB（企業PB）'
 					 ELSE ''
@@ -234,7 +235,7 @@ DECLARE @varYobiArea		varchar(1)
 					 WHEN '2' THEN '国分オリジナル商品'
 					 WHEN '3' THEN '留型'
 					 WHEN '4' THEN '手印'
-					 WHEN '7' THEN 'ＮＢ'
+					 WHEN '7' THEN 'ＦＳ'
 					 WHEN '8' THEN '物流受託用'
 					 WHEN '9' THEN 'PB（企業PB）'
 					 ELSE ''
@@ -250,7 +251,7 @@ DECLARE @varYobiArea		varchar(1)
 					 WHEN '2' THEN '国分オリジナル商品'
 					 WHEN '3' THEN '留型'
 					 WHEN '4' THEN '手印'
-					 WHEN '7' THEN 'ＮＢ'
+					 WHEN '7' THEN 'ＦＳ'
 					 WHEN '8' THEN '物流受託用'
 					 WHEN '9' THEN 'PB（企業PB）'
 					 ELSE ''
@@ -260,12 +261,24 @@ DECLARE @varYobiArea		varchar(1)
 					 WHEN '2' THEN '国分オリジナル商品'
 					 WHEN '3' THEN '留型'
 					 WHEN '4' THEN '手印'
-					 WHEN '7' THEN 'ＮＢ'
+					 WHEN '7' THEN 'ＦＳ'
 					 WHEN '8' THEN '物流受託用'
 					 WHEN '9' THEN 'PB（企業PB）'
 					 ELSE ''
 				  END)
 		 END AS PBサイン名称
+		,CASE WHEN [UM_K商品マスタ基本属性部].[JIコード] IS NULL
+			THEN ''
+			ELSE (SELECT [コード] + ' ' + [名称] FROM [MNT_DFSマスタコードリスト] WITH (NOLOCK) WHERE [システム識別] = 'K' AND [識別CD] = 0 AND [項目番号] = 999 AND [コード] = [UM_K商品マスタ基本属性部].[予備エリア（１）])
+			END AS [企業ＰＢ分類]
+		,CASE WHEN [UM_K商品マスタ基本属性部].[JIコード] IS NULL
+			THEN ''
+			ELSE [UM_K商品マスタ基本属性部].[予備エリア（１）]
+			END AS [企業ＰＢ分類コード]
+		,CASE WHEN [UM_K商品マスタ基本属性部].[JIコード] IS NULL
+			THEN ''
+			ELSE (SELECT [名称] FROM [MNT_DFSマスタコードリスト] WITH (NOLOCK) WHERE [システム識別] = 'K' AND [識別CD] = 0 AND [項目番号] = 999 AND [コード] = [UM_K商品マスタ基本属性部].[予備エリア（１）])
+			END AS [企業ＰＢ分類名称]
 		,[M_DFS商品情報_その他].[リターナブルサイン] + ' ' +
 		 CASE WHEN [UM_K商品マスタ基本属性部].[JIコード] IS NULL 
 			THEN (CASE WHEN [M_DFS商品情報_その他].[リターナブルサイン] = '1' THEN 'リターナブル' ELSE 'リターナブルでない' END) 
