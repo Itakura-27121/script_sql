@@ -49,6 +49,7 @@ GO
  *  更新履歴    : Rev 18.11.19 No.17_088 勤怠大改修PJ_2次（s-682） 新規作成 by 吉村
  *              : Rev 22.2.27  【保守対応】No.346 勤怠実績_勤怠に「勤務区分10回数」～を追加(help-7531) by tamura
  *              : Rev 23.2.9 V2A9-441 勤怠データダウンロードの勤怠実績パターンに応援人件費追加対応 by 西野
+ *              : Rev 24.9.24  V2A9-866 「勤怠データダウンロード.勤怠実績なし」の仕様変更（s-1267） by 川上
  ************************************************************************/
 
 
@@ -71,10 +72,10 @@ GO
         ,((DATEPART(w, CAST([WZ_年月日].[年月日] AS DATETIME)) - 1) % 7) AS 曜日区分
         ,LEFT(DATENAME(w, CAST([WZ_年月日].[年月日] AS DATETIME)), 1) AS 曜日
         ,CASE WHEN [WZ_年月日].[休日区分] = 3 THEN 1 ELSE 0 END AS 祝日区分
-        ,ISNULL([W_DL_B_勤怠実績F].[店舗CD], ISNULL([W_DL_E_勤怠実績F].[店舗CD], 0)) AS 店舗CD
-        ,ISNULL([M_店舗].[店舗名称], ISNULL(店舗_シフト.[店舗名称], '')) AS 店舗名称
-        ,ISNULL([W_DL_B_勤怠実績F].[部署CD], ISNULL([W_DL_E_勤怠実績F].[部署CD], 0)) AS 部署CD
-        ,ISNULL([M_部署].[部署名称], ISNULL(部署_シフト.[部署名称], '')) AS 部署名称
+        ,ISNULL([W_DL_B_勤怠実績F].[店舗CD], ISNULL([W_DL_E_勤怠実績F].[店舗CD], ISNULL(所属店舗.[店舗CD], 0))) AS 店舗CD
+        ,ISNULL([M_店舗].[店舗名称], ISNULL(店舗_シフト.[店舗名称], ISNULL(所属店舗.[店舗名称], ''))) AS 店舗名称
+        ,ISNULL([W_DL_B_勤怠実績F].[部署CD], ISNULL([W_DL_E_勤怠実績F].[部署CD], ISNULL(所属部署.[部署CD], 0))) AS 部署CD
+        ,ISNULL([M_部署].[部署名称], ISNULL(部署_シフト.[部署名称], ISNULL(所属部署.[部署名称], ''))) AS 部署名称
         ,ISNULL([W_DL_B_勤怠実績F].[適用区分], 0) AS 適用区分
         ,ISNULL([W_DL_B_勤怠実績F].[勤務区分], 2) AS 勤務区分
         ,ISNULL(勤務区分_企業別.[名称], ISNULL(勤務区分_企業固定.[名称], ISNULL(勤務区分_共通.[名称], ''))) AS 勤務区分名称
