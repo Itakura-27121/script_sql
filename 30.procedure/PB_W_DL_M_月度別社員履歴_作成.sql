@@ -60,7 +60,9 @@ BEGIN
  *  備考        : TBP211.exeから呼び出される前提の引数
  *  更新履歴    : Rev 24.9.24  V2A9-866 「勤怠データダウンロード.勤怠実績なし」の仕様変更（s-1267）新規作成 by 川上
  ************************************************************************/
-    DECLARE @varTargetGetsudo_From varchar(7)
+
+    --必要な月度別社員履歴データを漏れなく取得するため、必要最小限の期間でワークテーブルに登録。
+	DECLARE @varTargetGetsudo_From varchar(7)
     DECLARE @varTargetGetsudo_To   varchar(7)
     
     --月度(From)
