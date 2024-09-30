@@ -26,6 +26,7 @@ GO
  *  更新履歴    : Rev 18.11.19 No.17_088 勤怠大改修PJ_2次（s-682） 新規作成 by 吉村
  *              : Rev 22.2.27  【保守対応】No.346 勤怠実績_勤怠に「勤務区分10回数」～を追加(help-7531) by tamura
  *              : Rev 23.2.9 V2A9-441 勤怠データダウンロードの勤怠実績パターンに応援人件費追加対応 by 西野
+ *              : Rev 24.9.24  V2A9-866 「勤怠データダウンロード.勤怠実績なし」の仕様変更（s-1267） by 川上
  ************************************************************************/
 
 
@@ -48,10 +49,10 @@ GO
         ,((DATEPART(w, CAST([WZ_年月日].[年月日] AS DATETIME)) - 1) % 7) AS 曜日区分
         ,LEFT(DATENAME(w, CAST([WZ_年月日].[年月日] AS DATETIME)), 1) AS 曜日
         ,CASE WHEN [WZ_年月日].[休日区分] = 3 THEN 1 ELSE 0 END AS 祝日区分
-        ,ISNULL([W_DL_B_勤怠実績F].[店舗CD], ISNULL([W_DL_E_勤怠実績F].[店舗CD], 0)) AS 店舗CD
-        ,ISNULL([M_店舗].[店舗名称], ISNULL(店舗_シフト.[店舗名称], '')) AS 店舗名称
-        ,ISNULL([W_DL_B_勤怠実績F].[部署CD], ISNULL([W_DL_E_勤怠実績F].[部署CD], 0)) AS 部署CD
-        ,ISNULL([M_部署].[部署名称], ISNULL(部署_シフト.[部署名称], '')) AS 部署名称
+        ,ISNULL([W_DL_B_勤怠実績F].[店舗CD], ISNULL([W_DL_E_勤怠実績F].[店舗CD], ISNULL([月度別社員履歴].[店舗CD],[所属店舗].[店舗CD]))) AS 店舗CD
+        ,ISNULL([M_店舗].[店舗名称], ISNULL(店舗_シフト.[店舗名称], ISNULL([社員履歴店舗].[店舗名称],[所属店舗].[店舗名称]))) AS 店舗名称
+        ,ISNULL([W_DL_B_勤怠実績F].[部署CD], ISNULL([W_DL_E_勤怠実績F].[部署CD], ISNULL([月度別社員履歴].[部署CD],[所属部署].[部署CD]))) AS 部署CD
+        ,ISNULL([M_部署].[部署名称], ISNULL(部署_シフト.[部署名称], ISNULL([社員履歴部署].[部署名称],[所属部署].[部署名称]))) AS 部署名称
         ,ISNULL([W_DL_B_勤怠実績F].[適用区分], 0) AS 適用区分
         ,ISNULL([W_DL_B_勤怠実績F].[勤務区分], 2) AS 勤務区分
         ,ISNULL(勤務区分_企業別.[名称], ISNULL(勤務区分_企業固定.[名称], ISNULL(勤務区分_共通.[名称], ''))) AS 勤務区分名称
@@ -212,21 +213,9 @@ GO
         ,0 AS 交通費ｻﾌﾞ
         ,CASE [M_社員].[給与区分] WHEN 0 THEN ISNULL([W_DL_B_勤怠実績F].[人件費], 0) ELSE 0 END AS 月給人件費
         ,ISNULL([W_DL_B_勤怠実績F].[人件費], 0) AS 支給額
-    FROM [W_DL_B_勤怠実績F] WITH(NOLOCK)
-    FULL OUTER JOIN [W_DL_E_勤怠実績F]
-      ON [W_DL_E_勤怠実績F].[作成日時] = [W_DL_B_勤怠実績F].[作成日時]
-     AND [W_DL_E_勤怠実績F].[AspitID] = [W_DL_B_勤怠実績F].[AspitID]
-     AND [W_DL_E_勤怠実績F].[企業CD] = [W_DL_B_勤怠実績F].[企業CD]
-     AND [W_DL_E_勤怠実績F].[社員CD] = [W_DL_B_勤怠実績F].[社員CD]
-     AND [W_DL_E_勤怠実績F].[年月日] = [W_DL_B_勤怠実績F].[年月日]
-    LEFT JOIN [M_社員] WITH(NOLOCK)
-      ON [M_社員].[企業CD] = ISNULL([W_DL_B_勤怠実績F].[企業CD], [W_DL_E_勤怠実績F].[企業CD])
-     AND [M_社員].[社員CD] = ISNULL([W_DL_B_勤怠実績F].[社員CD], [W_DL_E_勤怠実績F].[社員CD])
-    LEFT JOIN [WZ_年月日] WITH(NOLOCK)
-      ON [WZ_年月日].[作成日時] = ISNULL([W_DL_B_勤怠実績F].[作成日時], [W_DL_E_勤怠実績F].[作成日時])
-     AND [WZ_年月日].[AspitID] = ISNULL([W_DL_B_勤怠実績F].[AspitID], [W_DL_E_勤怠実績F].[AspitID])
-     AND [WZ_年月日].[年月日] = ISNULL([W_DL_B_勤怠実績F].[年月日], [W_DL_E_勤怠実績F].[年月日])
-    LEFT JOIN [M_企業] WITH(NOLOCK)
+    FROM [M_社員] WITH(NOLOCK)
+   CROSS JOIN [WZ_年月日]
+   INNER JOIN [M_企業] WITH(NOLOCK)
       ON [M_企業].[企業CD] = [M_社員].[企業CD]
     LEFT JOIN [M_店舗]
       AS 所属店舗 WITH(NOLOCK)
@@ -255,6 +244,18 @@ GO
       ON 管理区分3.[企業CD]     = [M_社員].[企業CD]
      AND 管理区分3.[管理区分CD] = [M_社員].[管理区分3]
    -- W_DL_B_勤怠実績F関連テーブル
+    LEFT JOIN [W_DL_B_勤怠実績F] WITH(NOLOCK)
+      ON [W_DL_B_勤怠実績F].[作成日時]   = [WZ_年月日].[作成日時]
+     AND [W_DL_B_勤怠実績F].[AspitID] = [WZ_年月日].[AspitID]
+     AND [W_DL_B_勤怠実績F].[企業CD] = [M_社員].[企業CD]
+     AND [W_DL_B_勤怠実績F].[社員CD] = [M_社員].[社員CD]
+     AND [W_DL_B_勤怠実績F].[年月日] = [WZ_年月日].[年月日]
+    LEFT JOIN [W_DL_E_勤怠実績F] WITH(NOLOCK)
+      ON [W_DL_E_勤怠実績F].[作成日時]   = [WZ_年月日].[作成日時]
+     AND [W_DL_E_勤怠実績F].[AspitID] = [WZ_年月日].[AspitID]
+     AND [W_DL_E_勤怠実績F].[企業CD] = [M_社員].[企業CD]
+     AND [W_DL_E_勤怠実績F].[社員CD] = [M_社員].[社員CD]
+     AND [W_DL_E_勤怠実績F].[年月日] = [WZ_年月日].[年月日]
     LEFT JOIN [M_店舗] WITH(NOLOCK)
       ON [M_店舗].[企業CD] = ISNULL([W_DL_B_勤怠実績F].[企業CD], [W_DL_E_勤怠実績F].[企業CD])
      AND [M_店舗].[店舗CD] = ISNULL([W_DL_B_勤怠実績F].[店舗CD], [W_DL_E_勤怠実績F].[店舗CD])
@@ -326,6 +327,35 @@ GO
       AS 勤務区分_共通_シフト WITH(NOLOCK)
       ON 勤務区分_共通_シフト.[企業CD] = 0
      AND 勤務区分_共通_シフト.[区分]   = ISNULL([W_DL_E_勤怠実績F].[勤務区分], 2)
+    LEFT JOIN [M_勤怠基本] WITH(NOLOCK)
+      ON [M_勤怠基本].[企業CD] = ISNULL(FC判定用企業修正.[企業CD], [M_社員].[企業CD])
+    LEFT JOIN [W_DL_M_月度別社員履歴]
+      AS 月度別社員履歴 WITH(NOLOCK)
+      ON 月度別社員履歴.[作成日時] = [WZ_年月日].[作成日時]
+     AND 月度別社員履歴.[AspitID] = [WZ_年月日].[AspitID]
+      AND 月度別社員履歴.[締年月度] = CASE WHEN [M_社員].[社員区分] = 0
+                                     THEN dbo.fn_GetGetsudo([WZ_年月日].[年月日], M_勤怠基本.締日, M_勤怠基本.月度ﾌﾗｸﾞ) 
+                                     ELSE dbo.fn_GetGetsudo([WZ_年月日].[年月日], M_勤怠基本.締日PA, M_勤怠基本.月度ﾌﾗｸﾞPA)
+                                     END
+     AND 月度別社員履歴.[企業CD] = ISNULL(FC判定用企業修正.[企業CD], [M_社員].[企業CD])
+     AND 月度別社員履歴.[社員CD] = [M_社員].[社員CD]
+    LEFT JOIN 
+       (SELECT 企業CD
+             , 店舗CD
+             , 店舗名称
+          FROM M_店舗  WITH(NOLOCK)
+          ) 社員履歴店舗 
+      ON [社員履歴店舗].[企業CD] = [月度別社員履歴].[企業CD]
+     AND [社員履歴店舗].[店舗CD] = [月度別社員履歴].[店舗CD]
+    LEFT JOIN 
+       (SELECT 企業CD
+             , 部署CD
+             , 部署名称
+          FROM M_部署  WITH(NOLOCK)
+          ) 社員履歴部署
+      ON [社員履歴部署].[企業CD] = [月度別社員履歴].[企業CD]
+     AND [社員履歴部署].[部署CD] = [月度別社員履歴].[部署CD]
+
 
 GO
 SET QUOTED_IDENTIFIER OFF
