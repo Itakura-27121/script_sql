@@ -42,6 +42,7 @@ BEGIN
  *  			: Rev 19.01.31 No.18_050 国分様商品情報検索機能改修(s-892) by 松尾み
  *              : Rev 20.8.21  No.148 商品情報検索機能の税率項目追加とデータ連携仕様改修（s-1064） グループコード対応 by 鈴木
  *              : Rev 21.12.14 No.210 商品情報検索機能のPBサイン仕様改修（s-1088） by 鈴木
+ *              : Rev 24.9.27 V2A9-1079 商品情報検索システム PB商品項目の定義変更対応（s-1351） by 村山
  ************************************************************************/
 DECLARE @return_value		int
 DECLARE @varKaikeiTaniNm	varchar(40)
@@ -364,7 +365,7 @@ DECLARE @varKaikeiTaniNm	varchar(40)
 					 WHEN '2' THEN '国分オリジナル商品'
 					 WHEN '3' THEN '留型'
 					 WHEN '4' THEN '手印'
-					 WHEN '7' THEN 'ＮＢ'
+					 WHEN '7' THEN 'ＦＳ'
 					 WHEN '8' THEN '物流受託用'
 					 WHEN '9' THEN 'PB（企業PB）'
 					 ELSE ''
@@ -374,7 +375,7 @@ DECLARE @varKaikeiTaniNm	varchar(40)
 					 WHEN '2' THEN '国分オリジナル商品'
 					 WHEN '3' THEN '留型'
 					 WHEN '4' THEN '手印'
-					 WHEN '7' THEN 'ＮＢ'
+					 WHEN '7' THEN 'ＦＳ'
 					 WHEN '8' THEN '物流受託用'
 					 WHEN '9' THEN 'PB（企業PB）'
 					 ELSE ''
@@ -385,6 +386,10 @@ DECLARE @varKaikeiTaniNm	varchar(40)
 	          THEN ''
 	          ELSE Format(CASE WHEN [UM_K商品マスタ基本属性部].[消費税率開始年月日] <= Replace(@varKijunbi,'/','') THEN [UM_K商品マスタ基本属性部].[消費税率] ELSE [UM_K商品マスタ基本属性部].[旧消費税率] END, '#.#') + '%'
 	       END AS 消費税率
+		,CASE WHEN [UM_K商品マスタ基本属性部].[JIコード] IS NULL
+			  THEN '' 
+			  ELSE (SELECT [コード] + ' ' + [名称] FROM [MNT_DFSマスタコードリスト] WITH (NOLOCK) WHERE [システム識別] = 'K' AND [識別CD] = 0 AND [項目番号] = 999 AND [コード] = [UM_K商品マスタ基本属性部].[予備エリア（１）]) 
+		   END AS [企業ＰＢ分類]
 	FROM [WM_DFS検索結果]
 		LEFT JOIN [UM_K会計単位マスタ] 
 			   ON [UM_K会計単位マスタ].[仕入先CD] = @varShiiresakiCd
