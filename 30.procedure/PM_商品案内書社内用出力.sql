@@ -387,9 +387,9 @@ DECLARE @varKaikeiTaniNm	varchar(40)
 	          ELSE Format(CASE WHEN [UM_K商品マスタ基本属性部].[消費税率開始年月日] <= Replace(@varKijunbi,'/','') THEN [UM_K商品マスタ基本属性部].[消費税率] ELSE [UM_K商品マスタ基本属性部].[旧消費税率] END, '#.#') + '%'
 	       END AS 消費税率
 		,CASE WHEN [UM_K商品マスタ基本属性部].[JIコード] IS NULL
-			  THEN '' 
-			  ELSE (SELECT [コード] + ' ' + [名称] FROM [MNT_DFSマスタコードリスト] WITH (NOLOCK) WHERE [システム識別] = 'K' AND [識別CD] = 0 AND [項目番号] = 999 AND [コード] = [UM_K商品マスタ基本属性部].[予備エリア（１）]) 
-		   END AS [企業ＰＢ分類]
+			THEN ''
+			ELSE ISNULL((SELECT [コード] + ' ' + [名称] FROM [MNT_DFSマスタコードリスト] WITH (NOLOCK) WHERE [システム識別] = 'K' AND [識別CD] = 0 AND [項目番号] = 999 AND [コード] = [UM_K商品マスタ基本属性部].[予備エリア（１）]), '')
+			END AS [企業PB分類]
 	FROM [WM_DFS検索結果]
 		LEFT JOIN [UM_K会計単位マスタ] 
 			   ON [UM_K会計単位マスタ].[仕入先CD] = @varShiiresakiCd

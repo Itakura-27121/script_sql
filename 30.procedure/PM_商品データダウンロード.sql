@@ -269,16 +269,16 @@ DECLARE @varYobiArea		varchar(1)
 		 END AS PBサイン名称
 		,CASE WHEN [UM_K商品マスタ基本属性部].[JIコード] IS NULL
 			THEN ''
-			ELSE (SELECT [コード] + ' ' + [名称] FROM [MNT_DFSマスタコードリスト] WITH (NOLOCK) WHERE [システム識別] = 'K' AND [識別CD] = 0 AND [項目番号] = 999 AND [コード] = [UM_K商品マスタ基本属性部].[予備エリア（１）])
-			END AS [企業ＰＢ分類]
+			ELSE ISNULL((SELECT [コード] + ' ' + [名称] FROM [MNT_DFSマスタコードリスト] WITH (NOLOCK) WHERE [システム識別] = 'K' AND [識別CD] = 0 AND [項目番号] = 999 AND [コード] = [UM_K商品マスタ基本属性部].[予備エリア（１）]), '')
+			END AS [企業PB分類]
 		,CASE WHEN [UM_K商品マスタ基本属性部].[JIコード] IS NULL
 			THEN ''
-			ELSE [UM_K商品マスタ基本属性部].[予備エリア（１）]
-			END AS [企業ＰＢ分類コード]
+			ELSE ISNULL([UM_K商品マスタ基本属性部].[予備エリア（１）], '')
+			END AS [企業PB分類コード]
 		,CASE WHEN [UM_K商品マスタ基本属性部].[JIコード] IS NULL
 			THEN ''
-			ELSE (SELECT [名称] FROM [MNT_DFSマスタコードリスト] WITH (NOLOCK) WHERE [システム識別] = 'K' AND [識別CD] = 0 AND [項目番号] = 999 AND [コード] = [UM_K商品マスタ基本属性部].[予備エリア（１）])
-			END AS [企業ＰＢ分類名称]
+			ELSE ISNULL((SELECT [名称] FROM [MNT_DFSマスタコードリスト] WITH (NOLOCK) WHERE [システム識別] = 'K' AND [識別CD] = 0 AND [項目番号] = 999 AND [コード] = [UM_K商品マスタ基本属性部].[予備エリア（１）]), '')
+			END AS [企業PB分類名称] 
 		,[M_DFS商品情報_その他].[リターナブルサイン] + ' ' +
 		 CASE WHEN [UM_K商品マスタ基本属性部].[JIコード] IS NULL 
 			THEN (CASE WHEN [M_DFS商品情報_その他].[リターナブルサイン] = '1' THEN 'リターナブル' ELSE 'リターナブルでない' END) 
