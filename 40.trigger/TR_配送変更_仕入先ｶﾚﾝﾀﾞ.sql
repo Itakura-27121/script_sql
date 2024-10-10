@@ -7,7 +7,7 @@ GO
 
 
 CREATE  TRIGGER TR_配送変更_仕入先ｶﾚﾝﾀﾞ
-ON  M_仕入先ｶﾚﾝﾀﾞ
+ON     M_仕入先ｶﾚﾝﾀﾞ
 FOR INSERT,UPDATE,DELETE
 AS
 /************************************************************************
@@ -35,31 +35,30 @@ AS
     SELECT 企業CD, 仕入先CD FROM DELETED
     WHERE 企業CD >= 0
     AND 日付 >= FORMAT(DATEADD(YEAR, -3, GETDATE()), 'yyyy/01/01')
-    
+
 
     OPEN INSERTED_CURSOR
     FETCH NEXT FROM INSERTED_CURSOR INTO @Kigyo, @Shiire
         WHILE @@FETCH_STATUS = 0
         BEGIN
-            IF @Kigyo = 0
+            IF (@Kigyo = 0)
                 BEGIN
                     /* 仕入先に関連する企業分Delete-Insert */
                     DELETE FROM H_配送変更F
                     WHERE 仕入先CD = @Shiire
-                    
+
                     INSERT INTO H_配送変更F(企業CD,仕入先CD)
                     SELECT 企業CD, 仕入先CD FROM M_企業仕入先
                     WHERE 仕入先CD = @Shiire
                 END
 
-            IF @Kigyo <> 0
+            IF (@Kigyo <> 0)
                 BEGIN
                     /* 企業固定でDelete-Insert */
                     DELETE FROM H_配送変更F
-                    WHERE 企業CD = @Kigyo
-                    AND 仕入先CD = @Shiire
+                    WHERE 企業CD = @Kigyo AND 仕入先CD = @Shiire
 
-                    INSERT INTO H_配送変更F (企業CD,仕入先CD) VALUES (@Kigyo,@Shiire)
+                    INSERT INTO H_配送変更F(企業CD,仕入先CD) VALUES (@Kigyo,@Shiire)
                 END
 
             FETCH NEXT FROM INSERTED_CURSOR INTO @Kigyo, @Shiire
@@ -87,10 +86,9 @@ AS
                 BEGIN
                     /* 企業固定でDelete-Insert */
                     DELETE FROM H_配送変更F
-                    WHERE 企業CD = @Kigyo
-                    AND 仕入先CD = @Shiire
+                    WHERE 企業CD = @Kigyo AND 仕入先CD = @Shiire
 
-                    INSERT INTO H_配送変更F (企業CD,仕入先CD) VALUES (@Kigyo, @Shiire)
+                    INSERT INTO H_配送変更F(企業CD,仕入先CD) VALUES (@Kigyo,@Shiire)
                 END
 
             FETCH NEXT FROM DELETED_CURSOR INTO @Kigyo, @Shiire
