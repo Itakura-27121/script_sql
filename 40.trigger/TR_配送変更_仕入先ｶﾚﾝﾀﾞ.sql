@@ -24,13 +24,13 @@ AS
     /* DELETEDについて、システム日付の3年前の01/01以降の日付のみ */
     SET @TargetDate = FORMAT(DATEADD(YEAR, -3, GETDATE()), 'yyyy/01/01')
 
-    /**
-     * 事前削除：以下を全部削除
-     *   企業CD＝０のINSERTEDの仕入先CD
-     *   企業CD＞０のINSERTEDの仕入先CD、企業CD
-     *   企業CD＝０のDELETEDの仕入先CD
-     *   企業CD＞０のDELETEDの仕入先CD、企業CD
-     **/
+    /*
+    事前削除：以下を全部削除
+    ・企業CD＝０のINSERTEDの仕入先CD
+    ・企業CD＞０のINSERTEDの仕入先CD、企業CD
+    ・企業CD＝０のDELETEDの仕入先CD
+    ・企業CD＞０のDELETEDの仕入先CD、企業CD
+    */
     DELETE FROM H_配送変更F
     WHERE EXISTS
         ( SELECT * FROM INSERTED
@@ -42,13 +42,13 @@ AS
             AND ( DELETED.仕入先CD = H_配送変更F.仕入先CD AND DELETED.企業CD = 0 )
              OR ( DELETED.仕入先CD = H_配送変更F.仕入先CD AND DELETED.企業CD = H_配送変更F.企業CD AND DELETED.企業CD > 0 ) )
 
-    /**
-     * 登録：以下を全部UNIONして登録（※重複はマージする）
-     *   企業CD＝０のINSERTEDの仕入先CDと紐づくM_企業仕入先.企業CD
-     *   企業CD＞０のINSERTEDの仕入先CD、企業CD
-     *   企業CD＝０のDELETEDの仕入先CDと紐づくM_企業仕入先.企業CD
-     *   企業CD＞０のDELETEDの仕入先CD、企業CD
-     **/
+    /*
+    登録：以下を全部UNIONして登録（※重複はマージする）
+    ・企業CD＝０のINSERTEDの仕入先CDと紐づくM_企業仕入先.企業CD
+    ・企業CD＞０のINSERTEDの仕入先CD、企業CD
+    ・企業CD＝０のDELETEDの仕入先CDと紐づくM_企業仕入先.企業CD
+    ・企業CD＞０のDELETEDの仕入先CD、企業CD
+    */
     INSERT INTO H_配送変更F (企業CD, 仕入先CD)
     SELECT M_企業仕入先.企業CD, M_企業仕入先.仕入先CD
       FROM INSERTED
