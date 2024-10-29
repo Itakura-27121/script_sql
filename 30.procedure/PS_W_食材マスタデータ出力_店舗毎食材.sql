@@ -273,21 +273,9 @@ BEGIN
 			END
         AND [M_業者企業食材].[取扱開始日] <= CONVERT(VARCHAR, GETDATE(), 111)
         AND [M_業者企業食材].[取扱終了日] >= CONVERT(VARCHAR, GETDATE(), 111)
-     WHERE 
-     --オーダーブックを加味※ウオクニ様要望対応（発注入力画面と同様の食材が出力されるようにする）
-     EXISTS
-         (SELECT * FROM M_ｵｰﾀﾞﾌﾞｯｸ WITH(NOLOCK)
-          WHERE [M_ｵｰﾀﾞﾌﾞｯｸ].[企業CD] = TMP.[企業CD]
-            AND [M_ｵｰﾀﾞﾌﾞｯｸ].[店舗CD] = TMP.[店舗CD] 
-            AND [M_ｵｰﾀﾞﾌﾞｯｸ].[食材CD] = TMP.[企業食材CD]
-          UNION ALL
-          SELECT * FROM M_業態ｵｰﾀﾞﾌﾞｯｸ WITH(NOLOCK)
-          WHERE [M_業態ｵｰﾀﾞﾌﾞｯｸ].[企業CD] = TMP.[企業CD]
-            AND [M_業態ｵｰﾀﾞﾌﾞｯｸ].[業態CD] = [M_店舗].[業態CD] 
-            AND [M_業態ｵｰﾀﾞﾌﾞｯｸ].[食材CD] = TMP.[企業食材CD]
-         )
+     WHERE
      --現時点の閉店店舗を除外
-     AND NOT EXISTS
+     NOT EXISTS
          (SELECT * FROM [M_店舗詳細] WITH(NOLOCK)
              WHERE [M_店舗詳細].[企業CD] = [M_店舗].[企業CD]
                  AND [M_店舗詳細].[店舗CD] = [M_店舗].[店舗CD]
