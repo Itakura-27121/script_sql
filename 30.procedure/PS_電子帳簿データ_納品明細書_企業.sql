@@ -10,21 +10,21 @@ GO
 
 
 CREATE PROCEDURE [dbo].[PS_電子帳簿データ_納品明細書_企業]
-	@CreateDateTime		varchar(26)		/* 作成日時 */
-	,@SESSIONID			nvarchar(60)	/* SessionID */
-	,@KigyoCd			int				/* 企業CD */
-	,@programID			bit				/* 呼び出し元プログラムIDの判定（0：TSR140、1：TKP110） */
-	,@targetTable		varchar(26)		/* 取得対象テーブル（SVS_納品明細書(k、4伝票k)） */
-	,@selectFlg			bit				/* 選択ﾌﾗｸﾞ（0:プレビュー押下による発行、1:選択発行） */
-	,@fromYMD			varchar(26)		/* 月度開始日 */
-	,@toYMD				varchar(26)		/* 月度終了日 */
+    @createDateTime      varchar(26)     /* 作成日時 */
+    ,@sessionID          nvarchar(60)    /* SessionID */
+    ,@kigyoCd            int             /* 企業CD */
+    ,@programID          bit             /* 呼び出し元プログラムIDの判定（0：TSR140、1：TKP110） */
+    ,@targetTable        varchar(26)     /* 取得対象テーブル（SVS_納品明細書(k、4伝票k)） */
+    ,@selectFlg          bit             /* 選択ﾌﾗｸﾞ（0:プレビュー押下による発行、1:選択発行） */
+    ,@fromYMD            varchar(26)     /* 月度開始日 */
+    ,@toYMD              varchar(26)     /* 月度終了日 */
 AS
 /************************************************************************
  *  オブジェクト: [PS_電子帳簿データ_納品明細書_企業]
  *  機能概要    : S_電子帳簿データHF_納品明細書_企業・S_電子帳簿データMF_納品明細書_企業の作成
- *  引数        : @CreateDateTime : 作成日時
- *              : @SESSIONID      : SessionID
- *              : @KigyoCd        : 企業CD
+ *  引数        : @createDateTime : 作成日時
+ *              : @sessionID      : SessionID
+ *              : @kigyoCd        : 企業CD
  *              : @programID      : 呼び出し元プログラムIDの判定（0：TSR140、1：TKP110）
  *              : @targetTable    : 取得対象テーブル（SVS_納品明細書(k、4伝票k)）
  *              : @selectFlg      : 選択ﾌﾗｸﾞ（0:プレビュー押下による発行、1:選択発行）
@@ -38,13 +38,14 @@ BEGIN
     DECLARE @sqlQuery    AS NVARCHAR(MAX)  -- SQL文
     DECLARE @sqlSELECT   AS NVARCHAR(MAX)  -- SELECT句 
     DECLARE @sqlFROM     AS NVARCHAR(MAX)  -- FROM句 
-	DECLARE @sqlJOIN     AS NVARCHAR(MAX)  -- JOIN句 
+    DECLARE @sqlJOIN     AS NVARCHAR(MAX)  -- JOIN句 
     DECLARE @sqlWHERE    AS NVARCHAR(MAX)  -- WHERE句 
-    DECLARE @vcrTableNm	 AS VARCHAR(11)    -- 共通ﾃｰﾌﾞﾙ名 
+    DECLARE @vcrTableNm  AS VARCHAR(11)    -- 共通ﾃｰﾌﾞﾙ名 
     DECLARE @sqlParmDef  AS NVARCHAR(MAX)  -- SQLパラメータ定義
+    DECLARE @intError    AS INT            -- ｴﾗｰｺｰﾄﾞ 
     
-	/* S_電子帳簿データHF_納品明細書_企業用一時テーブル作成 */
-    CREATE TABLE #HF_Tbl(
+    /* S_電子帳簿データHF_納品明細書_企業用一時テーブル作成 */
+    CREATE TABLE #HFTbl(
         企業CD                           numeric(8,0)
         ,企業伝票番号                    numeric(8,0)
         ,伝票区分                        numeric(1,0)
@@ -83,54 +84,54 @@ BEGIN
         ,MST_FCｵｰﾅｰ企業CD                numeric(8,0)
         ,MST_FCｵｰﾅｰ企業名                varchar(50)
     )
-	
+    
     /*------------------------------------------------------------------------*/
-    /* 						 共通部分SQL文作成								*/
+    /* 共通部分SQL文作成                                */
     /*------------------------------------------------------------------------*/
 
     SET @vcrTableNm = 'S_仕入伝票HF'
 
     /*------------------------------------------------------------------------*/
-    /* FROM句 																  */
+    /* FROM句                                                                   */
     /*------------------------------------------------------------------------*/
 
-    SET @sqlFROM = 'from ' + @vcrTableNm 			 
+    SET @sqlFROM = 'from ' + @vcrTableNm              
 
     /*------------------------------------------------------------------------*/
-    /* JOIN句 																  */
+    /* JOIN句                                                                   */
     /*------------------------------------------------------------------------*/
     IF @programID = 0 
-	BEGIN
-	    /* TSR140から呼び出しの場合は、@targetTableに存在するレコードを取得する */
+    BEGIN
+        /* TSR140から呼び出しの場合は、@targetTableに存在するレコードを取得する */
         SET @sqlJOIN = 'inner join ' + @targetTable + 
                        'on' + @targetTable + '.企業CD = ' + @vcrTableNm + '.企業CD' + 
                        'on' + @targetTable + '.企業伝票番号 = ' + @vcrTableNm + '.企業伝票番号'  
-	END
+    END
 
     /*------------------------------------------------------------------------*/
-    /* WHERE句 																  */
+    /* WHERE句                                                                   */
     /*------------------------------------------------------------------------*/
     IF @programID = 0 
-	BEGIN
-	    SET @sqlWHERE = ' where ' + @targetTable + '.SESSIONID = ' + @SESSIONID + 
-		    			' and '+ @targetTable + '.作成日時 = ' + @CreateDateTime + 
-			    		' and '+ @targetTable + '.行番号 = 1 ' 
-	    IF @selectFlg = 1
-		BEGIN
-		    SET @sqlWHERE = @sqlWHERE + ' and ' + @targetTable + '.選択ﾌﾗｸﾞ = 1 ' 
-		END
+    BEGIN
+        SET @sqlWHERE = ' where ' + @targetTable + '.SESSIONID = ' + @SESSIONID + 
+                        ' and '+ @targetTable + '.作成日時 = ' + @CreateDateTime + 
+                        ' and '+ @targetTable + '.行番号 = 1 ' 
+        IF @selectFlg = 1
+        BEGIN
+            SET @sqlWHERE = @sqlWHERE + ' and ' + @targetTable + '.選択ﾌﾗｸﾞ = 1 ' 
+        END
     END
-	ELSE
-	BEGIN
-	    SET @sqlWHERE = ' where ' + @vcrTableNm + '.精算仕入日 between ' + @fromYMD + 'and' + @toYMD + 
-		    		    ' and ' + @vcrTableNm + '.企業CD = ' + @kigyoCD 
-	END
+    ELSE
+    BEGIN
+        SET @sqlWHERE = ' where ' + @vcrTableNm + '.精算仕入日 between ' + @fromYMD + 'and' + @toYMD + 
+                        ' and ' + @vcrTableNm + '.企業CD = ' + @kigyoCD 
+    END
 
-	    /*------------------------------------------------------------------------*/
+        /*------------------------------------------------------------------------*/
     /*         　　　一時ﾃｰﾌﾞﾙへ情報を登録           */
     /*------------------------------------------------------------------------*/
     BEGIN
-	SET @sqlQuery = 'INSERT INTO #HF_Tbl( ' +
+    SET @sqlQuery = 'INSERT INTO #HFTbl( ' +
                     '企業CD ,企業伝票番号 ,伝票区分 ,店舗CD ,部門CD ,仕入先CD ,営業所CD ,科目CD ' + 
                     ',発注日 ,仕入日 ,精算仕入日 ,返品元年月 ,消費税率 ,消費税率_軽減, ' + 
                     ',店舗伝票合計金額 ,店舗伝票外税対象金額 ,店舗伝票外税消費税金額 ,伝票合計金額 ,伝票外税対象金額 ,伝票外税消費税金額 ' + 
@@ -148,14 +149,17 @@ BEGIN
                     ',HF.MST_企業名 ,HF.MST_店舗名 ,HF.MST_部門名称 ,HF.MST_仕入先名 ,HF.MST_仕入先略称 ,HF.MST_営業所名 ,HF.MST_科目名称 ' + 
                     ',HF.MST_適格請求書発行事業者番号 ,HF.MST_消費税計算方法区分 ,HF.MST_消費税計算区分 ,HF.MST_適格請求書_確認メッセージ ' + 
                     ',HF.MST_FCｵｰﾅｰ企業優先ﾌﾗｸﾞ ,HF.MST_FCｵｰﾅｰ企業CD ,HF.MST_FCｵｰﾅｰ企業名 ' 
-	
+    
     SET @sqlParmDef = N'@CreateDateTime varchar(26)'
 
-	SET @sqlQuery = @sqlQuery + @sqlFROM + @sqlJOIN + @sqlWHERE         
-	--SELECT @sqlQuery AS [SQL文],@sqlParmDef AS [SQLパラメータ定義]
+    SET @sqlQuery = @sqlQuery + @sqlFROM + @sqlJOIN + @sqlWHERE 
+    SET @intError = 0
+    --SELECT @sqlQuery AS [SQL文],@sqlParmDef AS [SQLパラメータ定義]
     EXEC sp_executesql @sqlQuery, @sqlParmDef, CreateDateTime
-	
-	END
+    SET @intError = @@error 
+    IF @intError <> 0 RETURN 999 --未確定数値
+    
+    END
     
     RETURN 0
 END
