@@ -60,18 +60,20 @@ BEGIN
     	SET @sqlFROM = 'FROM (' + @subQuery  + ') AS 対象伝票サブクエリ' 
 
 	    -- where句
-    	SET @sqlWHERE = 'WHERE 対象伝票サブクエリ.行番号 = 1' 
+    	SET @sqlWHERE = 'WHERE 対象伝票サブクエリ.行番号 = 1' + 
+		                'AND NOT EXISTS (SELECT * FROM S_電子帳簿データHF_納品明細書_企業 AS 電子帳簿HF WHERE 電子帳簿HF.企業CD = 対象伝票サブクエリ.企業CD AND 電子帳簿HF.企業伝票番号 = 対象伝票サブクエリ.伝票番号)' 
 
 
 	    SET @sqlQuery = 'INSERT INTO S_電子帳簿データHF_納品明細書_企業' 
-	    SET @sqlQuery = @sqlQuery + @sqlFROM + @sqlWHERE 
+	    SET @sqlQuery = @sqlQuery + @sqlSELECT + @sqlFROM + @sqlWHERE 
 
         SET @intError = 0
 
         SET @sqlParmDef = N'@CreateDateTime varchar(26)'
+        SET @sqlParmDef = @sqlParmDef + N', @subQuery NVARCHAR(MAX)'
 
         --SELECT @sqlQuery AS [SQL文],@sqlParmDef AS [SQLパラメータ定義]
-        EXEC sp_executesql @sqlQuery, @sqlParmDef, @CreateDateTime
+        EXEC sp_executesql @sqlQuery, @sqlParmDef, @CreateDateTime, @subQuery
         SET @intError = @@error 
         IF @intError <> 0 GOTO Error_Proc
 
