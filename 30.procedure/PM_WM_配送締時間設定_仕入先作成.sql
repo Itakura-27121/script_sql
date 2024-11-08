@@ -34,9 +34,9 @@ AS
 BEGIN
 
     --事前削除
-	DELETE FROM [WM_配送締時間設定_仕入先]
-	 WHERE [作成日時] = @varCreateDateTime
-	   AND [AspitID]  = @varAspitID
+    DELETE FROM [WM_配送締時間設定_仕入先]
+     WHERE [作成日時] = @varCreateDateTime
+       AND [AspitID]  = @varAspitID
 
     /***************************************************
     ■UPDATEをかけていくためのベースを登録■
@@ -131,641 +131,486 @@ BEGIN
 
     EXECUTE(@varSql)
 
-	/***************************************************
-	■基本設定の反映（配送設定）■
-	***************************************************/
+    /***************************************************
+    ■基本設定の反映（配送設定）■
+    ***************************************************/
 
-	--企業設定
-	UPDATE [WM_配送締時間設定_仕入先]
-	   SET [設定存在フラグ] = CASE WHEN CASE [WM_配送締時間設定_仕入先].[納品曜日] WHEN 1 THEN WK_配送基本.[納品日1]
-																			WHEN 2 THEN WK_配送基本.[納品日2]
-																			WHEN 3 THEN WK_配送基本.[納品日3]
-																			WHEN 4 THEN WK_配送基本.[納品日4]
-																			WHEN 5 THEN WK_配送基本.[納品日5]
-																			WHEN 6 THEN WK_配送基本.[納品日6]
-																			WHEN 7 THEN WK_配送基本.[納品日7] END > -1
-								   THEN 1 ELSE 0 END
-		  ,[発注日]         = '9999/99/99'
-		  ,[発注曜日]       = CASE [納品曜日] WHEN 1 THEN WK_配送基本.[発注曜日1]
-											  WHEN 2 THEN WK_配送基本.[発注曜日2]
-											  WHEN 3 THEN WK_配送基本.[発注曜日3]
-											  WHEN 4 THEN WK_配送基本.[発注曜日4]
-											  WHEN 5 THEN WK_配送基本.[発注曜日5]
-											  WHEN 6 THEN WK_配送基本.[発注曜日6]
-											  WHEN 7 THEN WK_配送基本.[発注曜日7] END
-		  ,[リードタイム]   = CASE [納品曜日] WHEN 1 THEN WK_配送基本.[納品日1]
-											  WHEN 2 THEN WK_配送基本.[納品日2]
-											  WHEN 3 THEN WK_配送基本.[納品日3]
-											  WHEN 4 THEN WK_配送基本.[納品日4]
-											  WHEN 5 THEN WK_配送基本.[納品日5]
-											  WHEN 6 THEN WK_配送基本.[納品日6]
-											  WHEN 7 THEN WK_配送基本.[納品日7] END
-	  FROM [WM_配送締時間設定_仕入先]
-	 INNER JOIN (SELECT [企業CD]
-					   ,[仕入先CD]
-					   ,[営業所CD]
-					   ,[店舗CD]
-					   ,[配送ﾊﾟﾀｰﾝCD]
-					   ,[納品日1]
-					   ,[納品日2]
-					   ,[納品日3]
-					   ,[納品日4]
-					   ,[納品日5]
-					   ,[納品日6]
-					   ,[納品日7]
-					   ,CASE WHEN ((1 + 7) - [納品日1] % 7) % 7 = 0 THEN 7 ELSE ((1 + 7) - [納品日1] % 7) % 7 END AS 発注曜日1
-					   ,CASE WHEN ((2 + 7) - [納品日2] % 7) % 7 = 0 THEN 7 ELSE ((2 + 7) - [納品日2] % 7) % 7 END AS 発注曜日2
-					   ,CASE WHEN ((3 + 7) - [納品日3] % 7) % 7 = 0 THEN 7 ELSE ((3 + 7) - [納品日3] % 7) % 7 END AS 発注曜日3
-					   ,CASE WHEN ((4 + 7) - [納品日4] % 7) % 7 = 0 THEN 7 ELSE ((4 + 7) - [納品日4] % 7) % 7 END AS 発注曜日4
-					   ,CASE WHEN ((5 + 7) - [納品日5] % 7) % 7 = 0 THEN 7 ELSE ((5 + 7) - [納品日5] % 7) % 7 END AS 発注曜日5
-					   ,CASE WHEN ((6 + 7) - [納品日6] % 7) % 7 = 0 THEN 7 ELSE ((6 + 7) - [納品日6] % 7) % 7 END AS 発注曜日6
-					   ,CASE WHEN ((7 + 7) - [納品日7] % 7) % 7 = 0 THEN 7 ELSE ((7 + 7) - [納品日7] % 7) % 7 END AS 発注曜日7
-				   FROM [M_配送基本2014] WITH(NOLOCK)
-				  WHERE [営業所CD] = 0
-					AND [店舗CD]   = 0
-				) AS WK_配送基本
-		ON WK_配送基本.[企業CD]      = [WM_配送締時間設定_仕入先].[企業CD]
-	   AND WK_配送基本.[仕入先CD]    = [WM_配送締時間設定_仕入先].[仕入先CD]
-	   AND WK_配送基本.[配送ﾊﾟﾀｰﾝCD] = [WM_配送締時間設定_仕入先].[配送ﾊﾟﾀｰﾝCD]
-	 WHERE [WM_配送締時間設定_仕入先].[作成日時] = @varCreateDateTime
-	   AND [WM_配送締時間設定_仕入先].[AspitID]  = @varAspitID
-	   AND [WM_配送締時間設定_仕入先].[納品日] = '9999/99/99'
+    --企業設定
+    UPDATE [WM_配送締時間設定_仕入先]
+       SET [設定存在フラグ] = CASE WHEN CASE [WM_配送締時間設定_仕入先].[納品曜日] WHEN 1 THEN WK_配送基本.[納品日1]
+                                                                                   WHEN 2 THEN WK_配送基本.[納品日2]
+                                                                                   WHEN 3 THEN WK_配送基本.[納品日3]
+                                                                                   WHEN 4 THEN WK_配送基本.[納品日4]
+                                                                                   WHEN 5 THEN WK_配送基本.[納品日5]
+                                                                                   WHEN 6 THEN WK_配送基本.[納品日6]
+                                                                                   WHEN 7 THEN WK_配送基本.[納品日7] END > -1
+                                   THEN 1 ELSE 0 END
+          ,[発注日]         = '9999/99/99'
+          ,[発注曜日]       = CASE [納品曜日] WHEN 1 THEN WK_配送基本.[発注曜日1]
+                                              WHEN 2 THEN WK_配送基本.[発注曜日2]
+                                              WHEN 3 THEN WK_配送基本.[発注曜日3]
+                                              WHEN 4 THEN WK_配送基本.[発注曜日4]
+                                              WHEN 5 THEN WK_配送基本.[発注曜日5]
+                                              WHEN 6 THEN WK_配送基本.[発注曜日6]
+                                              WHEN 7 THEN WK_配送基本.[発注曜日7] END
+          ,[リードタイム]   = CASE [納品曜日] WHEN 1 THEN WK_配送基本.[納品日1]
+                                              WHEN 2 THEN WK_配送基本.[納品日2]
+                                              WHEN 3 THEN WK_配送基本.[納品日3]
+                                              WHEN 4 THEN WK_配送基本.[納品日4]
+                                              WHEN 5 THEN WK_配送基本.[納品日5]
+                                              WHEN 6 THEN WK_配送基本.[納品日6]
+                                              WHEN 7 THEN WK_配送基本.[納品日7] END
+      FROM [WM_配送締時間設定_仕入先]
+     INNER JOIN (SELECT [企業CD]
+                       ,[仕入先CD]
+                       ,[営業所CD]
+                       ,[店舗CD]
+                       ,[配送ﾊﾟﾀｰﾝCD]
+                       ,[納品日1]
+                       ,[納品日2]
+                       ,[納品日3]
+                       ,[納品日4]
+                       ,[納品日5]
+                       ,[納品日6]
+                       ,[納品日7]
+                       ,CASE WHEN ((1 + 7) - [納品日1] % 7) % 7 = 0 THEN 7 ELSE ((1 + 7) - [納品日1] % 7) % 7 END AS 発注曜日1
+                       ,CASE WHEN ((2 + 7) - [納品日2] % 7) % 7 = 0 THEN 7 ELSE ((2 + 7) - [納品日2] % 7) % 7 END AS 発注曜日2
+                       ,CASE WHEN ((3 + 7) - [納品日3] % 7) % 7 = 0 THEN 7 ELSE ((3 + 7) - [納品日3] % 7) % 7 END AS 発注曜日3
+                       ,CASE WHEN ((4 + 7) - [納品日4] % 7) % 7 = 0 THEN 7 ELSE ((4 + 7) - [納品日4] % 7) % 7 END AS 発注曜日4
+                       ,CASE WHEN ((5 + 7) - [納品日5] % 7) % 7 = 0 THEN 7 ELSE ((5 + 7) - [納品日5] % 7) % 7 END AS 発注曜日5
+                       ,CASE WHEN ((6 + 7) - [納品日6] % 7) % 7 = 0 THEN 7 ELSE ((6 + 7) - [納品日6] % 7) % 7 END AS 発注曜日6
+                       ,CASE WHEN ((7 + 7) - [納品日7] % 7) % 7 = 0 THEN 7 ELSE ((7 + 7) - [納品日7] % 7) % 7 END AS 発注曜日7
+                   FROM [M_配送基本2014] WITH(NOLOCK)
+                  WHERE [営業所CD] = 0
+                    AND [店舗CD]   = 0
+                ) AS WK_配送基本
+        ON WK_配送基本.[企業CD]      = [WM_配送締時間設定_仕入先].[企業CD]
+       AND WK_配送基本.[仕入先CD]    = [WM_配送締時間設定_仕入先].[仕入先CD]
+       AND WK_配送基本.[配送ﾊﾟﾀｰﾝCD] = [WM_配送締時間設定_仕入先].[配送ﾊﾟﾀｰﾝCD]
+     WHERE [WM_配送締時間設定_仕入先].[作成日時] = @varCreateDateTime
+       AND [WM_配送締時間設定_仕入先].[AspitID]  = @varAspitID
+       AND [WM_配送締時間設定_仕入先].[納品日] = '9999/99/99'
 
-	--営業所設定
-	UPDATE [WM_配送締時間設定_仕入先]
-	   SET [設定存在フラグ] = CASE WHEN CASE [WM_配送締時間設定_仕入先].[納品曜日] WHEN 1 THEN WK_配送基本.[納品日1]
-																			WHEN 2 THEN WK_配送基本.[納品日2]
-																			WHEN 3 THEN WK_配送基本.[納品日3]
-																			WHEN 4 THEN WK_配送基本.[納品日4]
-																			WHEN 5 THEN WK_配送基本.[納品日5]
-																			WHEN 6 THEN WK_配送基本.[納品日6]
-																			WHEN 7 THEN WK_配送基本.[納品日7] END > -1
-								   THEN 1 ELSE 0 END
-		  ,[発注日]         = '9999/99/99'
-		  ,[発注曜日]       = CASE [納品曜日] WHEN 1 THEN WK_配送基本.[発注曜日1]
-											  WHEN 2 THEN WK_配送基本.[発注曜日2]
-											  WHEN 3 THEN WK_配送基本.[発注曜日3]
-											  WHEN 4 THEN WK_配送基本.[発注曜日4]
-											  WHEN 5 THEN WK_配送基本.[発注曜日5]
-											  WHEN 6 THEN WK_配送基本.[発注曜日6]
-											  WHEN 7 THEN WK_配送基本.[発注曜日7] END
-		  ,[リードタイム]   = CASE [納品曜日] WHEN 1 THEN WK_配送基本.[納品日1]
-											  WHEN 2 THEN WK_配送基本.[納品日2]
-											  WHEN 3 THEN WK_配送基本.[納品日3]
-											  WHEN 4 THEN WK_配送基本.[納品日4]
-											  WHEN 5 THEN WK_配送基本.[納品日5]
-											  WHEN 6 THEN WK_配送基本.[納品日6]
-											  WHEN 7 THEN WK_配送基本.[納品日7] END
-	  FROM [WM_配送締時間設定_仕入先]
-	 INNER JOIN (SELECT [企業CD]
-					   ,[仕入先CD]
-					   ,[営業所CD]
-					   ,[店舗CD]
-					   ,[配送ﾊﾟﾀｰﾝCD]
-					   ,[納品日1]
-					   ,[納品日2]
-					   ,[納品日3]
-					   ,[納品日4]
-					   ,[納品日5]
-					   ,[納品日6]
-					   ,[納品日7]
-					   ,CASE WHEN ((1 + 7) - [納品日1] % 7) % 7 = 0 THEN 7 ELSE ((1 + 7) - [納品日1] % 7) % 7 END AS 発注曜日1
-					   ,CASE WHEN ((2 + 7) - [納品日2] % 7) % 7 = 0 THEN 7 ELSE ((2 + 7) - [納品日2] % 7) % 7 END AS 発注曜日2
-					   ,CASE WHEN ((3 + 7) - [納品日3] % 7) % 7 = 0 THEN 7 ELSE ((3 + 7) - [納品日3] % 7) % 7 END AS 発注曜日3
-					   ,CASE WHEN ((4 + 7) - [納品日4] % 7) % 7 = 0 THEN 7 ELSE ((4 + 7) - [納品日4] % 7) % 7 END AS 発注曜日4
-					   ,CASE WHEN ((5 + 7) - [納品日5] % 7) % 7 = 0 THEN 7 ELSE ((5 + 7) - [納品日5] % 7) % 7 END AS 発注曜日5
-					   ,CASE WHEN ((6 + 7) - [納品日6] % 7) % 7 = 0 THEN 7 ELSE ((6 + 7) - [納品日6] % 7) % 7 END AS 発注曜日6
-					   ,CASE WHEN ((7 + 7) - [納品日7] % 7) % 7 = 0 THEN 7 ELSE ((7 + 7) - [納品日7] % 7) % 7 END AS 発注曜日7
-				   FROM [M_配送基本2014] WITH(NOLOCK)
-				  WHERE [営業所CD] > 0
-					AND [店舗CD]   = 0
-				) AS WK_配送基本
-		ON WK_配送基本.[企業CD]      = [WM_配送締時間設定_仕入先].[企業CD]
-	   AND WK_配送基本.[仕入先CD]    = [WM_配送締時間設定_仕入先].[仕入先CD]
-	   AND WK_配送基本.[営業所CD]    = [WM_配送締時間設定_仕入先].[営業所CD]
-	   AND WK_配送基本.[配送ﾊﾟﾀｰﾝCD] = [WM_配送締時間設定_仕入先].[配送ﾊﾟﾀｰﾝCD]
-	 WHERE [WM_配送締時間設定_仕入先].[作成日時] = @varCreateDateTime
-	   AND [WM_配送締時間設定_仕入先].[AspitID]  = @varAspitID
-	   AND [WM_配送締時間設定_仕入先].[納品日] = '9999/99/99'
+    --営業所設定
+    UPDATE [WM_配送締時間設定_仕入先]
+       SET [設定存在フラグ] = CASE WHEN CASE [WM_配送締時間設定_仕入先].[納品曜日] WHEN 1 THEN WK_配送基本.[納品日1]
+                                                                                   WHEN 2 THEN WK_配送基本.[納品日2]
+                                                                                   WHEN 3 THEN WK_配送基本.[納品日3]
+                                                                                   WHEN 4 THEN WK_配送基本.[納品日4]
+                                                                                   WHEN 5 THEN WK_配送基本.[納品日5]
+                                                                                   WHEN 6 THEN WK_配送基本.[納品日6]
+                                                                                   WHEN 7 THEN WK_配送基本.[納品日7] END > -1
+                                   THEN 1 ELSE 0 END
+          ,[発注日]         = '9999/99/99'
+          ,[発注曜日]       = CASE [納品曜日] WHEN 1 THEN WK_配送基本.[発注曜日1]
+                                              WHEN 2 THEN WK_配送基本.[発注曜日2]
+                                              WHEN 3 THEN WK_配送基本.[発注曜日3]
+                                              WHEN 4 THEN WK_配送基本.[発注曜日4]
+                                              WHEN 5 THEN WK_配送基本.[発注曜日5]
+                                              WHEN 6 THEN WK_配送基本.[発注曜日6]
+                                              WHEN 7 THEN WK_配送基本.[発注曜日7] END
+          ,[リードタイム]   = CASE [納品曜日] WHEN 1 THEN WK_配送基本.[納品日1]
+                                              WHEN 2 THEN WK_配送基本.[納品日2]
+                                              WHEN 3 THEN WK_配送基本.[納品日3]
+                                              WHEN 4 THEN WK_配送基本.[納品日4]
+                                              WHEN 5 THEN WK_配送基本.[納品日5]
+                                              WHEN 6 THEN WK_配送基本.[納品日6]
+                                              WHEN 7 THEN WK_配送基本.[納品日7] END
+      FROM [WM_配送締時間設定_仕入先]
+     INNER JOIN (SELECT [企業CD]
+                       ,[仕入先CD]
+                       ,[営業所CD]
+                       ,[店舗CD]
+                       ,[配送ﾊﾟﾀｰﾝCD]
+                       ,[納品日1]
+                       ,[納品日2]
+                       ,[納品日3]
+                       ,[納品日4]
+                       ,[納品日5]
+                       ,[納品日6]
+                       ,[納品日7]
+                       ,CASE WHEN ((1 + 7) - [納品日1] % 7) % 7 = 0 THEN 7 ELSE ((1 + 7) - [納品日1] % 7) % 7 END AS 発注曜日1
+                       ,CASE WHEN ((2 + 7) - [納品日2] % 7) % 7 = 0 THEN 7 ELSE ((2 + 7) - [納品日2] % 7) % 7 END AS 発注曜日2
+                       ,CASE WHEN ((3 + 7) - [納品日3] % 7) % 7 = 0 THEN 7 ELSE ((3 + 7) - [納品日3] % 7) % 7 END AS 発注曜日3
+                       ,CASE WHEN ((4 + 7) - [納品日4] % 7) % 7 = 0 THEN 7 ELSE ((4 + 7) - [納品日4] % 7) % 7 END AS 発注曜日4
+                       ,CASE WHEN ((5 + 7) - [納品日5] % 7) % 7 = 0 THEN 7 ELSE ((5 + 7) - [納品日5] % 7) % 7 END AS 発注曜日5
+                       ,CASE WHEN ((6 + 7) - [納品日6] % 7) % 7 = 0 THEN 7 ELSE ((6 + 7) - [納品日6] % 7) % 7 END AS 発注曜日6
+                       ,CASE WHEN ((7 + 7) - [納品日7] % 7) % 7 = 0 THEN 7 ELSE ((7 + 7) - [納品日7] % 7) % 7 END AS 発注曜日7
+                   FROM [M_配送基本2014] WITH(NOLOCK)
+                  WHERE [営業所CD] > 0
+                    AND [店舗CD]   = 0
+                ) AS WK_配送基本
+        ON WK_配送基本.[企業CD]      = [WM_配送締時間設定_仕入先].[企業CD]
+       AND WK_配送基本.[仕入先CD]    = [WM_配送締時間設定_仕入先].[仕入先CD]
+       AND WK_配送基本.[営業所CD]    = [WM_配送締時間設定_仕入先].[営業所CD]
+       AND WK_配送基本.[配送ﾊﾟﾀｰﾝCD] = [WM_配送締時間設定_仕入先].[配送ﾊﾟﾀｰﾝCD]
+     WHERE [WM_配送締時間設定_仕入先].[作成日時] = @varCreateDateTime
+       AND [WM_配送締時間設定_仕入先].[AspitID]  = @varAspitID
+       AND [WM_配送締時間設定_仕入先].[納品日] = '9999/99/99'
 
-	--店舗設定
-	UPDATE [WM_配送締時間設定_仕入先]
-	   SET [設定存在フラグ] = CASE WHEN CASE [WM_配送締時間設定_仕入先].[納品曜日] WHEN 1 THEN WK_配送基本.[納品日1]
-																			WHEN 2 THEN WK_配送基本.[納品日2]
-																			WHEN 3 THEN WK_配送基本.[納品日3]
-																			WHEN 4 THEN WK_配送基本.[納品日4]
-																			WHEN 5 THEN WK_配送基本.[納品日5]
-																			WHEN 6 THEN WK_配送基本.[納品日6]
-																			WHEN 7 THEN WK_配送基本.[納品日7] END > -1
-								   THEN 1 ELSE 0 END
-		  ,[発注日]         = '9999/99/99'
-		  ,[発注曜日]       = CASE [納品曜日] WHEN 1 THEN WK_配送基本.[発注曜日1]
-											  WHEN 2 THEN WK_配送基本.[発注曜日2]
-											  WHEN 3 THEN WK_配送基本.[発注曜日3]
-											  WHEN 4 THEN WK_配送基本.[発注曜日4]
-											  WHEN 5 THEN WK_配送基本.[発注曜日5]
-											  WHEN 6 THEN WK_配送基本.[発注曜日6]
-											  WHEN 7 THEN WK_配送基本.[発注曜日7] END
-		  ,[リードタイム]   = CASE [納品曜日] WHEN 1 THEN WK_配送基本.[納品日1]
-											  WHEN 2 THEN WK_配送基本.[納品日2]
-											  WHEN 3 THEN WK_配送基本.[納品日3]
-											  WHEN 4 THEN WK_配送基本.[納品日4]
-											  WHEN 5 THEN WK_配送基本.[納品日5]
-											  WHEN 6 THEN WK_配送基本.[納品日6]
-											  WHEN 7 THEN WK_配送基本.[納品日7] END
-	  FROM [WM_配送締時間設定_仕入先]
-	 INNER JOIN (SELECT [企業CD]
-					   ,[仕入先CD]
-					   ,[営業所CD]
-					   ,[店舗CD]
-					   ,[配送ﾊﾟﾀｰﾝCD]
-					   ,[納品日1]
-					   ,[納品日2]
-					   ,[納品日3]
-					   ,[納品日4]
-					   ,[納品日5]
-					   ,[納品日6]
-					   ,[納品日7]
-					   ,CASE WHEN ((1 + 7) - [納品日1] % 7) % 7 = 0 THEN 7 ELSE ((1 + 7) - [納品日1] % 7) % 7 END AS 発注曜日1
-					   ,CASE WHEN ((2 + 7) - [納品日2] % 7) % 7 = 0 THEN 7 ELSE ((2 + 7) - [納品日2] % 7) % 7 END AS 発注曜日2
-					   ,CASE WHEN ((3 + 7) - [納品日3] % 7) % 7 = 0 THEN 7 ELSE ((3 + 7) - [納品日3] % 7) % 7 END AS 発注曜日3
-					   ,CASE WHEN ((4 + 7) - [納品日4] % 7) % 7 = 0 THEN 7 ELSE ((4 + 7) - [納品日4] % 7) % 7 END AS 発注曜日4
-					   ,CASE WHEN ((5 + 7) - [納品日5] % 7) % 7 = 0 THEN 7 ELSE ((5 + 7) - [納品日5] % 7) % 7 END AS 発注曜日5
-					   ,CASE WHEN ((6 + 7) - [納品日6] % 7) % 7 = 0 THEN 7 ELSE ((6 + 7) - [納品日6] % 7) % 7 END AS 発注曜日6
-					   ,CASE WHEN ((7 + 7) - [納品日7] % 7) % 7 = 0 THEN 7 ELSE ((7 + 7) - [納品日7] % 7) % 7 END AS 発注曜日7
-				   FROM [M_配送基本2014] WITH(NOLOCK)
-				  WHERE [営業所CD] = 0
-					AND [店舗CD]   > 0
-				) AS WK_配送基本
-		ON WK_配送基本.[企業CD]      = [WM_配送締時間設定_仕入先].[企業CD]
-	   AND WK_配送基本.[仕入先CD]    = [WM_配送締時間設定_仕入先].[仕入先CD]
-	   AND WK_配送基本.[店舗CD]      = [WM_配送締時間設定_仕入先].[店舗CD]
-	   AND WK_配送基本.[配送ﾊﾟﾀｰﾝCD] = [WM_配送締時間設定_仕入先].[配送ﾊﾟﾀｰﾝCD]
-	 WHERE [WM_配送締時間設定_仕入先].[作成日時] = @varCreateDateTime
-	   AND [WM_配送締時間設定_仕入先].[AspitID]  = @varAspitID
-	   AND [WM_配送締時間設定_仕入先].[納品日] = '9999/99/99'
+    --店舗設定
+    UPDATE [WM_配送締時間設定_仕入先]
+       SET [設定存在フラグ] = CASE WHEN CASE [WM_配送締時間設定_仕入先].[納品曜日] WHEN 1 THEN WK_配送基本.[納品日1]
+                                                                                   WHEN 2 THEN WK_配送基本.[納品日2]
+                                                                                   WHEN 3 THEN WK_配送基本.[納品日3]
+                                                                                   WHEN 4 THEN WK_配送基本.[納品日4]
+                                                                                   WHEN 5 THEN WK_配送基本.[納品日5]
+                                                                                   WHEN 6 THEN WK_配送基本.[納品日6]
+                                                                                   WHEN 7 THEN WK_配送基本.[納品日7] END > -1
+                                   THEN 1 ELSE 0 END
+          ,[発注日]         = '9999/99/99'
+          ,[発注曜日]       = CASE [納品曜日] WHEN 1 THEN WK_配送基本.[発注曜日1]
+                                              WHEN 2 THEN WK_配送基本.[発注曜日2]
+                                              WHEN 3 THEN WK_配送基本.[発注曜日3]
+                                              WHEN 4 THEN WK_配送基本.[発注曜日4]
+                                              WHEN 5 THEN WK_配送基本.[発注曜日5]
+                                              WHEN 6 THEN WK_配送基本.[発注曜日6]
+                                              WHEN 7 THEN WK_配送基本.[発注曜日7] END
+          ,[リードタイム]   = CASE [納品曜日] WHEN 1 THEN WK_配送基本.[納品日1]
+                                              WHEN 2 THEN WK_配送基本.[納品日2]
+                                              WHEN 3 THEN WK_配送基本.[納品日3]
+                                              WHEN 4 THEN WK_配送基本.[納品日4]
+                                              WHEN 5 THEN WK_配送基本.[納品日5]
+                                              WHEN 6 THEN WK_配送基本.[納品日6]
+                                              WHEN 7 THEN WK_配送基本.[納品日7] END
+      FROM [WM_配送締時間設定_仕入先]
+     INNER JOIN (SELECT [企業CD]
+                       ,[仕入先CD]
+                       ,[営業所CD]
+                       ,[店舗CD]
+                       ,[配送ﾊﾟﾀｰﾝCD]
+                       ,[納品日1]
+                       ,[納品日2]
+                       ,[納品日3]
+                       ,[納品日4]
+                       ,[納品日5]
+                       ,[納品日6]
+                       ,[納品日7]
+                       ,CASE WHEN ((1 + 7) - [納品日1] % 7) % 7 = 0 THEN 7 ELSE ((1 + 7) - [納品日1] % 7) % 7 END AS 発注曜日1
+                       ,CASE WHEN ((2 + 7) - [納品日2] % 7) % 7 = 0 THEN 7 ELSE ((2 + 7) - [納品日2] % 7) % 7 END AS 発注曜日2
+                       ,CASE WHEN ((3 + 7) - [納品日3] % 7) % 7 = 0 THEN 7 ELSE ((3 + 7) - [納品日3] % 7) % 7 END AS 発注曜日3
+                       ,CASE WHEN ((4 + 7) - [納品日4] % 7) % 7 = 0 THEN 7 ELSE ((4 + 7) - [納品日4] % 7) % 7 END AS 発注曜日4
+                       ,CASE WHEN ((5 + 7) - [納品日5] % 7) % 7 = 0 THEN 7 ELSE ((5 + 7) - [納品日5] % 7) % 7 END AS 発注曜日5
+                       ,CASE WHEN ((6 + 7) - [納品日6] % 7) % 7 = 0 THEN 7 ELSE ((6 + 7) - [納品日6] % 7) % 7 END AS 発注曜日6
+                       ,CASE WHEN ((7 + 7) - [納品日7] % 7) % 7 = 0 THEN 7 ELSE ((7 + 7) - [納品日7] % 7) % 7 END AS 発注曜日7
+                   FROM [M_配送基本2014] WITH(NOLOCK)
+                  WHERE [営業所CD] = 0
+                    AND [店舗CD]   > 0
+                ) AS WK_配送基本
+        ON WK_配送基本.[企業CD]      = [WM_配送締時間設定_仕入先].[企業CD]
+       AND WK_配送基本.[仕入先CD]    = [WM_配送締時間設定_仕入先].[仕入先CD]
+       AND WK_配送基本.[店舗CD]      = [WM_配送締時間設定_仕入先].[店舗CD]
+       AND WK_配送基本.[配送ﾊﾟﾀｰﾝCD] = [WM_配送締時間設定_仕入先].[配送ﾊﾟﾀｰﾝCD]
+     WHERE [WM_配送締時間設定_仕入先].[作成日時] = @varCreateDateTime
+       AND [WM_配送締時間設定_仕入先].[AspitID]  = @varAspitID
+       AND [WM_配送締時間設定_仕入先].[納品日] = '9999/99/99'
 
-	/***************************************************
-	■臨時設定の反映（配送設定）■
-	***************************************************/
+    /***************************************************
+    ■臨時設定の反映（配送設定）■
+    ***************************************************/
 
-	--全企業設定
-	UPDATE [WM_配送締時間設定_仕入先]
-	   SET [設定存在フラグ] = 1
-		  ,[発注日]         = WK_仕入先ｶﾚﾝﾀﾞ.[発注日]
-		  ,[発注曜日]       = WK_仕入先ｶﾚﾝﾀﾞ.[発注曜日]
-		  ,[リードタイム]   = DATEDIFF(DAY, [WM_配送締時間設定_仕入先].[納品日], WK_仕入先ｶﾚﾝﾀﾞ.[発注日])
-	  FROM [WM_配送締時間設定_仕入先]
-	 INNER JOIN (SELECT [企業CD]
-					   ,[仕入先CD]
-					   ,[営業所CD]
-					   ,[店舗CD]
-					   ,[配送ﾊﾟﾀｰﾝCD]
-					   ,[納品日]
-					   ,[発注日]
-					   ,DATEPART(WEEKDAY, CONVERT(DATE, [発注日])) AS 発注曜日
-				   FROM [M_仕入先ｶﾚﾝﾀﾞ] WITH(NOLOCK)
-				  WHERE [休日区分] = 1
-					AND [企業CD]   = 0
-					AND [営業所CD] = 0
-					AND [店舗CD]   = 0
-				) AS WK_仕入先ｶﾚﾝﾀﾞ
-		ON WK_仕入先ｶﾚﾝﾀﾞ.[仕入先CD]    = [WM_配送締時間設定_仕入先].[仕入先CD]
-	   AND WK_仕入先ｶﾚﾝﾀﾞ.[納品日]      = [WM_配送締時間設定_仕入先].[納品日]
-	   AND (   WK_仕入先ｶﾚﾝﾀﾞ.[配送ﾊﾟﾀｰﾝCD] = [WM_配送締時間設定_仕入先].[配送ﾊﾟﾀｰﾝCD]
-			OR WK_仕入先ｶﾚﾝﾀﾞ.[配送ﾊﾟﾀｰﾝCD] = 99999)
-	 WHERE [WM_配送締時間設定_仕入先].[作成日時] = @varCreateDateTime
-	   AND [WM_配送締時間設定_仕入先].[AspitID]  = @varAspitID
-	   AND [WM_配送締時間設定_仕入先].[納品日] <> '9999/99/99'
+    --全企業設定
+    UPDATE [WM_配送締時間設定_仕入先]
+       SET [設定存在フラグ] = 1
+          ,[発注日]         = WK_仕入先ｶﾚﾝﾀﾞ.[発注日]
+          ,[発注曜日]       = WK_仕入先ｶﾚﾝﾀﾞ.[発注曜日]
+          ,[リードタイム]   = DATEDIFF(DAY, [WM_配送締時間設定_仕入先].[納品日], WK_仕入先ｶﾚﾝﾀﾞ.[発注日])
+      FROM [WM_配送締時間設定_仕入先]
+     INNER JOIN (SELECT [企業CD]
+                       ,[仕入先CD]
+                       ,[営業所CD]
+                       ,[店舗CD]
+                       ,[配送ﾊﾟﾀｰﾝCD]
+                       ,[納品日]
+                       ,[発注日]
+                       ,DATEPART(WEEKDAY, CONVERT(DATE, [発注日])) AS 発注曜日
+                   FROM [M_仕入先ｶﾚﾝﾀﾞ] WITH(NOLOCK)
+                  WHERE [休日区分] = 1
+                    AND [企業CD]   = 0
+                    AND [営業所CD] = 0
+                    AND [店舗CD]   = 0
+                ) AS WK_仕入先ｶﾚﾝﾀﾞ
+        ON WK_仕入先ｶﾚﾝﾀﾞ.[仕入先CD]    = [WM_配送締時間設定_仕入先].[仕入先CD]
+       AND WK_仕入先ｶﾚﾝﾀﾞ.[納品日]      = [WM_配送締時間設定_仕入先].[納品日]
+       AND (   WK_仕入先ｶﾚﾝﾀﾞ.[配送ﾊﾟﾀｰﾝCD] = [WM_配送締時間設定_仕入先].[配送ﾊﾟﾀｰﾝCD]
+            OR WK_仕入先ｶﾚﾝﾀﾞ.[配送ﾊﾟﾀｰﾝCD] = 99999)
+     WHERE [WM_配送締時間設定_仕入先].[作成日時] = @varCreateDateTime
+       AND [WM_配送締時間設定_仕入先].[AspitID]  = @varAspitID
+       AND [WM_配送締時間設定_仕入先].[納品日] <> '9999/99/99'
 
-	--全営業所設定
-	UPDATE [WM_配送締時間設定_仕入先]
-	   SET [設定存在フラグ] = 1
-		  ,[発注日]         = WK_仕入先ｶﾚﾝﾀﾞ.[発注日]
-		  ,[発注曜日]       = WK_仕入先ｶﾚﾝﾀﾞ.[発注曜日]
-		  ,[リードタイム]   = DATEDIFF(DAY, [WM_配送締時間設定_仕入先].[納品日], WK_仕入先ｶﾚﾝﾀﾞ.[発注日])
-	  FROM [WM_配送締時間設定_仕入先]
-	 INNER JOIN (SELECT [企業CD]
-					   ,[仕入先CD]
-					   ,[営業所CD]
-					   ,[店舗CD]
-					   ,[配送ﾊﾟﾀｰﾝCD]
-					   ,[納品日]
-					   ,[発注日]
-					   ,DATEPART(WEEKDAY, CONVERT(DATE, [発注日])) AS 発注曜日
-				   FROM [M_仕入先ｶﾚﾝﾀﾞ] WITH(NOLOCK)
-				  WHERE [休日区分] = 1
-					AND [企業CD]   = 0
-					AND [営業所CD] > 0
-					AND [店舗CD]   = 0
-				) AS WK_仕入先ｶﾚﾝﾀﾞ
-		ON WK_仕入先ｶﾚﾝﾀﾞ.[仕入先CD]    = [WM_配送締時間設定_仕入先].[仕入先CD]
-	   AND WK_仕入先ｶﾚﾝﾀﾞ.[営業所CD]    = [WM_配送締時間設定_仕入先].[営業所CD]
-	   AND WK_仕入先ｶﾚﾝﾀﾞ.[納品日]      = [WM_配送締時間設定_仕入先].[納品日]
-	   AND (   WK_仕入先ｶﾚﾝﾀﾞ.[配送ﾊﾟﾀｰﾝCD] = [WM_配送締時間設定_仕入先].[配送ﾊﾟﾀｰﾝCD]
-			OR WK_仕入先ｶﾚﾝﾀﾞ.[配送ﾊﾟﾀｰﾝCD] = 99999)
-	 WHERE [WM_配送締時間設定_仕入先].[作成日時] = @varCreateDateTime
-	   AND [WM_配送締時間設定_仕入先].[AspitID]  = @varAspitID
-	   AND [WM_配送締時間設定_仕入先].[納品日] <> '9999/99/99'
+    --全営業所設定
+    UPDATE [WM_配送締時間設定_仕入先]
+       SET [設定存在フラグ] = 1
+          ,[発注日]         = WK_仕入先ｶﾚﾝﾀﾞ.[発注日]
+          ,[発注曜日]       = WK_仕入先ｶﾚﾝﾀﾞ.[発注曜日]
+          ,[リードタイム]   = DATEDIFF(DAY, [WM_配送締時間設定_仕入先].[納品日], WK_仕入先ｶﾚﾝﾀﾞ.[発注日])
+      FROM [WM_配送締時間設定_仕入先]
+     INNER JOIN (SELECT [企業CD]
+                       ,[仕入先CD]
+                       ,[営業所CD]
+                       ,[店舗CD]
+                       ,[配送ﾊﾟﾀｰﾝCD]
+                       ,[納品日]
+                       ,[発注日]
+                       ,DATEPART(WEEKDAY, CONVERT(DATE, [発注日])) AS 発注曜日
+                   FROM [M_仕入先ｶﾚﾝﾀﾞ] WITH(NOLOCK)
+                  WHERE [休日区分] = 1
+                    AND [企業CD]   = 0
+                    AND [営業所CD] > 0
+                    AND [店舗CD]   = 0
+                ) AS WK_仕入先ｶﾚﾝﾀﾞ
+        ON WK_仕入先ｶﾚﾝﾀﾞ.[仕入先CD]    = [WM_配送締時間設定_仕入先].[仕入先CD]
+       AND WK_仕入先ｶﾚﾝﾀﾞ.[営業所CD]    = [WM_配送締時間設定_仕入先].[営業所CD]
+       AND WK_仕入先ｶﾚﾝﾀﾞ.[納品日]      = [WM_配送締時間設定_仕入先].[納品日]
+       AND (   WK_仕入先ｶﾚﾝﾀﾞ.[配送ﾊﾟﾀｰﾝCD] = [WM_配送締時間設定_仕入先].[配送ﾊﾟﾀｰﾝCD]
+            OR WK_仕入先ｶﾚﾝﾀﾞ.[配送ﾊﾟﾀｰﾝCD] = 99999)
+     WHERE [WM_配送締時間設定_仕入先].[作成日時] = @varCreateDateTime
+       AND [WM_配送締時間設定_仕入先].[AspitID]  = @varAspitID
+       AND [WM_配送締時間設定_仕入先].[納品日] <> '9999/99/99'
 
-	--企業設定
-	UPDATE [WM_配送締時間設定_仕入先]
-	   SET [設定存在フラグ] = 1
-		  ,[発注日]         = WK_仕入先ｶﾚﾝﾀﾞ.[発注日]
-		  ,[発注曜日]       = WK_仕入先ｶﾚﾝﾀﾞ.[発注曜日]
-		  ,[リードタイム]   = DATEDIFF(DAY, [WM_配送締時間設定_仕入先].[納品日], WK_仕入先ｶﾚﾝﾀﾞ.[発注日])
-	  FROM [WM_配送締時間設定_仕入先]
-	 INNER JOIN (SELECT [企業CD]
-					   ,[仕入先CD]
-					   ,[営業所CD]
-					   ,[店舗CD]
-					   ,[配送ﾊﾟﾀｰﾝCD]
-					   ,[納品日]
-					   ,[発注日]
-					   ,DATEPART(WEEKDAY, CONVERT(DATE, [発注日])) AS 発注曜日
-				   FROM [M_仕入先ｶﾚﾝﾀﾞ] WITH(NOLOCK)
-				  WHERE [休日区分] = 1
-					AND [営業所CD] = 0
-					AND [店舗CD]   = 0
-				) AS WK_仕入先ｶﾚﾝﾀﾞ
-		ON WK_仕入先ｶﾚﾝﾀﾞ.[企業CD]      = [WM_配送締時間設定_仕入先].[企業CD]
-	   AND WK_仕入先ｶﾚﾝﾀﾞ.[仕入先CD]    = [WM_配送締時間設定_仕入先].[仕入先CD]
-	   AND WK_仕入先ｶﾚﾝﾀﾞ.[納品日]      = [WM_配送締時間設定_仕入先].[納品日]
-	   AND (   WK_仕入先ｶﾚﾝﾀﾞ.[配送ﾊﾟﾀｰﾝCD] = [WM_配送締時間設定_仕入先].[配送ﾊﾟﾀｰﾝCD]
-			OR WK_仕入先ｶﾚﾝﾀﾞ.[配送ﾊﾟﾀｰﾝCD] = 99999)
-	 WHERE [WM_配送締時間設定_仕入先].[作成日時] = @varCreateDateTime
-	   AND [WM_配送締時間設定_仕入先].[AspitID]  = @varAspitID
-	   AND [WM_配送締時間設定_仕入先].[納品日] <> '9999/99/99'
+    --企業設定
+    UPDATE [WM_配送締時間設定_仕入先]
+       SET [設定存在フラグ] = 1
+          ,[発注日]         = WK_仕入先ｶﾚﾝﾀﾞ.[発注日]
+          ,[発注曜日]       = WK_仕入先ｶﾚﾝﾀﾞ.[発注曜日]
+          ,[リードタイム]   = DATEDIFF(DAY, [WM_配送締時間設定_仕入先].[納品日], WK_仕入先ｶﾚﾝﾀﾞ.[発注日])
+      FROM [WM_配送締時間設定_仕入先]
+     INNER JOIN (SELECT [企業CD]
+                       ,[仕入先CD]
+                       ,[営業所CD]
+                       ,[店舗CD]
+                       ,[配送ﾊﾟﾀｰﾝCD]
+                       ,[納品日]
+                       ,[発注日]
+                       ,DATEPART(WEEKDAY, CONVERT(DATE, [発注日])) AS 発注曜日
+                   FROM [M_仕入先ｶﾚﾝﾀﾞ] WITH(NOLOCK)
+                  WHERE [休日区分] = 1
+                    AND [営業所CD] = 0
+                    AND [店舗CD]   = 0
+                ) AS WK_仕入先ｶﾚﾝﾀﾞ
+        ON WK_仕入先ｶﾚﾝﾀﾞ.[企業CD]      = [WM_配送締時間設定_仕入先].[企業CD]
+       AND WK_仕入先ｶﾚﾝﾀﾞ.[仕入先CD]    = [WM_配送締時間設定_仕入先].[仕入先CD]
+       AND WK_仕入先ｶﾚﾝﾀﾞ.[納品日]      = [WM_配送締時間設定_仕入先].[納品日]
+       AND (   WK_仕入先ｶﾚﾝﾀﾞ.[配送ﾊﾟﾀｰﾝCD] = [WM_配送締時間設定_仕入先].[配送ﾊﾟﾀｰﾝCD]
+            OR WK_仕入先ｶﾚﾝﾀﾞ.[配送ﾊﾟﾀｰﾝCD] = 99999)
+     WHERE [WM_配送締時間設定_仕入先].[作成日時] = @varCreateDateTime
+       AND [WM_配送締時間設定_仕入先].[AspitID]  = @varAspitID
+       AND [WM_配送締時間設定_仕入先].[納品日] <> '9999/99/99'
 
-	--営業所設定
-	UPDATE [WM_配送締時間設定_仕入先]
-	   SET [設定存在フラグ] = 1
-		  ,[発注日]         = WK_仕入先ｶﾚﾝﾀﾞ.[発注日]
-		  ,[発注曜日]       = WK_仕入先ｶﾚﾝﾀﾞ.[発注曜日]
-		  ,[リードタイム]   = DATEDIFF(DAY, [WM_配送締時間設定_仕入先].[納品日], WK_仕入先ｶﾚﾝﾀﾞ.[発注日])
-	  FROM [WM_配送締時間設定_仕入先]
-	 INNER JOIN (SELECT [企業CD]
-					   ,[仕入先CD]
-					   ,[営業所CD]
-					   ,[店舗CD]
-					   ,[配送ﾊﾟﾀｰﾝCD]
-					   ,[納品日]
-					   ,[発注日]
-					   ,DATEPART(WEEKDAY, CONVERT(DATE, [発注日])) AS 発注曜日
-				   FROM [M_仕入先ｶﾚﾝﾀﾞ] WITH(NOLOCK)
-				  WHERE [休日区分] = 1
-					AND [営業所CD] > 0
-					AND [店舗CD]   = 0
-				) AS WK_仕入先ｶﾚﾝﾀﾞ
-		ON WK_仕入先ｶﾚﾝﾀﾞ.[企業CD]      = [WM_配送締時間設定_仕入先].[企業CD]
-	   AND WK_仕入先ｶﾚﾝﾀﾞ.[仕入先CD]    = [WM_配送締時間設定_仕入先].[仕入先CD]
-	   AND WK_仕入先ｶﾚﾝﾀﾞ.[営業所CD]    = [WM_配送締時間設定_仕入先].[営業所CD]
-	   AND WK_仕入先ｶﾚﾝﾀﾞ.[納品日]      = [WM_配送締時間設定_仕入先].[納品日]
-	   AND (   WK_仕入先ｶﾚﾝﾀﾞ.[配送ﾊﾟﾀｰﾝCD] = [WM_配送締時間設定_仕入先].[配送ﾊﾟﾀｰﾝCD]
-			OR WK_仕入先ｶﾚﾝﾀﾞ.[配送ﾊﾟﾀｰﾝCD] = 99999)
-	 WHERE [WM_配送締時間設定_仕入先].[作成日時] = @varCreateDateTime
-	   AND [WM_配送締時間設定_仕入先].[AspitID]  = @varAspitID
-	   AND [WM_配送締時間設定_仕入先].[納品日] <> '9999/99/99'
+    --営業所設定
+    UPDATE [WM_配送締時間設定_仕入先]
+       SET [設定存在フラグ] = 1
+          ,[発注日]         = WK_仕入先ｶﾚﾝﾀﾞ.[発注日]
+          ,[発注曜日]       = WK_仕入先ｶﾚﾝﾀﾞ.[発注曜日]
+          ,[リードタイム]   = DATEDIFF(DAY, [WM_配送締時間設定_仕入先].[納品日], WK_仕入先ｶﾚﾝﾀﾞ.[発注日])
+      FROM [WM_配送締時間設定_仕入先]
+     INNER JOIN (SELECT [企業CD]
+                       ,[仕入先CD]
+                       ,[営業所CD]
+                       ,[店舗CD]
+                       ,[配送ﾊﾟﾀｰﾝCD]
+                       ,[納品日]
+                       ,[発注日]
+                       ,DATEPART(WEEKDAY, CONVERT(DATE, [発注日])) AS 発注曜日
+                   FROM [M_仕入先ｶﾚﾝﾀﾞ] WITH(NOLOCK)
+                  WHERE [休日区分] = 1
+                    AND [営業所CD] > 0
+                    AND [店舗CD]   = 0
+                ) AS WK_仕入先ｶﾚﾝﾀﾞ
+        ON WK_仕入先ｶﾚﾝﾀﾞ.[企業CD]      = [WM_配送締時間設定_仕入先].[企業CD]
+       AND WK_仕入先ｶﾚﾝﾀﾞ.[仕入先CD]    = [WM_配送締時間設定_仕入先].[仕入先CD]
+       AND WK_仕入先ｶﾚﾝﾀﾞ.[営業所CD]    = [WM_配送締時間設定_仕入先].[営業所CD]
+       AND WK_仕入先ｶﾚﾝﾀﾞ.[納品日]      = [WM_配送締時間設定_仕入先].[納品日]
+       AND (   WK_仕入先ｶﾚﾝﾀﾞ.[配送ﾊﾟﾀｰﾝCD] = [WM_配送締時間設定_仕入先].[配送ﾊﾟﾀｰﾝCD]
+            OR WK_仕入先ｶﾚﾝﾀﾞ.[配送ﾊﾟﾀｰﾝCD] = 99999)
+     WHERE [WM_配送締時間設定_仕入先].[作成日時] = @varCreateDateTime
+       AND [WM_配送締時間設定_仕入先].[AspitID]  = @varAspitID
+       AND [WM_配送締時間設定_仕入先].[納品日] <> '9999/99/99'
 
-	--店舗設定
-	UPDATE [WM_配送締時間設定_仕入先]
-	   SET [設定存在フラグ] = 1
-		  ,[発注日]         = WK_仕入先ｶﾚﾝﾀﾞ.[発注日]
-		  ,[発注曜日]       = WK_仕入先ｶﾚﾝﾀﾞ.[発注曜日]
-		  ,[リードタイム]   = DATEDIFF(DAY, [WM_配送締時間設定_仕入先].[納品日], WK_仕入先ｶﾚﾝﾀﾞ.[発注日])
-	  FROM [WM_配送締時間設定_仕入先]
-	 INNER JOIN (SELECT [企業CD]
-					   ,[仕入先CD]
-					   ,[営業所CD]
-					   ,[店舗CD]
-					   ,[配送ﾊﾟﾀｰﾝCD]
-					   ,[納品日]
-					   ,[発注日]
-					   ,DATEPART(WEEKDAY, CONVERT(DATE, [発注日])) AS 発注曜日
-				   FROM [M_仕入先ｶﾚﾝﾀﾞ] WITH(NOLOCK)
-				  WHERE [休日区分] = 1
-					AND [営業所CD] = 0
-					AND [店舗CD]   > 0
-				) AS WK_仕入先ｶﾚﾝﾀﾞ
-		ON WK_仕入先ｶﾚﾝﾀﾞ.[企業CD]      = [WM_配送締時間設定_仕入先].[企業CD]
-	   AND WK_仕入先ｶﾚﾝﾀﾞ.[仕入先CD]    = [WM_配送締時間設定_仕入先].[仕入先CD]
-	   AND WK_仕入先ｶﾚﾝﾀﾞ.[店舗CD]      = [WM_配送締時間設定_仕入先].[店舗CD]
-	   AND WK_仕入先ｶﾚﾝﾀﾞ.[納品日]      = [WM_配送締時間設定_仕入先].[納品日]
-	   AND (   WK_仕入先ｶﾚﾝﾀﾞ.[配送ﾊﾟﾀｰﾝCD] = [WM_配送締時間設定_仕入先].[配送ﾊﾟﾀｰﾝCD]
-			OR WK_仕入先ｶﾚﾝﾀﾞ.[配送ﾊﾟﾀｰﾝCD] = 99999)
-	 WHERE [WM_配送締時間設定_仕入先].[作成日時] = @varCreateDateTime
-	   AND [WM_配送締時間設定_仕入先].[AspitID]  = @varAspitID
-	   AND [WM_配送締時間設定_仕入先].[納品日] <> '9999/99/99'
+    --店舗設定
+    UPDATE [WM_配送締時間設定_仕入先]
+       SET [設定存在フラグ] = 1
+          ,[発注日]         = WK_仕入先ｶﾚﾝﾀﾞ.[発注日]
+          ,[発注曜日]       = WK_仕入先ｶﾚﾝﾀﾞ.[発注曜日]
+          ,[リードタイム]   = DATEDIFF(DAY, [WM_配送締時間設定_仕入先].[納品日], WK_仕入先ｶﾚﾝﾀﾞ.[発注日])
+      FROM [WM_配送締時間設定_仕入先]
+     INNER JOIN (SELECT [企業CD]
+                       ,[仕入先CD]
+                       ,[営業所CD]
+                       ,[店舗CD]
+                       ,[配送ﾊﾟﾀｰﾝCD]
+                       ,[納品日]
+                       ,[発注日]
+                       ,DATEPART(WEEKDAY, CONVERT(DATE, [発注日])) AS 発注曜日
+                   FROM [M_仕入先ｶﾚﾝﾀﾞ] WITH(NOLOCK)
+                  WHERE [休日区分] = 1
+                    AND [営業所CD] = 0
+                    AND [店舗CD]   > 0
+                ) AS WK_仕入先ｶﾚﾝﾀﾞ
+        ON WK_仕入先ｶﾚﾝﾀﾞ.[企業CD]      = [WM_配送締時間設定_仕入先].[企業CD]
+       AND WK_仕入先ｶﾚﾝﾀﾞ.[仕入先CD]    = [WM_配送締時間設定_仕入先].[仕入先CD]
+       AND WK_仕入先ｶﾚﾝﾀﾞ.[店舗CD]      = [WM_配送締時間設定_仕入先].[店舗CD]
+       AND WK_仕入先ｶﾚﾝﾀﾞ.[納品日]      = [WM_配送締時間設定_仕入先].[納品日]
+       AND (   WK_仕入先ｶﾚﾝﾀﾞ.[配送ﾊﾟﾀｰﾝCD] = [WM_配送締時間設定_仕入先].[配送ﾊﾟﾀｰﾝCD]
+            OR WK_仕入先ｶﾚﾝﾀﾞ.[配送ﾊﾟﾀｰﾝCD] = 99999)
+     WHERE [WM_配送締時間設定_仕入先].[作成日時] = @varCreateDateTime
+       AND [WM_配送締時間設定_仕入先].[AspitID]  = @varAspitID
+       AND [WM_配送締時間設定_仕入先].[納品日] <> '9999/99/99'
 
-	/***************************************************
-	■発注締時間の反映（基本・臨時まとめて）■
-	***************************************************/
+    /***************************************************
+    ■発注締時間の反映（基本・臨時まとめて）■
+    ***************************************************/
 
-	--全企業設定
-	UPDATE [WM_配送締時間設定_仕入先]
-	   SET [発注締時間] = TMP.[発注締時間]
-	  FROM [WM_配送締時間設定_仕入先]
-	 INNER JOIN (SELECT リスト.[作成日時]
-					   ,リスト.[AspitID]
-					   ,リスト.[企業CD]
-					   ,リスト.[仕入先CD]
-					   ,リスト.[営業所CD]
-					   ,リスト.[店舗CD]
-					   ,リスト.[配送ﾊﾟﾀｰﾝCD]
-					   ,リスト.[納品日]
-					   ,リスト.[納品曜日]
-					   ,WK_発注締時間.[発注締時間]
-					   ,ROW_NUMBER() OVER (PARTITION BY リスト.[企業CD]
-					                                   ,リスト.[仕入先CD]
-					                                   ,リスト.[営業所CD]
-					                                   ,リスト.[店舗CD]
-					                                   ,リスト.[配送ﾊﾟﾀｰﾝCD]
-					                                   ,リスト.[納品日]
-					                                   ,リスト.[納品曜日]
-					                           ORDER BY WK_発注締時間.[発注日]
-					                                   ,WK_発注締時間.[配送ﾊﾟﾀｰﾝCD]) AS 優先度
-	  FROM [WM_配送締時間設定_仕入先] AS リスト WITH(NOLOCK)
-	 INNER JOIN (SELECT [企業CD]
-					   ,[仕入先CD]
-					   ,[営業所CD]
-					   ,[店舗CD]
-					   ,[配送ﾊﾟﾀｰﾝCD]
-					   ,[発注日]
-					   ,[発注曜日]
-					   ,[発注締時間]
-				   FROM [M_発注締時間] WITH(NOLOCK)
-				  WHERE [企業CD]   = 0
-					AND [営業所CD] = 0
-					AND [店舗CD]   = 0
-				) AS WK_発注締時間
-		ON WK_発注締時間.[仕入先CD] = リスト.[仕入先CD]
-	   AND (   (    WK_発注締時間.[発注日]   = '9999/99/99'
-				AND WK_発注締時間.[発注曜日] = リスト.[発注曜日])
-			OR (    WK_発注締時間.[発注日] <> '9999/99/99'
-				AND WK_発注締時間.[発注日] = リスト.[発注日]))
-	   AND (   WK_発注締時間.[配送ﾊﾟﾀｰﾝCD] = リスト.[配送ﾊﾟﾀｰﾝCD]
-			OR WK_発注締時間.[配送ﾊﾟﾀｰﾝCD] = 99999)
-	 WHERE リスト.[作成日時] = @varCreateDateTime
-	   AND リスト.[AspitID]  = @varAspitID
-	   AND リスト.[設定存在フラグ] = 1
-	 )  AS TMP
-		ON [WM_配送締時間設定_仕入先].[作成日時]    = TMP.[作成日時]
-	   AND [WM_配送締時間設定_仕入先].[AspitID]     = TMP.[AspitID]
-	   AND [WM_配送締時間設定_仕入先].[企業CD]      = TMP.[企業CD]
-	   AND [WM_配送締時間設定_仕入先].[仕入先CD]    = TMP.[仕入先CD]
-	   AND [WM_配送締時間設定_仕入先].[営業所CD]    = TMP.[営業所CD]
-	   AND [WM_配送締時間設定_仕入先].[店舗CD]      = TMP.[店舗CD]
-	   AND [WM_配送締時間設定_仕入先].[配送ﾊﾟﾀｰﾝCD] = TMP.[配送ﾊﾟﾀｰﾝCD]
-	   AND [WM_配送締時間設定_仕入先].[納品日]      = TMP.[納品日]
-	   AND [WM_配送締時間設定_仕入先].[納品曜日]    = TMP.[納品曜日]
-	   AND TMP.[優先度] = 1
+    --全企業設定
+    UPDATE [WM_配送締時間設定_仕入先]
+       SET [発注締時間] = WK_発注締時間.[発注締時間]
+      FROM [WM_配送締時間設定_仕入先]
+     INNER JOIN (SELECT [企業CD]
+                       ,[仕入先CD]
+                       ,[営業所CD]
+                       ,[店舗CD]
+                       ,[配送ﾊﾟﾀｰﾝCD]
+                       ,[発注日]
+                       ,[発注曜日]
+                       ,[発注締時間]
+                   FROM [M_発注締時間] WITH(NOLOCK)
+                  WHERE [企業CD]   = 0
+                    AND [営業所CD] = 0
+                    AND [店舗CD]   = 0
+                ) AS WK_発注締時間
+        ON WK_発注締時間.[仕入先CD] = [WM_配送締時間設定_仕入先].[仕入先CD]
+       AND (   (    WK_発注締時間.[発注日]   = '9999/99/99'
+                AND WK_発注締時間.[発注曜日] = [WM_配送締時間設定_仕入先].[発注曜日])
+            OR (    WK_発注締時間.[発注日] <> '9999/99/99'
+                AND WK_発注締時間.[発注日] = [WM_配送締時間設定_仕入先].[発注日]))
+       AND (   WK_発注締時間.[配送ﾊﾟﾀｰﾝCD] = [WM_配送締時間設定_仕入先].[配送ﾊﾟﾀｰﾝCD]
+            OR WK_発注締時間.[配送ﾊﾟﾀｰﾝCD] = 99999)
+     WHERE [WM_配送締時間設定_仕入先].[作成日時] = @varCreateDateTime
+       AND [WM_配送締時間設定_仕入先].[AspitID]  = @varAspitID
+       AND [WM_配送締時間設定_仕入先].[設定存在フラグ] = 1
 
-	--全営業所設定
-	UPDATE [WM_配送締時間設定_仕入先]
-	   SET [発注締時間] = TMP.[発注締時間]
-	  FROM [WM_配送締時間設定_仕入先]
-	 INNER JOIN (SELECT リスト.[作成日時]
-					   ,リスト.[AspitID]
-					   ,リスト.[企業CD]
-					   ,リスト.[仕入先CD]
-					   ,リスト.[営業所CD]
-					   ,リスト.[店舗CD]
-					   ,リスト.[配送ﾊﾟﾀｰﾝCD]
-					   ,リスト.[納品日]
-					   ,リスト.[納品曜日]
-					   ,WK_発注締時間.[発注締時間]
-					   ,ROW_NUMBER() OVER (PARTITION BY リスト.[企業CD]
-					                                   ,リスト.[仕入先CD]
-					                                   ,リスト.[営業所CD]
-					                                   ,リスト.[店舗CD]
-					                                   ,リスト.[配送ﾊﾟﾀｰﾝCD]
-					                                   ,リスト.[納品日]
-					                                   ,リスト.[納品曜日]
-					                           ORDER BY WK_発注締時間.[発注日]
-					                                   ,WK_発注締時間.[配送ﾊﾟﾀｰﾝCD]) AS 優先度
-	  FROM [WM_配送締時間設定_仕入先] AS リスト WITH(NOLOCK)
-	 INNER JOIN (SELECT [企業CD]
-					   ,[仕入先CD]
-					   ,[営業所CD]
-					   ,[店舗CD]
-					   ,[配送ﾊﾟﾀｰﾝCD]
-					   ,[発注日]
-					   ,[発注曜日]
-					   ,[発注締時間]
-				   FROM [M_発注締時間] WITH(NOLOCK)
-				  WHERE [企業CD]   = 0
-					AND [営業所CD] > 0
-					AND [店舗CD]   = 0
-				) AS WK_発注締時間
-		ON WK_発注締時間.[仕入先CD] = リスト.[仕入先CD]
-	   AND WK_発注締時間.[営業所CD] = リスト.[営業所CD]
-	   AND (   (    WK_発注締時間.[発注日]   = '9999/99/99'
-				AND WK_発注締時間.[発注曜日] = リスト.[発注曜日])
-			OR (    WK_発注締時間.[発注日] <> '9999/99/99'
-				AND WK_発注締時間.[発注日] = リスト.[発注日]))
-	   AND (   WK_発注締時間.[配送ﾊﾟﾀｰﾝCD] = リスト.[配送ﾊﾟﾀｰﾝCD]
-			OR WK_発注締時間.[配送ﾊﾟﾀｰﾝCD] = 99999)
-	 WHERE リスト.[作成日時] = @varCreateDateTime
-	   AND リスト.[AspitID]  = @varAspitID
-	   AND リスト.[設定存在フラグ] = 1
-	 )  AS TMP
-		ON [WM_配送締時間設定_仕入先].[作成日時]    = TMP.[作成日時]
-	   AND [WM_配送締時間設定_仕入先].[AspitID]     = TMP.[AspitID]
-	   AND [WM_配送締時間設定_仕入先].[企業CD]      = TMP.[企業CD]
-	   AND [WM_配送締時間設定_仕入先].[仕入先CD]    = TMP.[仕入先CD]
-	   AND [WM_配送締時間設定_仕入先].[営業所CD]    = TMP.[営業所CD]
-	   AND [WM_配送締時間設定_仕入先].[店舗CD]      = TMP.[店舗CD]
-	   AND [WM_配送締時間設定_仕入先].[配送ﾊﾟﾀｰﾝCD] = TMP.[配送ﾊﾟﾀｰﾝCD]
-	   AND [WM_配送締時間設定_仕入先].[納品日]      = TMP.[納品日]
-	   AND [WM_配送締時間設定_仕入先].[納品曜日]    = TMP.[納品曜日]
-	   AND TMP.[優先度] = 1
+    --全営業所設定
+    UPDATE [WM_配送締時間設定_仕入先]
+       SET [発注締時間] = WK_発注締時間.[発注締時間]
+      FROM [WM_配送締時間設定_仕入先]
+     INNER JOIN (SELECT [企業CD]
+                       ,[仕入先CD]
+                       ,[営業所CD]
+                       ,[店舗CD]
+                       ,[配送ﾊﾟﾀｰﾝCD]
+                       ,[発注日]
+                       ,[発注曜日]
+                       ,[発注締時間]
+                   FROM [M_発注締時間] WITH(NOLOCK)
+                  WHERE [企業CD]   = 0
+                    AND [営業所CD] > 0
+                    AND [店舗CD]   = 0
+                ) AS WK_発注締時間
+        ON WK_発注締時間.[仕入先CD] = [WM_配送締時間設定_仕入先].[仕入先CD]
+       AND WK_発注締時間.[営業所CD] = [WM_配送締時間設定_仕入先].[営業所CD]
+       AND (   (    WK_発注締時間.[発注日]   = '9999/99/99'
+                AND WK_発注締時間.[発注曜日] = [WM_配送締時間設定_仕入先].[発注曜日])
+            OR (    WK_発注締時間.[発注日] <> '9999/99/99'
+                AND WK_発注締時間.[発注日] = [WM_配送締時間設定_仕入先].[発注日]))
+       AND (   WK_発注締時間.[配送ﾊﾟﾀｰﾝCD] = [WM_配送締時間設定_仕入先].[配送ﾊﾟﾀｰﾝCD]
+            OR WK_発注締時間.[配送ﾊﾟﾀｰﾝCD] = 99999)
+     WHERE [WM_配送締時間設定_仕入先].[作成日時] = @varCreateDateTime
+       AND [WM_配送締時間設定_仕入先].[AspitID]  = @varAspitID
+       AND [WM_配送締時間設定_仕入先].[設定存在フラグ] = 1
 
-	--企業設定
-	UPDATE [WM_配送締時間設定_仕入先]
-	   SET [発注締時間] = TMP.[発注締時間]
-	  FROM [WM_配送締時間設定_仕入先]
-	 INNER JOIN (SELECT リスト.[作成日時]
-					   ,リスト.[AspitID]
-					   ,リスト.[企業CD]
-					   ,リスト.[仕入先CD]
-					   ,リスト.[営業所CD]
-					   ,リスト.[店舗CD]
-					   ,リスト.[配送ﾊﾟﾀｰﾝCD]
-					   ,リスト.[納品日]
-					   ,リスト.[納品曜日]
-					   ,WK_発注締時間.[発注締時間]
-					   ,ROW_NUMBER() OVER (PARTITION BY リスト.[企業CD]
-					                                   ,リスト.[仕入先CD]
-					                                   ,リスト.[営業所CD]
-					                                   ,リスト.[店舗CD]
-					                                   ,リスト.[配送ﾊﾟﾀｰﾝCD]
-					                                   ,リスト.[納品日]
-					                                   ,リスト.[納品曜日]
-					                           ORDER BY WK_発注締時間.[発注日]
-					                                   ,WK_発注締時間.[配送ﾊﾟﾀｰﾝCD]) AS 優先度
-	  FROM [WM_配送締時間設定_仕入先] AS リスト WITH(NOLOCK)
-	 INNER JOIN (SELECT [企業CD]
-					   ,[仕入先CD]
-					   ,[営業所CD]
-					   ,[店舗CD]
-					   ,[配送ﾊﾟﾀｰﾝCD]
-					   ,[発注日]
-					   ,[発注曜日]
-					   ,[発注締時間]
-				   FROM [M_発注締時間] WITH(NOLOCK)
-				  WHERE [営業所CD] = 0
-					AND [店舗CD]   = 0
-				) AS WK_発注締時間
-		ON WK_発注締時間.[企業CD]   = リスト.[企業CD]
-	   AND WK_発注締時間.[仕入先CD] = リスト.[仕入先CD]
-	   AND (   (    WK_発注締時間.[発注日]   = '9999/99/99'
-				AND WK_発注締時間.[発注曜日] = リスト.[発注曜日])
-			OR (    WK_発注締時間.[発注日] <> '9999/99/99'
-				AND WK_発注締時間.[発注日] = リスト.[発注日]))
-	   AND (   WK_発注締時間.[配送ﾊﾟﾀｰﾝCD] = リスト.[配送ﾊﾟﾀｰﾝCD]
-			OR WK_発注締時間.[配送ﾊﾟﾀｰﾝCD] = 99999)
-	 WHERE リスト.[作成日時] = @varCreateDateTime
-	   AND リスト.[AspitID]  = @varAspitID
-	   AND リスト.[設定存在フラグ] = 1
-	 )  AS TMP
-		ON [WM_配送締時間設定_仕入先].[作成日時]    = TMP.[作成日時]
-	   AND [WM_配送締時間設定_仕入先].[AspitID]     = TMP.[AspitID]
-	   AND [WM_配送締時間設定_仕入先].[企業CD]      = TMP.[企業CD]
-	   AND [WM_配送締時間設定_仕入先].[仕入先CD]    = TMP.[仕入先CD]
-	   AND [WM_配送締時間設定_仕入先].[営業所CD]    = TMP.[営業所CD]
-	   AND [WM_配送締時間設定_仕入先].[店舗CD]      = TMP.[店舗CD]
-	   AND [WM_配送締時間設定_仕入先].[配送ﾊﾟﾀｰﾝCD] = TMP.[配送ﾊﾟﾀｰﾝCD]
-	   AND [WM_配送締時間設定_仕入先].[納品日]      = TMP.[納品日]
-	   AND [WM_配送締時間設定_仕入先].[納品曜日]    = TMP.[納品曜日]
-	   AND TMP.[優先度] = 1
+    --企業設定
+    UPDATE [WM_配送締時間設定_仕入先]
+       SET [発注締時間] = WK_発注締時間.[発注締時間]
+      FROM [WM_配送締時間設定_仕入先]
+     INNER JOIN (SELECT [企業CD]
+                       ,[仕入先CD]
+                       ,[営業所CD]
+                       ,[店舗CD]
+                       ,[配送ﾊﾟﾀｰﾝCD]
+                       ,[発注日]
+                       ,[発注曜日]
+                       ,[発注締時間]
+                   FROM [M_発注締時間] WITH(NOLOCK)
+                  WHERE [営業所CD] = 0
+                    AND [店舗CD]   = 0
+                ) AS WK_発注締時間
+        ON WK_発注締時間.[企業CD]   = [WM_配送締時間設定_仕入先].[企業CD]
+       AND WK_発注締時間.[仕入先CD] = [WM_配送締時間設定_仕入先].[仕入先CD]
+       AND (   (    WK_発注締時間.[発注日]   = '9999/99/99'
+                AND WK_発注締時間.[発注曜日] = [WM_配送締時間設定_仕入先].[発注曜日])
+            OR (    WK_発注締時間.[発注日] <> '9999/99/99'
+                AND WK_発注締時間.[発注日] = [WM_配送締時間設定_仕入先].[発注日]))
+       AND (   WK_発注締時間.[配送ﾊﾟﾀｰﾝCD] = [WM_配送締時間設定_仕入先].[配送ﾊﾟﾀｰﾝCD]
+            OR WK_発注締時間.[配送ﾊﾟﾀｰﾝCD] = 99999)
+     WHERE [WM_配送締時間設定_仕入先].[作成日時] = @varCreateDateTime
+       AND [WM_配送締時間設定_仕入先].[AspitID]  = @varAspitID
+       AND [WM_配送締時間設定_仕入先].[設定存在フラグ] = 1
 
-	--営業所設定
-	UPDATE [WM_配送締時間設定_仕入先]
-	   SET [発注締時間] = TMP.[発注締時間]
-	  FROM [WM_配送締時間設定_仕入先]
-	 INNER JOIN (SELECT リスト.[作成日時]
-					   ,リスト.[AspitID]
-					   ,リスト.[企業CD]
-					   ,リスト.[仕入先CD]
-					   ,リスト.[営業所CD]
-					   ,リスト.[店舗CD]
-					   ,リスト.[配送ﾊﾟﾀｰﾝCD]
-					   ,リスト.[納品日]
-					   ,リスト.[納品曜日]
-					   ,WK_発注締時間.[発注締時間]
-					   ,ROW_NUMBER() OVER (PARTITION BY リスト.[企業CD]
-					                                   ,リスト.[仕入先CD]
-					                                   ,リスト.[営業所CD]
-					                                   ,リスト.[店舗CD]
-					                                   ,リスト.[配送ﾊﾟﾀｰﾝCD]
-					                                   ,リスト.[納品日]
-					                                   ,リスト.[納品曜日]
-					                           ORDER BY WK_発注締時間.[発注日]
-					                                   ,WK_発注締時間.[配送ﾊﾟﾀｰﾝCD]) AS 優先度
-	  FROM [WM_配送締時間設定_仕入先] AS リスト WITH(NOLOCK)
-	 INNER JOIN (SELECT [企業CD]
-					   ,[仕入先CD]
-					   ,[営業所CD]
-					   ,[店舗CD]
-					   ,[配送ﾊﾟﾀｰﾝCD]
-					   ,[発注日]
-					   ,[発注曜日]
-					   ,[発注締時間]
-				   FROM [M_発注締時間] WITH(NOLOCK)
-				  WHERE [営業所CD] > 0
-					AND [店舗CD]   = 0
-				) AS WK_発注締時間
-		ON WK_発注締時間.[企業CD]   = リスト.[企業CD]
-	   AND WK_発注締時間.[仕入先CD] = リスト.[仕入先CD]
-	   AND WK_発注締時間.[営業所CD] = リスト.[営業所CD]
-	   AND (   (    WK_発注締時間.[発注日]   = '9999/99/99'
-				AND WK_発注締時間.[発注曜日] = リスト.[発注曜日])
-			OR (    WK_発注締時間.[発注日] <> '9999/99/99'
-				AND WK_発注締時間.[発注日] = リスト.[発注日]))
-	   AND (   WK_発注締時間.[配送ﾊﾟﾀｰﾝCD] = リスト.[配送ﾊﾟﾀｰﾝCD]
-			OR WK_発注締時間.[配送ﾊﾟﾀｰﾝCD] = 99999)
-	 WHERE リスト.[作成日時] = @varCreateDateTime
-	   AND リスト.[AspitID]  = @varAspitID
-	   AND リスト.[設定存在フラグ] = 1
-	 )  AS TMP
-		ON [WM_配送締時間設定_仕入先].[作成日時]    = TMP.[作成日時]
-	   AND [WM_配送締時間設定_仕入先].[AspitID]     = TMP.[AspitID]
-	   AND [WM_配送締時間設定_仕入先].[企業CD]      = TMP.[企業CD]
-	   AND [WM_配送締時間設定_仕入先].[仕入先CD]    = TMP.[仕入先CD]
-	   AND [WM_配送締時間設定_仕入先].[営業所CD]    = TMP.[営業所CD]
-	   AND [WM_配送締時間設定_仕入先].[店舗CD]      = TMP.[店舗CD]
-	   AND [WM_配送締時間設定_仕入先].[配送ﾊﾟﾀｰﾝCD] = TMP.[配送ﾊﾟﾀｰﾝCD]
-	   AND [WM_配送締時間設定_仕入先].[納品日]      = TMP.[納品日]
-	   AND [WM_配送締時間設定_仕入先].[納品曜日]    = TMP.[納品曜日]
-	   AND TMP.[優先度] = 1
+    --営業所設定
+    UPDATE [WM_配送締時間設定_仕入先]
+       SET [発注締時間] = WK_発注締時間.[発注締時間]
+      FROM [WM_配送締時間設定_仕入先]
+     INNER JOIN (SELECT [企業CD]
+                       ,[仕入先CD]
+                       ,[営業所CD]
+                       ,[店舗CD]
+                       ,[配送ﾊﾟﾀｰﾝCD]
+                       ,[発注日]
+                       ,[発注曜日]
+                       ,[発注締時間]
+                   FROM [M_発注締時間] WITH(NOLOCK)
+                  WHERE [営業所CD] > 0
+                    AND [店舗CD]   = 0
+                ) AS WK_発注締時間
+        ON WK_発注締時間.[企業CD]   = [WM_配送締時間設定_仕入先].[企業CD]
+       AND WK_発注締時間.[仕入先CD] = [WM_配送締時間設定_仕入先].[仕入先CD]
+       AND WK_発注締時間.[営業所CD] = [WM_配送締時間設定_仕入先].[営業所CD]
+       AND (   (    WK_発注締時間.[発注日]   = '9999/99/99'
+                AND WK_発注締時間.[発注曜日] = [WM_配送締時間設定_仕入先].[発注曜日])
+            OR (    WK_発注締時間.[発注日] <> '9999/99/99'
+                AND WK_発注締時間.[発注日] = [WM_配送締時間設定_仕入先].[発注日]))
+       AND (   WK_発注締時間.[配送ﾊﾟﾀｰﾝCD] = [WM_配送締時間設定_仕入先].[配送ﾊﾟﾀｰﾝCD]
+            OR WK_発注締時間.[配送ﾊﾟﾀｰﾝCD] = 99999)
+     WHERE [WM_配送締時間設定_仕入先].[作成日時] = @varCreateDateTime
+       AND [WM_配送締時間設定_仕入先].[AspitID]  = @varAspitID
+       AND [WM_配送締時間設定_仕入先].[設定存在フラグ] = 1
 
-	--店舗設定
-	UPDATE [WM_配送締時間設定_仕入先]
-	   SET [発注締時間] = TMP.[発注締時間]
-	  FROM [WM_配送締時間設定_仕入先]
-	 INNER JOIN (SELECT リスト.[作成日時]
-					   ,リスト.[AspitID]
-					   ,リスト.[企業CD]
-					   ,リスト.[仕入先CD]
-					   ,リスト.[営業所CD]
-					   ,リスト.[店舗CD]
-					   ,リスト.[配送ﾊﾟﾀｰﾝCD]
-					   ,リスト.[納品日]
-					   ,リスト.[納品曜日]
-					   ,WK_発注締時間.[発注締時間]
-					   ,ROW_NUMBER() OVER (PARTITION BY リスト.[企業CD]
-					                                   ,リスト.[仕入先CD]
-					                                   ,リスト.[営業所CD]
-					                                   ,リスト.[店舗CD]
-					                                   ,リスト.[配送ﾊﾟﾀｰﾝCD]
-					                                   ,リスト.[納品日]
-					                                   ,リスト.[納品曜日]
-					                           ORDER BY WK_発注締時間.[発注日]
-					                                   ,WK_発注締時間.[配送ﾊﾟﾀｰﾝCD]) AS 優先度
-	  FROM [WM_配送締時間設定_仕入先] AS リスト WITH(NOLOCK)
-	 INNER JOIN (SELECT [企業CD]
-					   ,[仕入先CD]
-					   ,[営業所CD]
-					   ,[店舗CD]
-					   ,[配送ﾊﾟﾀｰﾝCD]
-					   ,[発注日]
-					   ,[発注曜日]
-					   ,[発注締時間]
-				   FROM [M_発注締時間] WITH(NOLOCK)
-				  WHERE [営業所CD] = 0
-					AND [店舗CD]   > 0
-				) AS WK_発注締時間
-		ON WK_発注締時間.[企業CD]   = リスト.[企業CD]
-	   AND WK_発注締時間.[仕入先CD] = リスト.[仕入先CD]
-	   AND WK_発注締時間.[店舗CD]   = リスト.[店舗CD]
-	   AND (   (    WK_発注締時間.[発注日]   = '9999/99/99'
-				AND WK_発注締時間.[発注曜日] = リスト.[発注曜日])
-			OR (    WK_発注締時間.[発注日] <> '9999/99/99'
-				AND WK_発注締時間.[発注日] = リスト.[発注日]))
-	   AND (   WK_発注締時間.[配送ﾊﾟﾀｰﾝCD] = リスト.[配送ﾊﾟﾀｰﾝCD]
-			OR WK_発注締時間.[配送ﾊﾟﾀｰﾝCD] = 99999)
-	 WHERE リスト.[作成日時] = @varCreateDateTime
-	   AND リスト.[AspitID]  = @varAspitID
-	   AND リスト.[設定存在フラグ] = 1
-	 )  AS TMP
-		ON [WM_配送締時間設定_仕入先].[作成日時]    = TMP.[作成日時]
-	   AND [WM_配送締時間設定_仕入先].[AspitID]     = TMP.[AspitID]
-	   AND [WM_配送締時間設定_仕入先].[企業CD]      = TMP.[企業CD]
-	   AND [WM_配送締時間設定_仕入先].[仕入先CD]    = TMP.[仕入先CD]
-	   AND [WM_配送締時間設定_仕入先].[営業所CD]    = TMP.[営業所CD]
-	   AND [WM_配送締時間設定_仕入先].[店舗CD]      = TMP.[店舗CD]
-	   AND [WM_配送締時間設定_仕入先].[配送ﾊﾟﾀｰﾝCD] = TMP.[配送ﾊﾟﾀｰﾝCD]
-	   AND [WM_配送締時間設定_仕入先].[納品日]      = TMP.[納品日]
-	   AND [WM_配送締時間設定_仕入先].[納品曜日]    = TMP.[納品曜日]
-	   AND TMP.[優先度] = 1
+    --店舗設定
+    UPDATE [WM_配送締時間設定_仕入先]
+       SET [発注締時間] = WK_発注締時間.[発注締時間]
+      FROM [WM_配送締時間設定_仕入先]
+     INNER JOIN (SELECT [企業CD]
+                       ,[仕入先CD]
+                       ,[営業所CD]
+                       ,[店舗CD]
+                       ,[配送ﾊﾟﾀｰﾝCD]
+                       ,[発注日]
+                       ,[発注曜日]
+                       ,[発注締時間]
+                   FROM [M_発注締時間] WITH(NOLOCK)
+                  WHERE [営業所CD] = 0
+                    AND [店舗CD]   > 0
+                ) AS WK_発注締時間
+        ON WK_発注締時間.[企業CD]   = [WM_配送締時間設定_仕入先].[企業CD]
+       AND WK_発注締時間.[仕入先CD] = [WM_配送締時間設定_仕入先].[仕入先CD]
+       AND WK_発注締時間.[店舗CD]   = [WM_配送締時間設定_仕入先].[店舗CD]
+       AND (   (    WK_発注締時間.[発注日]   = '9999/99/99'
+                AND WK_発注締時間.[発注曜日] = [WM_配送締時間設定_仕入先].[発注曜日])
+            OR (    WK_発注締時間.[発注日] <> '9999/99/99'
+                AND WK_発注締時間.[発注日] = [WM_配送締時間設定_仕入先].[発注日]))
+       AND (   WK_発注締時間.[配送ﾊﾟﾀｰﾝCD] = [WM_配送締時間設定_仕入先].[配送ﾊﾟﾀｰﾝCD]
+            OR WK_発注締時間.[配送ﾊﾟﾀｰﾝCD] = 99999)
+     WHERE [WM_配送締時間設定_仕入先].[作成日時] = @varCreateDateTime
+       AND [WM_配送締時間設定_仕入先].[AspitID]  = @varAspitID
+       AND [WM_配送締時間設定_仕入先].[設定存在フラグ] = 1
 
-	/***************************************************
-	■設定が存在していないレコードは削除■
-	***************************************************/
-	DELETE FROM [WM_配送締時間設定_仕入先]
-	 WHERE [作成日時] = @varCreateDateTime
-	   AND [AspitID]  = @varAspitID
-	   AND [設定存在フラグ] = 0
+    /***************************************************
+    ■設定が存在していないレコードは削除■
+    ***************************************************/
+    DELETE FROM [WM_配送締時間設定_仕入先]
+     WHERE [作成日時] = @varCreateDateTime
+       AND [AspitID]  = @varAspitID
+       AND [設定存在フラグ] = 0
     
 END
 
