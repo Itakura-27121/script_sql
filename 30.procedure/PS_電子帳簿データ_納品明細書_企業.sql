@@ -67,7 +67,7 @@ BEGIN
         DECLARE @intCnt         AS INT            -- 重複ｶｳﾝﾄ
 		
         -- 初期化
-		SET @sqlQuery = ''
+        SET @sqlQuery = ''
         SET @sqlParmDef = ''
 
         SET @sqlQuery = 'SELECT @intCntOUT = count( SUB.企業伝票番号 ) ' + 
@@ -96,7 +96,7 @@ BEGIN
     
     BEGIN
         -- 初期化
-		SET @sqlQuery = ''
+        SET @sqlQuery = ''
         SET @sqlParmDef = ''
 		
         SET @sqlQuery = 'INSERT INTO S_電子帳簿データHF_納品明細書_企業 ' + 
@@ -196,7 +196,7 @@ BEGIN
     /*------------------------------------------------------------------------*/
     BEGIN
         -- 初期化
-		SET @sqlQuery = ''
+        SET @sqlQuery = ''
         SET @sqlParmDef = ''
 		
         SET @sqlQuery = 'INSERT INTO S_電子帳簿データMF_納品明細書_企業 ' + 
