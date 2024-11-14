@@ -84,8 +84,7 @@ BEGIN
         --SELECT @sqlQuery AS [SQL文],@sqlParmDef AS [SQLパラメータ定義]
         EXEC sp_executesql @sqlQuery, @sqlParmDef, @subQuery = @subQuery, @intCntOUT = @intCnt OUTPUT
 
-        IF @intCnt = 0 
-            return 2
+        IF @intCnt = 0 GOTO Dup_Proc
 
     END
     /*------------------------------------------------------------------------*/
@@ -266,6 +265,12 @@ BEGIN
     RETURN 0
 
 END
+
+/* 重複時処理 */
+Dup_Proc:
+    --ロールバック
+    ROLLBACK TRANSACTION
+    RETURN 2
 
 /* エラー時処理 */
 Error_Proc:
