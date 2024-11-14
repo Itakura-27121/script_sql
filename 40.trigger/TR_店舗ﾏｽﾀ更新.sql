@@ -21,6 +21,7 @@ AS
 ■				: 	Rev 17.9.19  No.17_052 食材マスタの中間テーブル構築(s-768) by 吉村み
 ■	        	:   Rev 18.10.24 No.17_001 勤怠大改修PJ_1次 by 力久
 ■	        	:   Rev 22.11.21 【保守対応】V2A9-406 勤怠締 エラー表示対応(help-7607) by 松尾
+■				:	Rev 24.11.08 V2A9-847 V2A9-870 勤怠締プログラム強化 by メーダーヴィ
 ■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■
 */
 DECLARE @Kigyo int
@@ -141,11 +142,6 @@ DECLARE @varShimeYM_PA		varchar(10)	/* 締年月度（ＰＡ） */
 					DELETE FROM B_勤怠締F WHERE 企業CD = @delKigyo AND 店舗CD = @delTenpo
 					DELETE FROM B_勤怠締F WHERE 企業CD = @Kigyo AND 店舗CD = @Tenpo
 				END
-			ELSE
-				BEGIN
-					DELETE FROM aspit_kintai.dbo.B_勤怠実績締F WHERE 企業CD = @delKigyo AND 店舗CD = @delTenpo
-					DELETE FROM aspit_kintai.dbo.B_勤怠実績締F WHERE 企業CD = @Kigyo AND 店舗CD = @Tenpo
-				END
 		END
 		
 	IF @Kigyo IS NOT Null
@@ -155,10 +151,6 @@ DECLARE @varShimeYM_PA		varchar(10)	/* 締年月度（ＰＡ） */
 			IF @intKintaiUseKubun = 1
 				BEGIN
 					SELECT @chkKigyo = 企業CD FROM B_勤怠締F WHERE 企業CD = @Kigyo AND 店舗CD = @Tenpo
-				END
-			ELSE
-				BEGIN
-					SELECT @chkKigyo = 企業CD FROM aspit_kintai.dbo.B_勤怠実績締F WHERE 企業CD = @Kigyo AND 店舗CD = @Tenpo
 				END
 	
 			/* 新勤怠では直営/FCの切り替え時、データ不整合（締済なのに締集計Fが無いなど）を防ぐため、勤怠締データの登録は行わない（help-7607） */
@@ -172,20 +164,12 @@ DECLARE @varShimeYM_PA		varchar(10)	/* 締年月度（ＰＡ） */
 							BEGIN
 								DELETE FROM B_勤怠締F WHERE 企業CD = @delKigyo AND 店舗CD = @delTenpo
 							END
-						ELSE
-							BEGIN
-								DELETE FROM aspit_kintai.dbo.B_勤怠実績締F WHERE 企業CD = @delKigyo AND 店舗CD = @delTenpo
-							END
 						END
 
 					SET @chkKigyo = Null
 					IF @intKintaiUseKubun = 1
 						BEGIN
 							SELECT @chkKigyo = 企業CD FROM B_勤怠締F WHERE 企業CD = @Kigyo AND 店舗CD = @Tenpo
-						END
-					ELSE
-						BEGIN
-							SELECT @chkKigyo = 企業CD FROM aspit_kintai.dbo.B_勤怠実績締F WHERE 企業CD = @Kigyo AND 店舗CD = @Tenpo
 						END
 
 					IF @chkKigyo IS Null 
@@ -195,10 +179,6 @@ DECLARE @varShimeYM_PA		varchar(10)	/* 締年月度（ＰＡ） */
 							IF @intKintaiUseKubun = 1
 								BEGIN
 									SELECT @intCnt = COUNT(*) FROM B_勤怠締F WHERE 企業CD = @Kigyo
-								END
-							ELSE
-								BEGIN
-									SELECT @intCnt = COUNT(*) FROM aspit_kintai.dbo.B_勤怠実績締F WHERE 企業CD = @Kigyo
 								END
 	
 							/* 企業の勤怠締データがなければデータ登録なし */
@@ -226,13 +206,6 @@ DECLARE @varShimeYM_PA		varchar(10)	/* 締年月度（ＰＡ） */
 															INNER JOIN M_店舗 K ON B.企業CD = K.企業CD AND B.店舗CD = K.店舗CD
 															WHERE B.企業CD = @Kigyo AND K.FCｵｰﾅｰ企業CD = @insFCKigyo
 														END
-													ELSE
-														BEGIN
-															SELECT DISTINCT @chkKigyo = B.企業CD, @varShimeYM_Syain = 締年月度, @varShimeYM_PA = 締年月度PA 
-															FROM aspit_kintai.dbo.B_勤怠実績締F B
-															INNER JOIN M_店舗 K ON B.企業CD = K.企業CD AND B.店舗CD = K.店舗CD
-															WHERE B.企業CD = @Kigyo AND K.FCｵｰﾅｰ企業CD = @insFCKigyo
-														END
 	
 													IF @chkKigyo IS NOT Null
 														/* FC他店舗の締データがあれば、自店舗のデータ登録（他店舗の締データがなければ、企業の締データあり） */
@@ -241,13 +214,6 @@ DECLARE @varShimeYM_PA		varchar(10)	/* 締年月度（ＰＡ） */
 															BEGIN
 																INSERT INTO B_勤怠締F 
 																	(企業CD, 店舗CD, 締年月度, 締年月度PA, 処理中ﾌﾗｸﾞ, 処理中ﾌﾗｸﾞPA, 結果CD, 結果CDPA, ﾕｰｻﾞID, 更新日付) 
-																VALUES 
-																	(@Kigyo, @Tenpo, @varShimeYM_Syain, @varShimeYM_PA, 0, 0, 0, 0, 'TRIGGER', @varSysDate)
-															END
-														ELSE
-															BEGIN
-																INSERT INTO aspit_kintai.dbo.B_勤怠実績締F 
-																	(企業CD, 店舗CD, 締年月度, 締年月度PA, 処理中ﾌﾗｸﾞ, 処理中ﾌﾗｸﾞPA, 結果CD, 結果CD_PA, ﾕｰｻﾞID, 更新日付) 
 																VALUES 
 																	(@Kigyo, @Tenpo, @varShimeYM_Syain, @varShimeYM_PA, 0, 0, 0, 0, 'TRIGGER', @varSysDate)
 															END
@@ -264,13 +230,6 @@ DECLARE @varShimeYM_PA		varchar(10)	/* 締年月度（ＰＡ） */
 															INNER JOIN M_店舗 K ON B.企業CD = K.企業CD AND B.店舗CD = K.店舗CD
 															WHERE B.企業CD = @Kigyo AND B.店舗CD > 0 AND NOT(K.FCｵｰﾅｰ企業CD <>0 AND 真FC区分 = 1)
 														END
-													ELSE
-														BEGIN
-															SELECT @chkKigyo = B.企業CD, @varShimeYM_Syain = 締年月度, @varShimeYM_PA = 締年月度PA 
-															FROM aspit_kintai.dbo.B_勤怠実績締F B
-															INNER JOIN M_店舗 K ON B.企業CD = K.企業CD AND B.店舗CD = K.店舗CD
-															WHERE B.企業CD = @Kigyo AND B.店舗CD > 0 AND NOT(K.FCｵｰﾅｰ企業CD <>0 AND 真FC区分 = 1)
-														END
 	
 													IF @chkKigyo IS NOT Null
 														/* FC他店舗の締データがあれば、自店舗のデータ登録（他店舗の締データがなければ、企業の締データあり） */
@@ -279,13 +238,6 @@ DECLARE @varShimeYM_PA		varchar(10)	/* 締年月度（ＰＡ） */
 															BEGIN
 																INSERT INTO B_勤怠締F 
 																	(企業CD, 店舗CD, 締年月度, 締年月度PA, 処理中ﾌﾗｸﾞ, 処理中ﾌﾗｸﾞPA, 結果CD, 結果CDPA, ﾕｰｻﾞID, 更新日付) 
-																VALUES 
-																	(@Kigyo, @Tenpo, @varShimeYM_Syain, @varShimeYM_PA, 0, 0, 0, 0, 'TRIGGER', @varSysDate)
-															END
-														ELSE
-															BEGIN
-																INSERT INTO aspit_kintai.dbo.B_勤怠実績締F 
-																	(企業CD, 店舗CD, 締年月度, 締年月度PA, 処理中ﾌﾗｸﾞ, 処理中ﾌﾗｸﾞPA, 結果CD, 結果CD_PA, ﾕｰｻﾞID, 更新日付) 
 																VALUES 
 																	(@Kigyo, @Tenpo, @varShimeYM_Syain, @varShimeYM_PA, 0, 0, 0, 0, 'TRIGGER', @varSysDate)
 															END
@@ -301,11 +253,6 @@ DECLARE @varShimeYM_PA		varchar(10)	/* 締年月度（ＰＡ） */
 													SELECT @chkKigyo = 企業CD, @varShimeYM_Syain = 締年月度, @varShimeYM_PA = 締年月度PA FROM B_勤怠締F
 													WHERE 企業CD = @Kigyo AND 店舗CD > 0
 												END
-											ELSE
-												BEGIN
-													SELECT @chkKigyo = 企業CD, @varShimeYM_Syain = 締年月度, @varShimeYM_PA = 締年月度PA FROM aspit_kintai.dbo.B_勤怠実績締F
-													WHERE 企業CD = @Kigyo AND 店舗CD > 0
-												END
 	
 											IF @chkKigyo IS NOT Null
 												/* 他店舗の締データがあれば、自店舗のデータ登録（他店舗の締データがなければ、企業の締データあり） */
@@ -314,13 +261,6 @@ DECLARE @varShimeYM_PA		varchar(10)	/* 締年月度（ＰＡ） */
 													BEGIN
 														INSERT INTO B_勤怠締F 
 															(企業CD, 店舗CD, 締年月度, 締年月度PA, 処理中ﾌﾗｸﾞ, 処理中ﾌﾗｸﾞPA, 結果CD, 結果CDPA, ﾕｰｻﾞID, 更新日付) 
-														VALUES 
-															(@Kigyo, @Tenpo, @varShimeYM_Syain, @varShimeYM_PA, 0, 0, 0, 0, 'TRIGGER', @varSysDate)
-													END
-												ELSE
-													BEGIN
-														INSERT INTO aspit_kintai.dbo.B_勤怠実績締F 
-															(企業CD, 店舗CD, 締年月度, 締年月度PA, 処理中ﾌﾗｸﾞ, 処理中ﾌﾗｸﾞPA, 結果CD, 結果CD_PA, ﾕｰｻﾞID, 更新日付) 
 														VALUES 
 															(@Kigyo, @Tenpo, @varShimeYM_Syain, @varShimeYM_PA, 0, 0, 0, 0, 'TRIGGER', @varSysDate)
 													END
