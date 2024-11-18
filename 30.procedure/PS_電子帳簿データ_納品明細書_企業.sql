@@ -20,7 +20,7 @@ AS
  *  引数        : @createDateTime : 作成日時
  *              : @userID         : ﾕｰｻﾞID
  *              : @subQuery       : 対象伝票サブクエリ（企業CD、企業伝票番号）
- *  戻り値      : 0:成功、1:エラー、2:全て登録済み
+ *  戻り値      : 0:成功、1:エラー
  *  備考        : TSR140_納品/返品明細書、TKP110_買掛締から呼ばれる
  *  更新履歴    : Rev 24.10.28  V2A9-868 納品明細書の改正電子帳簿保存法対応（s-1257） by 山下
  ************************************************************************/
@@ -59,32 +59,101 @@ BEGIN
         SET @intError = @@error 
         IF @intError <> 0 GOTO Error_Proc
     END
-    
+
     /*------------------------------------------------------------------------*/
-    /* S_電子帳簿データHF_納品明細書_企業の重複チェック                       */
+    /* S_電子帳簿データMF_納品明細書_企業を登録                               */
     /*------------------------------------------------------------------------*/
     BEGIN
-        DECLARE @intCnt         AS INT            -- 重複ｶｳﾝﾄ
-		
         -- 初期化
         SET @sqlQuery = ''
         SET @sqlParmDef = ''
-
-        SET @sqlQuery = ' SELECT @intCntOUT = count( SUB.企業伝票番号 )' + 
-                        ' FROM (' + @subQuery + ' ) AS SUB' + 
-                        ' WHERE NOT EXISTS (' + 
-                        ' SELECT S_電子帳簿データ.*' + 
+		
+        SET @sqlQuery = ' INSERT INTO S_電子帳簿データMF_納品明細書_企業(' + 
+                        ' 企業CD' + 
+                        ' ,企業伝票番号' + 
+                        ' ,行番号' + 
+                        ' ,企業食材CD' + 
+                        ' ,業者食材CD' + 
+                        ' ,発注数量' + 
+                        ' ,出荷数量' + 
+                        ' ,仕入数量' + 
+                        ' ,仕入単価' + 
+                        ' ,店舗仕入単価' + 
+                        ' ,仕入金額' + 
+                        ' ,店舗仕入金額' + 
+                        ' ,出荷明細備考' + 
+                        ' ,消費税区分' + 
+                        ' ,消費税率区分' + 
+                        ' ,税抜単価' + 
+                        ' ,店舗税抜単価' + 
+                        ' ,単価消費税' + 
+                        ' ,店舗単価消費税' + 
+                        ' ,MST_企業食材名称' + 
+                        ' ,MST_業者食材名称' + 
+                        ' ,MST_規格' + 
+                        ' ,MST_入数' + 
+                        ' ,MST_発注単位' + 
+                        ' ,MST_単価単位 ) ' + 
+                        ' SELECT' +
+                        '  MF.企業CD' + 
+                        ' ,MF.企業伝票番号' + 
+                        ' ,MF.行番号' + 
+                        ' ,MF.企業食材CD' + 
+                        ' ,MF.業者食材CD' + 
+                        ' ,MF.発注数量' + 
+                        ' ,MF.出荷数量' + 
+                        ' ,MF.仕入数量' + 
+                        ' ,MF.仕入単価' + 
+                        ' ,MF.店舗仕入単価' + 
+                        ' ,MF.仕入金額' + 
+                        ' ,MF.店舗仕入金額' + 
+                        ' ,S_伝票明細備考.明細備考' + 
+                        ' ,MF.消費税区分' + 
+                        ' ,MF.消費税率区分' + 
+                        ' ,MF.税抜単価' + 
+                        ' ,MF.店舗税抜単価' + 
+                        ' ,MF.単価消費税' + 
+                        ' ,MF.店舗単価消費税' + 
+                        ' ,M_企業食材.企業食材名称 AS MST_企業食材名称' + 
+                        ' ,M_業者企業食材.業者食材名称 AS MST_業者食材名称' + 
+                        ' ,M_業者企業食材.規格 AS MST_規格' + 
+                        ' ,M_業者企業食材.発注入数 AS MST_入数' + 
+                        ' ,M_業者企業食材.発注単位 AS MST_発注単位' + 
+                        ' ,M_業者企業食材.単価単位 AS MST_単価単位' + 
+                        ' FROM S_仕入伝票HF AS HF' +
+                        ' LEFT JOIN [S_仕入伝票MF] AS MF WITH (NOLOCK)' + 
+                        ' ON MF.企業CD = HF.企業CD' + 
+                        ' AND MF.企業伝票番号 = HF.企業伝票番号' + 
+                        ' INNER JOIN (' + @subQuery + ') AS SUB' + 
+                        ' ON MF.企業CD = SUB.企業CD' + 
+                        ' AND MF.企業伝票番号 = SUB.企業伝票番号' +  
+                        ' LEFT JOIN [S_伝票明細備考] WITH (NOLOCK)' + 
+                        ' ON S_伝票明細備考.企業CD = MF.企業CD' + 
+                        ' AND S_伝票明細備考.企業伝票番号 = MF.企業伝票番号' + 
+                        ' AND S_伝票明細備考.行番号 = MF.行番号' + 
+                        ' LEFT JOIN [M_企業食材] WITH (NOLOCK)' + 
+                        ' ON M_企業食材.企業CD = MF.企業CD' + 
+                        ' AND M_企業食材.企業食材CD = MF.企業食材CD' + 
+                        ' LEFT LOOP JOIN [M_業者企業食材] WITH (NOLOCK)' + 
+                        ' ON M_業者企業食材.企業CD = MF.企業CD' + 
+                        ' AND M_業者企業食材.企業食材CD = MF.企業食材CD' + 
+                        ' AND M_業者企業食材.業者CD = HF.仕入先CD' + 
+                        ' AND M_業者企業食材.企業食材CD = MF.企業食材CD' + 
+                        ' WHERE' + 
+                        ' NOT EXISTS (SELECT S_電子帳簿データ.*' +
                         ' FROM S_電子帳簿データHF_納品明細書_企業 AS S_電子帳簿データ' + 
                         ' WHERE S_電子帳簿データ.企業CD = SUB.企業CD' + 
-                        ' AND S_電子帳簿データ.企業伝票番号 = SUB.企業伝票番号 ) ' 
+                        ' AND S_電子帳簿データ.企業伝票番号 = SUB.企業伝票番号 ) '
 
-        SET @sqlParmDef = N'@subQuery NVARCHAR(255)'
-        SET @sqlParmDef = @sqlParmDef + N', @intCntOUT INT OUTPUT'
+
+        SET @intError = 0
+
+        SET @sqlParmDef = N'@subQuery varchar(255)'
 
         --SELECT @sqlQuery AS [SQL文],@sqlParmDef AS [SQLパラメータ定義]
-        EXEC sp_executesql @sqlQuery, @sqlParmDef, @subQuery = @subQuery, @intCntOUT = @intCnt OUTPUT
-
-        IF @intCnt = 0 GOTO Dup_Proc
+        EXEC sp_executesql @sqlQuery, @sqlParmDef, @subQuery
+        SET @intError = @@error 
+        IF @intError <> 0 GOTO Error_Proc
 
     END
     /*------------------------------------------------------------------------*/
@@ -96,7 +165,44 @@ BEGIN
         SET @sqlQuery = ''
         SET @sqlParmDef = ''
 		
-        SET @sqlQuery = ' INSERT INTO S_電子帳簿データHF_納品明細書_企業' + 
+        SET @sqlQuery = ' INSERT INTO S_電子帳簿データHF_納品明細書_企業(' + 
+                        ' 企業CD' + 
+                        ' ,企業伝票番号' + 
+                        ' ,伝票区分' + 
+                        ' ,店舗CD' + 
+                        ' ,部門CD' + 
+                        ' ,仕入先CD' + 
+                        ' ,営業所CD' + 
+                        ' ,科目CD' + 
+                        ' ,発注日' + 
+                        ' ,仕入日' + 
+                        ' ,精算仕入日' + 
+                        ' ,返品元年月' + 
+                        ' ,消費税率' + 
+                        ' ,消費税率_軽減' + 
+                        ' ,店舗伝票合計金額' + 
+                        ' ,店舗伝票外税対象金額' + 
+                        ' ,店舗伝票外税消費税金額' + 
+                        ' ,伝票合計金額' + 
+                        ' ,伝票外税対象金額' + 
+                        ' ,伝票外税消費税金額' + 
+                        ' ,改訂番号' + 
+                        ' ,ﾕｰｻﾞID' + 
+                        ' ,更新日付' + 
+                        ' ,MST_企業名' + 
+                        ' ,MST_店舗名' + 
+                        ' ,MST_部門名' + 
+                        ' ,MST_仕入先名' + 
+                        ' ,MST_仕入先略称' + 
+                        ' ,MST_営業所名' + 
+                        ' ,MST_科目名' + 
+                        ' ,MST_適格請求書発行事業者番号' + 
+                        ' ,MST_消費税計算方法区分' + 
+                        ' ,MST_消費税計算区分' + 
+                        ' ,MST_適格請求書_確認メッセージ' + 
+                        ' ,MST_FCｵｰﾅｰ企業優先ﾌﾗｸﾞ' + 
+                        ' ,MST_FCｵｰﾅｰ企業CD' + 
+                        ' ,MST_FCｵｰﾅｰ企業名 )' + 
                         ' SELECT' +
                         '  HF.企業CD' +
                         ' ,HF.企業伝票番号' +
@@ -184,77 +290,6 @@ BEGIN
 
     END
 
-    /*------------------------------------------------------------------------*/
-    /* S_電子帳簿データMF_納品明細書_企業を登録                               */
-    /*------------------------------------------------------------------------*/
-    BEGIN
-        -- 初期化
-        SET @sqlQuery = ''
-        SET @sqlParmDef = ''
-		
-        SET @sqlQuery = ' INSERT INTO S_電子帳簿データMF_納品明細書_企業' + 
-                        ' SELECT' +
-                        '  MF.企業CD' + 
-                        ' ,MF.企業伝票番号' + 
-                        ' ,MF.行番号' + 
-                        ' ,MF.企業食材CD' + 
-                        ' ,MF.業者食材CD' + 
-                        ' ,MF.発注数量' + 
-                        ' ,MF.出荷数量' + 
-                        ' ,MF.仕入数量' + 
-                        ' ,MF.仕入単価' + 
-                        ' ,MF.店舗仕入単価' + 
-                        ' ,MF.仕入金額' + 
-                        ' ,MF.店舗仕入金額' + 
-                        ' ,S_伝票明細備考.明細備考' + 
-                        ' ,MF.消費税区分' + 
-                        ' ,MF.消費税率区分' + 
-                        ' ,MF.税抜単価' + 
-                        ' ,MF.店舗税抜単価' + 
-                        ' ,MF.単価消費税' + 
-                        ' ,MF.店舗単価消費税' + 
-                        ' ,M_企業食材.企業食材名称 AS MST_企業食材名称' + 
-                        ' ,M_業者企業食材.業者食材名称 AS MST_業者食材名称' + 
-                        ' ,M_業者企業食材.規格 AS MST_規格' + 
-                        ' ,M_業者企業食材.発注入数 AS MST_入数' + 
-                        ' ,M_業者企業食材.発注単位 AS MST_発注単位' + 
-                        ' ,M_業者企業食材.単価単位 AS MST_単価単位' + 
-                        ' FROM S_仕入伝票HF AS HF' +
-                        ' LEFT JOIN [S_仕入伝票MF] AS MF WITH (NOLOCK)' + 
-                        ' ON MF.企業CD = HF.企業CD' + 
-                        ' AND MF.企業伝票番号 = HF.企業伝票番号' + 
-                        ' INNER JOIN (' + @subQuery + ') AS SUB' + 
-                        ' ON MF.企業CD = SUB.企業CD' + 
-                        ' AND MF.企業伝票番号 = SUB.企業伝票番号' +  
-                        ' LEFT JOIN [S_伝票明細備考] WITH (NOLOCK)' + 
-                        ' ON S_伝票明細備考.企業CD = MF.企業CD' + 
-                        ' AND S_伝票明細備考.企業伝票番号 = MF.企業伝票番号' + 
-                        ' AND S_伝票明細備考.行番号 = MF.行番号' + 
-                        ' LEFT JOIN [M_企業食材] WITH (NOLOCK)' + 
-                        ' ON M_企業食材.企業CD = MF.企業CD' + 
-                        ' AND M_企業食材.企業食材CD = MF.企業食材CD' + 
-                        ' LEFT LOOP JOIN [M_業者企業食材] WITH (NOLOCK)' + 
-                        ' ON M_業者企業食材.企業CD = MF.企業CD' + 
-                        ' AND M_業者企業食材.企業食材CD = MF.企業食材CD' + 
-                        ' AND M_業者企業食材.業者CD = HF.仕入先CD' + 
-                        ' AND M_業者企業食材.企業食材CD = MF.企業食材CD' + 
-                        ' WHERE' + 
-                        ' NOT EXISTS (SELECT S_電子帳簿データ.*' +
-                        ' FROM S_電子帳簿データMF_納品明細書_企業 AS S_電子帳簿データ' + 
-                        ' WHERE S_電子帳簿データ.企業CD = SUB.企業CD' + 
-                        ' AND S_電子帳簿データ.企業伝票番号 = SUB.企業伝票番号 ) '
-
-
-        SET @intError = 0
-
-        SET @sqlParmDef = N'@subQuery varchar(255)'
-
-        --SELECT @sqlQuery AS [SQL文],@sqlParmDef AS [SQLパラメータ定義]
-        EXEC sp_executesql @sqlQuery, @sqlParmDef, @subQuery
-        SET @intError = @@error 
-        IF @intError <> 0 GOTO Error_Proc
-
-    END
 
     IF @@error <> 0
         GOTO Error_Proc
@@ -265,12 +300,6 @@ BEGIN
     RETURN 0
 
 END
-
-/* 重複時処理 */
-Dup_Proc:
-    --ロールバック
-    ROLLBACK TRANSACTION
-    RETURN 2
 
 /* エラー時処理 */
 Error_Proc:
