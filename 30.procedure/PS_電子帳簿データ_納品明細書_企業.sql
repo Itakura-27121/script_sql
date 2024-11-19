@@ -44,9 +44,6 @@ BEGIN
     BEGIN
         SET @sqlQuery = ' SELECT HF.*' + 
                         ' FROM S_仕入伝票HF AS HF WITH (UPDLOCK, ROWLOCK)' + 
-                        ' INNER JOIN S_仕入伝票MF AS MF WITH (UPDLOCK, ROWLOCK)' + 
-                        ' ON HF.企業CD = MF.企業CD' + 
-                        ' AND HF.企業伝票番号 = MF.企業伝票番号' + 
                         ' INNER JOIN (' + @subQuery + ') AS SUB' + 
                         ' ON HF.企業CD = SUB.企業CD' + 
                         ' AND HF.企業伝票番号 = SUB.企業伝票番号 '
