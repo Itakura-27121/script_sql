@@ -25,7 +25,7 @@ SELECT HF3.企業CD
      , HF3.営業所CD
      , HF3.科目CD
      , HF3.発注日
-     , HF3.納品日
+     , HF3.納品日 AS 出荷日
      , HF3.売上日
      , HF1.検品区分
      , HF3.伝票区分
