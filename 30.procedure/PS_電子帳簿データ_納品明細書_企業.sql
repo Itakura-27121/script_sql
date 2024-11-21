@@ -136,8 +136,11 @@ BEGIN
                         ' AND M_業者企業食材.企業食材CD = MF.企業食材CD' + 
                         ' AND M_業者企業食材.業者CD = HF.仕入先CD' + 
                         ' AND M_業者企業食材.企業食材CD = MF.企業食材CD' + 
-                        ' WHERE' + 
-                        ' NOT EXISTS (SELECT S_電子帳簿データ.*' +
+                        ' INNER JOIN [M_企業修正] WITH (NOLOCK)' + 
+                        ' ON M_企業修正.企業CD = HF.企業CD' + 
+                        ' WHERE' +  
+                        ' M_企業修正.電子帳簿利用開始年月_納品明細書 <= HF.精算仕入日' +
+                        ' AND NOT EXISTS (SELECT S_電子帳簿データ.*' +
                         ' FROM S_電子帳簿データHF_納品明細書_企業 AS S_電子帳簿データ' + 
                         ' WHERE S_電子帳簿データ.企業CD = SUB.企業CD' + 
                         ' AND S_電子帳簿データ.企業伝票番号 = SUB.企業伝票番号 ) '
@@ -268,8 +271,11 @@ BEGIN
                         ' INNER JOIN [M_科目] WITH (NOLOCK)' + 
                         ' ON M_科目.企業CD = HF.企業CD' + 
                         ' AND M_科目.科目CD = HF.科目CD' + 
-                        ' WHERE' + 
-                        ' NOT EXISTS (SELECT S_電子帳簿データ.*' +
+                        ' INNER JOIN [M_企業修正] WITH (NOLOCK)' + 
+                        ' ON M_企業修正.企業CD = HF.企業CD' + 
+                        ' WHERE' +  
+                        ' M_企業修正.電子帳簿利用開始年月_納品明細書 <= HF.精算仕入日' +
+                        ' AND NOT EXISTS (SELECT S_電子帳簿データ.*' +
                         ' FROM S_電子帳簿データHF_納品明細書_企業 AS S_電子帳簿データ' + 
                         ' WHERE S_電子帳簿データ.企業CD = SUB.企業CD' + 
                         ' AND S_電子帳簿データ.企業伝票番号 = SUB.企業伝票番号 ) '
