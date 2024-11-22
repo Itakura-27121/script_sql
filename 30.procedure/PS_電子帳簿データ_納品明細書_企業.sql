@@ -245,10 +245,10 @@ BEGIN
                         ' INNER JOIN (' + @subQuery + ') AS SUB' + 
                         ' ON HF.企業CD = SUB.企業CD' + 
                         ' AND HF.企業伝票番号 = SUB.企業伝票番号' + 
-                        ' INNER JOIN [S_仕入伝票ｻﾌﾞHF] AS ｻﾌﾞHF WITH (NOLOCK)' + 
+                        ' LEFT JOIN [S_仕入伝票ｻﾌﾞHF] AS ｻﾌﾞHF WITH (NOLOCK)' + 
                         ' ON ｻﾌﾞHF.企業CD = HF.企業CD' + 
                         ' AND ｻﾌﾞHF.企業伝票番号 = HF.企業伝票番号' + 
-                        ' INNER JOIN [M_取引設定] WITH (NOLOCK)' + 
+                        ' LEFT JOIN [M_取引設定] WITH (NOLOCK)' + 
                         ' ON M_取引設定.企業CD = HF.企業CD' + 
                         ' AND M_取引設定.仕入先CD = HF.仕入先CD' + 
                         ' INNER JOIN [M_企業] WITH (NOLOCK)' + 
