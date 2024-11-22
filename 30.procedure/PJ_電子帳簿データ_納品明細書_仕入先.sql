@@ -331,7 +331,7 @@ BEGIN
                         ' INNER JOIN (' + @subQuery + ') AS SUB' + 
                         ' ON HF.企業CD = SUB.企業CD' + 
                         ' AND HF.企業伝票番号 = SUB.企業伝票番号' + 
-                        ' INNER JOIN ' + @tableSUB + ' AS ｻﾌﾞHF WITH (NOLOCK)' + 
+                        ' LEFT JOIN ' + @tableSUB + ' AS ｻﾌﾞHF WITH (NOLOCK)' + 
                         ' ON ｻﾌﾞHF.企業CD = HF.企業CD' + 
                         ' AND ｻﾌﾞHF.企業伝票番号 = HF.企業伝票番号' + 
                         ' LEFT JOIN [M_取引設定] WITH (NOLOCK)' + 
