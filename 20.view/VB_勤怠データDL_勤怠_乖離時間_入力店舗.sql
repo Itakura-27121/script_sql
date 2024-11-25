@@ -214,7 +214,7 @@ GO
         ,CASE [M_社員].[給与区分] WHEN 0 THEN ISNULL([W_DL_B_勤怠実績F].[人件費], 0) ELSE 0 END AS 月給人件費
         ,ISNULL([W_DL_B_勤怠実績F].[人件費], 0) AS 支給額
     FROM [M_社員] WITH(NOLOCK)
-   CROSS JOIN [WZ_年月日] WITH(NOLOCK)
+   CROSS JOIN [WZ_年月日]
    INNER JOIN [M_企業] WITH(NOLOCK)
       ON [M_企業].[企業CD] = [M_社員].[企業CD]
     LEFT JOIN [M_店舗]
