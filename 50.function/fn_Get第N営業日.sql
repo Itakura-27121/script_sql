@@ -1,8 +1,8 @@
 CREATE FUNCTION [dbo].[fn_Get第N営業日](
-    @intKigyoCode AS INT
-    , @intTenpoCode AS INT
-    , @varKitenbi AS VARCHAR(9)
-    , @intTargetDay AS INT
+    @intKigyoCode AS NUMERIC(8, 0)
+    , @intTenpoCode AS NUMERIC(4, 0)
+    , @varKitenbi AS VARCHAR(10)
+    , @intDayCount AS INT
 )
 RETURNS VARCHAR(10)
 AS
@@ -12,7 +12,7 @@ AS
  *  引数        : @intKigyoCode : 企業CD
  *              : @intTenpoCode : 店舗CD
  *              : @varKitenbi   : 基点日 (YYYY/MM/DD)
- *              : @intTargetDay : 対象営業日
+ *              : @intDayCount  : 営業日カウント（第N営業日のNの数値。1～の整数）
  *  戻り値      : 第N営業日
  *  更新履歴    : Rev 24.11.15  V2A9-1052 ASPIT使用状況測定データのダウンロード機能 (s-1331) by 廣瀬
  ************************************************************************/
@@ -23,7 +23,7 @@ BEGIN
     FROM ( 
         SELECT
             Z_年月日.年月日
-            , ROW_NUMBER() OVER (ORDER BY Z_年月日.年月日) AS 営業日 
+            , ROW_NUMBER() OVER (ORDER BY Z_年月日.年月日) AS 日数カウント 
         FROM Z_年月日 WITH (NOLOCK) 
         WHERE Z_年月日.年月日 >= @varKitenbi
         AND NOT EXISTS ( 
@@ -34,7 +34,7 @@ BEGIN
                 AND Z_年月日.年月日 = M_店休日.年月日
         )
     ) 営業日一覧 
-    WHERE 営業日 = @intTargetDay
+    WHERE 日数カウント = @intDayCount
 
     RETURN @varEigyobi
 END
