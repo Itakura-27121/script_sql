@@ -3,190 +3,194 @@ GO
 SET ANSI_NULLS ON 
 GO
 
-DROP PROCEDURE PS_�d���`�[�X�V2019
+DROP PROCEDURE PS_仕入伝票更新2019
 GO
 
-CREATE  PROCEDURE PS_�d���`�[�X�V2019
-	@CreateDateTime		varchar(26),		/* �쐬���� */
+CREATE  PROCEDURE PS_仕入伝票更新2019
+	@CreateDateTime		varchar(26),		/* 作成日時 */
 	@AspitId			nvarchar(60),		/* AspitID */
-	@isModify			bit					/* �`�[�������ǂ��� */
+	@isModify			bit					/* 伝票訂正かどうか */
 AS
 /************************************************************************
- *  �I�u�W�F�N�g: [PS_�d���`�[�X�V2019]
- *  �@�\�T�v    : S_�d���`�[(HF,MF)�̒ǉ��E�X�V
- *  ����        : @createDateTime : �쐬����
+ *  オブジェクト: [PS_仕入伝票更新2019]
+ *  機能概要    : S_仕入伝票(HF,MF)の追加・更新
+ *  引数        : @createDateTime : 作成日時
  *              : @aspitID        : AspitID
- *              : @isModify       : �`�[�������ǂ����i1:�`�[�����A0:�`�[�o�^�j
- *  �߂�l      : �G���[�R�[�h�i���펞 0�j
- *  ���l        : [PS_�d���`�[�X�V2014] ����ɍ쐬
- *              : �����O��[W_�d���`�[�X�V2019HF(MF)] ��o�^���Ă������ƁB
- *  �X�V����    : Rev 19.7.12 No.18_015 �y���ŗ��Ή�(s-57) �V�K�쐬 by ����
- *              : Rev 24.2.29  help-11065 �`�[����(�ԕi�`�[)�Ɣ[�i���׏��̐��ʈႢ�Ή� by ����
+ *              : @isModify       : 伝票訂正かどうか（1:伝票訂正、0:伝票登録）
+ *  戻り値      : エラーコード（正常時 0）
+ *  備考        : [PS_仕入伝票更新2014] を基に作成
+ *              : ※事前に[W_仕入伝票更新2019HF(MF)] を登録しておくこと。
+ *  更新履歴    : Rev 19.7.12 No.18_015 軽減税率対応(s-57) 新規作成 by 松尾
+ *              : Rev 24.2.29  help-11065 伝票訂正(返品伝票)と納品明細書の数量違い対応 by 白水
+ *              : Rev 24.11.11 V2A9-868 納品明細書の改正電子帳簿保存法対応（s-1257）by 横尾
  ************************************************************************/
 
 SET NoCount ON
 
 /*------------------*/
-/*		��`		*/
+/*		定義		*/
 /*------------------*/
 
-/* �����Ώۃ��[�N�f�[�^ */
-DECLARE @kigyoCode			numeric(8, 0)	/* ���CD */
-DECLARE @denpyoNumber		numeric(8, 0)	/* ��Ɠ`�[�ԍ� */
-DECLARE @shiiresakiCode		numeric(8, 0)	/* �d����CD */
-DECLARE @rowNumber			numeric(2, 0)	/* �s�ԍ� */
-DECLARE @seisanShiireDate	varchar(10)		/* ���Z�d���� */
-DECLARE @userId				varchar(8)		/* հ��ID */
+/* 処理対象ワークデータ */
+DECLARE @kigyoCode			numeric(8, 0)	/* 企業CD */
+DECLARE @denpyoNumber		numeric(8, 0)	/* 企業伝票番号 */
+DECLARE @shiiresakiCode		numeric(8, 0)	/* 仕入先CD */
+DECLARE @rowNumber			numeric(2, 0)	/* 行番号 */
+DECLARE @seisanShiireDate	varchar(10)		/* 精算仕入日 */
+DECLARE @userId				varchar(8)		/* ﾕｰｻﾞID */
 
-/* ���ʕϐ� */
-DECLARE @intLoopCnt					int 			/* ٰ�߶��� */
-DECLARE @varSysDate					varchar(19)		/* ���ѓ��t */
-DECLARE @intError					int				/* �װ���� */
-DECLARE @intSoftomFlg				int         	/* �\�t�����Ώۊ���׸� */
-DECLARE @intUsingDayFlg				int         	/* �g�p�����p�t���O */
-DECLARE @intKowakeNyuryokuRiyouFlg	int				/* ���������͗��p�t���O */
-DECLARE @strKaikake					varchar(10)		/* ���|���p */
+/* 共通変数 */
+DECLARE @intLoopCnt					int 			/* ﾙｰﾌﾟｶｳﾝﾀ */
+DECLARE @varSysDate					varchar(19)		/* ｼｽﾃﾑ日付 */
+DECLARE @intError					int				/* ｴﾗｰｺｰﾄﾞ */
+DECLARE @intSoftomFlg				int         	/* ソフメリ対象企業ﾌﾗｸﾞ */
+DECLARE @intUsingDayFlg				int         	/* 使用日利用フラグ */
+DECLARE @intKowakeNyuryokuRiyouFlg	int				/* 小分け入力利用フラグ */
+DECLARE @strKaikake					varchar(10)		/* 買掛締用 */
 
-/* S_�d���`�[MF�p�ϐ� */
-DECLARE @intKessan				int 			/* ���Z�� */
-DECLARE @intGetudoFlg			int 			/* ���x�׸� */
+/* S_仕入伝票MF用変数 */
+DECLARE @intKessan				int 			/* 決算日 */
+DECLARE @intGetudoFlg			int 			/* 月度ﾌﾗｸﾞ */
 
-/* �݌ɒ���(�폜)�p�ϐ� */
-DECLARE @vcrSyokuzaiCd		varchar(13)     /* ��ƐH��CD */
-DECLARE @vcrKigyo			numeric(8,0)    /* ���CD */
-DECLARE @vcrTenpo			numeric(4,0)    /* �X��CD */
-DECLARE @vcrBumon			numeric(4,0)   	/* ����CD */
-DECLARE @vcrSu				money    		/* ���� */
-DECLARE @vcrTenpoKin		numeric(9,0)    /* �X�܋��z */
-DECLARE @vcrTenpoTan		money    		/* �X�܋��z */
-DECLARE @vcrHonbuKin		numeric(9,0)   	/* �{�����z */
-DECLARE @vcrHonbuTan		money   		/* �{�����z */
-DECLARE @vcrDate			varchar(10)    	/* ���Z�d���� */
-DECLARE @vcrKbn				int		    	/* �`�[�敪 */
-DECLARE @vcrKeihiKeijoKbn	int		   		/* �o��Ȗڍ݌Ɍv��敪(0:�v�サ�Ȃ��A1:�v�シ��) */
-DECLARE @vcrKeihiKbn		int	    		/* �o��敪			   (0:�d���A	  1:�o��) */
-DECLARE @vcrTankaKbnS		int	    		/* �P���v�Z�敪2	   (0:����P�ʁA  1:�X�ܒP��) */
-DECLARE @vcrDateShime		varchar(7)     	/* �݌ɒ��� */
-DECLARE @vcrFromDateGetu	varchar(10)		/* ���x�J�n�� */
-DECLARE @vcrToDateGetu		varchar(10)     /* ���x�I���� */
-DECLARE @vcrDateTana		varchar(10)    	/* �Ώی��x�̍ŐV�I���� */
+/* 在庫調整(削除)用変数 */
+DECLARE @vcrSyokuzaiCd		varchar(13)     /* 企業食材CD */
+DECLARE @vcrKigyo			numeric(8,0)    /* 企業CD */
+DECLARE @vcrTenpo			numeric(4,0)    /* 店舗CD */
+DECLARE @vcrBumon			numeric(4,0)   	/* 部門CD */
+DECLARE @vcrSu				money    		/* 数量 */
+DECLARE @vcrTenpoKin		numeric(9,0)    /* 店舗金額 */
+DECLARE @vcrTenpoTan		money    		/* 店舗金額 */
+DECLARE @vcrHonbuKin		numeric(9,0)   	/* 本部金額 */
+DECLARE @vcrHonbuTan		money   		/* 本部金額 */
+DECLARE @vcrDate			varchar(10)    	/* 精算仕入日 */
+DECLARE @vcrKbn				int		    	/* 伝票区分 */
+DECLARE @vcrKeihiKeijoKbn	int		   		/* 経費科目在庫計上区分(0:計上しない、1:計上する) */
+DECLARE @vcrKeihiKbn		int	    		/* 経費区分			   (0:仕入、	  1:経費) */
+DECLARE @vcrTankaKbnS		int	    		/* 単価計算区分2	   (0:部門単位、  1:店舗単位) */
+DECLARE @vcrDateShime		varchar(7)     	/* 在庫締日 */
+DECLARE @vcrFromDateGetu	varchar(10)		/* 月度開始日 */
+DECLARE @vcrToDateGetu		varchar(10)     /* 月度終了日 */
+DECLARE @vcrDateTana		varchar(10)    	/* 対象月度の最新棚卸日 */
 
-DECLARE @intZaikoFlg	int						/* �݌��׸� */
-DECLARE @intWork_Z		int						/* �݌Ƀ��[�N�ϐ� */
-DECLARE @vcrDateTana_Saishin	varchar(10)    	/* �ŐV�I���� */
-DECLARE @vcrGetsudo_From		varchar(10)     /* ���x�͈�(From) */
-DECLARE @vcrGetsudo_To 			varchar(10)     /* ���x�͈�(TO) */
-DECLARE @TsukiKbn 				int             /* ���敪 (0:����,1:����) */
-DECLARE @ShimeNengetsu 			varchar(7)		/* ���N�� */
+DECLARE @intZaikoFlg	int						/* 在庫ﾌﾗｸﾞ */
+DECLARE @intWork_Z		int						/* 在庫ワーク変数 */
+DECLARE @vcrDateTana_Saishin	varchar(10)    	/* 最新棚卸日 */
+DECLARE @vcrGetsudo_From		varchar(10)     /* 月度範囲(From) */
+DECLARE @vcrGetsudo_To 			varchar(10)     /* 月度範囲(TO) */
+DECLARE @TsukiKbn 				int             /* 月区分 (0:当月,1:翌月) */
+DECLARE @ShimeNengetsu 			varchar(7)		/* 締年月 */
 
-/* �݌ɒ���(�ǉ�)�p�ϐ� */
-DECLARE @vcrDate_Prev	varchar(10)					/* ���Z�d����(�X�V�O) */
-DECLARE @TsukiKbn_Prev	int							/* ���敪(�X�V�O) (0:����,1:����) */
+/* 在庫調整(追加)用変数 */
+DECLARE @vcrDate_Prev	varchar(10)					/* 精算仕入日(更新前) */
+DECLARE @TsukiKbn_Prev	int							/* 月区分(更新前) (0:当月,1:翌月) */
 
-DECLARE @intUpdateTypeOfLastShiire	int				/* �ŏI�d���X�V�敪 (0:�X�V�Ȃ��A1:����f�[�^�ōX�V�A2:�����d���`�[�f�[�^�ōX�V) */
-DECLARE @vcrGetsudoNext_From		varchar(10)     /* �����x�͈�(From) */
-DECLARE @vcrGetsudoNext_To 			varchar(10)     /* �����x�͈�(TO) */
-DECLARE @vcrTouLastShiireDate		varchar(10)		/* �������ŏI�d���� */
-DECLARE @vcrTouLastHonbuTanka		money			/* �������{���ŏI�d���P�� */
-DECLARE @vcrTouLastTenpoTanka		money			/* �������ŏI�d���P�� */
-DECLARE @vcrYokuLastShiireDate		varchar(10)		/* �������ŏI�d���� */
-DECLARE @vcrYokuLastHonbuTanka		money			/* �������{���ŏI�d���P�� */
-DECLARE @vcrYokuLastTenpoTanka		money			/* �������ŏI�d���P�� */
+DECLARE @intUpdateTypeOfLastShiire	int				/* 最終仕入更新区分 (0:更新なし、1:今回データで更新、2:既存仕入伝票データで更新) */
+DECLARE @vcrGetsudoNext_From		varchar(10)     /* 翌月度範囲(From) */
+DECLARE @vcrGetsudoNext_To 			varchar(10)     /* 翌月度範囲(TO) */
+DECLARE @vcrTouLastShiireDate		varchar(10)		/* 当月末最終仕入日 */
+DECLARE @vcrTouLastHonbuTanka		money			/* 当月末本部最終仕入単価 */
+DECLARE @vcrTouLastTenpoTanka		money			/* 当月末最終仕入単価 */
+DECLARE @vcrYokuLastShiireDate		varchar(10)		/* 翌月末最終仕入日 */
+DECLARE @vcrYokuLastHonbuTanka		money			/* 翌月末本部最終仕入単価 */
+DECLARE @vcrYokuLastTenpoTanka		money			/* 翌月末最終仕入単価 */
+
+/* S_履歴_電子帳簿データHF/MF_納品明細書_企業登録用、S_電子帳簿データHF/MF_納品明細書_企業更新用変数 */
+DECLARE @vcrDenpyoNumber			numeric(8, 0)	/* 企業伝票番号 */
 
 /*------------------*/
-/*	 	����		*/
+/*	 	処理		*/
 /*------------------*/
 
-/* �������`�[���[�N�f�[�^�̎擾�i����JOIN����̂�����邽�߁j */
-SELECT @kigyoCode        = HF.[���CD]
-      ,@denpyoNumber     = HF.[��Ɠ`�[�ԍ�]
-	  ,@shiiresakiCode   = HF.[�d����CD]
-	  ,@rowNumber        = MF.[�s�ԍ�]
-	  ,@seisanShiireDate = HF.[���Z�d����]
-	  ,@userId           = HF.[հ��ID]
-  FROM [W_�d���`�[�X�V2019HF] AS HF WITH(NOLOCK)
- INNER JOIN [W_�d���`�[�X�V2019MF] AS MF WITH(NOLOCK)
-    ON MF.[�쐬����]     = HF.[�쐬����]
+/* ■処理伝票ワークデータの取得（毎回JOINするのを避けるため） */
+SELECT @kigyoCode        = HF.[企業CD]
+      ,@denpyoNumber     = HF.[企業伝票番号]
+	  ,@shiiresakiCode   = HF.[仕入先CD]
+	  ,@rowNumber        = MF.[行番号]
+	  ,@seisanShiireDate = HF.[精算仕入日]
+	  ,@userId           = HF.[ﾕｰｻﾞID]
+  FROM [W_仕入伝票更新2019HF] AS HF WITH(NOLOCK)
+ INNER JOIN [W_仕入伝票更新2019MF] AS MF WITH(NOLOCK)
+    ON MF.[作成日時]     = HF.[作成日時]
    AND MF.[AspitID]      = HF.[AspitID]
-   AND MF.[���CD]       = HF.[���CD]
-   AND MF.[��Ɠ`�[�ԍ�] = HF.[��Ɠ`�[�ԍ�]
- WHERE HF.[�쐬����] = @createDateTime
+   AND MF.[企業CD]       = HF.[企業CD]
+   AND MF.[企業伝票番号] = HF.[企業伝票番号]
+ WHERE HF.[作成日時] = @createDateTime
    AND HF.[AspitID]  = @aspitId
 
-/* �����Z���A���x�t���O�̎擾 */
-SELECT @intKessan    = [���Z��]
-	  ,@intGetudoFlg = [���x�׸�]
-  FROM [M_���] WITH(NOLOCK)
- WHERE [���CD] = @kigyoCode
+/* ■決算日、月度フラグの取得 */
+SELECT @intKessan    = [決算日]
+	  ,@intGetudoFlg = [月度ﾌﾗｸﾞ]
+  FROM [M_企業] WITH(NOLOCK)
+ WHERE [企業CD] = @kigyoCode
 
 IF @intKessan IS NULL 
 	RETURN 100 
 	
-/* ��S_���|��F���� */
+/* ■S_買掛締Fﾁｪｯｸ */
 SET @strKaikake = ''
 SELECT 
-	@strKaikake = ���|���N���� 
+	@strKaikake = 買掛締年月日 
 FROM 
-	VK_���|�����
+	VK_買掛制御日
 WHERE 
-	�d����CD     = @shiiresakiCode
-AND ���CD       = @kigyoCode
-AND ���|���N���� >= @seisanShiireDate
+	仕入先CD     = @shiiresakiCode
+AND 企業CD       = @kigyoCode
+AND 買掛締年月日 >= @seisanShiireDate
 
 IF @strKaikake<>'' 
 	RETURN '9' + REPLACE(@strKaikake,'/','')
 
-/*�� M_�������۰ق����ؑΏۂ��ǂ������׸ނ��擾�i�擾�ł��Ȃ������ꍇ�� 0�j */
+/*■ M_発注ｺﾝﾄﾛｰﾙよりｿﾌﾒﾘ対象かどうかのﾌﾗｸﾞを取得（取得できなかった場合は 0） */
 SET @intSoftomFlg              = 0
 SET @intUsingDayFlg            = 0
 SET @intKowakeNyuryokuRiyouFlg = 0
-SELECT @intSoftomFlg              = [���؎g�p�׸�]
-	  ,@intUsingDayFlg            = [�g�p�����p�敪]
-	  ,@intKowakeNyuryokuRiyouFlg = [���������͗��p�敪]
-  FROM [M_�������۰�] WITH(NOLOCK)
- WHERE [���CD] = @kigyoCode
+SELECT @intSoftomFlg              = [ｿﾌﾒﾘ使用ﾌﾗｸﾞ]
+	  ,@intUsingDayFlg            = [使用日利用区分]
+	  ,@intKowakeNyuryokuRiyouFlg = [小分け入力利用区分]
+  FROM [M_発注ｺﾝﾄﾛｰﾙ] WITH(NOLOCK)
+ WHERE [企業CD] = @kigyoCode
 
-/* ��M_�݌ɺ��۰ق����݂��邩�H */
+/* ■M_在庫ｺﾝﾄﾛｰﾙが存在するか？ */
 SET @intZaikoFlg = 0
 SELECT @intZaikoFlg      = 1
-	  ,@ShimeNengetsu    = [���N��]
-	  ,@vcrKeihiKeijoKbn = [�o��Ȗڍ݌Ɍv��敪]
-	  ,@vcrTankaKbnS     = [�P���v�Z�敪2]
-  FROM [M_�݌ɺ��۰�] WITH(NOLOCK)
- WHERE [���CD] = @kigyoCode
+	  ,@ShimeNengetsu    = [締年月]
+	  ,@vcrKeihiKeijoKbn = [経費科目在庫計上区分]
+	  ,@vcrTankaKbnS     = [単価計算区分2]
+  FROM [M_在庫ｺﾝﾄﾛｰﾙ] WITH(NOLOCK)
+ WHERE [企業CD] = @kigyoCode
 
-/* M_�݌ɺ��۰ق����݂����Ƃ̂ݍ݌ɒ�F�������s�� */
+/* M_在庫ｺﾝﾄﾛｰﾙが存在する企業のみ在庫締Fﾁｪｯｸを行う */
 IF @intZaikoFlg = 1
 BEGIN
-	/* �@�w�萸�Z�d�������������ς݂��H */
+	/* ①指定精算仕入日が締処理済みか？ */
 	SET @strKaikake = NULL
-	SELECT @strKaikake = [���N��]
-	  FROM [M_�݌ɺ��۰�]
-	 WHERE [���CD] = @kigyoCode
-	   AND [���N��] >= dbo.fn_GetGetsudo(@seisanShiireDate,@intKessan,@intGetudoFlg)
+	SELECT @strKaikake = [締年月]
+	  FROM [M_在庫ｺﾝﾄﾛｰﾙ]
+	 WHERE [企業CD] = @kigyoCode
+	   AND [締年月] >= dbo.fn_GetGetsudo(@seisanShiireDate,@intKessan,@intGetudoFlg)
 	
-	/* ���݂����ꍇ�A�������ςݴװ */
+	/* 存在した場合、締処理済みｴﾗｰ */
 	IF @strKaikake<>'' and Not @strKaikake IS NULL
 	BEGIN 
-		SELECT @vcrToDateGetu=�I���� FROM dbo.fn_GetGetsudoHanni(@strKaikake,@intKessan,@intGetudoFlg)
+		SELECT @vcrToDateGetu=終了日 FROM dbo.fn_GetGetsudoHanni(@strKaikake,@intKessan,@intGetudoFlg)
 		RETURN '7' + REPLACE(@vcrToDateGetu,'/','')
 	END
 	
-	/* �A�w�萸�Z�d�������݌ɊǗ����ԓ����H */
+	/* ②指定精算仕入日が在庫管理期間内か？ */
 	IF NOT @ShimeNengetsu IS NULL and @ShimeNengetsu<>''
 	BEGIN
 		SET @strKaikake = NULL
 		SELECT 
-			@strKaikake = LEFT(REPLACE(CONVERT(varchar,DATEADD(m,3,���N�� + '/01'),120),'-','/'),7)
+			@strKaikake = LEFT(REPLACE(CONVERT(varchar,DATEADD(m,3,締年月 + '/01'),120),'-','/'),7)
 		FROM 
-			M_�݌ɺ��۰�
-		WHERE ���CD = @kigyoCode
-		AND   	LEFT(REPLACE(CONVERT(varchar,DATEADD(m,2,���N�� + '/01'),120),'-','/'),7) < dbo.fn_GetGetsudo(@seisanShiireDate,@intKessan,@intGetudoFlg)
+			M_在庫ｺﾝﾄﾛｰﾙ
+		WHERE 企業CD = @kigyoCode
+		AND   	LEFT(REPLACE(CONVERT(varchar,DATEADD(m,2,締年月 + '/01'),120),'-','/'),7) < dbo.fn_GetGetsudo(@seisanShiireDate,@intKessan,@intGetudoFlg)
 		
-		/* ���݂����ꍇ�A�݌ɊǗ����ԊO�װ */
+		/* 存在した場合、在庫管理期間外ｴﾗｰ */
 		IF @strKaikake<>'' and Not @strKaikake IS NULL
 		BEGIN 
-			SELECT @vcrFromDateGetu=�J�n�� FROM dbo.fn_GetGetsudoHanni(@strKaikake,@intKessan,@intGetudoFlg)
+			SELECT @vcrFromDateGetu=開始日 FROM dbo.fn_GetGetsudoHanni(@strKaikake,@intKessan,@intGetudoFlg)
 			RETURN '8' + REPLACE(@vcrFromDateGetu,'/','')
 		END
 	END
@@ -197,7 +201,7 @@ BEGIN
 		BEGIN 
 			SET @varSysDate=LEFT(REPLACE(CONVERT(varchar,DATEADD(m,-2,GETDATE()),120),'-','/'),10)			
 			SET @varSysDate = dbo.fn_GetGetsudo(@varSysDate,@intKessan,@intGetudoFlg)
-			SELECT @vcrFromDateGetu=�I���� FROM dbo.fn_GetGetsudoHanni(@varSysDate,@intKessan,@intGetudoFlg)
+			SELECT @vcrFromDateGetu=終了日 FROM dbo.fn_GetGetsudoHanni(@varSysDate,@intKessan,@intGetudoFlg)
 			RETURN '6' + REPLACE(@vcrFromDateGetu,'/','')
 		END
 		
@@ -206,58 +210,58 @@ BEGIN
 		BEGIN 
 			SET @varSysDate=LEFT(REPLACE(CONVERT(varchar,DATEADD(m,1,GETDATE()),120),'-','/'),10)			
 			SET @varSysDate = dbo.fn_GetGetsudo(@varSysDate,@intKessan,@intGetudoFlg)
-			SELECT @vcrToDateGetu=�J�n�� FROM dbo.fn_GetGetsudoHanni(@varSysDate,@intKessan,@intGetudoFlg)
+			SELECT @vcrToDateGetu=開始日 FROM dbo.fn_GetGetsudoHanni(@varSysDate,@intKessan,@intGetudoFlg)
 			RETURN '5' + REPLACE(@vcrToDateGetu,'/','')
 		END
 	END
 END
 
 
-/* SYSTEM���t�擾 */
+/* SYSTEM日付取得 */
 SET @varSysDate=REPLACE(CONVERT(varchar,GETDATE(),120),'-','/')
 
 SET @vcrDate_Prev = ''
 
 --------------------------------------------------------------------------------
 --
--- �� [M_�݌ɺ��۰�] �����݂����Ƃ̏ꍇ�A�݌ɒ���(�폜) ���s��
+-- ■ [M_在庫ｺﾝﾄﾛｰﾙ] が存在する企業の場合、在庫調整(削除) を行う
 --
 --------------------------------------------------------------------------------
 
 IF @intZaikoFlg = 1
 BEGIN
-	/* �݌ɒ���(�폜) */
+	/* 在庫調整(削除) */
 	DECLARE csrKoushinSyokuzai CURSOR FOR 
-	SELECT [S_�d���`�[HF].[���CD]
-		  ,[S_�d���`�[HF].[�X��CD]
-		  ,[S_�d���`�[HF].[����CD]
-		  ,[S_�d���`�[MF].[��ƐH��CD]
-		  ,[S_�d���`�[MF].[�d������]
-		  ,[S_�d���`�[MF].[�X�܎d�����z]
-		  ,[S_�d���`�[MF].[�d�����z]
-		  ,[S_�d���`�[HF].[���Z�d����]
-		  ,[S_�d���`�[HF].[�`�[�敪]
-		  ,[M_�Ȗ�].[�o��敪]
-	  FROM [S_�d���`�[HF]
-	 INNER JOIN [S_�d���`�[MF]
-	    ON [S_�d���`�[MF].[���CD]       = [S_�d���`�[HF].[���CD]
-	   AND [S_�d���`�[MF].[��Ɠ`�[�ԍ�] = [S_�d���`�[HF].[��Ɠ`�[�ԍ�]
-	  LEFT JOIN [M_�Ȗ�]
-	    ON [M_�Ȗ�].[���CD] = [S_�d���`�[HF].[���CD]
-	   AND [M_�Ȗ�].[�Ȗ�CD] = [S_�d���`�[HF].[�Ȗ�CD]
-	 WHERE [S_�d���`�[HF].[���CD]       = @kigyoCode
-	   AND [S_�d���`�[HF].[��Ɠ`�[�ԍ�] = @denpyoNumber
+	SELECT [S_仕入伝票HF].[企業CD]
+		  ,[S_仕入伝票HF].[店舗CD]
+		  ,[S_仕入伝票HF].[部門CD]
+		  ,[S_仕入伝票MF].[企業食材CD]
+		  ,[S_仕入伝票MF].[仕入数量]
+		  ,[S_仕入伝票MF].[店舗仕入金額]
+		  ,[S_仕入伝票MF].[仕入金額]
+		  ,[S_仕入伝票HF].[精算仕入日]
+		  ,[S_仕入伝票HF].[伝票区分]
+		  ,[M_科目].[経費区分]
+	  FROM [S_仕入伝票HF]
+	 INNER JOIN [S_仕入伝票MF]
+	    ON [S_仕入伝票MF].[企業CD]       = [S_仕入伝票HF].[企業CD]
+	   AND [S_仕入伝票MF].[企業伝票番号] = [S_仕入伝票HF].[企業伝票番号]
+	  LEFT JOIN [M_科目]
+	    ON [M_科目].[企業CD] = [S_仕入伝票HF].[企業CD]
+	   AND [M_科目].[科目CD] = [S_仕入伝票HF].[科目CD]
+	 WHERE [S_仕入伝票HF].[企業CD]       = @kigyoCode
+	   AND [S_仕入伝票HF].[企業伝票番号] = @denpyoNumber
 	 ORDER BY
-	       [S_�d���`�[HF].[���CD]
-		  ,[S_�d���`�[HF].[�X��CD]
-		  ,[S_�d���`�[HF].[����CD]
-		  ,[S_�d���`�[HF].[���Z�d����]
-		  ,[S_�d���`�[MF].[��ƐH��CD]
+	       [S_仕入伝票HF].[企業CD]
+		  ,[S_仕入伝票HF].[店舗CD]
+		  ,[S_仕入伝票HF].[部門CD]
+		  ,[S_仕入伝票HF].[精算仕入日]
+		  ,[S_仕入伝票MF].[企業食材CD]
 	
-	/* �J�[�\���̃I�[�v�� */
+	/* カーソルのオープン */
 	OPEN csrKoushinSyokuzai	
 	
-	/* ���R�[�h�f�[�^�̓Ǎ��� */
+	/* レコードデータの読込み */
 	FETCH NEXT FROM csrKoushinSyokuzai 
 	      INTO @vcrKigyo,
 			   @vcrTenpo,
@@ -270,16 +274,16 @@ BEGIN
 			   @vcrKbn,
 			   @vcrKeihiKbn
 	
-	/* �ΏېH�ނ�����ꍇ�̂ݏ��� */
+	/* 対象食材がある場合のみ処理 */
 	IF @@FETCH_STATUS <> -1 
 	BEGIN
-		/* ���Z�d����(�݌ɒ���(�폜)��)�̕ێ� */
+		/* 精算仕入日(在庫調整(削除)時)の保持 */
 		SET @vcrDate_Prev = @vcrDate
 		
-		/* �擾�������J��Ԃ� */
+		/* 取得件数分繰り返す */
 		WHILE @@FETCH_STATUS <> -1
 		BEGIN
-			/* �ԕi�`�[�ɂ��ẮA�d�����ʁE�X�܎d�����z�E�d�����z�̕������t�]������ */
+			/* 返品伝票については、仕入数量・店舗仕入金額・仕入金額の符号を逆転させる */
 			IF @vcrKbn = 1
 			BEGIN
 				SET @vcrSu = -1 * @vcrSu
@@ -287,7 +291,7 @@ BEGIN
 				SET @vcrHonbuKin = -1 * @vcrHonbuKin
 			END
 			
-			/* �o��敪�݌Ɍv��敪=0�i�v�サ�Ȃ��j�̏ꍇ�A�o��Ȗڂ͐��ʁE���z���X�V���Ȃ� */
+			/* 経費区分在庫計上区分=0（計上しない）の場合、経費科目は数量・金額を更新しない */
 			IF @vcrKeihiKeijoKbn = 0 and @vcrKeihiKbn = 1
 			BEGIN
 				SET @vcrSu = 0
@@ -295,107 +299,107 @@ BEGIN
 				SET @vcrHonbuKin = 0
 			END
 			
-			/* �݌�̧�ّ������� */
+			/* 在庫ﾌｧｲﾙ存在ﾁｪｯｸ */
 			SET @intWork_Z = 0
 			SET @vcrDateShime = 0
 			SELECT
 				 @intWork_Z = COUNT(*)
-				,@vcrDateShime = MAX(�N��)
+				,@vcrDateShime = MAX(年月)
 			FROM
-				G_�݌�F
+				G_在庫F
 			WHERE
-				���CD = @vcrKigyo
-			AND �X��CD = @vcrTenpo
-			AND ����CD = @vcrBumon
-			AND ��ƐH��CD = @vcrSyokuzaiCd
+				企業CD = @vcrKigyo
+			AND 店舗CD = @vcrTenpo
+			AND 部門CD = @vcrBumon
+			AND 企業食材CD = @vcrSyokuzaiCd
 			
 			IF @ShimeNengetsu IS NULL OR @ShimeNengetsu = ''
-			BEGIN	/* �݌ɒ��N�������݂��Ȃ��ꍇ */
+			BEGIN	/* 在庫締年月が存在しない場合 */
 				IF @intWork_Z = 0
-					/* �݌Ƀt�@�C�������݂��Ȃ��ꍇ�̓V�X�e�����t-1�������g�p���� */
+					/* 在庫ファイルが存在しない場合はシステム日付-1ヶ月を使用する */
 					SET @vcrDateShime = CONVERT(varchar(7),dbo.fn_GetGetsudo(REPLACE(CONVERT(varchar(10),DateAdd(m,-1,GETDATE()),120),'-','/'),@intKessan,@intGetudoFlg))
 			END
 			ELSE
-			BEGIN	/* �݌ɒ��N�������݂���ꍇ */
+			BEGIN	/* 在庫締年月が存在する場合 */
 				IF @intWork_Z = 0
-					/* �݌Ƀt�@�C�������݂��Ȃ��ꍇ�͍݌ɒ��N��+1�������g�p���� */
+					/* 在庫ファイルが存在しない場合は在庫締年月+1ヶ月を使用する */
 					SET @vcrDateShime = REPLACE(CONVERT(varchar(7),DateAdd(m,1,CONVERT(datetime,@ShimeNengetsu + '/01')),120),'-','/')
 			END
 			
-			/* �ŐV�I�����̎擾 */
+			/* 最新棚卸日の取得 */
 			SET @vcrDateTana_Saishin = '0000/00/00'
 			SELECT
-				@vcrDateTana_Saishin = ISNULL(MAX(�N����),'0000/00/00')
+				@vcrDateTana_Saishin = ISNULL(MAX(年月日),'0000/00/00')
 			FROM
-				G_�I��F
+				G_棚卸F
 			WHERE
-				���CD = @vcrKigyo
-			AND �X��CD = @vcrTenpo
-			AND ����CD = @vcrBumon
-			AND ��ƐH��CD = @vcrSyokuzaiCd
+				企業CD = @vcrKigyo
+			AND 店舗CD = @vcrTenpo
+			AND 部門CD = @vcrBumon
+			AND 企業食材CD = @vcrSyokuzaiCd
 			
-			/* �����Ώۊ��Ԃ̎擾 */
+			/* 処理対象期間の取得 */
 			SELECT
-				 @vcrGetsudo_From = �J�n��
-				,@vcrGetsudo_To = �I����
+				 @vcrGetsudo_From = 開始日
+				,@vcrGetsudo_To = 終了日
 			FROM
 				dbo.fn_GetGetsudoHanni(@vcrDateShime,@intKessan,@intGetudoFlg)
 			
-			/* �����Ώی��ŐV�I�����̎擾 */
+			/* 処理対象月最新棚卸日の取得 */
 			SET @vcrDateTana = '0000/00/00'
 			SELECT
-				@vcrDateTana = ISNULL(MAX(�N����),'0000/00/00')
+				@vcrDateTana = ISNULL(MAX(年月日),'0000/00/00')
 			FROM
-				G_�I��F
+				G_棚卸F
 			WHERE
-				���CD = @vcrKigyo
-			AND �X��CD = @vcrTenpo
-			AND ����CD = @vcrBumon
-			AND ��ƐH��CD = @vcrSyokuzaiCd
-			AND �N���� BETWEEN @vcrGetsudo_From AND @vcrGetsudo_To
+				企業CD = @vcrKigyo
+			AND 店舗CD = @vcrTenpo
+			AND 部門CD = @vcrBumon
+			AND 企業食材CD = @vcrSyokuzaiCd
+			AND 年月日 BETWEEN @vcrGetsudo_From AND @vcrGetsudo_To
 			
-			/* �Ώی����� */
+			/* 対象月判定 */
 			IF dbo.fn_GetGetsudo(@vcrDate,@intKessan,@intGetudoFlg) = @vcrDateShime 
-				SET @TsukiKbn = 0		/* ���� */
+				SET @TsukiKbn = 0		/* 当月 */
 			ELSE
 				IF dbo.fn_GetGetsudo(@vcrDate,@intKessan,@intGetudoFlg) = REPLACE(CONVERT(varchar(7),DateAdd(m,1,CONVERT(datetime,@vcrDateShime + '/01')),120),'-','/') 
-					SET @TsukiKbn = 1	/* ���� */
+					SET @TsukiKbn = 1	/* 翌月 */
 				ELSE
 					BEGIN
-						SET @intError =  CONVERT(int,'4' + SUBSTRING(@vcrDateShime,1,4) + SUBSTRING(@vcrDateShime,6,2))		/* �O�X���̒��������s���Ă��Ȃ� */
+						SET @intError =  CONVERT(int,'4' + SUBSTRING(@vcrDateShime,1,4) + SUBSTRING(@vcrDateShime,6,2))		/* 前々月の締処理が行われていない */
 						GOTO Error_RollBack
 					END
 			
-			/* �݌�F�X�V�i����o�^���z�����������j */
-			UPDATE G_�݌�F SET
-				   [�����d�����ɐ�]			= [�����d�����ɐ�]			- CASE WHEN @TsukiKbn = 0 THEN @vcrSu ELSE 0 END
-				  ,[�����d�����ɋ��z]		= [�����d�����ɋ��z]		- CASE WHEN @TsukiKbn = 0 THEN @vcrTenpoKin ELSE 0 END
-				  ,[�����{���d�����ɋ��z]	= [�����{���d�����ɋ��z]	- CASE WHEN @TsukiKbn = 0 THEN @vcrHonbuKin ELSE 0 END
-				  ,[�����d�����ɐ�]			= [�����d�����ɐ�]			- CASE WHEN @TsukiKbn = 1 THEN @vcrSu ELSE 0 END
-				  ,[�����d�����ɋ��z]		= [�����d�����ɋ��z]		- CASE WHEN @TsukiKbn = 1 THEN @vcrTenpoKin ELSE 0 END
-				  ,[�����{���d�����ɋ��z]	= [�����{���d�����ɋ��z]	- CASE WHEN @TsukiKbn = 1 THEN @vcrHonbuKin ELSE 0 END
-				  ,[���݌ɐ�]				= [���݌ɐ�]				- CASE WHEN @vcrDate > @vcrDateTana_Saishin THEN @vcrSu ELSE 0 END
-				  ,[���݌ɋ��z]				= [���݌ɋ��z]				- CASE WHEN @vcrDate > @vcrDateTana_Saishin THEN @vcrTenpoKin ELSE 0 END
-				  ,[�����I���o�ɐ�]			= [�����I���o�ɐ�]			- CASE WHEN @vcrDate <= @vcrDateTana AND @TsukiKbn = 0 THEN @vcrSu ELSE 0 END
-				  ,[�����I���o�ɋ��z]		= [�����I���o�ɋ��z]		- CASE WHEN @vcrDate <= @vcrDateTana AND @TsukiKbn = 0 THEN @vcrTenpoKin ELSE 0 END
-				  ,[�����I���o�ɐ�]			= [�����I���o�ɐ�]			- CASE WHEN @vcrDate <= @vcrDateTana_Saishin AND ((@TsukiKbn = 1) OR (@TsukiKbn = 0 AND '0000/00/00' = @vcrDateTana))
+			/* 在庫F更新（今回登録金額を差し引く） */
+			UPDATE G_在庫F SET
+				   [当月仕入入庫数]			= [当月仕入入庫数]			- CASE WHEN @TsukiKbn = 0 THEN @vcrSu ELSE 0 END
+				  ,[当月仕入入庫金額]		= [当月仕入入庫金額]		- CASE WHEN @TsukiKbn = 0 THEN @vcrTenpoKin ELSE 0 END
+				  ,[当月本部仕入入庫金額]	= [当月本部仕入入庫金額]	- CASE WHEN @TsukiKbn = 0 THEN @vcrHonbuKin ELSE 0 END
+				  ,[翌月仕入入庫数]			= [翌月仕入入庫数]			- CASE WHEN @TsukiKbn = 1 THEN @vcrSu ELSE 0 END
+				  ,[翌月仕入入庫金額]		= [翌月仕入入庫金額]		- CASE WHEN @TsukiKbn = 1 THEN @vcrTenpoKin ELSE 0 END
+				  ,[翌月本部仕入入庫金額]	= [翌月本部仕入入庫金額]	- CASE WHEN @TsukiKbn = 1 THEN @vcrHonbuKin ELSE 0 END
+				  ,[現在庫数]				= [現在庫数]				- CASE WHEN @vcrDate > @vcrDateTana_Saishin THEN @vcrSu ELSE 0 END
+				  ,[現在庫金額]				= [現在庫金額]				- CASE WHEN @vcrDate > @vcrDateTana_Saishin THEN @vcrTenpoKin ELSE 0 END
+				  ,[当月棚卸出庫数]			= [当月棚卸出庫数]			- CASE WHEN @vcrDate <= @vcrDateTana AND @TsukiKbn = 0 THEN @vcrSu ELSE 0 END
+				  ,[当月棚卸出庫金額]		= [当月棚卸出庫金額]		- CASE WHEN @vcrDate <= @vcrDateTana AND @TsukiKbn = 0 THEN @vcrTenpoKin ELSE 0 END
+				  ,[翌月棚卸出庫数]			= [翌月棚卸出庫数]			- CASE WHEN @vcrDate <= @vcrDateTana_Saishin AND ((@TsukiKbn = 1) OR (@TsukiKbn = 0 AND '0000/00/00' = @vcrDateTana))
 				   													           THEN @vcrSu
 				   											                   ELSE 0
 				   											              END
-				  ,[�����I���o�ɋ��z]		= �����I���o�ɋ��z			- CASE WHEN @vcrDate <= @vcrDateTana_Saishin AND ((@TsukiKbn = 1) OR (@TsukiKbn = 0 AND '0000/00/00' = @vcrDateTana))
+				  ,[翌月棚卸出庫金額]		= 翌月棚卸出庫金額			- CASE WHEN @vcrDate <= @vcrDateTana_Saishin AND ((@TsukiKbn = 1) OR (@TsukiKbn = 0 AND '0000/00/00' = @vcrDateTana))
 				   											                   THEN @vcrTenpoKin
 				   											                   ELSE 0
 				   											              END
-				  ,[հ��ID]					= @userID
-				  ,[�X�V���t]				= @varSysDate
-			 WHERE [���CD]     = @vcrKigyo
-			   AND [�X��CD]     = @vcrTenpo
-			   AND [����CD]     = @vcrBumon
-			   AND [��ƐH��CD] = @vcrSyokuzaiCd
+				  ,[ﾕｰｻﾞID]					= @userID
+				  ,[更新日付]				= @varSysDate
+			 WHERE [企業CD]     = @vcrKigyo
+			   AND [店舗CD]     = @vcrTenpo
+			   AND [部門CD]     = @vcrBumon
+			   AND [企業食材CD] = @vcrSyokuzaiCd
 			
 			IF @@error <> 0 GOTO Error_RollBack
 			
-			/* ���R�[�h�f�[�^�̓Ǎ��� */
+			/* レコードデータの読込み */
 			FETCH NEXT FROM csrKoushinSyokuzai 
 			      INTO @vcrKigyo,
 					   @vcrTenpo,
@@ -410,970 +414,970 @@ BEGIN
 		END
 	END
 	
-	/* �J�[�\������� */
+	/* カーソルを閉じる */
 	Close csrKoushinSyokuzai
 	
-	/* �J�[�\�����폜 */
+	/* カーソルを削除 */
 	DEALLOCATE csrKoushinSyokuzai
 END
 	
 --------------------------------------------------------------------------------
 --
--- �� [S_�d���`�[HF]�A[S_�d���`�[���HF] �̓o�^/�X�V
+-- ■ [S_仕入伝票HF]、[S_仕入伝票ｻﾌﾞHF] の登録/更新
 --
 --------------------------------------------------------------------------------
 
-SET @intError = 54				/* ���s�ԍ��̾��*/
- MERGE INTO [S_�d���`�[HF] USING
-	  (SELECT [���CD]
-	         ,[��Ɠ`�[�ԍ�]
-			 ,[����Ɠ`�[�ԍ�]
-			 ,[�d����`�[�ԍ�]
-			 ,[�X��CD]
-			 ,[����CD]
-			 ,[�d����CD]
-			 ,[�d����c�Ə�CD]
-		     ,[�Ȗ�CD]
-		     ,[������]
-		     ,[�d����]
-		     ,[���Z�d����]
-		     ,[���i�敪]
-		     ,[�`�[�敪]
-		     ,[�x���敪]
-		     ,[�X�ܓ`�[���v���z]
-		     ,[�X�ܓ`�[�O�őΏۋ��z]
-		     ,[�X�ܓ`�[�O�ŏ���ŋ��z]
-		     ,[�`�[���v���z]
-		     ,[�`�[�O�őΏۋ��z]
-		     ,[�`�[�O�ŏ���ŋ��z]
-		     ,@varSysDate AS ���i����
-		     ,[�X�V�׸�]
-		     ,0 AS �`�[���s�敪
-		     ,[���l]
-			 ,[���l�敪]
-		     ,[�E�v�ݒ�]
-		     ,[հ��ID]
-		     ,@varSysDate AS �X�V���t
-			 ,[�ԕi���N��]
-			 ,[���ŗ��׸�]
-			 ,[�X�ܓ`�[�O�őΏۋ��z_�W���ŗ��Ώ�]
-			 ,[�X�ܓ`�[�O�őΏۋ��z_�y���ŗ��Ώ�]
-			 ,[�X�ܓ`�[�O�ŏ���ŋ��z_�W���ŗ��Ώ�]
-			 ,[�X�ܓ`�[�O�ŏ���ŋ��z_�y���ŗ��Ώ�]
-			 ,[�`�[�O�őΏۋ��z_�W���ŗ��Ώ�]
-			 ,[�`�[�O�őΏۋ��z_�y���ŗ��Ώ�]
-			 ,[�`�[�O�ŏ���ŋ��z_�W���ŗ��Ώ�]
-			 ,[�`�[�O�ŏ���ŋ��z_�y���ŗ��Ώ�]
-	     FROM [W_�d���`�[�X�V2019HF] WITH(NOLOCK)
-		WHERE [�쐬����] = @createDateTime
+SET @intError = 54				/* 実行番号のｾｯﾄ*/
+ MERGE INTO [S_仕入伝票HF] USING
+	  (SELECT [企業CD]
+	         ,[企業伝票番号]
+			 ,[元企業伝票番号]
+			 ,[仕入先伝票番号]
+			 ,[店舗CD]
+			 ,[部門CD]
+			 ,[仕入先CD]
+			 ,[仕入先営業所CD]
+		     ,[科目CD]
+		     ,[発注日]
+		     ,[仕入日]
+		     ,[精算仕入日]
+		     ,[検品区分]
+		     ,[伝票区分]
+		     ,[支払区分]
+		     ,[店舗伝票合計金額]
+		     ,[店舗伝票外税対象金額]
+		     ,[店舗伝票外税消費税金額]
+		     ,[伝票合計金額]
+		     ,[伝票外税対象金額]
+		     ,[伝票外税消費税金額]
+		     ,@varSysDate AS 検品日時
+		     ,[更新ﾌﾗｸﾞ]
+		     ,0 AS 伝票発行区分
+		     ,[備考]
+			 ,[備考区分]
+		     ,[摘要設定]
+		     ,[ﾕｰｻﾞID]
+		     ,@varSysDate AS 更新日付
+			 ,[返品元年月]
+			 ,[旧税率ﾌﾗｸﾞ]
+			 ,[店舗伝票外税対象金額_標準税率対象]
+			 ,[店舗伝票外税対象金額_軽減税率対象]
+			 ,[店舗伝票外税消費税金額_標準税率対象]
+			 ,[店舗伝票外税消費税金額_軽減税率対象]
+			 ,[伝票外税対象金額_標準税率対象]
+			 ,[伝票外税対象金額_軽減税率対象]
+			 ,[伝票外税消費税金額_標準税率対象]
+			 ,[伝票外税消費税金額_軽減税率対象]
+	     FROM [W_仕入伝票更新2019HF] WITH(NOLOCK)
+		WHERE [作成日時] = @createDateTime
 		  AND [AspitID]  = @aspitId
 	  ) AS WORK
-    ON WORK.���CD       = [S_�d���`�[HF].[���CD]
-   AND WORK.��Ɠ`�[�ԍ� = [S_�d���`�[HF].[��Ɠ`�[�ԍ�]
+    ON WORK.企業CD       = [S_仕入伝票HF].[企業CD]
+   AND WORK.企業伝票番号 = [S_仕入伝票HF].[企業伝票番号]
   WHEN MATCHED THEN
        UPDATE SET
-	          [���Z�d����]                          = WORK.���Z�d����
-			 ,[�Ȗ�CD]                              = WORK.�Ȗ�CD
-			 ,[�X�ܓ`�[���v���z]                    = WORK.�X�ܓ`�[���v���z
-			 ,[�X�ܓ`�[�O�őΏۋ��z]                = WORK.�X�ܓ`�[�O�őΏۋ��z
-		     ,[�X�ܓ`�[�O�ŏ���ŋ��z]              = WORK.�X�ܓ`�[�O�ŏ���ŋ��z
-		     ,[�`�[���v���z]                        = WORK.�`�[���v���z
-		     ,[�`�[�O�őΏۋ��z]                    = WORK.�`�[�O�őΏۋ��z
-		     ,[�`�[�O�ŏ���ŋ��z]                  = WORK.�`�[�O�ŏ���ŋ��z
-		     ,[���i����]                            = WORK.���i����
-		     ,[�X�V�׸�]                            = CASE WHEN [S_�d���`�[HF].[�X�V�׸�] = 9 THEN 2 ELSE [S_�d���`�[HF].[�X�V�׸�] END
-		     ,[���l]                                = CASE WHEN WORK.���l�敪 = 1 THEN WORK.���l ELSE [S_�d���`�[HF].[���l] END
-		     ,[հ��ID]                              = WORK.հ��ID
-		     ,[�X�V���t]                            = WORK.�X�V���t
-			 ,[�ԕi���N��]                          = WORK.�ԕi���N��
-			 ,[���ŗ��׸�]                          = WORK.���ŗ��׸�
-			 ,[�X�ܓ`�[�O�őΏۋ��z_�W���ŗ��Ώ�]   = WORK.�X�ܓ`�[�O�őΏۋ��z_�W���ŗ��Ώ�
-			 ,[�X�ܓ`�[�O�őΏۋ��z_�y���ŗ��Ώ�]   = WORK.�X�ܓ`�[�O�őΏۋ��z_�y���ŗ��Ώ�
-			 ,[�X�ܓ`�[�O�ŏ���ŋ��z_�W���ŗ��Ώ�] = WORK.�X�ܓ`�[�O�ŏ���ŋ��z_�W���ŗ��Ώ�
-			 ,[�X�ܓ`�[�O�ŏ���ŋ��z_�y���ŗ��Ώ�] = WORK.�X�ܓ`�[�O�ŏ���ŋ��z_�y���ŗ��Ώ�
-			 ,[�`�[�O�őΏۋ��z_�W���ŗ��Ώ�]       = WORK.�`�[�O�őΏۋ��z_�W���ŗ��Ώ�
-			 ,[�`�[�O�őΏۋ��z_�y���ŗ��Ώ�]       = WORK.�`�[�O�őΏۋ��z_�y���ŗ��Ώ�
-			 ,[�`�[�O�ŏ���ŋ��z_�W���ŗ��Ώ�]     = WORK.�`�[�O�ŏ���ŋ��z_�W���ŗ��Ώ�
-			 ,[�`�[�O�ŏ���ŋ��z_�y���ŗ��Ώ�]     = WORK.�`�[�O�ŏ���ŋ��z_�y���ŗ��Ώ�
+	          [精算仕入日]                          = WORK.精算仕入日
+			 ,[科目CD]                              = WORK.科目CD
+			 ,[店舗伝票合計金額]                    = WORK.店舗伝票合計金額
+			 ,[店舗伝票外税対象金額]                = WORK.店舗伝票外税対象金額
+		     ,[店舗伝票外税消費税金額]              = WORK.店舗伝票外税消費税金額
+		     ,[伝票合計金額]                        = WORK.伝票合計金額
+		     ,[伝票外税対象金額]                    = WORK.伝票外税対象金額
+		     ,[伝票外税消費税金額]                  = WORK.伝票外税消費税金額
+		     ,[検品日時]                            = WORK.検品日時
+		     ,[更新ﾌﾗｸﾞ]                            = CASE WHEN [S_仕入伝票HF].[更新ﾌﾗｸﾞ] = 9 THEN 2 ELSE [S_仕入伝票HF].[更新ﾌﾗｸﾞ] END
+		     ,[備考]                                = CASE WHEN WORK.備考区分 = 1 THEN WORK.備考 ELSE [S_仕入伝票HF].[備考] END
+		     ,[ﾕｰｻﾞID]                              = WORK.ﾕｰｻﾞID
+		     ,[更新日付]                            = WORK.更新日付
+			 ,[返品元年月]                          = WORK.返品元年月
+			 ,[旧税率ﾌﾗｸﾞ]                          = WORK.旧税率ﾌﾗｸﾞ
+			 ,[店舗伝票外税対象金額_標準税率対象]   = WORK.店舗伝票外税対象金額_標準税率対象
+			 ,[店舗伝票外税対象金額_軽減税率対象]   = WORK.店舗伝票外税対象金額_軽減税率対象
+			 ,[店舗伝票外税消費税金額_標準税率対象] = WORK.店舗伝票外税消費税金額_標準税率対象
+			 ,[店舗伝票外税消費税金額_軽減税率対象] = WORK.店舗伝票外税消費税金額_軽減税率対象
+			 ,[伝票外税対象金額_標準税率対象]       = WORK.伝票外税対象金額_標準税率対象
+			 ,[伝票外税対象金額_軽減税率対象]       = WORK.伝票外税対象金額_軽減税率対象
+			 ,[伝票外税消費税金額_標準税率対象]     = WORK.伝票外税消費税金額_標準税率対象
+			 ,[伝票外税消費税金額_軽減税率対象]     = WORK.伝票外税消費税金額_軽減税率対象
   WHEN NOT MATCHED THEN
-       INSERT ([���CD]
-	          ,[��Ɠ`�[�ԍ�]
-			  ,[����Ɠ`�[�ԍ�]
-			  ,[�d����`�[�ԍ�]
-			  ,[�X��CD]
-			  ,[����CD]
-			  ,[�d����CD]
-			  ,[�d����c�Ə�CD]
-		      ,[�Ȗ�CD]
-		      ,[������]
-		      ,[�d����]
-		      ,[���Z�d����]
-		      ,[���i�敪]
-		      ,[�`�[�敪]
-		      ,[�x���敪]
-		      ,[�X�ܓ`�[���v���z]
-		      ,[�X�ܓ`�[�O�őΏۋ��z]
-		      ,[�X�ܓ`�[�O�ŏ���ŋ��z]
-		      ,[�`�[���v���z]
-		      ,[�`�[�O�őΏۋ��z]
-		      ,[�`�[�O�ŏ���ŋ��z]
-		      ,[���i����]
-		      ,[�X�V�׸�]
-		      ,[�`�[���s�敪]
-		      ,[���l]
-		      ,[�E�v�ݒ�]
-		      ,[հ��ID]
-		      ,[�X�V���t]
-			  ,[�ԕi���N��]
-			  ,[���ŗ��׸�]
-			  ,[�X�ܓ`�[�O�őΏۋ��z_�W���ŗ��Ώ�]
-			  ,[�X�ܓ`�[�O�őΏۋ��z_�y���ŗ��Ώ�]
-			  ,[�X�ܓ`�[�O�ŏ���ŋ��z_�W���ŗ��Ώ�]
-			  ,[�X�ܓ`�[�O�ŏ���ŋ��z_�y���ŗ��Ώ�]
-			  ,[�`�[�O�őΏۋ��z_�W���ŗ��Ώ�]
-			  ,[�`�[�O�őΏۋ��z_�y���ŗ��Ώ�]
-			  ,[�`�[�O�ŏ���ŋ��z_�W���ŗ��Ώ�]
-			  ,[�`�[�O�ŏ���ŋ��z_�y���ŗ��Ώ�]
+       INSERT ([企業CD]
+	          ,[企業伝票番号]
+			  ,[元企業伝票番号]
+			  ,[仕入先伝票番号]
+			  ,[店舗CD]
+			  ,[部門CD]
+			  ,[仕入先CD]
+			  ,[仕入先営業所CD]
+		      ,[科目CD]
+		      ,[発注日]
+		      ,[仕入日]
+		      ,[精算仕入日]
+		      ,[検品区分]
+		      ,[伝票区分]
+		      ,[支払区分]
+		      ,[店舗伝票合計金額]
+		      ,[店舗伝票外税対象金額]
+		      ,[店舗伝票外税消費税金額]
+		      ,[伝票合計金額]
+		      ,[伝票外税対象金額]
+		      ,[伝票外税消費税金額]
+		      ,[検品日時]
+		      ,[更新ﾌﾗｸﾞ]
+		      ,[伝票発行区分]
+		      ,[備考]
+		      ,[摘要設定]
+		      ,[ﾕｰｻﾞID]
+		      ,[更新日付]
+			  ,[返品元年月]
+			  ,[旧税率ﾌﾗｸﾞ]
+			  ,[店舗伝票外税対象金額_標準税率対象]
+			  ,[店舗伝票外税対象金額_軽減税率対象]
+			  ,[店舗伝票外税消費税金額_標準税率対象]
+			  ,[店舗伝票外税消費税金額_軽減税率対象]
+			  ,[伝票外税対象金額_標準税率対象]
+			  ,[伝票外税対象金額_軽減税率対象]
+			  ,[伝票外税消費税金額_標準税率対象]
+			  ,[伝票外税消費税金額_軽減税率対象]
 			  )
 	   VALUES (
-	           WORK.���CD
-	          ,WORK.��Ɠ`�[�ԍ�
-			  ,WORK.����Ɠ`�[�ԍ�
-			  ,WORK.�d����`�[�ԍ�
-			  ,WORK.�X��CD
-			  ,WORK.����CD
-			  ,WORK.�d����CD
-			  ,WORK.�d����c�Ə�CD
-		      ,WORK.�Ȗ�CD
-		      ,WORK.������
-		      ,WORK.�d����
-		      ,WORK.���Z�d����
-		      ,WORK.���i�敪
-		      ,WORK.�`�[�敪
-		      ,WORK.�x���敪
-		      ,WORK.�X�ܓ`�[���v���z
-		      ,WORK.�X�ܓ`�[�O�őΏۋ��z
-		      ,WORK.�X�ܓ`�[�O�ŏ���ŋ��z
-		      ,WORK.�`�[���v���z
-		      ,WORK.�`�[�O�őΏۋ��z
-		      ,WORK.�`�[�O�ŏ���ŋ��z
-		      ,WORK.���i����
-		      ,WORK.�X�V�׸�
-		      ,WORK.�`�[���s�敪
-		      ,WORK.���l
-		      ,WORK.�E�v�ݒ�
-		      ,WORK.հ��ID
-		      ,WORK.�X�V���t
-			  ,WORK.�ԕi���N��
-			  ,WORK.���ŗ��׸�
-			  ,WORK.�X�ܓ`�[�O�őΏۋ��z_�W���ŗ��Ώ�
-			  ,WORK.�X�ܓ`�[�O�őΏۋ��z_�y���ŗ��Ώ�
-			  ,WORK.�X�ܓ`�[�O�ŏ���ŋ��z_�W���ŗ��Ώ�
-			  ,WORK.�X�ܓ`�[�O�ŏ���ŋ��z_�y���ŗ��Ώ�
-			  ,WORK.�`�[�O�őΏۋ��z_�W���ŗ��Ώ�
-			  ,WORK.�`�[�O�őΏۋ��z_�y���ŗ��Ώ�
-			  ,WORK.�`�[�O�ŏ���ŋ��z_�W���ŗ��Ώ�
-			  ,WORK.�`�[�O�ŏ���ŋ��z_�y���ŗ��Ώ�
+	           WORK.企業CD
+	          ,WORK.企業伝票番号
+			  ,WORK.元企業伝票番号
+			  ,WORK.仕入先伝票番号
+			  ,WORK.店舗CD
+			  ,WORK.部門CD
+			  ,WORK.仕入先CD
+			  ,WORK.仕入先営業所CD
+		      ,WORK.科目CD
+		      ,WORK.発注日
+		      ,WORK.仕入日
+		      ,WORK.精算仕入日
+		      ,WORK.検品区分
+		      ,WORK.伝票区分
+		      ,WORK.支払区分
+		      ,WORK.店舗伝票合計金額
+		      ,WORK.店舗伝票外税対象金額
+		      ,WORK.店舗伝票外税消費税金額
+		      ,WORK.伝票合計金額
+		      ,WORK.伝票外税対象金額
+		      ,WORK.伝票外税消費税金額
+		      ,WORK.検品日時
+		      ,WORK.更新ﾌﾗｸﾞ
+		      ,WORK.伝票発行区分
+		      ,WORK.備考
+		      ,WORK.摘要設定
+		      ,WORK.ﾕｰｻﾞID
+		      ,WORK.更新日付
+			  ,WORK.返品元年月
+			  ,WORK.旧税率ﾌﾗｸﾞ
+			  ,WORK.店舗伝票外税対象金額_標準税率対象
+			  ,WORK.店舗伝票外税対象金額_軽減税率対象
+			  ,WORK.店舗伝票外税消費税金額_標準税率対象
+			  ,WORK.店舗伝票外税消費税金額_軽減税率対象
+			  ,WORK.伝票外税対象金額_標準税率対象
+			  ,WORK.伝票外税対象金額_軽減税率対象
+			  ,WORK.伝票外税消費税金額_標準税率対象
+			  ,WORK.伝票外税消費税金額_軽減税率対象
 	          );
 IF @@error <> 0 GOTO Error_RollBack
 	
- MERGE INTO [S_�d���`�[���HF] USING
-      (SELECT [���CD]
- 	 	     ,[��Ɠ`�[�ԍ�]
- 	 	     ,[�z�������CD]
- 	 	     ,[����ŗ�]
- 	 	     ,[�`�[���ŏ���ŋ��z]
- 	 	     ,[�X�ܓ`�[���ŏ���ŋ��z]
- 	 	     ,[հ��ID]
- 	 	     ,@varSysDate AS �X�V���t
-			 ,[����ŗ�_�y��]
-			 ,[�X�ܓ`�[���őΏۋ��z]
-			 ,[�X�ܓ`�[���őΏۋ��z_�W���ŗ��Ώ�]
-			 ,[�X�ܓ`�[���őΏۋ��z_�y���ŗ��Ώ�]
-			 ,[�X�ܓ`�[���ŏ���ŋ��z_�W���ŗ��Ώ�]
-			 ,[�X�ܓ`�[���ŏ���ŋ��z_�y���ŗ��Ώ�]
-			 ,[�`�[���őΏۋ��z]
-			 ,[�`�[���őΏۋ��z_�W���ŗ��Ώ�]
-			 ,[�`�[���őΏۋ��z_�y���ŗ��Ώ�]
-			 ,[�`�[���ŏ���ŋ��z_�W���ŗ��Ώ�]
-			 ,[�`�[���ŏ���ŋ��z_�y���ŗ��Ώ�]
-			 ,[�`�[��ېőΏۋ��z]
-			 ,[�X�ܓ`�[��ېőΏۋ��z]
-		 FROM [W_�d���`�[�X�V2019HF] WITH(NOLOCK)
-		WHERE [�쐬����] = @createDateTime
+ MERGE INTO [S_仕入伝票ｻﾌﾞHF] USING
+      (SELECT [企業CD]
+ 	 	     ,[企業伝票番号]
+ 	 	     ,[配送ﾊﾟﾀｰﾝCD]
+ 	 	     ,[消費税率]
+ 	 	     ,[伝票内税消費税金額]
+ 	 	     ,[店舗伝票内税消費税金額]
+ 	 	     ,[ﾕｰｻﾞID]
+ 	 	     ,@varSysDate AS 更新日付
+			 ,[消費税率_軽減]
+			 ,[店舗伝票内税対象金額]
+			 ,[店舗伝票内税対象金額_標準税率対象]
+			 ,[店舗伝票内税対象金額_軽減税率対象]
+			 ,[店舗伝票内税消費税金額_標準税率対象]
+			 ,[店舗伝票内税消費税金額_軽減税率対象]
+			 ,[伝票内税対象金額]
+			 ,[伝票内税対象金額_標準税率対象]
+			 ,[伝票内税対象金額_軽減税率対象]
+			 ,[伝票内税消費税金額_標準税率対象]
+			 ,[伝票内税消費税金額_軽減税率対象]
+			 ,[伝票非課税対象金額]
+			 ,[店舗伝票非課税対象金額]
+		 FROM [W_仕入伝票更新2019HF] WITH(NOLOCK)
+		WHERE [作成日時] = @createDateTime
 		  AND [AspitID]  = @aspitId
  	  ) AS WORK
-    ON WORK.���CD       = [S_�d���`�[���HF].[���CD]
-   AND WORK.��Ɠ`�[�ԍ� = [S_�d���`�[���HF].[��Ɠ`�[�ԍ�]
+    ON WORK.企業CD       = [S_仕入伝票ｻﾌﾞHF].[企業CD]
+   AND WORK.企業伝票番号 = [S_仕入伝票ｻﾌﾞHF].[企業伝票番号]
   WHEN MATCHED THEN
  	   UPDATE SET
- 		      [�z�������CD]                         = WORK.�z�������CD
- 			 ,[����ŗ�]                            = WORK.����ŗ�
- 			 ,[�`�[���ŏ���ŋ��z]                  = WORK.�`�[���ŏ���ŋ��z
- 			 ,[�X�ܓ`�[���ŏ���ŋ��z]              = WORK.�X�ܓ`�[���ŏ���ŋ��z
- 			 ,[հ��ID]                              = WORK.հ��ID
- 			 ,[�X�V���t]                            = WORK.�X�V���t
-			 ,[����ŗ�_�y��]                       = WORK.����ŗ�_�y��
-			 ,[�X�ܓ`�[���őΏۋ��z]                = WORK.�X�ܓ`�[���őΏۋ��z
-			 ,[�X�ܓ`�[���őΏۋ��z_�W���ŗ��Ώ�]   = WORK.�X�ܓ`�[���őΏۋ��z_�W���ŗ��Ώ�
-			 ,[�X�ܓ`�[���őΏۋ��z_�y���ŗ��Ώ�]   = WORK.�X�ܓ`�[���őΏۋ��z_�y���ŗ��Ώ�
-			 ,[�X�ܓ`�[���ŏ���ŋ��z_�W���ŗ��Ώ�] = WORK.�X�ܓ`�[���ŏ���ŋ��z_�W���ŗ��Ώ�
-			 ,[�X�ܓ`�[���ŏ���ŋ��z_�y���ŗ��Ώ�] = WORK.�X�ܓ`�[���ŏ���ŋ��z_�y���ŗ��Ώ�
-			 ,[�`�[���őΏۋ��z]                    = WORK.�`�[���őΏۋ��z
-			 ,[�`�[���őΏۋ��z_�W���ŗ��Ώ�]       = WORK.�`�[���őΏۋ��z_�W���ŗ��Ώ�
-			 ,[�`�[���őΏۋ��z_�y���ŗ��Ώ�]       = WORK.�`�[���őΏۋ��z_�y���ŗ��Ώ�
-			 ,[�`�[���ŏ���ŋ��z_�W���ŗ��Ώ�]     = WORK.�`�[���ŏ���ŋ��z_�W���ŗ��Ώ�
-			 ,[�`�[���ŏ���ŋ��z_�y���ŗ��Ώ�]     = WORK.�`�[���ŏ���ŋ��z_�y���ŗ��Ώ�
-			 ,[�`�[��ېőΏۋ��z]                  = WORK.�`�[��ېőΏۋ��z
-			 ,[�X�ܓ`�[��ېőΏۋ��z]              = WORK.�X�ܓ`�[��ېőΏۋ��z
+ 		      [配送ﾊﾟﾀｰﾝCD]                         = WORK.配送ﾊﾟﾀｰﾝCD
+ 			 ,[消費税率]                            = WORK.消費税率
+ 			 ,[伝票内税消費税金額]                  = WORK.伝票内税消費税金額
+ 			 ,[店舗伝票内税消費税金額]              = WORK.店舗伝票内税消費税金額
+ 			 ,[ﾕｰｻﾞID]                              = WORK.ﾕｰｻﾞID
+ 			 ,[更新日付]                            = WORK.更新日付
+			 ,[消費税率_軽減]                       = WORK.消費税率_軽減
+			 ,[店舗伝票内税対象金額]                = WORK.店舗伝票内税対象金額
+			 ,[店舗伝票内税対象金額_標準税率対象]   = WORK.店舗伝票内税対象金額_標準税率対象
+			 ,[店舗伝票内税対象金額_軽減税率対象]   = WORK.店舗伝票内税対象金額_軽減税率対象
+			 ,[店舗伝票内税消費税金額_標準税率対象] = WORK.店舗伝票内税消費税金額_標準税率対象
+			 ,[店舗伝票内税消費税金額_軽減税率対象] = WORK.店舗伝票内税消費税金額_軽減税率対象
+			 ,[伝票内税対象金額]                    = WORK.伝票内税対象金額
+			 ,[伝票内税対象金額_標準税率対象]       = WORK.伝票内税対象金額_標準税率対象
+			 ,[伝票内税対象金額_軽減税率対象]       = WORK.伝票内税対象金額_軽減税率対象
+			 ,[伝票内税消費税金額_標準税率対象]     = WORK.伝票内税消費税金額_標準税率対象
+			 ,[伝票内税消費税金額_軽減税率対象]     = WORK.伝票内税消費税金額_軽減税率対象
+			 ,[伝票非課税対象金額]                  = WORK.伝票非課税対象金額
+			 ,[店舗伝票非課税対象金額]              = WORK.店舗伝票非課税対象金額
   WHEN NOT MATCHED THEN
        INSERT (
-               [���CD]
-              ,[��Ɠ`�[�ԍ�]
-              ,[�z�������CD]
-              ,[����ŗ�]
-              ,[�`�[���ŏ���ŋ��z]
-              ,[�X�ܓ`�[���ŏ���ŋ��z]
-              ,[հ��ID]
-              ,[�X�V���t]
-			  ,[����ŗ�_�y��]
-			  ,[�X�ܓ`�[���őΏۋ��z]
-			  ,[�X�ܓ`�[���őΏۋ��z_�W���ŗ��Ώ�]
-			  ,[�X�ܓ`�[���őΏۋ��z_�y���ŗ��Ώ�]
-			  ,[�X�ܓ`�[���ŏ���ŋ��z_�W���ŗ��Ώ�]
-			  ,[�X�ܓ`�[���ŏ���ŋ��z_�y���ŗ��Ώ�]
-			  ,[�`�[���őΏۋ��z]
-			  ,[�`�[���őΏۋ��z_�W���ŗ��Ώ�]
-			  ,[�`�[���őΏۋ��z_�y���ŗ��Ώ�]
-			  ,[�`�[���ŏ���ŋ��z_�W���ŗ��Ώ�]
-			  ,[�`�[���ŏ���ŋ��z_�y���ŗ��Ώ�]
-			  ,[�`�[��ېőΏۋ��z]
-			  ,[�X�ܓ`�[��ېőΏۋ��z]
+               [企業CD]
+              ,[企業伝票番号]
+              ,[配送ﾊﾟﾀｰﾝCD]
+              ,[消費税率]
+              ,[伝票内税消費税金額]
+              ,[店舗伝票内税消費税金額]
+              ,[ﾕｰｻﾞID]
+              ,[更新日付]
+			  ,[消費税率_軽減]
+			  ,[店舗伝票内税対象金額]
+			  ,[店舗伝票内税対象金額_標準税率対象]
+			  ,[店舗伝票内税対象金額_軽減税率対象]
+			  ,[店舗伝票内税消費税金額_標準税率対象]
+			  ,[店舗伝票内税消費税金額_軽減税率対象]
+			  ,[伝票内税対象金額]
+			  ,[伝票内税対象金額_標準税率対象]
+			  ,[伝票内税対象金額_軽減税率対象]
+			  ,[伝票内税消費税金額_標準税率対象]
+			  ,[伝票内税消費税金額_軽減税率対象]
+			  ,[伝票非課税対象金額]
+			  ,[店舗伝票非課税対象金額]
               )
        VALUES (
-               WORK.���CD
-              ,WORK.��Ɠ`�[�ԍ�
-              ,WORK.�z�������CD
-              ,WORK.����ŗ�
-              ,WORK.�`�[���ŏ���ŋ��z
-              ,WORK.�X�ܓ`�[���ŏ���ŋ��z
-              ,WORK.հ��ID
-              ,WORK.�X�V���t
-			  ,WORK.����ŗ�_�y��
-			  ,WORK.�X�ܓ`�[���őΏۋ��z
-			  ,WORK.�X�ܓ`�[���őΏۋ��z_�W���ŗ��Ώ�
-			  ,WORK.�X�ܓ`�[���őΏۋ��z_�y���ŗ��Ώ�
-			  ,WORK.�X�ܓ`�[���ŏ���ŋ��z_�W���ŗ��Ώ�
-			  ,WORK.�X�ܓ`�[���ŏ���ŋ��z_�y���ŗ��Ώ�
-			  ,WORK.�`�[���őΏۋ��z
-			  ,WORK.�`�[���őΏۋ��z_�W���ŗ��Ώ�
-			  ,WORK.�`�[���őΏۋ��z_�y���ŗ��Ώ�
-			  ,WORK.�`�[���ŏ���ŋ��z_�W���ŗ��Ώ�
-			  ,WORK.�`�[���ŏ���ŋ��z_�y���ŗ��Ώ�
-			  ,WORK.�`�[��ېőΏۋ��z
-			  ,WORK.�X�ܓ`�[��ېőΏۋ��z
+               WORK.企業CD
+              ,WORK.企業伝票番号
+              ,WORK.配送ﾊﾟﾀｰﾝCD
+              ,WORK.消費税率
+              ,WORK.伝票内税消費税金額
+              ,WORK.店舗伝票内税消費税金額
+              ,WORK.ﾕｰｻﾞID
+              ,WORK.更新日付
+			  ,WORK.消費税率_軽減
+			  ,WORK.店舗伝票内税対象金額
+			  ,WORK.店舗伝票内税対象金額_標準税率対象
+			  ,WORK.店舗伝票内税対象金額_軽減税率対象
+			  ,WORK.店舗伝票内税消費税金額_標準税率対象
+			  ,WORK.店舗伝票内税消費税金額_軽減税率対象
+			  ,WORK.伝票内税対象金額
+			  ,WORK.伝票内税対象金額_標準税率対象
+			  ,WORK.伝票内税対象金額_軽減税率対象
+			  ,WORK.伝票内税消費税金額_標準税率対象
+			  ,WORK.伝票内税消費税金額_軽減税率対象
+			  ,WORK.伝票非課税対象金額
+			  ,WORK.店舗伝票非課税対象金額
               );
 IF @@error <> 0 GOTO Error_RollBack
 
 --------------------------------------------------------------------------------
 --
--- �� [S_�d���`�[MF]�A[S_�d���`�[���MF] �̓o�^/�X�V
+-- ■ [S_仕入伝票MF]、[S_仕入伝票ｻﾌﾞMF] の登録/更新
 --
 --------------------------------------------------------------------------------
 
-MERGE INTO [S_�d���`�[MF] USING
-	(SELECT [���CD]
-		   ,[��Ɠ`�[�ԍ�]
-		   ,[�s�ԍ�]
-		   ,[��ƐH��CD]
-		   ,[�ƎҐH��CD]
-		   ,[��������]
-		   ,[�o�א���]
-		   ,[�d������]
-		   ,[�X�܎d���P��]
-		   ,[�X�܎d�����z]
-		   ,[�d���P��]
-		   ,[�d�����z]
-		   ,[�E�vCD]
-		   ,[�E�v����]
-		   ,[հ��ID]
-		   ,@varSysDate AS �X�V���t
-		   ,[����ŋ敪]
-		   ,[����ŗ��敪]
-		   ,[�Ŕ��P��]
-		   ,[�X�ܐŔ��P��]
-		   ,[�P�������]
-		   ,[�X�ܒP�������]
-	   FROM [W_�d���`�[�X�V2019MF] WITH(NOLOCK)
-	  WHERE [�쐬����] = @createDateTime
+MERGE INTO [S_仕入伝票MF] USING
+	(SELECT [企業CD]
+		   ,[企業伝票番号]
+		   ,[行番号]
+		   ,[企業食材CD]
+		   ,[業者食材CD]
+		   ,[発注数量]
+		   ,[出荷数量]
+		   ,[仕入数量]
+		   ,[店舗仕入単価]
+		   ,[店舗仕入金額]
+		   ,[仕入単価]
+		   ,[仕入金額]
+		   ,[摘要CD]
+		   ,[摘要文言]
+		   ,[ﾕｰｻﾞID]
+		   ,@varSysDate AS 更新日付
+		   ,[消費税区分]
+		   ,[消費税率区分]
+		   ,[税抜単価]
+		   ,[店舗税抜単価]
+		   ,[単価消費税]
+		   ,[店舗単価消費税]
+	   FROM [W_仕入伝票更新2019MF] WITH(NOLOCK)
+	  WHERE [作成日時] = @createDateTime
 	    AND [AspitID]  = @aspitId
 	) AS WORK
-ON WORK.���CD       = [S_�d���`�[MF].[���CD]
-AND WORK.��Ɠ`�[�ԍ� = [S_�d���`�[MF].[��Ɠ`�[�ԍ�]
-AND WORK.�s�ԍ�       = [S_�d���`�[MF].[�s�ԍ�]
+ON WORK.企業CD       = [S_仕入伝票MF].[企業CD]
+AND WORK.企業伝票番号 = [S_仕入伝票MF].[企業伝票番号]
+AND WORK.行番号       = [S_仕入伝票MF].[行番号]
 WHEN MATCHED THEN
 	UPDATE SET
-	       [�d������]       = WORK.�d������
-		  ,[�X�܎d���P��]   = WORK.�X�܎d���P��
-		  ,[�X�܎d�����z]   = WORK.�X�܎d�����z
-		  ,[�d���P��]       = WORK.�d���P��
-		  ,[�d�����z]       = WORK.�d�����z
-		  ,[հ��ID]         = WORK.հ��ID
-		  ,[�X�V���t]       = WORK.�X�V���t
-		  ,[����ŋ敪]     = WORK.����ŋ敪
-		  ,[����ŗ��敪]   = WORK.����ŗ��敪
-		  ,[�Ŕ��P��]       = WORK.�Ŕ��P��
-		  ,[�X�ܐŔ��P��]   = WORK.�X�ܐŔ��P��
-		  ,[�P�������]     = WORK.�P�������
-		  ,[�X�ܒP�������] = WORK.�X�ܒP�������
+	       [仕入数量]       = WORK.仕入数量
+		  ,[店舗仕入単価]   = WORK.店舗仕入単価
+		  ,[店舗仕入金額]   = WORK.店舗仕入金額
+		  ,[仕入単価]       = WORK.仕入単価
+		  ,[仕入金額]       = WORK.仕入金額
+		  ,[ﾕｰｻﾞID]         = WORK.ﾕｰｻﾞID
+		  ,[更新日付]       = WORK.更新日付
+		  ,[消費税区分]     = WORK.消費税区分
+		  ,[消費税率区分]   = WORK.消費税率区分
+		  ,[税抜単価]       = WORK.税抜単価
+		  ,[店舗税抜単価]   = WORK.店舗税抜単価
+		  ,[単価消費税]     = WORK.単価消費税
+		  ,[店舗単価消費税] = WORK.店舗単価消費税
 WHEN NOT MATCHED THEN
 	INSERT (
-		    [���CD]
-		   ,[��Ɠ`�[�ԍ�]
-		   ,[�s�ԍ�]
-		   ,[��ƐH��CD]
-		   ,[�ƎҐH��CD]
-		   ,[��������]
-		   ,[�o�א���]
-		   ,[�d������]
-		   ,[�X�܎d���P��]
-		   ,[�X�܎d�����z]
-		   ,[�d���P��]
-		   ,[�d�����z]
-		   ,[�E�vCD]
-		   ,[�E�v����]
-		   ,[հ��ID]
-		   ,[�X�V���t]
-		   ,[����ŋ敪]
-		   ,[����ŗ��敪]
-		   ,[�Ŕ��P��]
-		   ,[�X�ܐŔ��P��]
-		   ,[�P�������]
-		   ,[�X�ܒP�������]
+		    [企業CD]
+		   ,[企業伝票番号]
+		   ,[行番号]
+		   ,[企業食材CD]
+		   ,[業者食材CD]
+		   ,[発注数量]
+		   ,[出荷数量]
+		   ,[仕入数量]
+		   ,[店舗仕入単価]
+		   ,[店舗仕入金額]
+		   ,[仕入単価]
+		   ,[仕入金額]
+		   ,[摘要CD]
+		   ,[摘要文言]
+		   ,[ﾕｰｻﾞID]
+		   ,[更新日付]
+		   ,[消費税区分]
+		   ,[消費税率区分]
+		   ,[税抜単価]
+		   ,[店舗税抜単価]
+		   ,[単価消費税]
+		   ,[店舗単価消費税]
 		   )
 	VALUES (
-		    WORK.���CD
-		   ,WORK.��Ɠ`�[�ԍ�
-		   ,WORK.�s�ԍ�
-		   ,WORK.��ƐH��CD
-		   ,WORK.�ƎҐH��CD
-		   ,WORK.��������
-		   ,WORK.�o�א���
-		   ,WORK.�d������
-		   ,WORK.�X�܎d���P��
-		   ,WORK.�X�܎d�����z
-		   ,WORK.�d���P��
-		   ,WORK.�d�����z
-		   ,WORK.�E�vCD
-		   ,WORK.�E�v����
-		   ,WORK.հ��ID
-		   ,WORK.�X�V���t
-		   ,WORK.����ŋ敪
-		   ,WORK.����ŗ��敪
-		   ,WORK.�Ŕ��P��
-		   ,WORK.�X�ܐŔ��P��
-		   ,WORK.�P�������
-		   ,WORK.�X�ܒP�������
+		    WORK.企業CD
+		   ,WORK.企業伝票番号
+		   ,WORK.行番号
+		   ,WORK.企業食材CD
+		   ,WORK.業者食材CD
+		   ,WORK.発注数量
+		   ,WORK.出荷数量
+		   ,WORK.仕入数量
+		   ,WORK.店舗仕入単価
+		   ,WORK.店舗仕入金額
+		   ,WORK.仕入単価
+		   ,WORK.仕入金額
+		   ,WORK.摘要CD
+		   ,WORK.摘要文言
+		   ,WORK.ﾕｰｻﾞID
+		   ,WORK.更新日付
+		   ,WORK.消費税区分
+		   ,WORK.消費税率区分
+		   ,WORK.税抜単価
+		   ,WORK.店舗税抜単価
+		   ,WORK.単価消費税
+		   ,WORK.店舗単価消費税
 		   );
 IF @@error <> 0 GOTO Error_RollBack
 
-/* (���MF�̓o�^/�X�V�� ���؎g�p �܂��� �g�p�����p �܂��� ���������͗��p �̏ꍇ�̂�) */
+/* (ｻﾌﾞMFの登録/更新は ｿﾌﾒﾘ使用 または 使用日利用 または 小分け入力利用 の場合のみ) */
 IF @intSoftomFlg = 1 OR @intUsingDayFlg <> 0 OR @intKowakeNyuryokuRiyouFlg <> 0
 BEGIN
-	SET @intError = 104			/* ���s�ԍ��̾��*/
-		MERGE INTO [S_�d���`�[���MF] USING
-		    (SELECT [���CD]
-			       ,[��Ɠ`�[�ԍ�]
-			       ,[�s�ԍ�]
-			       ,0 AS ���������[�i���ԍ�
-			       ,[���{��]
-			       ,[�H�햼]
-			       ,[�񋟎���CD]
-			       ,[������]
-			       ,'' AS ������
-			       ,'' AS �ӔC��
-			       ,[�������s�ԍ�]
-			       ,[հ��ID]
-			       ,@varSysDate AS �X�V���t
-			   FROM [W_�d���`�[�X�V2019MF] WITH(NOLOCK)
-			  WHERE [�쐬����] = @createDateTime
+	SET @intError = 104			/* 実行番号のｾｯﾄ*/
+		MERGE INTO [S_仕入伝票ｻﾌﾞMF] USING
+		    (SELECT [企業CD]
+			       ,[企業伝票番号]
+			       ,[行番号]
+			       ,0 AS 発注書兼納品書番号
+			       ,[実施日]
+			       ,[食種名]
+			       ,[提供時間CD]
+			       ,[料理名]
+			       ,'' AS 発注者
+			       ,'' AS 責任者
+			       ,[小分け行番号]
+			       ,[ﾕｰｻﾞID]
+			       ,@varSysDate AS 更新日付
+			   FROM [W_仕入伝票更新2019MF] WITH(NOLOCK)
+			  WHERE [作成日時] = @createDateTime
 			    AND [AspitID]  = @aspitId
 		    ) AS WORK
-		ON WORK.���CD       = [S_�d���`�[���MF].[���CD]
-		AND WORK.��Ɠ`�[�ԍ� = [S_�d���`�[���MF].[��Ɠ`�[�ԍ�]
-		AND WORK.�s�ԍ�       = [S_�d���`�[���MF].[�s�ԍ�]
+		ON WORK.企業CD       = [S_仕入伝票ｻﾌﾞMF].[企業CD]
+		AND WORK.企業伝票番号 = [S_仕入伝票ｻﾌﾞMF].[企業伝票番号]
+		AND WORK.行番号       = [S_仕入伝票ｻﾌﾞMF].[行番号]
 		WHEN MATCHED THEN
 		    UPDATE SET
-			        ���{��   = WORK.���{��
-		            ,հ��ID   = WORK.հ��ID
-		            ,�X�V���t = WORK.�X�V���t
+			        実施日   = WORK.実施日
+		            ,ﾕｰｻﾞID   = WORK.ﾕｰｻﾞID
+		            ,更新日付 = WORK.更新日付
 		WHEN NOT MATCHED THEN
 		    INSERT (
-			        [���CD]
-			       ,[��Ɠ`�[�ԍ�]
-			       ,[�s�ԍ�]
-			       ,[���������[�i���ԍ�]
-			       ,[���{��]
-			       ,[�H�햼]
-			       ,[�񋟎���CD]
-			       ,[������]
-			       ,[������]
-			       ,[�ӔC��]
-			       ,[�������s�ԍ�]
-			       ,[հ��ID]
-			       ,[�X�V���t]
+			        [企業CD]
+			       ,[企業伝票番号]
+			       ,[行番号]
+			       ,[発注書兼納品書番号]
+			       ,[実施日]
+			       ,[食種名]
+			       ,[提供時間CD]
+			       ,[料理名]
+			       ,[発注者]
+			       ,[責任者]
+			       ,[小分け行番号]
+			       ,[ﾕｰｻﾞID]
+			       ,[更新日付]
 			       )
 			VALUES (
-			        WORK.���CD
-			       ,WORK.��Ɠ`�[�ԍ�
-			       ,WORK.�s�ԍ�
-			       ,WORK.���������[�i���ԍ�
-			       ,WORK.���{��
-			       ,WORK.�H�햼
-			       ,WORK.�񋟎���CD
-			       ,WORK.������
-			       ,WORK.������
-			       ,WORK.�ӔC��
-			       ,WORK.�������s�ԍ�
-			       ,WORK.հ��ID
-			       ,WORK.�X�V���t
+			        WORK.企業CD
+			       ,WORK.企業伝票番号
+			       ,WORK.行番号
+			       ,WORK.発注書兼納品書番号
+			       ,WORK.実施日
+			       ,WORK.食種名
+			       ,WORK.提供時間CD
+			       ,WORK.料理名
+			       ,WORK.発注者
+			       ,WORK.責任者
+			       ,WORK.小分け行番号
+			       ,WORK.ﾕｰｻﾞID
+			       ,WORK.更新日付
 			       );
 	IF @@error <> 0 GOTO Error_RollBack
 END
 
 --------------------------------------------------------------------------------
 --
--- �� [S_���o�ח\��`�[HF]�A[S_���o�ח\��`�[���HF] �̓o�^/�X�V
+-- ■ [S_入出荷予定伝票HF]、[S_入出荷予定伝票ｻﾌﾞHF] の登録/更新
 --
 --------------------------------------------------------------------------------
-DECLARE @numShukkaFixedFlag numeric(1, 0)	/* [S_���o�ח\��`�[HF].[�o�׊m���׸�] */
+DECLARE @numShukkaFixedFlag numeric(1, 0)	/* [S_入出荷予定伝票HF].[出荷確定ﾌﾗｸﾞ] */
 SET @numShukkaFixedFlag = 0
 
-SELECT @numShukkaFixedFlag = ISNULL([S_���o�ח\��`�[HF].[�o�׊m���׸�], 0)
-  FROM [W_�d���`�[�X�V2019HF] WITH(NOLOCK)
-  LEFT JOIN [S_���o�ח\��`�[HF]
-    ON [S_���o�ח\��`�[HF].[���CD]       = [W_�d���`�[�X�V2019HF].[���CD]
-   AND [S_���o�ח\��`�[HF].[��Ɠ`�[�ԍ�] = [W_�d���`�[�X�V2019HF].[��Ɠ`�[�ԍ�]
- WHERE [W_�d���`�[�X�V2019HF].[�쐬����] = @createDateTime
-   AND [W_�d���`�[�X�V2019HF].[AspitID]  = @aspitId
+SELECT @numShukkaFixedFlag = ISNULL([S_入出荷予定伝票HF].[出荷確定ﾌﾗｸﾞ], 0)
+  FROM [W_仕入伝票更新2019HF] WITH(NOLOCK)
+  LEFT JOIN [S_入出荷予定伝票HF]
+    ON [S_入出荷予定伝票HF].[企業CD]       = [W_仕入伝票更新2019HF].[企業CD]
+   AND [S_入出荷予定伝票HF].[企業伝票番号] = [W_仕入伝票更新2019HF].[企業伝票番号]
+ WHERE [W_仕入伝票更新2019HF].[作成日時] = @createDateTime
+   AND [W_仕入伝票更新2019HF].[AspitID]  = @aspitId
 
-IF @numShukkaFixedFlag = 0	/* �`�[�f�[�^�����A�܂��͖��o�ׂ̏ꍇ�̂ݓo�^�i�X�V�j���������{ */
+IF @numShukkaFixedFlag = 0	/* 伝票データ無し、または未出荷の場合のみ登録（更新）処理を実施 */
 BEGIN
-	SET @intError = 74			/* ���s�ԍ��̾��*/
-	 MERGE INTO [S_���o�ח\��`�[HF] USING
-		  (SELECT [���CD]
-				 ,[��Ɠ`�[�ԍ�]
-				 ,[����Ɠ`�[�ԍ�]
-				 ,[�d����`�[�ԍ�]
-				 ,[�X��CD]
-				 ,[����CD]
-				 ,[�d����CD]
-				 ,[�d����c�Ə�CD]
-				 ,[�Ȗ�CD]
-				 ,[������]
-				 ,[�d����]
-				 ,[���Z�d����]
-				 ,[���i�敪]
-				 ,[�`�[�敪]
-				 ,[�x���敪]
-				 ,0 AS �o�׊m���׸�
-				 ,0 AS �o�׏C���׸�
-				 ,1 AS ���i�׸�
-				 ,TMP_���׌���.���׌���
-				 ,[�X�ܓ`�[���v���z]
-				 ,[�X�ܓ`�[�O�őΏۋ��z]
-				 ,[�X�ܓ`�[�O�ŏ���ŋ��z]
-				 ,[�`�[���v���z]
-				 ,[�`�[�O�őΏۋ��z]
-				 ,[�`�[�O�ŏ���ŋ��z]
-				 ,0 AS �`�[���s�敪
-				 ,@varSysDate AS ���i����
-				 ,[�X�V�׸�]
-				 ,[�E�v�ݒ�]
-				 ,[հ��ID]
-				 ,@varSysDate AS �X�V���t
-				 ,[�ԕi���N��]
-				 ,[���ŗ��׸�]
-				 ,[�X�ܓ`�[�O�őΏۋ��z_�W���ŗ��Ώ�]
-				 ,[�X�ܓ`�[�O�őΏۋ��z_�y���ŗ��Ώ�]
-				 ,[�X�ܓ`�[�O�ŏ���ŋ��z_�W���ŗ��Ώ�]
-				 ,[�X�ܓ`�[�O�ŏ���ŋ��z_�y���ŗ��Ώ�]
-				 ,[�`�[�O�őΏۋ��z_�W���ŗ��Ώ�]
-				 ,[�`�[�O�őΏۋ��z_�y���ŗ��Ώ�]
-				 ,[�`�[�O�ŏ���ŋ��z_�W���ŗ��Ώ�]
-				 ,[�`�[�O�ŏ���ŋ��z_�y���ŗ��Ώ�]
-			 FROM [W_�d���`�[�X�V2019HF] AS HF WITH(NOLOCK)
-			CROSS JOIN (SELECT COUNT(*) AS ���׌���
-						  FROM [W_�d���`�[�X�V2019MF] WITH(NOLOCK)
-						 WHERE [�쐬����] = @createDateTime
+	SET @intError = 74			/* 実行番号のｾｯﾄ*/
+	 MERGE INTO [S_入出荷予定伝票HF] USING
+		  (SELECT [企業CD]
+				 ,[企業伝票番号]
+				 ,[元企業伝票番号]
+				 ,[仕入先伝票番号]
+				 ,[店舗CD]
+				 ,[部門CD]
+				 ,[仕入先CD]
+				 ,[仕入先営業所CD]
+				 ,[科目CD]
+				 ,[発注日]
+				 ,[仕入日]
+				 ,[精算仕入日]
+				 ,[検品区分]
+				 ,[伝票区分]
+				 ,[支払区分]
+				 ,0 AS 出荷確定ﾌﾗｸﾞ
+				 ,0 AS 出荷修正ﾌﾗｸﾞ
+				 ,1 AS 検品ﾌﾗｸﾞ
+				 ,TMP_明細件数.明細件数
+				 ,[店舗伝票合計金額]
+				 ,[店舗伝票外税対象金額]
+				 ,[店舗伝票外税消費税金額]
+				 ,[伝票合計金額]
+				 ,[伝票外税対象金額]
+				 ,[伝票外税消費税金額]
+				 ,0 AS 伝票発行区分
+				 ,@varSysDate AS 検品日時
+				 ,[更新ﾌﾗｸﾞ]
+				 ,[摘要設定]
+				 ,[ﾕｰｻﾞID]
+				 ,@varSysDate AS 更新日付
+				 ,[返品元年月]
+				 ,[旧税率ﾌﾗｸﾞ]
+				 ,[店舗伝票外税対象金額_標準税率対象]
+				 ,[店舗伝票外税対象金額_軽減税率対象]
+				 ,[店舗伝票外税消費税金額_標準税率対象]
+				 ,[店舗伝票外税消費税金額_軽減税率対象]
+				 ,[伝票外税対象金額_標準税率対象]
+				 ,[伝票外税対象金額_軽減税率対象]
+				 ,[伝票外税消費税金額_標準税率対象]
+				 ,[伝票外税消費税金額_軽減税率対象]
+			 FROM [W_仕入伝票更新2019HF] AS HF WITH(NOLOCK)
+			CROSS JOIN (SELECT COUNT(*) AS 明細件数
+						  FROM [W_仕入伝票更新2019MF] WITH(NOLOCK)
+						 WHERE [作成日時] = @createDateTime
 						   AND [AspitID]  = @aspitId
-					   ) AS TMP_���׌���
-			WHERE [�쐬����] = @createDateTime
+					   ) AS TMP_明細件数
+			WHERE [作成日時] = @createDateTime
 			  AND [AspitID]  = @aspitId
 		  ) AS WORK
-		ON WORK.���CD       = [S_���o�ח\��`�[HF].[���CD]
-	   AND WORK.��Ɠ`�[�ԍ� = [S_���o�ח\��`�[HF].[��Ɠ`�[�ԍ�]
+		ON WORK.企業CD       = [S_入出荷予定伝票HF].[企業CD]
+	   AND WORK.企業伝票番号 = [S_入出荷予定伝票HF].[企業伝票番号]
 	  WHEN MATCHED THEN
 		   UPDATE SET
-				  [���Z�d����]                          = WORK.���Z�d����
-				 ,[�Ȗ�CD]                              = WORK.�Ȗ�CD
-				 ,[���i�׸�]                            = WORK.���i�׸�
-				 ,[�X�ܓ`�[���v���z]                    = WORK.�X�ܓ`�[���v���z
-				 ,[�X�ܓ`�[�O�őΏۋ��z]                = WORK.�X�ܓ`�[�O�őΏۋ��z
-				 ,[�X�ܓ`�[�O�ŏ���ŋ��z]              = WORK.�X�ܓ`�[�O�ŏ���ŋ��z
-				 ,[�`�[���v���z]                        = WORK.�`�[���v���z
-				 ,[�`�[�O�őΏۋ��z]                    = WORK.�`�[�O�őΏۋ��z
-				 ,[�`�[�O�ŏ���ŋ��z]                  = WORK.�`�[�O�ŏ���ŋ��z
-				 ,[���i����]                            = WORK.���i����
-				 ,[�X�V�׸�]                            = CASE WHEN [S_���o�ח\��`�[HF].[�X�V�׸�] = 9 THEN 2 ELSE [S_���o�ח\��`�[HF].[�X�V�׸�] END
-				 ,[հ��ID]                              = WORK.հ��ID
-				 ,[�X�V���t]                            = WORK.�X�V���t
-				 ,[�ԕi���N��]                          = WORK.�ԕi���N��
-				 ,[���ŗ��׸�]                          = WORK.���ŗ��׸�
-				 ,[�X�ܓ`�[�O�őΏۋ��z_�W���ŗ��Ώ�]   = WORK.�X�ܓ`�[�O�őΏۋ��z_�W���ŗ��Ώ�
-				 ,[�X�ܓ`�[�O�őΏۋ��z_�y���ŗ��Ώ�]   = WORK.�X�ܓ`�[�O�őΏۋ��z_�y���ŗ��Ώ�
-				 ,[�X�ܓ`�[�O�ŏ���ŋ��z_�W���ŗ��Ώ�] = WORK.�X�ܓ`�[�O�ŏ���ŋ��z_�W���ŗ��Ώ�
-				 ,[�X�ܓ`�[�O�ŏ���ŋ��z_�y���ŗ��Ώ�] = WORK.�X�ܓ`�[�O�ŏ���ŋ��z_�y���ŗ��Ώ�
-				 ,[�`�[�O�őΏۋ��z_�W���ŗ��Ώ�]       = WORK.�`�[�O�őΏۋ��z_�W���ŗ��Ώ�
-				 ,[�`�[�O�őΏۋ��z_�y���ŗ��Ώ�]       = WORK.�`�[�O�őΏۋ��z_�y���ŗ��Ώ�
-				 ,[�`�[�O�ŏ���ŋ��z_�W���ŗ��Ώ�]     = WORK.�`�[�O�ŏ���ŋ��z_�W���ŗ��Ώ�
-				 ,[�`�[�O�ŏ���ŋ��z_�y���ŗ��Ώ�]     = WORK.�`�[�O�ŏ���ŋ��z_�y���ŗ��Ώ�
-	  WHEN NOT MATCHED AND @isModify <> 1 THEN --�`�[�������͑Ώۃf�[�^�����݂��Ȃ��ꍇ�AINSERT���Ȃ�
+				  [精算仕入日]                          = WORK.精算仕入日
+				 ,[科目CD]                              = WORK.科目CD
+				 ,[検品ﾌﾗｸﾞ]                            = WORK.検品ﾌﾗｸﾞ
+				 ,[店舗伝票合計金額]                    = WORK.店舗伝票合計金額
+				 ,[店舗伝票外税対象金額]                = WORK.店舗伝票外税対象金額
+				 ,[店舗伝票外税消費税金額]              = WORK.店舗伝票外税消費税金額
+				 ,[伝票合計金額]                        = WORK.伝票合計金額
+				 ,[伝票外税対象金額]                    = WORK.伝票外税対象金額
+				 ,[伝票外税消費税金額]                  = WORK.伝票外税消費税金額
+				 ,[検品日時]                            = WORK.検品日時
+				 ,[更新ﾌﾗｸﾞ]                            = CASE WHEN [S_入出荷予定伝票HF].[更新ﾌﾗｸﾞ] = 9 THEN 2 ELSE [S_入出荷予定伝票HF].[更新ﾌﾗｸﾞ] END
+				 ,[ﾕｰｻﾞID]                              = WORK.ﾕｰｻﾞID
+				 ,[更新日付]                            = WORK.更新日付
+				 ,[返品元年月]                          = WORK.返品元年月
+				 ,[旧税率ﾌﾗｸﾞ]                          = WORK.旧税率ﾌﾗｸﾞ
+				 ,[店舗伝票外税対象金額_標準税率対象]   = WORK.店舗伝票外税対象金額_標準税率対象
+				 ,[店舗伝票外税対象金額_軽減税率対象]   = WORK.店舗伝票外税対象金額_軽減税率対象
+				 ,[店舗伝票外税消費税金額_標準税率対象] = WORK.店舗伝票外税消費税金額_標準税率対象
+				 ,[店舗伝票外税消費税金額_軽減税率対象] = WORK.店舗伝票外税消費税金額_軽減税率対象
+				 ,[伝票外税対象金額_標準税率対象]       = WORK.伝票外税対象金額_標準税率対象
+				 ,[伝票外税対象金額_軽減税率対象]       = WORK.伝票外税対象金額_軽減税率対象
+				 ,[伝票外税消費税金額_標準税率対象]     = WORK.伝票外税消費税金額_標準税率対象
+				 ,[伝票外税消費税金額_軽減税率対象]     = WORK.伝票外税消費税金額_軽減税率対象
+	  WHEN NOT MATCHED AND @isModify <> 1 THEN --伝票訂正時は対象データが存在しない場合、INSERTしない
 		   INSERT (
-				   [���CD]
-				  ,[��Ɠ`�[�ԍ�]
-				  ,[����Ɠ`�[�ԍ�]
-				  ,[�d����`�[�ԍ�]
-				  ,[�X��CD]
-				  ,[����CD]
-				  ,[�d����CD]
-				  ,[�d����c�Ə�CD]
-				  ,[�Ȗ�CD]
-				  ,[������]
-				  ,[�d����]
-				  ,[���Z�d����]
-				  ,[���i�敪]
-				  ,[�`�[�敪]
-				  ,[�x���敪]
-				  ,[�o�׊m���׸�]
-				  ,[�o�׏C���׸�]
-				  ,[���׌���]
-				  ,[���i�׸�]
-				  ,[�X�ܓ`�[���v���z]
-				  ,[�X�ܓ`�[�O�őΏۋ��z]
-				  ,[�X�ܓ`�[�O�ŏ���ŋ��z]
-				  ,[�`�[���v���z]
-				  ,[�`�[�O�őΏۋ��z]
-				  ,[�`�[�O�ŏ���ŋ��z]
-				  ,[�`�[���s�敪]
-				  ,[���i����]
-				  ,[�X�V�׸�]
-				  ,[հ��ID]
-				  ,[�X�V���t]
-				  ,[�ԕi���N��]
-				  ,[���ŗ��׸�]
-				  ,[�X�ܓ`�[�O�őΏۋ��z_�W���ŗ��Ώ�]
-				  ,[�X�ܓ`�[�O�őΏۋ��z_�y���ŗ��Ώ�]
-				  ,[�X�ܓ`�[�O�ŏ���ŋ��z_�W���ŗ��Ώ�]
-				  ,[�X�ܓ`�[�O�ŏ���ŋ��z_�y���ŗ��Ώ�]
-				  ,[�`�[�O�őΏۋ��z_�W���ŗ��Ώ�]
-				  ,[�`�[�O�őΏۋ��z_�y���ŗ��Ώ�]
-				  ,[�`�[�O�ŏ���ŋ��z_�W���ŗ��Ώ�]
-				  ,[�`�[�O�ŏ���ŋ��z_�y���ŗ��Ώ�]
+				   [企業CD]
+				  ,[企業伝票番号]
+				  ,[元企業伝票番号]
+				  ,[仕入先伝票番号]
+				  ,[店舗CD]
+				  ,[部門CD]
+				  ,[仕入先CD]
+				  ,[仕入先営業所CD]
+				  ,[科目CD]
+				  ,[発注日]
+				  ,[仕入日]
+				  ,[精算仕入日]
+				  ,[検品区分]
+				  ,[伝票区分]
+				  ,[支払区分]
+				  ,[出荷確定ﾌﾗｸﾞ]
+				  ,[出荷修正ﾌﾗｸﾞ]
+				  ,[明細件数]
+				  ,[検品ﾌﾗｸﾞ]
+				  ,[店舗伝票合計金額]
+				  ,[店舗伝票外税対象金額]
+				  ,[店舗伝票外税消費税金額]
+				  ,[伝票合計金額]
+				  ,[伝票外税対象金額]
+				  ,[伝票外税消費税金額]
+				  ,[伝票発行区分]
+				  ,[検品日時]
+				  ,[更新ﾌﾗｸﾞ]
+				  ,[ﾕｰｻﾞID]
+				  ,[更新日付]
+				  ,[返品元年月]
+				  ,[旧税率ﾌﾗｸﾞ]
+				  ,[店舗伝票外税対象金額_標準税率対象]
+				  ,[店舗伝票外税対象金額_軽減税率対象]
+				  ,[店舗伝票外税消費税金額_標準税率対象]
+				  ,[店舗伝票外税消費税金額_軽減税率対象]
+				  ,[伝票外税対象金額_標準税率対象]
+				  ,[伝票外税対象金額_軽減税率対象]
+				  ,[伝票外税消費税金額_標準税率対象]
+				  ,[伝票外税消費税金額_軽減税率対象]
 				  )
 		   VALUES (
-				   WORK.���CD
-				  ,WORK.��Ɠ`�[�ԍ�
-				  ,WORK.����Ɠ`�[�ԍ�
-				  ,WORK.�d����`�[�ԍ�
-				  ,WORK.�X��CD
-				  ,WORK.����CD
-				  ,WORK.�d����CD
-				  ,WORK.�d����c�Ə�CD
-				  ,WORK.�Ȗ�CD
-				  ,WORK.������
-				  ,WORK.�d����
-				  ,WORK.���Z�d����
-				  ,WORK.���i�敪
-				  ,WORK.�`�[�敪
-				  ,WORK.�x���敪
-				  ,WORK.�o�׊m���׸�
-				  ,WORK.�o�׏C���׸�
-				  ,WORK.���׌���
-				  ,WORK.���i�׸�
-				  ,WORK.�X�ܓ`�[���v���z
-				  ,WORK.�X�ܓ`�[�O�őΏۋ��z
-				  ,WORK.�X�ܓ`�[�O�ŏ���ŋ��z
-				  ,WORK.�`�[���v���z
-				  ,WORK.�`�[�O�őΏۋ��z
-				  ,WORK.�`�[�O�ŏ���ŋ��z
-				  ,WORK.�`�[���s�敪
-				  ,WORK.���i����
-				  ,WORK.�X�V�׸�
-				  ,WORK.հ��ID
-				  ,WORK.�X�V���t
-				  ,WORK.�ԕi���N��
-				  ,WORK.���ŗ��׸�
-				  ,WORK.�X�ܓ`�[�O�őΏۋ��z_�W���ŗ��Ώ�
-				  ,WORK.�X�ܓ`�[�O�őΏۋ��z_�y���ŗ��Ώ�
-				  ,WORK.�X�ܓ`�[�O�ŏ���ŋ��z_�W���ŗ��Ώ�
-				  ,WORK.�X�ܓ`�[�O�ŏ���ŋ��z_�y���ŗ��Ώ�
-				  ,WORK.�`�[�O�őΏۋ��z_�W���ŗ��Ώ�
-				  ,WORK.�`�[�O�őΏۋ��z_�y���ŗ��Ώ�
-				  ,WORK.�`�[�O�ŏ���ŋ��z_�W���ŗ��Ώ�
-				  ,WORK.�`�[�O�ŏ���ŋ��z_�y���ŗ��Ώ�
+				   WORK.企業CD
+				  ,WORK.企業伝票番号
+				  ,WORK.元企業伝票番号
+				  ,WORK.仕入先伝票番号
+				  ,WORK.店舗CD
+				  ,WORK.部門CD
+				  ,WORK.仕入先CD
+				  ,WORK.仕入先営業所CD
+				  ,WORK.科目CD
+				  ,WORK.発注日
+				  ,WORK.仕入日
+				  ,WORK.精算仕入日
+				  ,WORK.検品区分
+				  ,WORK.伝票区分
+				  ,WORK.支払区分
+				  ,WORK.出荷確定ﾌﾗｸﾞ
+				  ,WORK.出荷修正ﾌﾗｸﾞ
+				  ,WORK.明細件数
+				  ,WORK.検品ﾌﾗｸﾞ
+				  ,WORK.店舗伝票合計金額
+				  ,WORK.店舗伝票外税対象金額
+				  ,WORK.店舗伝票外税消費税金額
+				  ,WORK.伝票合計金額
+				  ,WORK.伝票外税対象金額
+				  ,WORK.伝票外税消費税金額
+				  ,WORK.伝票発行区分
+				  ,WORK.検品日時
+				  ,WORK.更新ﾌﾗｸﾞ
+				  ,WORK.ﾕｰｻﾞID
+				  ,WORK.更新日付
+				  ,WORK.返品元年月
+				  ,WORK.旧税率ﾌﾗｸﾞ
+				  ,WORK.店舗伝票外税対象金額_標準税率対象
+				  ,WORK.店舗伝票外税対象金額_軽減税率対象
+				  ,WORK.店舗伝票外税消費税金額_標準税率対象
+				  ,WORK.店舗伝票外税消費税金額_軽減税率対象
+				  ,WORK.伝票外税対象金額_標準税率対象
+				  ,WORK.伝票外税対象金額_軽減税率対象
+				  ,WORK.伝票外税消費税金額_標準税率対象
+				  ,WORK.伝票外税消費税金額_軽減税率対象
 				  );
 	IF @@error <> 0 GOTO Error_RollBack
 		
-	SET @intError = 94			/* ���s�ԍ��̾��*/
-	 MERGE INTO [S_���o�ח\��`�[���HF] USING
-		  (SELECT [���CD]
-				 ,[��Ɠ`�[�ԍ�]
-				 ,[�z�������CD]
-				 ,[����ŗ�]
-				 ,'' AS �߯�ݸޓ�
-				 ,[�`�[���ŏ���ŋ��z]
-				 ,[�X�ܓ`�[���ŏ���ŋ��z]
-				 ,[հ��ID]
-				 ,@varSysDate AS �X�V���t
-				 ,[����ŗ�_�y��]
-				 ,[�X�ܓ`�[���őΏۋ��z]
-				 ,[�X�ܓ`�[���őΏۋ��z_�W���ŗ��Ώ�]
-				 ,[�X�ܓ`�[���őΏۋ��z_�y���ŗ��Ώ�]
-				 ,[�X�ܓ`�[���ŏ���ŋ��z_�W���ŗ��Ώ�]
-				 ,[�X�ܓ`�[���ŏ���ŋ��z_�y���ŗ��Ώ�]
-				 ,[�`�[���őΏۋ��z]
-				 ,[�`�[���őΏۋ��z_�W���ŗ��Ώ�]
-				 ,[�`�[���őΏۋ��z_�y���ŗ��Ώ�]
-				 ,[�`�[���ŏ���ŋ��z_�W���ŗ��Ώ�]
-				 ,[�`�[���ŏ���ŋ��z_�y���ŗ��Ώ�]
-				 ,[�`�[��ېőΏۋ��z]
-				 ,[�X�ܓ`�[��ېőΏۋ��z]
-			 FROM [W_�d���`�[�X�V2019HF] WITH(NOLOCK)
-			WHERE [�쐬����] = @createDateTime
+	SET @intError = 94			/* 実行番号のｾｯﾄ*/
+	 MERGE INTO [S_入出荷予定伝票ｻﾌﾞHF] USING
+		  (SELECT [企業CD]
+				 ,[企業伝票番号]
+				 ,[配送ﾊﾟﾀｰﾝCD]
+				 ,[消費税率]
+				 ,'' AS ﾋﾟｯｷﾝｸﾞ日
+				 ,[伝票内税消費税金額]
+				 ,[店舗伝票内税消費税金額]
+				 ,[ﾕｰｻﾞID]
+				 ,@varSysDate AS 更新日付
+				 ,[消費税率_軽減]
+				 ,[店舗伝票内税対象金額]
+				 ,[店舗伝票内税対象金額_標準税率対象]
+				 ,[店舗伝票内税対象金額_軽減税率対象]
+				 ,[店舗伝票内税消費税金額_標準税率対象]
+				 ,[店舗伝票内税消費税金額_軽減税率対象]
+				 ,[伝票内税対象金額]
+				 ,[伝票内税対象金額_標準税率対象]
+				 ,[伝票内税対象金額_軽減税率対象]
+				 ,[伝票内税消費税金額_標準税率対象]
+				 ,[伝票内税消費税金額_軽減税率対象]
+				 ,[伝票非課税対象金額]
+				 ,[店舗伝票非課税対象金額]
+			 FROM [W_仕入伝票更新2019HF] WITH(NOLOCK)
+			WHERE [作成日時] = @createDateTime
 			  AND [AspitID]  = @aspitId
 		  ) AS WORK
-		ON WORK.���CD       = [S_���o�ח\��`�[���HF].[���CD]
-	   AND WORK.��Ɠ`�[�ԍ� = [S_���o�ח\��`�[���HF].[��Ɠ`�[�ԍ�]
+		ON WORK.企業CD       = [S_入出荷予定伝票ｻﾌﾞHF].[企業CD]
+	   AND WORK.企業伝票番号 = [S_入出荷予定伝票ｻﾌﾞHF].[企業伝票番号]
 	  WHEN MATCHED THEN
 		   UPDATE SET
-				  [���CD]                              = WORK.���CD
-				 ,[��Ɠ`�[�ԍ�]                        = WORK.��Ɠ`�[�ԍ�
-				 ,[�z�������CD]                         = WORK.�z�������CD
-				 ,[����ŗ�]                            = WORK.����ŗ�
-				 ,[�߯�ݸޓ�]                           = WORK.�߯�ݸޓ�
-				 ,[�`�[���ŏ���ŋ��z]                  = WORK.�`�[���ŏ���ŋ��z
-				 ,[�X�ܓ`�[���ŏ���ŋ��z]              = WORK.�X�ܓ`�[���ŏ���ŋ��z
-				 ,[հ��ID]                              = WORK.հ��ID
-				 ,[�X�V���t]                            = WORK.�X�V���t
-				 ,[����ŗ�_�y��]                       = WORK.����ŗ�_�y��
-				 ,[�X�ܓ`�[���őΏۋ��z]                = WORK.�X�ܓ`�[���őΏۋ��z
-				 ,[�X�ܓ`�[���őΏۋ��z_�W���ŗ��Ώ�]   = WORK.�X�ܓ`�[���őΏۋ��z_�W���ŗ��Ώ�
-				 ,[�X�ܓ`�[���őΏۋ��z_�y���ŗ��Ώ�]   = WORK.�X�ܓ`�[���őΏۋ��z_�y���ŗ��Ώ�
-				 ,[�X�ܓ`�[���ŏ���ŋ��z_�W���ŗ��Ώ�] = WORK.�X�ܓ`�[���ŏ���ŋ��z_�W���ŗ��Ώ�
-				 ,[�X�ܓ`�[���ŏ���ŋ��z_�y���ŗ��Ώ�] = WORK.�X�ܓ`�[���ŏ���ŋ��z_�y���ŗ��Ώ�
-				 ,[�`�[���őΏۋ��z]                    = WORK.�`�[���őΏۋ��z
-				 ,[�`�[���őΏۋ��z_�W���ŗ��Ώ�]       = WORK.�`�[���őΏۋ��z_�W���ŗ��Ώ�
-				 ,[�`�[���őΏۋ��z_�y���ŗ��Ώ�]       = WORK.�`�[���őΏۋ��z_�y���ŗ��Ώ�
-				 ,[�`�[���ŏ���ŋ��z_�W���ŗ��Ώ�]     = WORK.�`�[���ŏ���ŋ��z_�W���ŗ��Ώ�
-				 ,[�`�[���ŏ���ŋ��z_�y���ŗ��Ώ�]     = WORK.�`�[���ŏ���ŋ��z_�y���ŗ��Ώ�
-				 ,[�`�[��ېőΏۋ��z]                  = WORK.�`�[��ېőΏۋ��z
-				 ,[�X�ܓ`�[��ېőΏۋ��z]              = WORK.�X�ܓ`�[��ېőΏۋ��z
-	  WHEN NOT MATCHED AND @isModify <> 1 THEN --�`�[�������͑Ώۃf�[�^�����݂��Ȃ��ꍇ�AINSERT���Ȃ�
+				  [企業CD]                              = WORK.企業CD
+				 ,[企業伝票番号]                        = WORK.企業伝票番号
+				 ,[配送ﾊﾟﾀｰﾝCD]                         = WORK.配送ﾊﾟﾀｰﾝCD
+				 ,[消費税率]                            = WORK.消費税率
+				 ,[ﾋﾟｯｷﾝｸﾞ日]                           = WORK.ﾋﾟｯｷﾝｸﾞ日
+				 ,[伝票内税消費税金額]                  = WORK.伝票内税消費税金額
+				 ,[店舗伝票内税消費税金額]              = WORK.店舗伝票内税消費税金額
+				 ,[ﾕｰｻﾞID]                              = WORK.ﾕｰｻﾞID
+				 ,[更新日付]                            = WORK.更新日付
+				 ,[消費税率_軽減]                       = WORK.消費税率_軽減
+				 ,[店舗伝票内税対象金額]                = WORK.店舗伝票内税対象金額
+				 ,[店舗伝票内税対象金額_標準税率対象]   = WORK.店舗伝票内税対象金額_標準税率対象
+				 ,[店舗伝票内税対象金額_軽減税率対象]   = WORK.店舗伝票内税対象金額_軽減税率対象
+				 ,[店舗伝票内税消費税金額_標準税率対象] = WORK.店舗伝票内税消費税金額_標準税率対象
+				 ,[店舗伝票内税消費税金額_軽減税率対象] = WORK.店舗伝票内税消費税金額_軽減税率対象
+				 ,[伝票内税対象金額]                    = WORK.伝票内税対象金額
+				 ,[伝票内税対象金額_標準税率対象]       = WORK.伝票内税対象金額_標準税率対象
+				 ,[伝票内税対象金額_軽減税率対象]       = WORK.伝票内税対象金額_軽減税率対象
+				 ,[伝票内税消費税金額_標準税率対象]     = WORK.伝票内税消費税金額_標準税率対象
+				 ,[伝票内税消費税金額_軽減税率対象]     = WORK.伝票内税消費税金額_軽減税率対象
+				 ,[伝票非課税対象金額]                  = WORK.伝票非課税対象金額
+				 ,[店舗伝票非課税対象金額]              = WORK.店舗伝票非課税対象金額
+	  WHEN NOT MATCHED AND @isModify <> 1 THEN --伝票訂正時は対象データが存在しない場合、INSERTしない
 		   INSERT (
-				   [���CD]
-				  ,[��Ɠ`�[�ԍ�]
-				  ,[�z�������CD]
-				  ,[����ŗ�]
-				  ,[�߯�ݸޓ�]
-				  ,[�`�[���ŏ���ŋ��z]
-				  ,[�X�ܓ`�[���ŏ���ŋ��z]
-				  ,[հ��ID]
-				  ,[�X�V���t]
-				  ,[����ŗ�_�y��]
-				  ,[�X�ܓ`�[���őΏۋ��z]
-				  ,[�X�ܓ`�[���őΏۋ��z_�W���ŗ��Ώ�]
-				  ,[�X�ܓ`�[���őΏۋ��z_�y���ŗ��Ώ�]
-				  ,[�X�ܓ`�[���ŏ���ŋ��z_�W���ŗ��Ώ�]
-				  ,[�X�ܓ`�[���ŏ���ŋ��z_�y���ŗ��Ώ�]
-				  ,[�`�[���őΏۋ��z]
-				  ,[�`�[���őΏۋ��z_�W���ŗ��Ώ�]
-				  ,[�`�[���őΏۋ��z_�y���ŗ��Ώ�]
-				  ,[�`�[���ŏ���ŋ��z_�W���ŗ��Ώ�]
-				  ,[�`�[���ŏ���ŋ��z_�y���ŗ��Ώ�]
-				  ,[�`�[��ېőΏۋ��z]
-				  ,[�X�ܓ`�[��ېőΏۋ��z]
+				   [企業CD]
+				  ,[企業伝票番号]
+				  ,[配送ﾊﾟﾀｰﾝCD]
+				  ,[消費税率]
+				  ,[ﾋﾟｯｷﾝｸﾞ日]
+				  ,[伝票内税消費税金額]
+				  ,[店舗伝票内税消費税金額]
+				  ,[ﾕｰｻﾞID]
+				  ,[更新日付]
+				  ,[消費税率_軽減]
+				  ,[店舗伝票内税対象金額]
+				  ,[店舗伝票内税対象金額_標準税率対象]
+				  ,[店舗伝票内税対象金額_軽減税率対象]
+				  ,[店舗伝票内税消費税金額_標準税率対象]
+				  ,[店舗伝票内税消費税金額_軽減税率対象]
+				  ,[伝票内税対象金額]
+				  ,[伝票内税対象金額_標準税率対象]
+				  ,[伝票内税対象金額_軽減税率対象]
+				  ,[伝票内税消費税金額_標準税率対象]
+				  ,[伝票内税消費税金額_軽減税率対象]
+				  ,[伝票非課税対象金額]
+				  ,[店舗伝票非課税対象金額]
 				  )
 		   VALUES (
-				   WORK.���CD
-				  ,WORK.��Ɠ`�[�ԍ�
-				  ,WORK.�z�������CD
-				  ,WORK.����ŗ�
-				  ,WORK.�߯�ݸޓ�
-				  ,WORK.�`�[���ŏ���ŋ��z
-				  ,WORK.�X�ܓ`�[���ŏ���ŋ��z
-				  ,WORK.հ��ID
-				  ,WORK.�X�V���t
-				  ,WORK.����ŗ�_�y��
-				  ,WORK.�X�ܓ`�[���őΏۋ��z
-				  ,WORK.�X�ܓ`�[���őΏۋ��z_�W���ŗ��Ώ�
-				  ,WORK.�X�ܓ`�[���őΏۋ��z_�y���ŗ��Ώ�
-				  ,WORK.�X�ܓ`�[���ŏ���ŋ��z_�W���ŗ��Ώ�
-				  ,WORK.�X�ܓ`�[���ŏ���ŋ��z_�y���ŗ��Ώ�
-				  ,WORK.�`�[���őΏۋ��z
-				  ,WORK.�`�[���őΏۋ��z_�W���ŗ��Ώ�
-				  ,WORK.�`�[���őΏۋ��z_�y���ŗ��Ώ�
-				  ,WORK.�`�[���ŏ���ŋ��z_�W���ŗ��Ώ�
-				  ,WORK.�`�[���ŏ���ŋ��z_�y���ŗ��Ώ�
-				  ,WORK.�`�[��ېőΏۋ��z
-				  ,WORK.�X�ܓ`�[��ېőΏۋ��z
+				   WORK.企業CD
+				  ,WORK.企業伝票番号
+				  ,WORK.配送ﾊﾟﾀｰﾝCD
+				  ,WORK.消費税率
+				  ,WORK.ﾋﾟｯｷﾝｸﾞ日
+				  ,WORK.伝票内税消費税金額
+				  ,WORK.店舗伝票内税消費税金額
+				  ,WORK.ﾕｰｻﾞID
+				  ,WORK.更新日付
+				  ,WORK.消費税率_軽減
+				  ,WORK.店舗伝票内税対象金額
+				  ,WORK.店舗伝票内税対象金額_標準税率対象
+				  ,WORK.店舗伝票内税対象金額_軽減税率対象
+				  ,WORK.店舗伝票内税消費税金額_標準税率対象
+				  ,WORK.店舗伝票内税消費税金額_軽減税率対象
+				  ,WORK.伝票内税対象金額
+				  ,WORK.伝票内税対象金額_標準税率対象
+				  ,WORK.伝票内税対象金額_軽減税率対象
+				  ,WORK.伝票内税消費税金額_標準税率対象
+				  ,WORK.伝票内税消費税金額_軽減税率対象
+				  ,WORK.伝票非課税対象金額
+				  ,WORK.店舗伝票非課税対象金額
 				  );
 	IF @@error <> 0 GOTO Error_RollBack
 						
 	--------------------------------------------------------------------------------
 	--
-	-- �� [S_���o�ח\��`�[MF]�A[S_���o�ח\��`�[���MF] �̓o�^/�X�V
-	-- �� �o�א��ʂ����Ƃɖ��o�׈ꗗ�ł͏o�׊m�菈�����s���邽�߁A
-	--    �o�א��ʂɎd�����ʂƓ����l���Z�b�g
+	-- ■ [S_入出荷予定伝票MF]、[S_入出荷予定伝票ｻﾌﾞMF] の登録/更新
+	-- ※ 出荷数量をもとに未出荷一覧では出荷確定処理が行われるため、
+	--    出荷数量に仕入数量と同じ値をセット
 	--
 	--------------------------------------------------------------------------------
 			
-	SET @intError = 84			/* ���s�ԍ��̾��*/
-		MERGE INTO [S_���o�ח\��`�[MF] USING
-			(SELECT [���CD]
-				   ,[��Ɠ`�[�ԍ�]
-				   ,[�s�ԍ�]
-				   ,[��ƐH��CD]
-				   ,[�ƎҐH��CD]
-				   ,[��������]
-				   ,[�d������] AS �o�א���
-				   ,[�d������]
-				   ,[�X�܎d���P��]
-				   ,[�X�܎d�����z]
-				   ,[�d���P��]
-				   ,[�d�����z]
-				   ,[�E�vCD]
-				   ,[�E�v����]
-				   ,[հ��ID]
-				   ,@varSysDate AS �X�V���t
-				   ,[����ŋ敪]
-				   ,[����ŗ��敪]
-				   ,[�Ŕ��P��]
-				   ,[�X�ܐŔ��P��]
-				   ,[�P�������]
-				   ,[�X�ܒP�������]
-				   ,0 AS ���׏o�׊m���׸�
-			   FROM [W_�d���`�[�X�V2019MF] WITH(NOLOCK)
-			  WHERE [�쐬����] = @createDateTime
+	SET @intError = 84			/* 実行番号のｾｯﾄ*/
+		MERGE INTO [S_入出荷予定伝票MF] USING
+			(SELECT [企業CD]
+				   ,[企業伝票番号]
+				   ,[行番号]
+				   ,[企業食材CD]
+				   ,[業者食材CD]
+				   ,[発注数量]
+				   ,[仕入数量] AS 出荷数量
+				   ,[仕入数量]
+				   ,[店舗仕入単価]
+				   ,[店舗仕入金額]
+				   ,[仕入単価]
+				   ,[仕入金額]
+				   ,[摘要CD]
+				   ,[摘要文言]
+				   ,[ﾕｰｻﾞID]
+				   ,@varSysDate AS 更新日付
+				   ,[消費税区分]
+				   ,[消費税率区分]
+				   ,[税抜単価]
+				   ,[店舗税抜単価]
+				   ,[単価消費税]
+				   ,[店舗単価消費税]
+				   ,0 AS 明細出荷確定ﾌﾗｸﾞ
+			   FROM [W_仕入伝票更新2019MF] WITH(NOLOCK)
+			  WHERE [作成日時] = @createDateTime
 				AND [AspitID]  = @aspitId
 			) AS WORK
-			ON WORK.���CD       = [S_���o�ח\��`�[MF].[���CD]
-		   AND WORK.��Ɠ`�[�ԍ� = [S_���o�ח\��`�[MF].[��Ɠ`�[�ԍ�]
-		   AND WORK.�s�ԍ�       = [S_���o�ח\��`�[MF].[�s�ԍ�]
+			ON WORK.企業CD       = [S_入出荷予定伝票MF].[企業CD]
+		   AND WORK.企業伝票番号 = [S_入出荷予定伝票MF].[企業伝票番号]
+		   AND WORK.行番号       = [S_入出荷予定伝票MF].[行番号]
 		WHEN MATCHED THEN
 			UPDATE SET
-		 			[�o�א���]         = WORK.�d������
-		 		   ,[�d������]         = WORK.�d������
-				   ,[�X�܎d���P��]     = WORK.�X�܎d���P��
-				   ,[�X�܎d�����z]     = WORK.�X�܎d�����z
-				   ,[�d���P��]         = WORK.�d���P��
-				   ,[�d�����z]         = WORK.�d�����z
-				   ,[հ��ID]           = WORK.հ��ID
-				   ,[�X�V���t]         = WORK.�X�V���t
-				   ,[����ŋ敪]       = WORK.����ŋ敪
-				   ,[����ŗ��敪]     = WORK.����ŗ��敪
-				   ,[�Ŕ��P��]         = WORK.�Ŕ��P��
-				   ,[�X�ܐŔ��P��]     = WORK.�X�ܐŔ��P��
-				   ,[�P�������]       = WORK.�P�������
-				   ,[�X�ܒP�������]   = WORK.�X�ܒP�������
-				   ,[���׏o�׊m���׸�] = WORK.���׏o�׊m���׸�
-		WHEN NOT MATCHED AND @isModify <> 1 THEN --�`�[�������͑Ώۃf�[�^�����݂��Ȃ��ꍇ�AINSERT���Ȃ�
+		 			[出荷数量]         = WORK.仕入数量
+		 		   ,[仕入数量]         = WORK.仕入数量
+				   ,[店舗仕入単価]     = WORK.店舗仕入単価
+				   ,[店舗仕入金額]     = WORK.店舗仕入金額
+				   ,[仕入単価]         = WORK.仕入単価
+				   ,[仕入金額]         = WORK.仕入金額
+				   ,[ﾕｰｻﾞID]           = WORK.ﾕｰｻﾞID
+				   ,[更新日付]         = WORK.更新日付
+				   ,[消費税区分]       = WORK.消費税区分
+				   ,[消費税率区分]     = WORK.消費税率区分
+				   ,[税抜単価]         = WORK.税抜単価
+				   ,[店舗税抜単価]     = WORK.店舗税抜単価
+				   ,[単価消費税]       = WORK.単価消費税
+				   ,[店舗単価消費税]   = WORK.店舗単価消費税
+				   ,[明細出荷確定ﾌﾗｸﾞ] = WORK.明細出荷確定ﾌﾗｸﾞ
+		WHEN NOT MATCHED AND @isModify <> 1 THEN --伝票訂正時は対象データが存在しない場合、INSERTしない
 			INSERT (
-					[���CD]
-				   ,[��Ɠ`�[�ԍ�]
-				   ,[�s�ԍ�]
-				   ,[��ƐH��CD]
-				   ,[�ƎҐH��CD]
-				   ,[��������]
-				   ,[�o�א���]
-				   ,[�d������]
-				   ,[�X�܎d���P��]
-				   ,[�X�܎d�����z]
-				   ,[�d���P��]
-				   ,[�d�����z]
-				   ,[�E�vCD]
-				   ,[�E�v����]
-				   ,[հ��ID]
-				   ,[�X�V���t]
-				   ,[����ŋ敪]
-				   ,[����ŗ��敪]
-				   ,[�Ŕ��P��]
-				   ,[�X�ܐŔ��P��]
-				   ,[�P�������]
-				   ,[�X�ܒP�������]
-				   ,[���׏o�׊m���׸�]
+					[企業CD]
+				   ,[企業伝票番号]
+				   ,[行番号]
+				   ,[企業食材CD]
+				   ,[業者食材CD]
+				   ,[発注数量]
+				   ,[出荷数量]
+				   ,[仕入数量]
+				   ,[店舗仕入単価]
+				   ,[店舗仕入金額]
+				   ,[仕入単価]
+				   ,[仕入金額]
+				   ,[摘要CD]
+				   ,[摘要文言]
+				   ,[ﾕｰｻﾞID]
+				   ,[更新日付]
+				   ,[消費税区分]
+				   ,[消費税率区分]
+				   ,[税抜単価]
+				   ,[店舗税抜単価]
+				   ,[単価消費税]
+				   ,[店舗単価消費税]
+				   ,[明細出荷確定ﾌﾗｸﾞ]
 				   )
 			VALUES (
-					WORK.���CD
-				   ,WORK.��Ɠ`�[�ԍ�
-				   ,WORK.�s�ԍ�
-				   ,WORK.��ƐH��CD
-				   ,WORK.�ƎҐH��CD
-				   ,WORK.��������
-				   ,WORK.�o�א���
-				   ,WORK.�d������
-				   ,WORK.�X�܎d���P��
-				   ,WORK.�X�܎d�����z
-				   ,WORK.�d���P��
-				   ,WORK.�d�����z
-				   ,WORK.�E�vCD
-				   ,WORK.�E�v����
-				   ,WORK.հ��ID
-				   ,WORK.�X�V���t
-				   ,WORK.����ŋ敪
-				   ,WORK.����ŗ��敪
-				   ,WORK.�Ŕ��P��
-				   ,WORK.�X�ܐŔ��P��
-				   ,WORK.�P�������
-				   ,WORK.�X�ܒP�������
-				   ,WORK.���׏o�׊m���׸�
+					WORK.企業CD
+				   ,WORK.企業伝票番号
+				   ,WORK.行番号
+				   ,WORK.企業食材CD
+				   ,WORK.業者食材CD
+				   ,WORK.発注数量
+				   ,WORK.出荷数量
+				   ,WORK.仕入数量
+				   ,WORK.店舗仕入単価
+				   ,WORK.店舗仕入金額
+				   ,WORK.仕入単価
+				   ,WORK.仕入金額
+				   ,WORK.摘要CD
+				   ,WORK.摘要文言
+				   ,WORK.ﾕｰｻﾞID
+				   ,WORK.更新日付
+				   ,WORK.消費税区分
+				   ,WORK.消費税率区分
+				   ,WORK.税抜単価
+				   ,WORK.店舗税抜単価
+				   ,WORK.単価消費税
+				   ,WORK.店舗単価消費税
+				   ,WORK.明細出荷確定ﾌﾗｸﾞ
 				   );
 	IF @@error <> 0 GOTO Error_RollBack
 
-	/* (���MF�̓o�^/�X�V�� ���؎g�p �܂��� �g�p�����p �܂��� ���������͗��p �̏ꍇ�̂�) */
+	/* (ｻﾌﾞMFの登録/更新は ｿﾌﾒﾘ使用 または 使用日利用 または 小分け入力利用 の場合のみ) */
 	IF @intSoftomFlg = 1 OR @intUsingDayFlg <> 0 OR @intKowakeNyuryokuRiyouFlg <> 0
 	BEGIN	
-		SET @intError = 114			/* ���s�ԍ��̾��*/
-		MERGE INTO [S_���o�ח\��`�[���MF] USING
-			(SELECT [���CD]
-				   ,[��Ɠ`�[�ԍ�]
-				   ,[�s�ԍ�]
-				   ,0 AS ���i�����׸�
-				   ,0 AS ���������[�i���ԍ�
-				   ,[���{��]
-				   ,[�H�햼]
-				   ,[�񋟎���CD]
-				   ,[������]
-				   ,'' AS ������
-				   ,'' AS �ӔC��
-				   ,[�������s�ԍ�]
-				   ,[հ��ID]
-				   ,@varSysDate AS �X�V���t
-			   FROM [W_�d���`�[�X�V2019MF] WITH(NOLOCK)
-			  WHERE [�쐬����] = @createDateTime
+		SET @intError = 114			/* 実行番号のｾｯﾄ*/
+		MERGE INTO [S_入出荷予定伝票ｻﾌﾞMF] USING
+			(SELECT [企業CD]
+				   ,[企業伝票番号]
+				   ,[行番号]
+				   ,0 AS 検品ﾁｪｯｸﾌﾗｸﾞ
+				   ,0 AS 発注書兼納品書番号
+				   ,[実施日]
+				   ,[食種名]
+				   ,[提供時間CD]
+				   ,[料理名]
+				   ,'' AS 発注者
+				   ,'' AS 責任者
+				   ,[小分け行番号]
+				   ,[ﾕｰｻﾞID]
+				   ,@varSysDate AS 更新日付
+			   FROM [W_仕入伝票更新2019MF] WITH(NOLOCK)
+			  WHERE [作成日時] = @createDateTime
 				AND [AspitID]  = @aspitId
 			) AS WORK
-			ON WORK.���CD       = [S_���o�ח\��`�[���MF].[���CD]
-		   AND WORK.��Ɠ`�[�ԍ� = [S_���o�ח\��`�[���MF].[��Ɠ`�[�ԍ�]
-		   AND WORK.�s�ԍ�       = [S_���o�ח\��`�[���MF].[�s�ԍ�]
+			ON WORK.企業CD       = [S_入出荷予定伝票ｻﾌﾞMF].[企業CD]
+		   AND WORK.企業伝票番号 = [S_入出荷予定伝票ｻﾌﾞMF].[企業伝票番号]
+		   AND WORK.行番号       = [S_入出荷予定伝票ｻﾌﾞMF].[行番号]
 		WHEN MATCHED THEN
 			UPDATE SET
-					[���{��]   = WORK.���{��
-				   ,[հ��ID]   = WORK.հ��ID
-				   ,[�X�V���t] = WORK.�X�V���t
-		WHEN NOT MATCHED AND @isModify <> 1 THEN --�`�[�������͑Ώۃf�[�^�����݂��Ȃ��ꍇ�AINSERT���Ȃ�
+					[実施日]   = WORK.実施日
+				   ,[ﾕｰｻﾞID]   = WORK.ﾕｰｻﾞID
+				   ,[更新日付] = WORK.更新日付
+		WHEN NOT MATCHED AND @isModify <> 1 THEN --伝票訂正時は対象データが存在しない場合、INSERTしない
 			INSERT (
-					[���CD]
-				   ,[��Ɠ`�[�ԍ�]
-				   ,[�s�ԍ�]
-				   ,[���i�����׸�]
-				   ,[���������[�i���ԍ�]
-				   ,[���{��]
-				   ,[�H�햼]
-				   ,[�񋟎���CD]
-				   ,[������]
-				   ,[������]
-				   ,[�ӔC��]
-				   ,[�������s�ԍ�]
-				   ,[հ��ID]
-				   ,[�X�V���t]
+					[企業CD]
+				   ,[企業伝票番号]
+				   ,[行番号]
+				   ,[検品ﾁｪｯｸﾌﾗｸﾞ]
+				   ,[発注書兼納品書番号]
+				   ,[実施日]
+				   ,[食種名]
+				   ,[提供時間CD]
+				   ,[料理名]
+				   ,[発注者]
+				   ,[責任者]
+				   ,[小分け行番号]
+				   ,[ﾕｰｻﾞID]
+				   ,[更新日付]
 				   )
 			VALUES (
-					WORK.���CD
-				   ,WORK.��Ɠ`�[�ԍ�
-				   ,WORK.�s�ԍ�
-				   ,WORK.���i�����׸�
-				   ,WORK.���������[�i���ԍ�
-				   ,WORK.���{��
-				   ,WORK.�H�햼
-				   ,WORK.�񋟎���CD
-				   ,WORK.������
-				   ,WORK.������
-				   ,WORK.�ӔC��
-				   ,WORK.�������s�ԍ�
-				   ,WORK.հ��ID
-				   ,WORK.�X�V���t
+					WORK.企業CD
+				   ,WORK.企業伝票番号
+				   ,WORK.行番号
+				   ,WORK.検品ﾁｪｯｸﾌﾗｸﾞ
+				   ,WORK.発注書兼納品書番号
+				   ,WORK.実施日
+				   ,WORK.食種名
+				   ,WORK.提供時間CD
+				   ,WORK.料理名
+				   ,WORK.発注者
+				   ,WORK.責任者
+				   ,WORK.小分け行番号
+				   ,WORK.ﾕｰｻﾞID
+				   ,WORK.更新日付
 				   );
 		IF @@error <> 0 GOTO Error_RollBack
 	END
 END
-ELSE	/* �o�׊m��ς̏ꍇ�A���i�׸ށA���i�����Aհ��ID�̂ݍX�V */
+ELSE	/* 出荷確定済の場合、検品ﾌﾗｸﾞ、検品日時、ﾕｰｻﾞIDのみ更新 */
 BEGIN
-	UPDATE [S_���o�ח\��`�[HF]
-	   SET [���i�׸�] = 1
-	      ,[���i����] = @varSysDate
-		  ,[հ��ID]   = [W_�d���`�[�X�V2019HF].[հ��ID]
-      FROM [S_���o�ח\��`�[HF]
-	 INNER JOIN [W_�d���`�[�X�V2019HF] WITH(NOLOCK)
-	    ON [W_�d���`�[�X�V2019HF].[���CD]       = [S_���o�ח\��`�[HF].[���CD]
-	   AND [W_�d���`�[�X�V2019HF].[��Ɠ`�[�ԍ�] = [S_���o�ח\��`�[HF].[��Ɠ`�[�ԍ�]
-     WHERE [W_�d���`�[�X�V2019HF].[�쐬����] = @createDateTime
-       AND [W_�d���`�[�X�V2019HF].[AspitID]  = @aspitId
+	UPDATE [S_入出荷予定伝票HF]
+	   SET [検品ﾌﾗｸﾞ] = 1
+	      ,[検品日時] = @varSysDate
+		  ,[ﾕｰｻﾞID]   = [W_仕入伝票更新2019HF].[ﾕｰｻﾞID]
+      FROM [S_入出荷予定伝票HF]
+	 INNER JOIN [W_仕入伝票更新2019HF] WITH(NOLOCK)
+	    ON [W_仕入伝票更新2019HF].[企業CD]       = [S_入出荷予定伝票HF].[企業CD]
+	   AND [W_仕入伝票更新2019HF].[企業伝票番号] = [S_入出荷予定伝票HF].[企業伝票番号]
+     WHERE [W_仕入伝票更新2019HF].[作成日時] = @createDateTime
+       AND [W_仕入伝票更新2019HF].[AspitID]  = @aspitId
 END
 
 --------------------------------------------------------------------------------
 --
--- �� [M_�݌ɺ��۰�] �����݂���ꍇ�A�݌ɒ���(�ǉ�) ���s��
+-- ■ [M_在庫ｺﾝﾄﾛｰﾙ] が存在する場合、在庫調整(追加) を行う
 --
 --------------------------------------------------------------------------------
 
 IF @intZaikoFlg = 1
 BEGIN
-	/* �݌ɒ���(�ǉ�) */
+	/* 在庫調整(追加) */
 	DECLARE csrKoushinSyokuzai CURSOR FOR 
 	SELECT
-		 S_�d���`�[HF.���CD
-		,S_�d���`�[HF.�X��CD
-		,S_�d���`�[HF.����CD
-		,S_�d���`�[MF.��ƐH��CD
-		,�d������
-		,�X�܎d�����z
-		,�d�����z
-		,S_�d���`�[MF.�X�܎d���P��
-		,S_�d���`�[MF.�d���P��
-		,S_�d���`�[HF.���Z�d����
-		,S_�d���`�[HF.�`�[�敪
-		,M_�Ȗ�.�o��敪
+		 S_仕入伝票HF.企業CD
+		,S_仕入伝票HF.店舗CD
+		,S_仕入伝票HF.部門CD
+		,S_仕入伝票MF.企業食材CD
+		,仕入数量
+		,店舗仕入金額
+		,仕入金額
+		,S_仕入伝票MF.店舗仕入単価
+		,S_仕入伝票MF.仕入単価
+		,S_仕入伝票HF.精算仕入日
+		,S_仕入伝票HF.伝票区分
+		,M_科目.経費区分
 	FROM
-		S_�d���`�[MF 
+		S_仕入伝票MF 
 	INNER JOIN
-		S_�d���`�[HF
+		S_仕入伝票HF
 	ON
-		S_�d���`�[MF.���CD = S_�d���`�[HF.���CD
-	AND S_�d���`�[MF.��Ɠ`�[�ԍ� = S_�d���`�[HF.��Ɠ`�[�ԍ�
+		S_仕入伝票MF.企業CD = S_仕入伝票HF.企業CD
+	AND S_仕入伝票MF.企業伝票番号 = S_仕入伝票HF.企業伝票番号
 	LEFT JOIN
-		M_�݌ɺ��۰�
+		M_在庫ｺﾝﾄﾛｰﾙ
 	ON
-		S_�d���`�[HF.���CD=M_�݌ɺ��۰�.���CD
+		S_仕入伝票HF.企業CD=M_在庫ｺﾝﾄﾛｰﾙ.企業CD
 	LEFT JOIN
-		M_�Ȗ�
+		M_科目
 	ON
-		S_�d���`�[HF.���CD=M_�Ȗ�.���CD
-	AND S_�d���`�[HF.�Ȗ�CD=M_�Ȗ�.�Ȗ�CD
+		S_仕入伝票HF.企業CD=M_科目.企業CD
+	AND S_仕入伝票HF.科目CD=M_科目.科目CD
 	WHERE
-		S_�d���`�[HF.���CD = @kigyoCode
-	AND S_�d���`�[HF.��Ɠ`�[�ԍ� = @denpyoNumber
+		S_仕入伝票HF.企業CD = @kigyoCode
+	AND S_仕入伝票HF.企業伝票番号 = @denpyoNumber
 	ORDER BY
-		 S_�d���`�[HF.���CD
-		,S_�d���`�[HF.�X��CD
-		,S_�d���`�[HF.����CD
-		,S_�d���`�[HF.���Z�d����
-		,S_�d���`�[MF.��ƐH��CD
+		 S_仕入伝票HF.企業CD
+		,S_仕入伝票HF.店舗CD
+		,S_仕入伝票HF.部門CD
+		,S_仕入伝票HF.精算仕入日
+		,S_仕入伝票MF.企業食材CD
 	
-	/* �J�[�\���̃I�[�v�� */
+	/* カーソルのオープン */
 	OPEN csrKoushinSyokuzai	
 	
-	/* ���R�[�h�f�[�^�̓Ǎ��� */
+	/* レコードデータの読込み */
 	FETCH NEXT FROM csrKoushinSyokuzai 
 	      INTO @vcrKigyo,
 			   @vcrTenpo,
@@ -1388,13 +1392,13 @@ BEGIN
 			   @vcrKbn,
 			   @vcrKeihiKbn
 	
-	/* �ΏېH�ނ�����ꍇ�̂ݏ��� */
+	/* 対象食材がある場合のみ処理 */
 	IF @@FETCH_STATUS <> -1 
 	BEGIN
-		/* �擾�������J��Ԃ� */
+		/* 取得件数分繰り返す */
 		WHILE @@FETCH_STATUS <> -1
 		BEGIN
-			/* �ԕi�`�[�ɂ��ẮA�d�����ʁE�X�܎d�����z�E�d�����z�̕������t�]������ */
+			/* 返品伝票については、仕入数量・店舗仕入金額・仕入金額の符号を逆転させる */
 			IF @vcrKbn = 1
 			BEGIN
 				SET @vcrSu = -1 * @vcrSu
@@ -1402,7 +1406,7 @@ BEGIN
 				SET @vcrHonbuKin = -1 * @vcrHonbuKin
 			END
 			
-			/* �o��敪�݌Ɍv��敪=0�i�v�サ�Ȃ��j�̏ꍇ�A�o��Ȗڂ͐��ʁE���z���X�V���Ȃ� */
+			/* 経費区分在庫計上区分=0（計上しない）の場合、経費科目は数量・金額を更新しない */
 			IF @vcrKeihiKeijoKbn = 0 and @vcrKeihiKbn = 1
 			BEGIN
 				SET @vcrSu = 0
@@ -1410,86 +1414,86 @@ BEGIN
 				SET @vcrHonbuKin = 0
 			END
 			
-			/* �݌�̧�ّ������� */
+			/* 在庫ﾌｧｲﾙ存在ﾁｪｯｸ */
 			SET @intWork_Z = 0
 			SET @vcrDateShime = 0
 			SELECT
 				 @intWork_Z = COUNT(*)
-				,@vcrDateShime = MAX(�N��)
-				,@vcrTouLastShiireDate = ISNULL(MAX(�������ŏI�d����), '')
-				,@vcrYokuLastShiireDate = ISNULL(MAX(�������ŏI�d����), '')
+				,@vcrDateShime = MAX(年月)
+				,@vcrTouLastShiireDate = ISNULL(MAX(当月末最終仕入日), '')
+				,@vcrYokuLastShiireDate = ISNULL(MAX(翌月末最終仕入日), '')
 			FROM
-				G_�݌�F
+				G_在庫F
 			WHERE
-				���CD = @vcrKigyo
-			AND �X��CD = @vcrTenpo
-			AND ����CD = @vcrBumon
-			AND ��ƐH��CD = @vcrSyokuzaiCd
+				企業CD = @vcrKigyo
+			AND 店舗CD = @vcrTenpo
+			AND 部門CD = @vcrBumon
+			AND 企業食材CD = @vcrSyokuzaiCd
 			
 			IF @ShimeNengetsu IS NULL OR @ShimeNengetsu = ''
 			BEGIN
-				/* �݌ɒ��N�������݂��Ȃ��ꍇ */
+				/* 在庫締年月が存在しない場合 */
 			    IF @intWork_Z = 0
-					/* �݌Ƀt�@�C�������݂��Ȃ��ꍇ�̓V�X�e�����t-1�������g�p���� */
+					/* 在庫ファイルが存在しない場合はシステム日付-1ヶ月を使用する */
 				    SET @vcrDateShime = CONVERT(varchar(7),dbo.fn_GetGetsudo(REPLACE(CONVERT(varchar(10),DateAdd(m,-1,GETDATE()),120),'-','/'),@intKessan,@intGetudoFlg))
 			END
 			ELSE
 			BEGIN
-				/* �݌ɒ��N�������݂���ꍇ */
+				/* 在庫締年月が存在する場合 */
 			    IF @intWork_Z = 0
-				    /* �݌Ƀt�@�C�������݂��Ȃ��ꍇ�͍݌ɒ��N��+1�������g�p���� */
+				    /* 在庫ファイルが存在しない場合は在庫締年月+1ヶ月を使用する */
 				    SET @vcrDateShime = REPLACE(CONVERT(varchar(7),DateAdd(m,1,CONVERT(datetime,@ShimeNengetsu + '/01')),120),'-','/')
 			END
 			
-			/* �Ώی����� */
+			/* 対象月判定 */
 			IF dbo.fn_GetGetsudo(@vcrDate,@intKessan,@intGetudoFlg) = @vcrDateShime 
-				SET @TsukiKbn = 0		/* ���� */
+				SET @TsukiKbn = 0		/* 当月 */
 			ELSE
 				IF dbo.fn_GetGetsudo(@vcrDate,@intKessan,@intGetudoFlg) = REPLACE(CONVERT(varchar(7),DateAdd(m,1,CONVERT(datetime,@vcrDateShime + '/01')),120),'-','/') 
-					SET @TsukiKbn = 1	/* ���� */
+					SET @TsukiKbn = 1	/* 翌月 */
 				ELSE
 					BEGIN
-						SET @intError =  CONVERT(int,'4' + SUBSTRING(@vcrDateShime,1,4) + SUBSTRING(@vcrDateShime,6,2))		/* �O�X���̒��������s���Ă��Ȃ� */
+						SET @intError =  CONVERT(int,'4' + SUBSTRING(@vcrDateShime,1,4) + SUBSTRING(@vcrDateShime,6,2))		/* 前々月の締処理が行われていない */
 						GOTO Error_RollBack
 					END
 			IF @vcrDate_Prev <> ''
 			BEGIN
 				IF dbo.fn_GetGetsudo(@vcrDate_Prev,@intKessan,@intGetudoFlg) = @vcrDateShime 
-					SET @TsukiKbn_Prev = 0	/* ���� */
+					SET @TsukiKbn_Prev = 0	/* 当月 */
 				ELSE
-					SET @TsukiKbn_Prev = 1	/* ���� */
+					SET @TsukiKbn_Prev = 1	/* 翌月 */
 			END
 			
-			/* �݌�F�o�^�E�X�V */
+			/* 在庫F登録・更新 */
 			IF @intWork_Z = 0
 			BEGIN
 				IF @vcrSu <> 0
 				BEGIN
-					/* �݌Ƀt�@�C�������݂��Ȃ��ꍇ�A�d�����ʁ��O�Ȃ�΁AG_�݌�F�֓o�^ */
-					INSERT INTO G_�݌�F
+					/* 在庫ファイルが存在しない場合、仕入数量≠０ならば、G_在庫Fへ登録 */
+					INSERT INTO G_在庫F
 					(
-						 ���CD
-						,�X��CD
-						,����CD
-						,��ƐH��CD
-						,�N��
-						,�����d�����ɐ�
-						,�����d�����ɋ��z
-						,�����d�����ɐ�
-						,�����d�����ɋ��z
-						,���݌ɐ�
-						,���݌ɋ��z
-						,���ړ����ϒP��
-						,�������ŏI�d����
-						,�������{���ŏI�d���P��
-						,�������ŏI�d���P��
-						,�����{���d�����ɋ��z
-						,�������ŏI�d����
-						,�������{���ŏI�d���P��
-						,�������ŏI�d���P��
-						,�����{���d�����ɋ��z
-						,հ��ID
-						,�X�V���t
+						 企業CD
+						,店舗CD
+						,部門CD
+						,企業食材CD
+						,年月
+						,当月仕入入庫数
+						,当月仕入入庫金額
+						,翌月仕入入庫数
+						,翌月仕入入庫金額
+						,現在庫数
+						,現在庫金額
+						,現移動平均単価
+						,当月末最終仕入日
+						,当月末本部最終仕入単価
+						,当月末最終仕入単価
+						,当月本部仕入入庫金額
+						,翌月末最終仕入日
+						,翌月末本部最終仕入単価
+						,翌月末最終仕入単価
+						,翌月本部仕入入庫金額
+						,ﾕｰｻﾞID
+						,更新日付
 					)
 					VALUES
 					(
@@ -1520,113 +1524,113 @@ BEGIN
 			END
 			ELSE
 			BEGIN
-				/* �ŐV�I�����̎擾 */
+				/* 最新棚卸日の取得 */
 				SET @vcrDateTana_Saishin = '0000/00/00'
 				SELECT
-					@vcrDateTana_Saishin = ISNULL(MAX(�N����),'0000/00/00')
+					@vcrDateTana_Saishin = ISNULL(MAX(年月日),'0000/00/00')
 				FROM
-					G_�I��F
+					G_棚卸F
 				WHERE
-					���CD = @vcrKigyo
-				AND �X��CD = @vcrTenpo
-				AND ����CD = @vcrBumon
-				AND ��ƐH��CD = @vcrSyokuzaiCd
+					企業CD = @vcrKigyo
+				AND 店舗CD = @vcrTenpo
+				AND 部門CD = @vcrBumon
+				AND 企業食材CD = @vcrSyokuzaiCd
 				
-				/* �����Ώۊ��Ԃ̎擾 */
+				/* 処理対象期間の取得 */
 				SELECT
-					 @vcrGetsudo_From = �J�n��
-					,@vcrGetsudo_To = �I����
+					 @vcrGetsudo_From = 開始日
+					,@vcrGetsudo_To = 終了日
 				FROM
 					dbo.fn_GetGetsudoHanni(@vcrDateShime,@intKessan,@intGetudoFlg)
 				
-				/* �����Ώی��ŐV�I�����̎擾 */
+				/* 処理対象月最新棚卸日の取得 */
 				SET @vcrDateTana = '0000/00/00'
 				SELECT
-					@vcrDateTana = ISNULL(MAX(�N����),'0000/00/00')
+					@vcrDateTana = ISNULL(MAX(年月日),'0000/00/00')
 				FROM
-					G_�I��F
+					G_棚卸F
 				WHERE
-					���CD = @vcrKigyo
-				AND �X��CD = @vcrTenpo
-				AND ����CD = @vcrBumon
-				AND ��ƐH��CD = @vcrSyokuzaiCd
-				AND �N���� BETWEEN @vcrGetsudo_From AND @vcrGetsudo_To
+					企業CD = @vcrKigyo
+				AND 店舗CD = @vcrTenpo
+				AND 部門CD = @vcrBumon
+				AND 企業食材CD = @vcrSyokuzaiCd
+				AND 年月日 BETWEEN @vcrGetsudo_From AND @vcrGetsudo_To
 				
-				/* �݌�F�X�V�O����E�ŏI�d���X�V�敪 (0:�X�V�Ȃ��A1:����f�[�^�ōX�V�A2:�����d���`�[�f�[�^�ōX�V) */
+				/* 在庫F更新前判定・最終仕入更新区分 (0:更新なし、1:今回データで更新、2:既存仕入伝票データで更新) */
 				SET @intUpdateTypeOfLastShiire = dbo.fn_GetUpdateTypeOfLastShiire(@vcrKbn, @vcrSu, @vcrDate, @vcrDate_Prev, @TsukiKbn, @TsukiKbn_Prev, @vcrTouLastShiireDate, @vcrYokuLastShiireDate)
 				
 				IF NOT(@intUpdateTypeOfLastShiire = 0 AND @vcrSu = 0)
 				BEGIN
-					/* �݌�F�X�V�i����o�^���z�����Z�j */
-					UPDATE G_�݌�F SET
-						�����d�����ɐ�		 = �����d�����ɐ�		 + CASE WHEN @TsukiKbn = 0 THEN @vcrSu ELSE 0 END,
-						�����d�����ɋ��z	 = �����d�����ɋ��z		 + CASE WHEN @TsukiKbn = 0 THEN @vcrTenpoKin ELSE 0 END,
-						�����{���d�����ɋ��z = �����{���d�����ɋ��z	 + CASE WHEN @TsukiKbn = 0 THEN @vcrHonbuKin ELSE 0 END,
-						�����d�����ɐ�		 = �����d�����ɐ�		 + CASE WHEN @TsukiKbn = 1 THEN @vcrSu ELSE 0 END,
-						�����d�����ɋ��z	 = �����d�����ɋ��z		 + CASE WHEN @TsukiKbn = 1 THEN @vcrTenpoKin ELSE 0 END,
-						�����{���d�����ɋ��z = �����{���d�����ɋ��z	 + CASE WHEN @TsukiKbn = 1 THEN @vcrHonbuKin ELSE 0 END,
-						���݌ɐ�			 = ���݌ɐ�				 + CASE WHEN @vcrDate > @vcrDateTana_Saishin THEN @vcrSu ELSE 0 END, 
-						���݌ɋ��z			 = ���݌ɋ��z			 + CASE WHEN @vcrDate > @vcrDateTana_Saishin THEN @vcrTenpoKin ELSE 0 END,
-						���ړ����ϒP��		 =  ROUND((CASE WHEN (���݌ɐ� + CASE WHEN @vcrDate > @vcrDateTana_Saishin THEN @vcrSu ELSE 0 END) = 0
+					/* 在庫F更新（今回登録金額を加算） */
+					UPDATE G_在庫F SET
+						当月仕入入庫数		 = 当月仕入入庫数		 + CASE WHEN @TsukiKbn = 0 THEN @vcrSu ELSE 0 END,
+						当月仕入入庫金額	 = 当月仕入入庫金額		 + CASE WHEN @TsukiKbn = 0 THEN @vcrTenpoKin ELSE 0 END,
+						当月本部仕入入庫金額 = 当月本部仕入入庫金額	 + CASE WHEN @TsukiKbn = 0 THEN @vcrHonbuKin ELSE 0 END,
+						翌月仕入入庫数		 = 翌月仕入入庫数		 + CASE WHEN @TsukiKbn = 1 THEN @vcrSu ELSE 0 END,
+						翌月仕入入庫金額	 = 翌月仕入入庫金額		 + CASE WHEN @TsukiKbn = 1 THEN @vcrTenpoKin ELSE 0 END,
+						翌月本部仕入入庫金額 = 翌月本部仕入入庫金額	 + CASE WHEN @TsukiKbn = 1 THEN @vcrHonbuKin ELSE 0 END,
+						現在庫数			 = 現在庫数				 + CASE WHEN @vcrDate > @vcrDateTana_Saishin THEN @vcrSu ELSE 0 END, 
+						現在庫金額			 = 現在庫金額			 + CASE WHEN @vcrDate > @vcrDateTana_Saishin THEN @vcrTenpoKin ELSE 0 END,
+						現移動平均単価		 =  ROUND((CASE WHEN (現在庫数 + CASE WHEN @vcrDate > @vcrDateTana_Saishin THEN @vcrSu ELSE 0 END) = 0
 													   THEN 0
-													   ELSE (���݌ɋ��z + CASE WHEN @vcrDate > @vcrDateTana_Saishin THEN @vcrTenpoKin ELSE 0 END)
-													        / (���݌ɐ� + CASE WHEN @vcrDate > @vcrDateTana_Saishin THEN @vcrSu ELSE 0 END)
+													   ELSE (現在庫金額 + CASE WHEN @vcrDate > @vcrDateTana_Saishin THEN @vcrTenpoKin ELSE 0 END)
+													        / (現在庫数 + CASE WHEN @vcrDate > @vcrDateTana_Saishin THEN @vcrSu ELSE 0 END)
 													   END
 													  ),2),
-						�����I���o�ɐ�		 = �����I���o�ɐ�		 + CASE WHEN @vcrDate <= @vcrDateTana AND @TsukiKbn = 0 THEN @vcrSu ELSE 0 END,
-						�����I���o�ɋ��z	 = �����I���o�ɋ��z		 + CASE WHEN @vcrDate <= @vcrDateTana AND @TsukiKbn = 0 THEN @vcrTenpoKin ELSE 0 END,
-						�����I���o�ɐ�		 = �����I���o�ɐ�		 + CASE WHEN @vcrDate <= @vcrDateTana_Saishin AND ((@TsukiKbn = 1) OR (@TsukiKbn = 0 AND '0000/00/00' = @vcrDateTana))
+						当月棚卸出庫数		 = 当月棚卸出庫数		 + CASE WHEN @vcrDate <= @vcrDateTana AND @TsukiKbn = 0 THEN @vcrSu ELSE 0 END,
+						当月棚卸出庫金額	 = 当月棚卸出庫金額		 + CASE WHEN @vcrDate <= @vcrDateTana AND @TsukiKbn = 0 THEN @vcrTenpoKin ELSE 0 END,
+						翌月棚卸出庫数		 = 翌月棚卸出庫数		 + CASE WHEN @vcrDate <= @vcrDateTana_Saishin AND ((@TsukiKbn = 1) OR (@TsukiKbn = 0 AND '0000/00/00' = @vcrDateTana))
 																	   THEN @vcrSu
 																	   ELSE 0
 																	   END,
-						�����I���o�ɋ��z	 = �����I���o�ɋ��z		 + CASE WHEN @vcrDate <= @vcrDateTana_Saishin AND ((@TsukiKbn = 1) OR (@TsukiKbn = 0 AND '0000/00/00' = @vcrDateTana))
+						翌月棚卸出庫金額	 = 翌月棚卸出庫金額		 + CASE WHEN @vcrDate <= @vcrDateTana_Saishin AND ((@TsukiKbn = 1) OR (@TsukiKbn = 0 AND '0000/00/00' = @vcrDateTana))
 																	   THEN @vcrTenpoKin
 																	   ELSE 0
 																	   END,
-						�������ŏI�d����
+						当月末最終仕入日
 							  = CASE WHEN @intUpdateTypeOfLastShiire = 1 AND @TsukiKbn = 0
-								THEN CASE WHEN (CASE WHEN �������ŏI�d���� IS NULL THEN '' ELSE �������ŏI�d���� END) <= @vcrDate THEN @vcrDate ELSE �������ŏI�d���� END
-								ELSE �������ŏI�d����
+								THEN CASE WHEN (CASE WHEN 当月末最終仕入日 IS NULL THEN '' ELSE 当月末最終仕入日 END) <= @vcrDate THEN @vcrDate ELSE 当月末最終仕入日 END
+								ELSE 当月末最終仕入日
 								END,
-						�������{���ŏI�d���P��
+						当月末本部最終仕入単価
 							  = CASE WHEN @intUpdateTypeOfLastShiire = 1 AND @TsukiKbn = 0
-								THEN CASE WHEN (CASE WHEN �������ŏI�d���� IS NULL THEN '' ELSE �������ŏI�d���� END) <= @vcrDate THEN @vcrHonbuTan ELSE �������{���ŏI�d���P�� END
-								ELSE �������{���ŏI�d���P��
+								THEN CASE WHEN (CASE WHEN 当月末最終仕入日 IS NULL THEN '' ELSE 当月末最終仕入日 END) <= @vcrDate THEN @vcrHonbuTan ELSE 当月末本部最終仕入単価 END
+								ELSE 当月末本部最終仕入単価
 								END,
-						�������ŏI�d���P��
+						当月末最終仕入単価
 							  = CASE WHEN @intUpdateTypeOfLastShiire = 1 AND @TsukiKbn = 0
-								THEN CASE WHEN (CASE WHEN �������ŏI�d���� IS NULL THEN '' ELSE �������ŏI�d���� END) <= @vcrDate THEN @vcrTenpoTan ELSE �������ŏI�d���P�� END
-								ELSE �������ŏI�d���P��
+								THEN CASE WHEN (CASE WHEN 当月末最終仕入日 IS NULL THEN '' ELSE 当月末最終仕入日 END) <= @vcrDate THEN @vcrTenpoTan ELSE 当月末最終仕入単価 END
+								ELSE 当月末最終仕入単価
 								END,
-						�������ŏI�d����
-							  = CASE WHEN @intUpdateTypeOfLastShiire = 1 AND (CASE WHEN �������ŏI�d���� IS NULL THEN '' ELSE �������ŏI�d���� END) <= @vcrDate
+						翌月末最終仕入日
+							  = CASE WHEN @intUpdateTypeOfLastShiire = 1 AND (CASE WHEN 翌月末最終仕入日 IS NULL THEN '' ELSE 翌月末最終仕入日 END) <= @vcrDate
 								THEN @vcrDate
-								ELSE �������ŏI�d����
+								ELSE 翌月末最終仕入日
 								END,
-						�������{���ŏI�d���P��
-							  = CASE WHEN @intUpdateTypeOfLastShiire = 1 AND (CASE WHEN �������ŏI�d���� IS NULL THEN '' ELSE �������ŏI�d���� END) <= @vcrDate
+						翌月末本部最終仕入単価
+							  = CASE WHEN @intUpdateTypeOfLastShiire = 1 AND (CASE WHEN 翌月末最終仕入日 IS NULL THEN '' ELSE 翌月末最終仕入日 END) <= @vcrDate
 								THEN @vcrHonbuTan
-								ELSE �������{���ŏI�d���P��
+								ELSE 翌月末本部最終仕入単価
 								END,
-						�������ŏI�d���P��
-							  = CASE WHEN @intUpdateTypeOfLastShiire = 1 AND (CASE WHEN �������ŏI�d���� IS NULL THEN '' ELSE �������ŏI�d���� END) <= @vcrDate
+						翌月末最終仕入単価
+							  = CASE WHEN @intUpdateTypeOfLastShiire = 1 AND (CASE WHEN 翌月末最終仕入日 IS NULL THEN '' ELSE 翌月末最終仕入日 END) <= @vcrDate
 								THEN @vcrTenpoTan
-								ELSE �������ŏI�d���P��
+								ELSE 翌月末最終仕入単価
 								END,
-						հ��ID = @UserID,
-						�X�V���t = @varSysDate
+						ﾕｰｻﾞID = @UserID,
+						更新日付 = @varSysDate
 					WHERE
-						���CD = @vcrKigyo
-					AND �X��CD = @vcrTenpo
-					AND ����CD = @vcrBumon
-					AND ��ƐH��CD = @vcrSyokuzaiCd
+						企業CD = @vcrKigyo
+					AND 店舗CD = @vcrTenpo
+					AND 部門CD = @vcrBumon
+					AND 企業食材CD = @vcrSyokuzaiCd
 					
 					IF @@error <> 0 GOTO Error_RollBack
 				END
 				
 				IF @intUpdateTypeOfLastShiire = 2
 				BEGIN
-					/* �����d���`�[�f�[�^�ōŏI�d�����X�V */
+					/* 既存仕入伝票データで最終仕入を更新 */
 					SET @vcrTouLastShiireDate = NULL
 					SET @vcrTouLastHonbuTanka = NULL
 					SET @vcrTouLastTenpoTanka = NULL
@@ -1634,76 +1638,76 @@ BEGIN
 					SET @vcrYokuLastHonbuTanka = NULL
 					SET @vcrYokuLastTenpoTanka = NULL
 					
-					/* �����ŏI�d�����擾 */
+					/* 当月最終仕入情報取得 */
 					SELECT TOP 1
-						 @vcrTouLastShiireDate = [S_�d���`�[HF].[���Z�d����]
-						,@vcrTouLastHonbuTanka = [S_�d���`�[MF].[�d���P��]
-						,@vcrTouLastTenpoTanka = [S_�d���`�[MF].[�X�܎d���P��]
+						 @vcrTouLastShiireDate = [S_仕入伝票HF].[精算仕入日]
+						,@vcrTouLastHonbuTanka = [S_仕入伝票MF].[仕入単価]
+						,@vcrTouLastTenpoTanka = [S_仕入伝票MF].[店舗仕入単価]
 					FROM
-						[S_�d���`�[HF]
+						[S_仕入伝票HF]
 					INNER JOIN
-						[S_�d���`�[MF]
+						[S_仕入伝票MF]
 					ON
-						[S_�d���`�[MF].[���CD] = [S_�d���`�[HF].[���CD]
-					AND [S_�d���`�[MF].[��Ɠ`�[�ԍ�] = [S_�d���`�[HF].[��Ɠ`�[�ԍ�]
+						[S_仕入伝票MF].[企業CD] = [S_仕入伝票HF].[企業CD]
+					AND [S_仕入伝票MF].[企業伝票番号] = [S_仕入伝票HF].[企業伝票番号]
 					WHERE
-						[S_�d���`�[HF].[���CD] = @vcrKigyo
-					AND [S_�d���`�[HF].[�X��CD] = @vcrTenpo
-					AND ([S_�d���`�[HF].[����CD] = @vcrBumon OR @vcrTankaKbnS = 1)
-					AND [S_�d���`�[MF].[��ƐH��CD] = @vcrSyokuzaiCd
-					AND [S_�d���`�[MF].[�d������] > 0
-					AND [S_�d���`�[HF].[�`�[�敪] = 0
-					AND [S_�d���`�[HF].[���Z�d����] BETWEEN @vcrGetsudo_From AND @vcrGetsudo_To
+						[S_仕入伝票HF].[企業CD] = @vcrKigyo
+					AND [S_仕入伝票HF].[店舗CD] = @vcrTenpo
+					AND ([S_仕入伝票HF].[部門CD] = @vcrBumon OR @vcrTankaKbnS = 1)
+					AND [S_仕入伝票MF].[企業食材CD] = @vcrSyokuzaiCd
+					AND [S_仕入伝票MF].[仕入数量] > 0
+					AND [S_仕入伝票HF].[伝票区分] = 0
+					AND [S_仕入伝票HF].[精算仕入日] BETWEEN @vcrGetsudo_From AND @vcrGetsudo_To
 					ORDER BY
-						 [S_�d���`�[HF].[���Z�d����] DESC
-						,[S_�d���`�[HF].[�X�V���t] DESC
+						 [S_仕入伝票HF].[精算仕入日] DESC
+						,[S_仕入伝票HF].[更新日付] DESC
 					
-					/* �����͈� */
+					/* 翌月範囲 */
 					SELECT
-						 @vcrGetsudoNext_From = �J�n��
-						,@vcrGetsudoNext_To = �I����
+						 @vcrGetsudoNext_From = 開始日
+						,@vcrGetsudoNext_To = 終了日
 					FROM
 						dbo.fn_GetGetsudoHanni(CONVERT(VARCHAR(7), DATEADD(m,1,CONVERT(datetime,@vcrDateShime + '/01')), 111),@intKessan,@intGetudoFlg)
 					
-					/* �����`�����ŏI�d�����擾 */
+					/* 当月～翌月最終仕入情報取得 */
 					SELECT TOP 1
-						 @vcrYokuLastShiireDate = [S_�d���`�[HF].[���Z�d����]
-						,@vcrYokuLastHonbuTanka = [S_�d���`�[MF].[�d���P��]
-						,@vcrYokuLastTenpoTanka = [S_�d���`�[MF].[�X�܎d���P��]
+						 @vcrYokuLastShiireDate = [S_仕入伝票HF].[精算仕入日]
+						,@vcrYokuLastHonbuTanka = [S_仕入伝票MF].[仕入単価]
+						,@vcrYokuLastTenpoTanka = [S_仕入伝票MF].[店舗仕入単価]
 					FROM
-						[S_�d���`�[HF]
+						[S_仕入伝票HF]
 					INNER JOIN
-						[S_�d���`�[MF]
+						[S_仕入伝票MF]
 					ON
-						[S_�d���`�[MF].[���CD] = [S_�d���`�[HF].[���CD]
-					AND [S_�d���`�[MF].[��Ɠ`�[�ԍ�] = [S_�d���`�[HF].[��Ɠ`�[�ԍ�]
+						[S_仕入伝票MF].[企業CD] = [S_仕入伝票HF].[企業CD]
+					AND [S_仕入伝票MF].[企業伝票番号] = [S_仕入伝票HF].[企業伝票番号]
 					WHERE
-						[S_�d���`�[HF].[���CD] = @vcrKigyo
-					AND [S_�d���`�[HF].[�X��CD] = @vcrTenpo
-					AND ([S_�d���`�[HF].[����CD] = @vcrBumon OR @vcrTankaKbnS = 1)
-					AND [S_�d���`�[MF].[��ƐH��CD] = @vcrSyokuzaiCd
-					AND [S_�d���`�[MF].[�d������] > 0
-					AND [S_�d���`�[HF].[�`�[�敪] = 0
-					AND [S_�d���`�[HF].[���Z�d����] BETWEEN @vcrGetsudo_From AND @vcrGetsudoNext_To
+						[S_仕入伝票HF].[企業CD] = @vcrKigyo
+					AND [S_仕入伝票HF].[店舗CD] = @vcrTenpo
+					AND ([S_仕入伝票HF].[部門CD] = @vcrBumon OR @vcrTankaKbnS = 1)
+					AND [S_仕入伝票MF].[企業食材CD] = @vcrSyokuzaiCd
+					AND [S_仕入伝票MF].[仕入数量] > 0
+					AND [S_仕入伝票HF].[伝票区分] = 0
+					AND [S_仕入伝票HF].[精算仕入日] BETWEEN @vcrGetsudo_From AND @vcrGetsudoNext_To
 					ORDER BY
-						 [S_�d���`�[HF].[���Z�d����] DESC
-						,[S_�d���`�[HF].[�X�V���t] DESC
+						 [S_仕入伝票HF].[精算仕入日] DESC
+						,[S_仕入伝票HF].[更新日付] DESC
 					
-					/* �݌�F�X�V�i�ŏI�d���j */
-					UPDATE G_�݌�F SET
-						 �������ŏI�d����		= @vcrTouLastShiireDate
-						,�������{���ŏI�d���P��	= ISNULL(@vcrTouLastHonbuTanka, �O�����{���ŏI�d���P��)
-						,�������ŏI�d���P��		= ISNULL(@vcrTouLastTenpoTanka, �O�����ŏI�d���P��)
-						,�������ŏI�d����		= @vcrYokuLastShiireDate
-						,�������{���ŏI�d���P��	= ISNULL(@vcrYokuLastHonbuTanka, �O�����{���ŏI�d���P��)
-						,�������ŏI�d���P��		= ISNULL(@vcrYokuLastTenpoTanka, �O�����ŏI�d���P��)
-						,հ��ID = @UserID
-						,�X�V���t = @varSysDate
+					/* 在庫F更新（最終仕入） */
+					UPDATE G_在庫F SET
+						 当月末最終仕入日		= @vcrTouLastShiireDate
+						,当月末本部最終仕入単価	= ISNULL(@vcrTouLastHonbuTanka, 前月末本部最終仕入単価)
+						,当月末最終仕入単価		= ISNULL(@vcrTouLastTenpoTanka, 前月末最終仕入単価)
+						,翌月末最終仕入日		= @vcrYokuLastShiireDate
+						,翌月末本部最終仕入単価	= ISNULL(@vcrYokuLastHonbuTanka, 前月末本部最終仕入単価)
+						,翌月末最終仕入単価		= ISNULL(@vcrYokuLastTenpoTanka, 前月末最終仕入単価)
+						,ﾕｰｻﾞID = @UserID
+						,更新日付 = @varSysDate
 					WHERE
-						���CD = @vcrKigyo
-					AND �X��CD = @vcrTenpo
-					AND (����CD = @vcrBumon OR @vcrTankaKbnS = 1)
-					AND ��ƐH��CD = @vcrSyokuzaiCd
+						企業CD = @vcrKigyo
+					AND 店舗CD = @vcrTenpo
+					AND (部門CD = @vcrBumon OR @vcrTankaKbnS = 1)
+					AND 企業食材CD = @vcrSyokuzaiCd
 				END
 			END
 			
@@ -1711,50 +1715,50 @@ BEGIN
 			
 			IF @vcrTankaKbnS = 1 AND ((@intWork_Z = 0 AND @vcrSu <> 0) OR @intUpdateTypeOfLastShiire = 1)
 			BEGIN
-				/* �P���v�Z�敪2=1�i�X�ܒP�ʁj�̏ꍇ�A������̍ŏI�d���P�������X�V */
-				UPDATE G_�݌�F SET
-					�������ŏI�d����
+				/* 単価計算区分2=1（店舗単位）の場合、他部門の最終仕入単価情報を更新 */
+				UPDATE G_在庫F SET
+					当月末最終仕入日
 						  = CASE WHEN @TsukiKbn = 0
-							THEN CASE WHEN (CASE WHEN �������ŏI�d���� IS NULL THEN '' ELSE �������ŏI�d���� END) <= @vcrDate THEN @vcrDate ELSE �������ŏI�d���� END
-							ELSE �������ŏI�d����
+							THEN CASE WHEN (CASE WHEN 当月末最終仕入日 IS NULL THEN '' ELSE 当月末最終仕入日 END) <= @vcrDate THEN @vcrDate ELSE 当月末最終仕入日 END
+							ELSE 当月末最終仕入日
 							END,
-					�������{���ŏI�d���P��
+					当月末本部最終仕入単価
 						  = CASE WHEN @TsukiKbn = 0
-							THEN CASE WHEN (CASE WHEN �������ŏI�d���� IS NULL THEN '' ELSE �������ŏI�d���� END) <= @vcrDate THEN @vcrHonbuTan ELSE �������{���ŏI�d���P�� END
-							ELSE �������{���ŏI�d���P��
+							THEN CASE WHEN (CASE WHEN 当月末最終仕入日 IS NULL THEN '' ELSE 当月末最終仕入日 END) <= @vcrDate THEN @vcrHonbuTan ELSE 当月末本部最終仕入単価 END
+							ELSE 当月末本部最終仕入単価
 							END,
-					�������ŏI�d���P��
+					当月末最終仕入単価
 						  = CASE WHEN  @TsukiKbn = 0
-							THEN CASE WHEN (CASE WHEN �������ŏI�d���� IS NULL THEN '' ELSE �������ŏI�d���� END) <= @vcrDate THEN @vcrTenpoTan ELSE �������ŏI�d���P�� END
-							ELSE �������ŏI�d���P��
+							THEN CASE WHEN (CASE WHEN 当月末最終仕入日 IS NULL THEN '' ELSE 当月末最終仕入日 END) <= @vcrDate THEN @vcrTenpoTan ELSE 当月末最終仕入単価 END
+							ELSE 当月末最終仕入単価
 							END,
-					�������ŏI�d����
-						  = CASE WHEN (CASE WHEN �������ŏI�d���� IS NULL THEN '' ELSE �������ŏI�d���� END) <= @vcrDate
+					翌月末最終仕入日
+						  = CASE WHEN (CASE WHEN 翌月末最終仕入日 IS NULL THEN '' ELSE 翌月末最終仕入日 END) <= @vcrDate
 							THEN @vcrDate
-							ELSE �������ŏI�d����
+							ELSE 翌月末最終仕入日
 							END,
-					�������{���ŏI�d���P��
-						  = CASE WHEN (CASE WHEN �������ŏI�d���� IS NULL THEN '' ELSE �������ŏI�d���� END) <= @vcrDate
+					翌月末本部最終仕入単価
+						  = CASE WHEN (CASE WHEN 翌月末最終仕入日 IS NULL THEN '' ELSE 翌月末最終仕入日 END) <= @vcrDate
 							THEN @vcrHonbuTan
-							ELSE �������{���ŏI�d���P��
+							ELSE 翌月末本部最終仕入単価
 							END,
-					�������ŏI�d���P��
-						  = CASE WHEN (CASE WHEN �������ŏI�d���� IS NULL THEN '' ELSE �������ŏI�d���� END) <= @vcrDate
+					翌月末最終仕入単価
+						  = CASE WHEN (CASE WHEN 翌月末最終仕入日 IS NULL THEN '' ELSE 翌月末最終仕入日 END) <= @vcrDate
 							THEN @vcrTenpoTan
-							ELSE �������ŏI�d���P��
+							ELSE 翌月末最終仕入単価
 							END,
-					հ��ID = @UserID,
-					�X�V���t = @varSysDate
+					ﾕｰｻﾞID = @UserID,
+					更新日付 = @varSysDate
 				WHERE
-					���CD = @vcrKigyo
-				AND �X��CD = @vcrTenpo
-				AND ����CD <> @vcrBumon
-				AND ��ƐH��CD = @vcrSyokuzaiCd
+					企業CD = @vcrKigyo
+				AND 店舗CD = @vcrTenpo
+				AND 部門CD <> @vcrBumon
+				AND 企業食材CD = @vcrSyokuzaiCd
 				
 				IF @@error <> 0 GOTO Error_RollBack
 			END
 			
-			/* ���R�[�h�f�[�^�̓Ǎ��� */
+			/* レコードデータの読込み */
 			FETCH NEXT FROM csrKoushinSyokuzai 
 			      INTO @vcrKigyo,
 					   @vcrTenpo,
@@ -1771,16 +1775,224 @@ BEGIN
 		END
 	END
 	
-	/* �J�[�\������� */
+	/* カーソルを閉じる */
 	Close csrKoushinSyokuzai
 		
-	/* �J�[�\�����폜 */
+	/* カーソルを削除 */
 	DEALLOCATE csrKoushinSyokuzai
 END
 
+--------------------------------------------------------------------------------
+--
+-- ■S_履歴_電子帳簿データHF/MF_納品明細書_企業を登録
+-- ■S_電子帳簿データHF/MF_納品明細書_企業を更新
+--
+--------------------------------------------------------------------------------
+DECLARE csrKoushinDenpyo CURSOR FOR 
+	SELECT HF.[企業伝票番号]
+	FROM [W_仕入伝票更新2019HF] AS HF WITH(NOLOCK)
+	INNER JOIN [W_仕入伝票更新2019MF] AS MF WITH(NOLOCK)
+	    ON MF.[作成日時]     = HF.[作成日時]
+	   AND MF.[AspitID]      = HF.[AspitID]
+	   AND MF.[企業CD]       = HF.[企業CD]
+	   AND MF.[企業伝票番号] = HF.[企業伝票番号]
+	WHERE HF.[作成日時] = @createDateTime
+	   AND HF.[AspitID]  = @aspitId
+	
+	/* カーソルのオープン */
+	OPEN csrKoushinDenpyo	
+	
+	/* レコードデータの読込み */
+	FETCH NEXT FROM csrKoushinDenpyo 
+	      INTO @vcrDenpyoNumber
+			   
+	/* 取得件数分繰り返す */
+	WHILE @@FETCH_STATUS <> -1
+	BEGIN
+		IF EXISTS(
+			SELECT
+				* 
+			FROM
+				S_仕入伝票HF 
+				INNER JOIN S_仕入伝票ｻﾌﾞHF 
+					ON S_仕入伝票HF.企業CD = S_仕入伝票ｻﾌﾞHF.企業CD 
+					AND S_仕入伝票HF.企業伝票番号 = S_仕入伝票ｻﾌﾞHF.企業伝票番号 
+				INNER JOIN S_電子帳簿データHF_納品明細書_企業 
+					ON S_仕入伝票HF.企業CD = S_電子帳簿データHF_納品明細書_企業.企業CD 
+					AND S_仕入伝票HF.企業伝票番号 = S_電子帳簿データHF_納品明細書_企業.企業伝票番号 
+			WHERE
+				S_仕入伝票HF.企業CD = @kigyoCode 
+				AND S_仕入伝票HF.企業伝票番号 = @vcrDenpyoNumber 
+				AND ( 
+					S_仕入伝票HF.精算仕入日 != S_電子帳簿データHF_納品明細書_企業.精算仕入日 
+					OR S_仕入伝票HF.返品元年月 != S_電子帳簿データHF_納品明細書_企業.返品元年月 
+					OR S_仕入伝票ｻﾌﾞHF.消費税率 != S_電子帳簿データHF_納品明細書_企業.消費税率 
+					OR S_仕入伝票ｻﾌﾞHF.消費税率_軽減 != S_電子帳簿データHF_納品明細書_企業.消費税率_軽減 
+					OR S_仕入伝票HF.店舗伝票合計金額 != S_電子帳簿データHF_納品明細書_企業.店舗伝票合計金額 
+					OR S_仕入伝票HF.店舗伝票外税対象金額 != S_電子帳簿データHF_納品明細書_企業.店舗伝票外税対象金額 
+					OR S_仕入伝票HF.店舗伝票外税消費税金額 != S_電子帳簿データHF_納品明細書_企業.店舗伝票外税消費税金額 
+					OR S_仕入伝票HF.伝票合計金額 != S_電子帳簿データHF_納品明細書_企業.伝票合計金額 
+					OR S_仕入伝票HF.伝票外税対象金額 != S_電子帳簿データHF_納品明細書_企業.伝票外税対象金額 
+					OR S_仕入伝票HF.伝票外税消費税金額 != S_電子帳簿データHF_納品明細書_企業.伝票外税消費税金額
+				)
+		)
+		BEGIN
+			INSERT 
+			INTO S_履歴_電子帳簿データHF_納品明細書_企業( 
+			    [企業CD]
+			    , [企業伝票番号]
+			    , [精算仕入日]
+			    , [返品元年月]
+			    , [消費税率]
+			    , [消費税率_軽減]
+			    , [店舗伝票合計金額]
+			    , [店舗伝票外税対象金額]
+			    , [店舗伝票外税消費税金額]
+			    , [伝票合計金額]
+			    , [伝票外税対象金額]
+			    , [伝票外税消費税金額]
+			    , [改訂番号]
+			    , [ﾕｰｻﾞID]
+			    , [更新日付]
+			) 
+			SELECT
+			    [企業CD]
+			    , [企業伝票番号]
+			    , [精算仕入日]
+			    , [返品元年月]
+			    , [消費税率]
+			    , [消費税率_軽減]
+			    , [店舗伝票合計金額]
+			    , [店舗伝票外税対象金額]
+			    , [店舗伝票外税消費税金額]
+			    , [伝票合計金額]
+			    , [伝票外税対象金額]
+			    , [伝票外税消費税金額]
+			    , [改訂番号]
+			    , [ﾕｰｻﾞID]
+			    , [更新日付]
+			    
+			FROM
+			    S_電子帳簿データHF_納品明細書_企業 
+			WHERE
+			    S_電子帳簿データHF_納品明細書_企業.企業CD = @kigyoCode 
+			    AND S_電子帳簿データHF_納品明細書_企業.企業伝票番号 = @vcrDenpyoNumber 
+			    
+			INSERT 
+			INTO [dbo].[S_履歴_電子帳簿データMF_納品明細書_企業] ( 
+			    [企業CD]
+			    , [企業伝票番号]
+			    , [行番号]
+			    , [仕入数量]
+			    , [仕入単価]
+			    , [店舗仕入単価]
+			    , [仕入金額]
+			    , [店舗仕入金額]
+			    , [出荷明細備考]
+			    , [消費税区分]
+			    , [消費税率区分]
+			    , [税抜単価]
+			    , [店舗税抜単価]
+			    , [単価消費税]
+			    , [店舗単価消費税]
+			    , [改訂番号]
+			) 
+			SELECT
+			    MF.[企業CD]
+			    , MF.[企業伝票番号]
+			    , MF.[行番号]
+			    , MF.[仕入数量]
+			    , MF.[仕入単価]
+			    , MF.[店舗仕入単価]
+			    , MF.[仕入金額]
+			    , MF.[店舗仕入金額]
+			    , MF.[出荷明細備考]
+			    , MF.[消費税区分]
+			    , MF.[消費税率区分]
+			    , MF.[税抜単価]
+			    , MF.[店舗税抜単価]
+			    , MF.[単価消費税]
+			    , MF.[店舗単価消費税]
+			    , HF.[改訂番号] 
+			FROM
+			    S_電子帳簿データHF_納品明細書_企業 HF 
+			    INNER JOIN S_電子帳簿データMF_納品明細書_企業 MF 
+			        ON HF.企業CD = MF.企業CD 
+			        AND HF.企業伝票番号 = MF.企業伝票番号 
+			WHERE
+			    HF.企業CD = @kigyoCode 
+			    AND HF.企業伝票番号 = @vcrDenpyoNumber			    
+			    
+			UPDATE [S_電子帳簿データHF_納品明細書_企業] 
+			SET
+			    [精算仕入日] = S_仕入伝票HF.[精算仕入日]
+			    , [返品元年月] = S_仕入伝票HF.[返品元年月]
+			    , [消費税率] = S_仕入伝票ｻﾌﾞHF.[消費税率]
+			    , [消費税率_軽減] = S_仕入伝票ｻﾌﾞHF.[消費税率_軽減]
+			    , [店舗伝票合計金額] = S_仕入伝票HF.[店舗伝票合計金額]
+			    , [店舗伝票外税対象金額] = S_仕入伝票HF.[店舗伝票外税対象金額]
+			    , [店舗伝票外税消費税金額] = S_仕入伝票HF.[店舗伝票外税消費税金額]
+			    , [伝票合計金額] = S_仕入伝票HF.[伝票合計金額]
+			    , [伝票外税対象金額] = S_仕入伝票HF.[伝票外税対象金額]
+			    , [伝票外税消費税金額] = S_仕入伝票HF.[伝票外税消費税金額]
+			    , [改訂番号] = [改訂番号] + 1
+			    , [ﾕｰｻﾞID] = S_仕入伝票HF.[ﾕｰｻﾞID]
+			    , [更新日付] = S_仕入伝票HF.[更新日付] 
+			FROM
+			    S_電子帳簿データHF_納品明細書_企業 
+			    INNER JOIN S_仕入伝票HF 
+			        ON S_電子帳簿データHF_納品明細書_企業.企業CD = S_仕入伝票HF.企業CD 
+			        AND S_電子帳簿データHF_納品明細書_企業.企業伝票番号 = S_仕入伝票HF.企業伝票番号 
+			    INNER JOIN S_仕入伝票ｻﾌﾞHF 
+			        ON S_電子帳簿データHF_納品明細書_企業.企業CD = S_仕入伝票ｻﾌﾞHF.企業CD 
+			        AND S_電子帳簿データHF_納品明細書_企業.企業伝票番号 = S_仕入伝票ｻﾌﾞHF.企業伝票番号 
+			WHERE
+			    S_電子帳簿データHF_納品明細書_企業.企業CD = @kigyoCode 
+			    AND S_電子帳簿データHF_納品明細書_企業.企業伝票番号 = @vcrDenpyoNumber
+			    
+			UPDATE [S_電子帳簿データMF_納品明細書_企業] 
+			SET
+			    [仕入数量] = S_仕入伝票MF.仕入数量
+			    , [仕入単価] = S_仕入伝票MF.仕入単価
+			    , [店舗仕入単価] = S_仕入伝票MF.店舗仕入単価
+			    , [仕入金額] = S_仕入伝票MF.仕入金額
+			    , [店舗仕入金額] = S_仕入伝票MF.店舗仕入金額
+			    , [出荷明細備考] = S_伝票明細備考.明細備考
+			    , [消費税区分] = S_仕入伝票MF.消費税区分
+			    , [消費税率区分] = S_仕入伝票MF.消費税率区分
+			    , [税抜単価] = S_仕入伝票MF.税抜単価
+			    , [店舗税抜単価] = S_仕入伝票MF.店舗税抜単価
+			    , [単価消費税] = S_仕入伝票MF.単価消費税
+			    , [店舗単価消費税] = S_仕入伝票MF.店舗単価消費税 
+			FROM
+			    S_電子帳簿データMF_納品明細書_企業 
+			    INNER JOIN S_仕入伝票MF 
+			        ON S_電子帳簿データMF_納品明細書_企業.企業CD = S_仕入伝票MF.企業CD 
+			        AND S_電子帳簿データMF_納品明細書_企業.企業伝票番号 = S_仕入伝票MF.企業伝票番号 
+			        AND S_電子帳簿データMF_納品明細書_企業.行番号 = S_仕入伝票MF.行番号 
+			    LEFT JOIN S_伝票明細備考 
+			        ON S_電子帳簿データMF_納品明細書_企業.企業CD = S_伝票明細備考.企業CD 
+			        AND S_電子帳簿データMF_納品明細書_企業.企業伝票番号 = S_伝票明細備考.企業伝票番号 
+			        AND S_電子帳簿データMF_納品明細書_企業.行番号 = S_伝票明細備考.行番号
+			WHERE
+			    S_電子帳簿データMF_納品明細書_企業.企業CD = @kigyoCode 
+			    AND S_電子帳簿データMF_納品明細書_企業.企業伝票番号 = @vcrDenpyoNumber	   
+		END
+		
+		/* レコードデータの読込み */
+		FETCH NEXT FROM csrKoushinDenpyo 
+		      INTO @vcrDenpyoNumber
+	END
+	
+	/* カーソルを閉じる */
+	Close csrKoushinDenpyo
+		
+	/* カーソルを削除 */
+	DEALLOCATE csrKoushinDenpyo
+	
 RETURN 0
 
-/* �G���[������ */
+/* エラー時処理 */
 Error_RollBack:
 RETURN @intError
 GO
