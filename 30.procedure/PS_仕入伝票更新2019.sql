@@ -1791,11 +1791,6 @@ END
 DECLARE csrKoushinDenpyo CURSOR FOR 
 	SELECT HF.[企業伝票番号]
 	FROM [W_仕入伝票更新2019HF] AS HF WITH(NOLOCK)
-	INNER JOIN [W_仕入伝票更新2019MF] AS MF WITH(NOLOCK)
-	    ON MF.[作成日時]     = HF.[作成日時]
-	   AND MF.[AspitID]      = HF.[AspitID]
-	   AND MF.[企業CD]       = HF.[企業CD]
-	   AND MF.[企業伝票番号] = HF.[企業伝票番号]
 	WHERE HF.[作成日時] = @createDateTime
 	   AND HF.[AspitID]  = @aspitId
 	
