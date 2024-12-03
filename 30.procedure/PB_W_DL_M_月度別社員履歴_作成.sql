@@ -59,6 +59,7 @@ BEGIN
  *  戻り値      : 正常終了：0  異常終了：-1
  *  備考        : TBP211.exeから呼び出される前提の引数
  *  更新履歴    : Rev 24.9.24  V2A9-866 「勤怠データダウンロード.勤怠実績なし」の仕様変更（s-1267）新規作成 by 川上
+ *              : Rev 24.12.3  【保守対応】V2A9-1172 help-12886 勤怠データDL　「時間切れ」でDLできない by 末永
  ************************************************************************/
 
     --必要な月度別社員履歴データを漏れなく取得するため、必要最小限の期間でワークテーブルに登録。
@@ -101,8 +102,15 @@ BEGIN
         ,[社員CD]
         ,[店舗CD]
         ,[部署CD]
-     FROM [M_月度別社員履歴] WITH(NOLOCK)
-    WHERE [締年月度] BETWEEN @varTargetGetsudo_From AND @varTargetGetsudo_To
+    FROM [M_月度別社員履歴] WITH(NOLOCK)
+    WHERE EXISTS (
+        SELECT * FROM W_DL_B_勤怠実績F WITH(NOLOCK) 
+        WHERE W_DL_B_勤怠実績F.[作成日時] = @varCreateDate
+        AND W_DL_B_勤怠実績F.[AspitID] = @varAspitID
+        AND W_DL_B_勤怠実績F.企業CD = [M_月度別社員履歴].企業CD
+        AND W_DL_B_勤怠実績F.社員CD = [M_月度別社員履歴].社員CD
+    )
+    AND [締年月度] BETWEEN @varTargetGetsudo_From AND @varTargetGetsudo_To
     
     
     IF @@error = 0
