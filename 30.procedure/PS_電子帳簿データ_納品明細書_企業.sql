@@ -12,7 +12,7 @@ GO
 CREATE PROCEDURE [dbo].[PS_電子帳簿データ_納品明細書_企業]
     @createDateTime      VARCHAR(19)     /* 作成日時 */
     ,@userID             VARCHAR(8)      /* ﾕｰｻﾞID */
-    ,@subQuery           NVARCHAR(255)   /* 対象伝票サブクエリ（企業CD、企業伝票番号） */
+    ,@subQuery           NVARCHAR(400)   /* 対象伝票サブクエリ（企業CD、企業伝票番号） */
 AS
 /************************************************************************
  *  オブジェクト: [PS_電子帳簿データ_納品明細書_企業]
@@ -48,7 +48,7 @@ BEGIN
                         ' ON HF.企業CD = SUB.企業CD' + 
                         ' AND HF.企業伝票番号 = SUB.企業伝票番号 '
 
-        SET @sqlParmDef = N' @subQuery NVARCHAR(255)'
+        SET @sqlParmDef = N' @subQuery NVARCHAR(400)'
 
         --SELECT @sqlQuery AS [SQL文],@sqlParmDef AS [SQLパラメータ定義]
         EXEC sp_executesql @sqlQuery, @sqlParmDef, @subQuery 
@@ -148,7 +148,7 @@ BEGIN
 
         SET @intError = 0
 
-        SET @sqlParmDef = N'@subQuery varchar(255)'
+        SET @sqlParmDef = N'@subQuery varchar(400)'
 
         --SELECT @sqlQuery AS [SQL文],@sqlParmDef AS [SQLパラメータ定義]
         EXEC sp_executesql @sqlQuery, @sqlParmDef, @subQuery
@@ -234,7 +234,66 @@ BEGIN
                         ' ,M_企業仕入先.仕入先略称 AS MST_仕入先略称' + 
                         ' ,M_仕入先営業所.営業所名称 AS MST_営業所名' + 
                         ' ,M_科目.科目名称 AS MST_科目名称' + 
-                        ' ,ISNULL(M_仕入先.適格請求書発行事業者登録番号, M_企業仕入先.企業発行適格請求書_仕入先登録番号) AS MST_適格請求書発行事業者番号' + 
+						' , CASE WHEN M_企業仕入先.消費税計算区分 = 1' + 
+						'                AND M_企業仕入先.適格請求書発行事業者登録番号出力区分 = 3' + 
+						'                AND M_FC管理.企業CD IS NULL AND M_FC管理.FCｵｰﾅｰ企業CD IS NULL' + 
+						'                AND M_FC管理2023.企業CD IS NULL AND M_FC管理2023.FCｵｰﾅｰ企業CD IS NULL' + 
+						'        THEN CASE' +
+						                    --新事業者区分の場合
+						'                   WHEN HF.精算仕入日 >= M_企業仕入先.企業発行適格請求書_新事業者区分開始日 THEN' +
+						'                        CASE WHEN M_企業仕入先.企業発行適格請求書_新事業者区分 = 1 THEN' +
+						'                                  CASE WHEN HF.精算仕入日 >= M_企業仕入先.企業発行適格請求書_事業者登録番号出力適用日' +
+						'                                       THEN M_企業仕入先.企業発行適格請求書_仕入先登録番号' +
+						'                                       ELSE '''' ' +
+						'                                  END ' +
+						'                             WHEN M_企業仕入先.企業発行適格請求書_新事業者区分 = 2 THEN '''' ' +
+						'                             WHEN M_企業仕入先.企業発行適格請求書_新事業者区分 = 0 THEN ' +
+						'                                  CASE ' +
+						                                        --新事業者区分の場合
+						'                                       WHEN HF.精算仕入日 >= M_仕入先.新事業者区分開始日 THEN ' +
+						'                                            CASE ' +
+						'                                                 WHEN M_仕入先.新事業者区分 = 1 AND HF.精算仕入日 >= M_仕入先.事業者登録番号出力適用日 ' +
+						'                                                 THEN M_仕入先.適格請求書発行事業者登録番号 ' +
+						'                                                 ELSE '''' ' +
+						'                                            END ' +
+						                                        --事業者区分の場合
+						'                                       ELSE ' +
+						'                                            CASE ' +
+						'                                                 WHEN M_仕入先.事業者区分 = 1 AND HF.精算仕入日 >= M_仕入先.事業者登録番号出力適用日 ' +
+						'                                                 THEN M_仕入先.適格請求書発行事業者登録番号 ' +
+						'                                                 ELSE '''' ' +
+						'                                            END ' +
+						'                                  END ' +
+						'                        END ' +
+						                    --事業者区分の場合
+						'                   ELSE ' +
+						'                        CASE WHEN M_企業仕入先.企業発行適格請求書_事業者区分 = 1 THEN ' +
+						'                                  CASE WHEN HF.精算仕入日 >= M_企業仕入先.企業発行適格請求書_事業者登録番号出力適用日 ' +
+						'                                       THEN M_企業仕入先.企業発行適格請求書_仕入先登録番号 ' +
+						'                                       ELSE '''' ' +
+						'                                  END ' +
+						'                             WHEN M_企業仕入先.企業発行適格請求書_新事業者区分 = 2 THEN '''' ' +
+						'                             WHEN M_企業仕入先.企業発行適格請求書_新事業者区分 = 0 THEN ' +
+						'                                  CASE ' +
+						                                        --新事業者区分の場合
+						'                                       WHEN HF.精算仕入日 >= M_仕入先.新事業者区分開始日 THEN ' +
+						'                                            CASE ' +
+						'                                                 WHEN M_仕入先.新事業者区分 = 1 AND HF.精算仕入日 >= M_仕入先.事業者登録番号出力適用日 ' +
+						'                                                 THEN M_仕入先.適格請求書発行事業者登録番号 ' +
+						'                                                 ELSE '''' ' +
+						'                                            END ' +
+						                                        --事業者区分の場合
+						'                                       ELSE ' +
+						'                                            CASE ' +
+						'                                                 WHEN M_仕入先.事業者区分 = 1 AND HF.精算仕入日 >= M_仕入先.事業者登録番号出力適用日 ' +
+						'                                                 THEN M_仕入先.適格請求書発行事業者登録番号 ' +
+						'                                                 ELSE '''' ' +
+						'                                            END ' +
+						'                                  END ' +
+						'                        END ' +
+						'             END ' +
+						'        ELSE '''' ' +
+						'   END AS MST_適格請求書発行事業者番号' +
                         ' ,M_企業仕入先.消費税計算方法区分 AS MST_消費税計算方法区分' + 
                         ' ,M_企業仕入先.消費税計算区分 AS MST_消費税計算区分' + 
                         ' ,M_企業仕入先.企業発行適格請求書_確認メッセージ AS MST_適格請求書_確認メッセージ' + 
@@ -273,6 +332,10 @@ BEGIN
                         ' AND M_科目.科目CD = HF.科目CD' + 
                         ' INNER JOIN [M_企業修正] WITH (NOLOCK)' + 
                         ' ON M_企業修正.企業CD = HF.企業CD' + 
+                        ' LEFT JOIN [M_FC管理] WITH (NOLOCK)' + 
+                        ' ON HF.企業CD = M_FC管理.企業CD' + 
+                        ' LEFT JOIN [M_FC管理2023] WITH (NOLOCK)' + 
+                        ' ON HF.企業CD = M_FC管理2023.企業CD' + 
                         ' WHERE' +  
                         ' M_企業修正.電子帳簿利用開始年月_納品明細書 <= HF.精算仕入日' +
                         ' AND NOT EXISTS (SELECT S_電子帳簿データ.*' +
@@ -284,7 +347,7 @@ BEGIN
 
         SET @sqlParmDef = N'@userID varchar(8)'
         SET @sqlParmDef = @sqlParmDef + N',@createDateTime varchar(19)'
-        SET @sqlParmDef = @sqlParmDef + N',@subQuery NVARCHAR(255)'
+        SET @sqlParmDef = @sqlParmDef + N',@subQuery NVARCHAR(400)'
 
         --SELECT @sqlQuery AS [SQL文],@sqlParmDef AS [SQLパラメータ定義]
         EXEC sp_executesql @sqlQuery, @sqlParmDef, @userID, @createDateTime, @subQuery
