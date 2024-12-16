@@ -16,7 +16,7 @@ AS
  *              : J_電子帳簿データHF/MF_納品明細書_仕入先の更新
  *  引数        : @kigyoCode			: 企業CD
  *              : @kigyoDenpyoNo		: 企業伝票番号
- *  戻り値      : エラーコード（正常時 0）
+ *  戻り値      : 正常時 0　異常時 -1
  *  備考        : 
  *  更新履歴    : Rev 24.11.14 V2A9-868 納品明細書の改正電子帳簿保存法対応（s-1257）新規作成 by 横尾
  ************************************************************************/
@@ -106,6 +106,8 @@ BEGIN
 	    J_電子帳簿データHF_納品明細書_仕入先.企業CD = @kigyoCode 
 	    AND J_電子帳簿データHF_納品明細書_仕入先.企業伝票番号 = @kigyoDenpyoNo 
 	    
+	IF @@error <> 0 GOTO Error
+	
 	INSERT 
 	INTO [dbo].[J_履歴_電子帳簿データMF_納品明細書_仕入先] ( 
 	    [企業CD]
@@ -154,7 +156,9 @@ BEGIN
 	WHERE
 	    HF.企業CD = @kigyoCode 
 	    AND HF.企業伝票番号 = @kigyoDenpyoNo
-	    
+	
+	IF @@error <> 0 GOTO Error
+	
 	UPDATE [J_電子帳簿データHF_納品明細書_仕入先] 
 	SET
 	    [売上日] = S_売上伝票HF.[売上日]
@@ -182,7 +186,9 @@ BEGIN
 	WHERE
 	    J_電子帳簿データHF_納品明細書_仕入先.企業CD = @kigyoCode 
 	    AND J_電子帳簿データHF_納品明細書_仕入先.企業伝票番号 = @kigyoDenpyoNo
-	    
+	
+	IF @@error <> 0 GOTO Error
+	   
 	UPDATE [J_電子帳簿データMF_納品明細書_仕入先] 
 	SET
 	    [出荷数量] = S_売上伝票MF.出荷数量
@@ -212,9 +218,16 @@ BEGIN
 	WHERE
 	    J_電子帳簿データMF_納品明細書_仕入先.企業CD = @kigyoCode 
 	    AND J_電子帳簿データMF_納品明細書_仕入先.企業伝票番号 = @kigyoDenpyoNo
+	    
+	IF @@error <> 0 GOTO Error
 END
 
 RETURN 0
+
+/* エラー時処理 */
+Error:
+RETURN -1
+GO
 
 SET QUOTED_IDENTIFIER OFF 
 GO
