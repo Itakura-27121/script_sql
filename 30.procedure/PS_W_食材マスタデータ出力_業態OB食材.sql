@@ -12,6 +12,7 @@ CREATE  PROCEDURE PS_W_食材マスタデータ出力_業態OB食材
      @numPatternCode            numeric(5,0)
     ,@varCreateDateTime         nvarchar(19)
     ,@varAspitId                nvarchar(60)
+    ,@varNengappi               nvarchar(10)
 AS
 BEGIN
 /************************************************************************
@@ -20,6 +21,7 @@ BEGIN
  *  引数        : @numPatternCode           : パターンCD
  *              : @varCreateDateTime        : 作成日時
  *              : @varAspitId               : AspitID
+ *              : @varNengappi              : 年月日
  *  戻り値      : 正常終了：0  異常終了：-1
  *  備考        : 
  *  更新履歴    : Rev 18.9.4   No.18_032  ウオクニ様献立ソフト連携用データ出力機能追加(s-864)・新規作成 by 吉村
@@ -323,13 +325,13 @@ BEGIN
                   AND [M_食材地区単価].[地区CD] = [M_店舗].[地区CD]
                  LEFT JOIN [M_業者企業食材] WITH(NOLOCK)
                    ON [M_業者企業食材].[食材ID]
-                    = CASE WHEN ISNULL([M_食材店舗単価].[新仕入先開始日], ISNULL([M_食材地区単価].[新仕入先開始日], [M_企業食材].[新仕入先開始日])) <= CONVERT(VARCHAR, GETDATE(), 111)
+                    = CASE WHEN ISNULL([M_食材店舗単価].[新仕入先開始日], ISNULL([M_食材地区単価].[新仕入先開始日], [M_企業食材].[新仕入先開始日])) <= CONVERT(VARCHAR, @varNengappi, 111)
                       THEN ISNULL([M_食材店舗単価].[新食材ID], ISNULL([M_食材地区単価].[新食材ID], [M_企業食材].[新食材ID]))
                       ELSE ISNULL([M_食材店舗単価].[旧食材ID], ISNULL([M_食材地区単価].[旧食材ID], [M_企業食材].[旧食材ID]))
                       END
                   AND [M_業者企業食材].[企業CD] = [M_店舗].[企業CD]
-                  AND [M_業者企業食材].[取扱開始日] <= CONVERT(VARCHAR, GETDATE(), 111)
-                  AND [M_業者企業食材].[取扱終了日] >= CONVERT(VARCHAR, GETDATE(), 111)
+                  AND [M_業者企業食材].[取扱開始日] <= CONVERT(VARCHAR, @varNengappi, 111)
+                  AND [M_業者企業食材].[取扱終了日] >= CONVERT(VARCHAR, @varNengappi, 111)
                 --ここからWHERE句
                 WHERE [M_業態ｵｰﾀﾞﾌﾞｯｸ].[企業CD] = @numKigyoCode
                   AND [M_業態ｵｰﾀﾞﾌﾞｯｸ].[業態CD] = @numGyotaiCode
@@ -339,7 +341,7 @@ BEGIN
                       (SELECT * FROM [M_店舗詳細] WITH(NOLOCK)
                         WHERE [M_店舗詳細].[企業CD] = [M_店舗].[企業CD]
                           AND [M_店舗詳細].[店舗CD] = [M_店舗].[店舗CD]
-                          AND [M_店舗詳細].[aspitデータ終了日付] < CONVERT(VARCHAR, GETDATE(), 111)
+                          AND [M_店舗詳細].[aspitデータ終了日付] < CONVERT(VARCHAR, @varNengappi, 111)
                       )
                   AND
                   (
