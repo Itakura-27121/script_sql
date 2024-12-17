@@ -12,7 +12,7 @@ GO
 CREATE PROCEDURE [dbo].[PS_電子帳簿データ_納品明細書_企業]
     @createDateTime      VARCHAR(19)     /* 作成日時 */
     ,@userID             VARCHAR(8)      /* ﾕｰｻﾞID */
-    ,@subQuery           NVARCHAR(400)   /* 対象伝票サブクエリ（企業CD、企業伝票番号） */
+    ,@subQuery           NVARCHAR(max)   /* 対象伝票サブクエリ（企業CD、企業伝票番号） */
 AS
 /************************************************************************
  *  オブジェクト: [PS_電子帳簿データ_納品明細書_企業]
@@ -48,7 +48,7 @@ BEGIN
                         ' ON HF.企業CD = SUB.企業CD' + 
                         ' AND HF.企業伝票番号 = SUB.企業伝票番号 '
 
-        SET @sqlParmDef = N' @subQuery NVARCHAR(400)'
+        SET @sqlParmDef = N' @subQuery NVARCHAR(max)'
 
         --SELECT @sqlQuery AS [SQL文],@sqlParmDef AS [SQLパラメータ定義]
         EXEC sp_executesql @sqlQuery, @sqlParmDef, @subQuery 
@@ -148,7 +148,7 @@ BEGIN
 
         SET @intError = 0
 
-        SET @sqlParmDef = N'@subQuery varchar(400)'
+        SET @sqlParmDef = N'@subQuery NVARCHAR(max)'
 
         --SELECT @sqlQuery AS [SQL文],@sqlParmDef AS [SQLパラメータ定義]
         EXEC sp_executesql @sqlQuery, @sqlParmDef, @subQuery
@@ -336,7 +336,7 @@ BEGIN
 
         SET @sqlParmDef = N'@userID varchar(8)'
         SET @sqlParmDef = @sqlParmDef + N',@createDateTime varchar(19)'
-        SET @sqlParmDef = @sqlParmDef + N',@subQuery NVARCHAR(400)'
+        SET @sqlParmDef = @sqlParmDef + N',@subQuery NVARCHAR(max)'
 
         --SELECT @sqlQuery AS [SQL文],@sqlParmDef AS [SQLパラメータ定義]
         EXEC sp_executesql @sqlQuery, @sqlParmDef, @userID, @createDateTime, @subQuery
