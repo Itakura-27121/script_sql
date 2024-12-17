@@ -12,6 +12,7 @@ CREATE  PROCEDURE PS_W_食材マスタデータ出力_店舗毎食材
      @numPatternCode            numeric(5,0)
     ,@varCreateDateTime         nvarchar(19)
     ,@varAspitId                nvarchar(60)
+    ,@varNengappi               nvarchar(10)
 AS
 BEGIN
 /************************************************************************
@@ -20,6 +21,7 @@ BEGIN
  *  引数        : @numPatternCode           : パターンCD
  *              : @varCreateDateTime        : 作成日時
  *              : @varAspitId               : AspitID
+ *              : @varNengappi              : 年月日
  *  戻り値      : 正常終了：0  異常終了：-1
  *  備考        : 
  *  更新履歴    : Rev 23.11.28  V2A9-720 献立ソフト連携用データの出力仕様変更対応（s-1233）・新規作成 by 森口
@@ -267,19 +269,33 @@ BEGIN
 		AND [M_食材地区単価].[地区CD] = [M_店舗].[地区CD]
     INNER JOIN [M_業者企業食材] WITH(NOLOCK)
 		ON [M_業者企業食材].[食材ID]
-		= CASE WHEN ISNULL([M_食材店舗単価].[新仕入先開始日], ISNULL([M_食材地区単価].[新仕入先開始日], TMP.[新仕入先開始日])) <= CONVERT(VARCHAR, GETDATE(), 111)
+		= CASE WHEN ISNULL([M_食材店舗単価].[新仕入先開始日], ISNULL([M_食材地区単価].[新仕入先開始日], TMP.[新仕入先開始日])) <= CONVERT(VARCHAR, @varNengappi, 111)
 			THEN ISNULL([M_食材店舗単価].[新食材ID], ISNULL([M_食材地区単価].[新食材ID], TMP.[新食材ID]))
 			ELSE ISNULL([M_食材店舗単価].[旧食材ID], ISNULL([M_食材地区単価].[旧食材ID], TMP.[旧食材ID]))
 			END
-        AND [M_業者企業食材].[取扱開始日] <= CONVERT(VARCHAR, GETDATE(), 111)
-        AND [M_業者企業食材].[取扱終了日] >= CONVERT(VARCHAR, GETDATE(), 111)
+        AND [M_業者企業食材].[取扱開始日] <= CONVERT(VARCHAR, @varNengappi, 111)
+        AND [M_業者企業食材].[取扱終了日] >= CONVERT(VARCHAR, @varNengappi, 111)
      WHERE
+     --オーダーブックを加味※ウオクニ様要望対応（発注入力画面と同様の食材が出力されるようにする）
+     (EXISTS
+         (SELECT * FROM M_ｵｰﾀﾞﾌﾞｯｸ WITH(NOLOCK)
+          WHERE [M_ｵｰﾀﾞﾌﾞｯｸ].[企業CD] = TMP.[企業CD]
+            AND [M_ｵｰﾀﾞﾌﾞｯｸ].[店舗CD] = TMP.[店舗CD]
+            AND [M_ｵｰﾀﾞﾌﾞｯｸ].[食材CD] = TMP.[企業食材CD]
+         )
+     OR EXISTS
+         (SELECT * FROM M_業態ｵｰﾀﾞﾌﾞｯｸ WITH(NOLOCK)
+          WHERE [M_業態ｵｰﾀﾞﾌﾞｯｸ].[企業CD] = TMP.[企業CD]
+            AND [M_業態ｵｰﾀﾞﾌﾞｯｸ].[業態CD] = [M_店舗].[業態CD]
+            AND [M_業態ｵｰﾀﾞﾌﾞｯｸ].[食材CD] = TMP.[企業食材CD]
+         )
+     )
      --現時点の閉店店舗を除外
-     NOT EXISTS
+     AND NOT EXISTS
          (SELECT * FROM [M_店舗詳細] WITH(NOLOCK)
              WHERE [M_店舗詳細].[企業CD] = [M_店舗].[企業CD]
                  AND [M_店舗詳細].[店舗CD] = [M_店舗].[店舗CD]
-                 AND [M_店舗詳細].[aspitデータ終了日付] < CONVERT(VARCHAR, GETDATE(), 111)
+                 AND [M_店舗詳細].[aspitデータ終了日付] < CONVERT(VARCHAR, @varNengappi, 111)
          )   
      --現時点の取引終了仕入先を除外
      AND EXISTS 
@@ -287,7 +303,7 @@ BEGIN
             WHERE [M_店舗仕入先選択].[企業CD] = [M_店舗].[企業CD]
               AND [M_店舗仕入先選択].[店舗CD] = [M_店舗].[店舗CD]
               AND [M_店舗仕入先選択].[仕入先CD] = [M_業者企業食材].[業者CD]
-              AND [M_店舗仕入先選択].[取引終了日] >= CONVERT(VARCHAR, GETDATE(), 111)
+              AND [M_店舗仕入先選択].[取引終了日] >= CONVERT(VARCHAR, @varNengappi, 111)
           )
      -- 大分類CDが700以上のデータは除く ※ウオクニ様要望対応(「事務手数料」「その他仕入」「その他　雑貨類」の文字が含まれる食材は除外する)
      AND TMP.大分類CD < 700

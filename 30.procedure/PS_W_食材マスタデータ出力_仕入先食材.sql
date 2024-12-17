@@ -12,6 +12,7 @@ CREATE  PROCEDURE PS_W_食材マスタデータ出力_仕入先食材
      @numPatternCode            numeric(5,0)
     ,@varCreateDateTime         nvarchar(19)
     ,@varAspitId                nvarchar(60)
+    ,@varNengappi               nvarchar(10)
 AS
 BEGIN
 /************************************************************************
@@ -20,9 +21,11 @@ BEGIN
  *  引数        : @numPatternCode           : パターンCD
  *              : @varCreateDateTime        : 作成日時
  *              : @varAspitId               : AspitID
+ *              : @varNengappi              : 年月日
  *  戻り値      : 正常終了：0  異常終了：-1
  *  備考        : 
  *  更新履歴    : Rev 18.9.4   No.18_032  ウオクニ様献立ソフト連携用データ出力機能追加(s-864)・新規作成 by 吉村
+ *  更新履歴    : Rev 24.12.16  V2A9-720 献立ソフト連携用データの出力仕様変更対応（s-1233）by 末永
  ************************************************************************/
     
     -- 事前削除
@@ -189,7 +192,8 @@ BEGIN
         ,[M_業者企業食材].[備考]
         ,[M_業者企業食材].[業者備考]
         ,[M_業者企業食材].[温度帯]
-        ,0 AS 現店舗発注単価
+        ,CASE WHEN [M_業者企業食材].[新単価開始日] < @varNengappi THEN [M_業者企業食材].[店舗旧売価] 
+              ELSE [M_業者企業食材].[店舗旧売価] END AS 現店舗発注単価
         ,0 AS 現本部発注単価
         ,Replace(CONVERT(VARCHAR, GETDATE(), 120),'-','/') AS 更新日付
      FROM (
@@ -211,7 +215,7 @@ BEGIN
     ) AS TMP
     INNER JOIN [M_業者企業食材] WITH(NOLOCK)
        ON [M_業者企業食材].[食材ID]
-        = CASE WHEN TMP.[新仕入先開始日] <= CONVERT(VARCHAR, GETDATE(), 111)
+        = CASE WHEN TMP.[新仕入先開始日] <= CONVERT(VARCHAR, @varNengappi, 111)
           THEN TMP.[新食材ID]
           ELSE TMP.[旧食材ID]
       END
@@ -223,8 +227,8 @@ BEGIN
     (SELECT * FROM [M_食材マスタ情報出力_検索条件_仕入先] AS 検索条件 WITH(NOLOCK)
      WHERE 検索条件.[パターンCD] = @numPatternCode
     ))
-    AND [M_業者企業食材].[取扱開始日] <= CONVERT(VARCHAR, GETDATE(), 111)
-    AND [M_業者企業食材].[取扱終了日] >= CONVERT(VARCHAR, GETDATE(), 111)
+    AND [M_業者企業食材].[取扱開始日] <= CONVERT(VARCHAR, @varNengappi, 111)
+    AND [M_業者企業食材].[取扱終了日] >= CONVERT(VARCHAR, @varNengappi, 111)
     --現時点で閉店していない店舗が存在する場合は抽出対象とする。
     AND EXISTS
          (SELECT * FROM [M_店舗詳細] WITH(NOLOCK)
@@ -237,7 +241,7 @@ BEGIN
                AND [M_店舗仕入先選択].[仕入先CD] = [M_業者企業食材].[業者CD]
              WHERE [M_店舗詳細].[企業CD] = [M_店舗仕入先選択].[企業CD]
                  AND [M_店舗詳細].[店舗CD] = [M_店舗仕入先選択].[店舗CD]
-                 AND [M_店舗詳細].[aspitデータ終了日付] >= CONVERT(VARCHAR, GETDATE(), 111)
+                 AND [M_店舗詳細].[aspitデータ終了日付] >= CONVERT(VARCHAR, @varNengappi, 111)
          )   
     -- 大分類CDが700以上のデータは除く ※ウオクニ様要望対応(「事務手数料」「その他仕入」「その他　雑貨類」の文字が含まれる食材は除外する)
     AND TMP.大分類CD < 700
