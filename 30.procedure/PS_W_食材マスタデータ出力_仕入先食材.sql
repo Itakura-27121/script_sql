@@ -192,7 +192,7 @@ BEGIN
         ,[M_業者企業食材].[備考]
         ,[M_業者企業食材].[業者備考]
         ,[M_業者企業食材].[温度帯]
-        ,CASE WHEN [M_業者企業食材].[新単価開始日] = '9999/99' OR [M_業者企業食材].[新単価開始日] < @varNengappi THEN [M_業者企業食材].[店舗旧売価] 
+        ,CASE WHEN [M_業者企業食材].[新単価開始日] < @varNengappi THEN [M_業者企業食材].[店舗旧売価] 
               ELSE [M_業者企業食材].[店舗旧売価] END AS 現店舗発注単価
         ,0 AS 現本部発注単価
         ,Replace(CONVERT(VARCHAR, GETDATE(), 120),'-','/') AS 更新日付
