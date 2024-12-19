@@ -305,6 +305,21 @@ BEGIN
               AND [M_店舗仕入先選択].[仕入先CD] = [M_業者企業食材].[業者CD]
               AND [M_店舗仕入先選択].[取引終了日] >= CONVERT(VARCHAR, @varNengappi, 111)
           )
+     --食材使用設定情報で使用不可の食材を除く
+     AND NOT EXISTS
+       (SELECT * FROM [M_使用食材選択] WITH(NOLOCK)
+         WHERE [M_使用食材選択].[企業CD] = [M_店舗].[企業CD]
+           AND [M_使用食材選択].[KeyCD] = [M_店舗].[業態CD]
+           AND [M_使用食材選択].[区分] = 0
+           AND [M_使用食材選択].[企業食材CD] = TMP.[企業食材CD] 
+       )
+     AND NOT EXISTS
+       (SELECT * FROM [M_使用食材選択] WITH(NOLOCK)
+         WHERE [M_使用食材選択].[企業CD] = [M_店舗].[企業CD]
+           AND [M_使用食材選択].[KeyCD] = [M_店舗].[店舗CD]
+           AND [M_使用食材選択].[区分] = 1
+           AND [M_使用食材選択].[企業食材CD] = TMP.[企業食材CD] 
+       )
      -- 大分類CDが700以上のデータは除く ※ウオクニ様要望対応(「事務手数料」「その他仕入」「その他　雑貨類」の文字が含まれる食材は除外する)
      AND TMP.大分類CD < 700
      -- 出力対象外となる大分類CDは除く(今後ウオクニ様より追加の可能性を考慮し、テーブル管理)
