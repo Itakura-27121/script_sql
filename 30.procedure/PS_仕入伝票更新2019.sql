@@ -1788,6 +1788,7 @@ END
 -- ■S_電子帳簿データHF/MF_納品明細書_企業を更新
 --
 --------------------------------------------------------------------------------
+SET @intError = -1
 DECLARE csrKoushinDenpyo CURSOR FOR 
 	SELECT HF.[企業伝票番号]
 	FROM [W_仕入伝票更新2019HF] AS HF WITH(NOLOCK)
@@ -1872,7 +1873,9 @@ DECLARE csrKoushinDenpyo CURSOR FOR
 			WHERE
 			    S_電子帳簿データHF_納品明細書_企業.企業CD = @kigyoCode 
 			    AND S_電子帳簿データHF_納品明細書_企業.企業伝票番号 = @vcrDenpyoNumber 
-			    
+			  
+			IF @@error <> 0 GOTO Error_RollBack
+			
 			INSERT 
 			INTO [dbo].[S_履歴_電子帳簿データMF_納品明細書_企業] ( 
 			    [企業CD]
@@ -1917,6 +1920,8 @@ DECLARE csrKoushinDenpyo CURSOR FOR
 			WHERE
 			    HF.企業CD = @kigyoCode 
 			    AND HF.企業伝票番号 = @vcrDenpyoNumber			    
+
+			IF @@error <> 0 GOTO Error_RollBack
 			    
 			UPDATE [S_電子帳簿データHF_納品明細書_企業] 
 			SET
@@ -1945,6 +1950,8 @@ DECLARE csrKoushinDenpyo CURSOR FOR
 			    S_電子帳簿データHF_納品明細書_企業.企業CD = @kigyoCode 
 			    AND S_電子帳簿データHF_納品明細書_企業.企業伝票番号 = @vcrDenpyoNumber
 			    
+			IF @@error <> 0 GOTO Error_RollBack
+
 			UPDATE [S_電子帳簿データMF_納品明細書_企業] 
 			SET
 			    [仕入数量] = S_仕入伝票MF.仕入数量
