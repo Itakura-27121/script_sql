@@ -338,13 +338,6 @@ BEGIN
                   AND [M_業者企業食材].[企業CD] = [M_店舗].[企業CD]
                   AND [M_業者企業食材].[取扱開始日] <= CONVERT(VARCHAR, @varNengappi, 111)
                   AND [M_業者企業食材].[取扱終了日] >= CONVERT(VARCHAR, @varNengappi, 111)
-                INNER JOIN [M_業態発注分類] WITH(NOLOCK)
-                   ON [M_業態発注分類].[企業CD] = [M_業態ｵｰﾀﾞﾌﾞｯｸ].[企業CD]
-                  AND [M_業態発注分類].[業態CD] = [M_業態ｵｰﾀﾞﾌﾞｯｸ].[業態CD]
-                  AND [M_業態発注分類].[発注分類CD] = [M_業態ｵｰﾀﾞﾌﾞｯｸ].[発注分類CD]
-                  AND [M_業態発注分類].[使用開始日] <= CONVERT(VARCHAR, @varNengappi, 111)
-                  AND [M_業態発注分類].[使用終了日] >= CONVERT(VARCHAR, @varNengappi, 111)
-                  AND [M_業態発注分類].[使用区分] IN (0, 1)
                 --ここからWHERE句
                 WHERE [M_業態ｵｰﾀﾞﾌﾞｯｸ].[企業CD] = @numKigyoCode
                   AND [M_業態ｵｰﾀﾞﾌﾞｯｸ].[業態CD] = @numGyotaiCode

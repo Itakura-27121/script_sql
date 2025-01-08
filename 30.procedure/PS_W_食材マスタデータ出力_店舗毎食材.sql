@@ -287,7 +287,7 @@ BEGIN
      --オーダーブックを加味※ウオクニ様要望対応（発注入力画面と同様の食材が出力されるようにする）
      (EXISTS
          (SELECT * FROM M_ｵｰﾀﾞﾌﾞｯｸ WITH(NOLOCK)
-          LEFT JOIN [M_発注分類] WITH(NOLOCK)
+          INNER JOIN [M_発注分類] WITH(NOLOCK)
            ON [M_発注分類].[企業CD] = [M_ｵｰﾀﾞﾌﾞｯｸ].[企業CD]
           AND [M_発注分類].[店舗CD] = [M_ｵｰﾀﾞﾌﾞｯｸ].[店舗CD]
           AND [M_発注分類].[発注分類CD] = [M_ｵｰﾀﾞﾌﾞｯｸ].[発注分類CD]
@@ -300,7 +300,7 @@ BEGIN
          )
      OR EXISTS
          (SELECT * FROM M_業態ｵｰﾀﾞﾌﾞｯｸ WITH(NOLOCK)
-          LEFT JOIN [M_業態発注分類] WITH(NOLOCK)
+          INNER JOIN [M_業態発注分類] WITH(NOLOCK)
            ON [M_業態発注分類].[企業CD] = [M_業態ｵｰﾀﾞﾌﾞｯｸ].[企業CD]
           AND [M_業態発注分類].[業態CD] = [M_業態ｵｰﾀﾞﾌﾞｯｸ].[業態CD]
           AND [M_業態発注分類].[発注分類CD] = [M_業態ｵｰﾀﾞﾌﾞｯｸ].[発注分類CD]
