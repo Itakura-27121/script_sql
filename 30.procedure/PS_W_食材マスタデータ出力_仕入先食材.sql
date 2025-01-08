@@ -247,17 +247,29 @@ BEGIN
                  AND [M_店舗詳細].[aspitデータ終了日付] >= CONVERT(VARCHAR, @varNengappi, 111)
          )
     -- M_店舗別食材終了日設定/M_業態別食材終了日設定を考慮する。
-    AND (EXISTS
+    AND (NOT EXISTS
          (SELECT * FROM M_業態別食材終了日設定 WITH(NOLOCK)
+             INNER JOIN [M_企業] WITH(NOLOCK)
+                ON [M_企業].[企業CD] = [M_業態別食材終了日設定].[企業CD]
+             INNER JOIN [M_業態] WITH(NOLOCK)
+                ON [M_業態].[企業CD] = [M_業態別食材終了日設定].[企業CD]
+               AND [M_業態].[業態CD] = [M_業態別食材終了日設定].[業態CD]
           WHERE [M_業態別食材終了日設定].[企業CD] = TMP.[企業CD]
+            AND [M_業態別食材終了日設定].[業態CD] = [M_業態].[業態CD]
             AND [M_業態別食材終了日設定].[企業食材CD] = TMP.[企業食材CD]
-            AND [M_業態別食材終了日設定].[取扱終了日_発注仕入] >= CONVERT(VARCHAR, @varNengappi, 111)
+            AND [M_業態別食材終了日設定].[取扱終了日_発注仕入] < CONVERT(VARCHAR, @varNengappi, 111)
          )
-         OR EXISTS
+         OR NOT EXISTS
          (SELECT * FROM M_店舗別食材終了日設定 WITH(NOLOCK)
+             INNER JOIN [M_企業] WITH(NOLOCK)
+                ON [M_企業].[企業CD] = [M_店舗別食材終了日設定].[企業CD]
+             INNER JOIN [M_店舗] WITH(NOLOCK)
+                ON [M_店舗].[企業CD] = [M_店舗別食材終了日設定].[企業CD]
+               AND [M_店舗].[店舗CD] = [M_店舗別食材終了日設定].[店舗CD]
           WHERE [M_店舗別食材終了日設定].[企業CD] = TMP.[企業CD]
+            AND [M_店舗別食材終了日設定].[店舗CD] = [M_店舗].[店舗CD]
             AND [M_店舗別食材終了日設定].[企業食材CD] = TMP.[企業食材CD]
-            AND [M_店舗別食材終了日設定].[取扱終了日_発注仕入] >= CONVERT(VARCHAR, @varNengappi, 111)
+            AND [M_店舗別食材終了日設定].[取扱終了日_発注仕入] < CONVERT(VARCHAR, @varNengappi, 111)
          )
         )
     -- 大分類CDが700以上のデータは除く ※ウオクニ様要望対応(「事務手数料」「その他仕入」「その他　雑貨類」の文字が含まれる食材は除外する)

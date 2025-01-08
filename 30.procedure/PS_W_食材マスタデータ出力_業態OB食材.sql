@@ -47,8 +47,8 @@ BEGIN
     -- 企業CD,業態CD,発注分類CD単位に処理
     DECLARE GYOTAI_OB_CURSOR CURSOR FOR
         SELECT DISTINCT
-             [企業CD]
-            ,[業態CD]
+             [M_業態ｵｰﾀﾞﾌﾞｯｸ].[企業CD]
+            ,[M_業態ｵｰﾀﾞﾌﾞｯｸ].[業態CD]
             ,[M_業態ｵｰﾀﾞﾌﾞｯｸ].[発注分類CD]
             ,CASE WHEN EXISTS
              (SELECT * FROM [M_食材マスタ情報出力_検索条件_業態OB] AS 検索条件 WITH(NOLOCK)
@@ -60,7 +60,14 @@ BEGIN
              ELSE 0
              END AS 検索条件存在フラグ
           FROM [M_業態ｵｰﾀﾞﾌﾞｯｸ] WITH(NOLOCK)
-         WHERE [企業CD] = @numKigyoCode
+          INNER JOIN [M_業態発注分類] WITH(NOLOCK)
+             ON [M_業態発注分類].[企業CD] = [M_業態ｵｰﾀﾞﾌﾞｯｸ].[企業CD]
+            AND [M_業態発注分類].[業態CD] = [M_業態ｵｰﾀﾞﾌﾞｯｸ].[業態CD]
+            AND [M_業態発注分類].[発注分類CD] = [M_業態ｵｰﾀﾞﾌﾞｯｸ].[発注分類CD]
+            AND [M_業態発注分類].[使用開始日] <= CONVERT(VARCHAR, @varNengappi, 111)
+            AND [M_業態発注分類].[使用終了日] >= CONVERT(VARCHAR, @varNengappi, 111)
+            AND [M_業態発注分類].[使用区分] IN (0, 1)
+         WHERE [M_業態ｵｰﾀﾞﾌﾞｯｸ].[企業CD] = @numKigyoCode
     
     OPEN GYOTAI_OB_CURSOR
         --企業CD,業態CD,発注分類CD,検索条件存在フラグを取得
@@ -331,6 +338,13 @@ BEGIN
                   AND [M_業者企業食材].[企業CD] = [M_店舗].[企業CD]
                   AND [M_業者企業食材].[取扱開始日] <= CONVERT(VARCHAR, @varNengappi, 111)
                   AND [M_業者企業食材].[取扱終了日] >= CONVERT(VARCHAR, @varNengappi, 111)
+                INNER JOIN [M_業態発注分類] WITH(NOLOCK)
+                   ON [M_業態発注分類].[企業CD] = [M_業態ｵｰﾀﾞﾌﾞｯｸ].[企業CD]
+                  AND [M_業態発注分類].[業態CD] = [M_業態ｵｰﾀﾞﾌﾞｯｸ].[業態CD]
+                  AND [M_業態発注分類].[発注分類CD] = [M_業態ｵｰﾀﾞﾌﾞｯｸ].[発注分類CD]
+                  AND [M_業態発注分類].[使用開始日] <= CONVERT(VARCHAR, @varNengappi, 111)
+                  AND [M_業態発注分類].[使用終了日] >= CONVERT(VARCHAR, @varNengappi, 111)
+                  AND [M_業態発注分類].[使用区分] IN (0, 1)
                 --ここからWHERE句
                 WHERE [M_業態ｵｰﾀﾞﾌﾞｯｸ].[企業CD] = @numKigyoCode
                   AND [M_業態ｵｰﾀﾞﾌﾞｯｸ].[業態CD] = @numGyotaiCode
@@ -385,12 +399,12 @@ BEGIN
                           AND [M_使用食材選択].[企業食材CD] = [M_企業食材].[企業食材CD] 
                       )
                   -- M_業態別食材終了日設定を考慮する。
-                  AND EXISTS
+                  AND NOT EXISTS
                        (SELECT * FROM M_業態別食材終了日設定 WITH(NOLOCK)
                         WHERE [M_業態別食材終了日設定].[企業CD] = [M_店舗].[企業CD]
                           AND [M_業態別食材終了日設定].[業態CD] = [M_店舗].[業態CD]
                           AND [M_業態別食材終了日設定].[企業食材CD] = [M_企業食材].[企業食材CD]
-                          AND [M_業態別食材終了日設定].[取扱終了日_発注仕入] >= CONVERT(VARCHAR, @varNengappi, 111)
+                          AND [M_業態別食材終了日設定].[取扱終了日_発注仕入] < CONVERT(VARCHAR, @varNengappi, 111)
                        )
                   -- 大分類CDが700以上のデータは除く ※ウオクニ様要望対応(「事務手数料」「その他仕入」「その他　雑貨類」の文字が含まれる食材は除外する)
                   AND M_企業食材.大分類CD < 700
@@ -400,6 +414,16 @@ BEGIN
                     WHERE [M_食材マスタ情報出力_検索条件_対象外大分類].[企業CD] = [M_企業食材].[企業CD]
                       AND [M_食材マスタ情報出力_検索条件_対象外大分類].[大分類CD] = [M_企業食材].[大分類CD]
                       AND [M_食材マスタ情報出力_検索条件_対象外大分類].[パターンCD] = @numPatternCode
+                  )
+                  -- ワークに登録済みの同一企業・業態CD・企業食材CDデータが存在する場合、登録しない
+                  AND NOT EXISTS
+                  (SELECT * FROM [WM_業態OB食材マスタデータ出力] AS WM WITH(NOLOCK)
+                    WHERE WM.[作成日時] = @varCreateDateTime
+                      AND WM.[AspitID] = @varAspitId
+                      AND WM.[パターンCD] = @numPatternCode
+                      AND WM.[企業CD] = @numKigyoCode
+                      AND WM.[業態CD] = @numGyotaiCode
+                      AND WM.[企業食材CD] = [M_企業食材].[企業食材CD] 
                   )
             ) AS 業態OB食材情報
             GROUP BY
