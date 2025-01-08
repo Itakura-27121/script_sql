@@ -286,30 +286,34 @@ BEGIN
      WHERE
      --オーダーブックを加味※ウオクニ様要望対応（発注入力画面と同様の食材が出力されるようにする）
      (EXISTS
-         (SELECT * FROM M_ｵｰﾀﾞﾌﾞｯｸ WITH(NOLOCK)
-          INNER JOIN [M_発注分類] WITH(NOLOCK)
-           ON [M_発注分類].[企業CD] = [M_ｵｰﾀﾞﾌﾞｯｸ].[企業CD]
-          AND [M_発注分類].[店舗CD] = [M_ｵｰﾀﾞﾌﾞｯｸ].[店舗CD]
-          AND [M_発注分類].[発注分類CD] = [M_ｵｰﾀﾞﾌﾞｯｸ].[発注分類CD]
-          AND [M_発注分類].[使用開始日] <= CONVERT(VARCHAR, @varNengappi, 111)
-          AND [M_発注分類].[使用終了日] >= CONVERT(VARCHAR, @varNengappi, 111)
-          AND [M_発注分類].[使用区分] IN (0, 1)
-          WHERE [M_ｵｰﾀﾞﾌﾞｯｸ].[企業CD] = TMP.[企業CD]
-            AND [M_ｵｰﾀﾞﾌﾞｯｸ].[店舗CD] = TMP.[店舗CD]
-            AND [M_ｵｰﾀﾞﾌﾞｯｸ].[食材CD] = TMP.[企業食材CD]
+         (SELECT *
+            FROM [M_発注分類] WITH(NOLOCK)
+            LEFT JOIN
+                 [M_ｵｰﾀﾞﾌﾞｯｸ] WITH(NOLOCK)
+              ON [M_ｵｰﾀﾞﾌﾞｯｸ].[企業CD] = [M_発注分類].[企業CD]
+             AND [M_ｵｰﾀﾞﾌﾞｯｸ].[店舗CD] = [M_発注分類].[店舗CD]
+             AND [M_ｵｰﾀﾞﾌﾞｯｸ].[発注分類CD] = [M_発注分類].[発注分類CD]
+           WHERE [M_発注分類].[企業CD] = TMP.[企業CD]
+             AND [M_発注分類].[店舗CD] = TMP.[店舗CD]
+             AND [M_発注分類].[使用開始日] <= CONVERT(VARCHAR, @varNengappi, 111)
+             AND [M_発注分類].[使用終了日] >= CONVERT(VARCHAR, @varNengappi, 111)
+             AND [M_発注分類].[使用区分] IN (0, 1)
+             AND [M_ｵｰﾀﾞﾌﾞｯｸ].[食材CD] = TMP.[企業食材CD]
          )
      OR EXISTS
-         (SELECT * FROM M_業態ｵｰﾀﾞﾌﾞｯｸ WITH(NOLOCK)
-          INNER JOIN [M_業態発注分類] WITH(NOLOCK)
-           ON [M_業態発注分類].[企業CD] = [M_業態ｵｰﾀﾞﾌﾞｯｸ].[企業CD]
-          AND [M_業態発注分類].[業態CD] = [M_業態ｵｰﾀﾞﾌﾞｯｸ].[業態CD]
-          AND [M_業態発注分類].[発注分類CD] = [M_業態ｵｰﾀﾞﾌﾞｯｸ].[発注分類CD]
-          AND [M_業態発注分類].[使用開始日] <= CONVERT(VARCHAR, @varNengappi, 111)
-          AND [M_業態発注分類].[使用終了日] >= CONVERT(VARCHAR, @varNengappi, 111)
-          AND [M_業態発注分類].[使用区分] IN (0, 1)
-          WHERE [M_業態ｵｰﾀﾞﾌﾞｯｸ].[企業CD] = TMP.[企業CD]
-            AND [M_業態ｵｰﾀﾞﾌﾞｯｸ].[業態CD] = [M_店舗].[業態CD]
-            AND [M_業態ｵｰﾀﾞﾌﾞｯｸ].[食材CD] = TMP.[企業食材CD]
+         (SELECT *
+            FROM [M_業態発注分類] WITH(NOLOCK)
+            LEFT JOIN
+                 [M_業態ｵｰﾀﾞﾌﾞｯｸ] WITH(NOLOCK)
+              ON [M_業態ｵｰﾀﾞﾌﾞｯｸ].[企業CD] = [M_業態発注分類].[企業CD]
+             AND [M_業態ｵｰﾀﾞﾌﾞｯｸ].[業態CD] = [M_業態発注分類].[業態CD]
+             AND [M_業態ｵｰﾀﾞﾌﾞｯｸ].[発注分類CD] = [M_業態発注分類].[発注分類CD]
+           WHERE [M_業態発注分類].[企業CD] = TMP.[企業CD]
+             AND [M_業態発注分類].[業態CD] = [M_店舗].[業態CD]
+             AND [M_業態発注分類].[使用開始日] <= CONVERT(VARCHAR, @varNengappi, 111)
+             AND [M_業態発注分類].[使用終了日] >= CONVERT(VARCHAR, @varNengappi, 111)
+             AND [M_業態発注分類].[使用区分] IN (0, 1)
+             AND [M_業態ｵｰﾀﾞﾌﾞｯｸ].[食材CD] = TMP.[企業食材CD]
          )
      )
      --現時点の閉店店舗を除外
@@ -344,8 +348,9 @@ BEGIN
        )
      -- M_店舗別食材終了日設定/M_業態別食材終了日設定を考慮する。
      AND  CASE WHEN ISNULL([M_業態別食材終了日設定].[取扱終了日_発注仕入],'9999/99/99') < ISNULL([M_店舗別食材終了日設定].[取扱終了日_発注仕入],'9999/99/99')
-               THEN ISNULL([M_業態別食材終了日設定].[取扱終了日_発注仕入],'9999/99/99') ELSE ISNULL([M_店舗別食材終了日設定].[取扱終了日_発注仕入],'9999/99/99') END
-               >= CONVERT(VARCHAR, @varNengappi, 111)
+               THEN ISNULL([M_業態別食材終了日設定].[取扱終了日_発注仕入],'9999/99/99')
+               ELSE ISNULL([M_店舗別食材終了日設定].[取扱終了日_発注仕入],'9999/99/99')
+           END >= CONVERT(VARCHAR, @varNengappi, 111)
     
      -- 大分類CDが700以上のデータは除く ※ウオクニ様要望対応(「事務手数料」「その他仕入」「その他　雑貨類」の文字が含まれる食材は除外する)
      AND TMP.大分類CD < 700
