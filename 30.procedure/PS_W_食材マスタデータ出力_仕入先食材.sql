@@ -253,8 +253,7 @@ BEGIN
                 ON [M_“X•Ü•ÊHÞI—¹“úÝ’è].[Šé‹ÆCD] = [M_“X•Ü].[Šé‹ÆCD]
                AND [M_“X•Ü•ÊHÞI—¹“úÝ’è].[“X•ÜCD] = [M_“X•Ü].[“X•ÜCD] 
                AND [M_“X•Ü•ÊHÞI—¹“úÝ’è].[Šé‹ÆHÞCD] = [M_‹ÆŽÒŠé‹ÆHÞ].[Šé‹ÆHÞCD]
-             WHERE [M_“X•ÜÚ×].[Šé‹ÆCD] = [M_“X•ÜŽd“üæ‘I‘ð].[Šé‹ÆCD]
-               AND [M_“X•ÜÚ×].[“X•ÜCD] = [M_“X•ÜŽd“üæ‘I‘ð].[“X•ÜCD]
+             WHERE [M_“X•ÜÚ×].[Šé‹ÆCD] = TMP.[Šé‹ÆCD]
                AND [M_“X•ÜÚ×].[aspitƒf[ƒ^I—¹“ú•t] >= CONVERT(VARCHAR, @varNengappi, 111)
                AND IsNull([M_‹Æ‘Ô•ÊHÞI—¹“úÝ’è].[ŽæˆµI—¹“ú_”­’Žd“ü], '9999/99/99') > CONVERT(VARCHAR, @varNengappi, 111)
                AND IsNull([M_“X•Ü•ÊHÞI—¹“úÝ’è].[ŽæˆµI—¹“ú_”­’Žd“ü], '9999/99/99') > CONVERT(VARCHAR, @varNengappi, 111)
