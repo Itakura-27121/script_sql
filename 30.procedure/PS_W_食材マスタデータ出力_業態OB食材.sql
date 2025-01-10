@@ -376,6 +376,14 @@ BEGIN
                       )
                     )
                   )
+                  --現時点の取引終了店舗を除外
+                  AND EXISTS 
+                       (SELECT * FROM [M_店舗仕入先選択] WITH(NOLOCK)
+                         WHERE [M_店舗仕入先選択].[企業CD] = [M_店舗].[企業CD]
+                           AND [M_店舗仕入先選択].[店舗CD] = [M_店舗].[店舗CD]
+                           AND [M_店舗仕入先選択].[仕入先CD] = [M_業者企業食材].[業者CD]
+                           AND [M_店舗仕入先選択].[取引終了日] >= CONVERT(VARCHAR, @varNengappi, 111)
+                       )
                   --食材使用設定情報で使用不可の食材を除く
                   AND NOT EXISTS
                       (SELECT * FROM [M_使用食材選択] WITH(NOLOCK)

@@ -232,7 +232,7 @@ BEGIN
     ))
     AND [M_業者企業食材].[取扱開始日] <= CONVERT(VARCHAR, @varNengappi, 111)
     AND [M_業者企業食材].[取扱終了日] >= CONVERT(VARCHAR, @varNengappi, 111)
-    -- 閉店していない、かつM_店舗別食材終了日設定/M_業態別食材終了日設定にて取扱終了となっていない店舗が存在する場合は抽出対象とする。
+    -- 食材の不使用条件に合致しない店舗が一つ以上存在する事
     AND EXISTS
          (SELECT * FROM [M_店舗詳細] WITH(NOLOCK)
              INNER JOIN [M_企業仕入先] WITH(NOLOCK)
@@ -253,10 +253,27 @@ BEGIN
                 ON [M_店舗別食材終了日設定].[企業CD] = [M_店舗].[企業CD]
                AND [M_店舗別食材終了日設定].[店舗CD] = [M_店舗].[店舗CD] 
                AND [M_店舗別食材終了日設定].[企業食材CD] = [M_業者企業食材].[企業食材CD]
+              LEFT JOIN [M_使用食材選択] AS M_使用食材選択_業態 WITH(NOLOCK)
+                ON [M_使用食材選択_業態].[企業CD] = [M_店舗].[企業CD]
+               AND [M_使用食材選択_業態].[KeyCD] = [M_店舗].[業態CD]
+               AND [M_使用食材選択_業態].[区分] = 0
+               AND [M_使用食材選択_業態].[企業食材CD] = [M_業者企業食材].[企業食材CD]
+              LEFT JOIN [M_使用食材選択] AS M_使用食材選択_店舗 WITH(NOLOCK)
+                ON [M_使用食材選択_店舗].[企業CD] = [M_店舗].[企業CD]
+               AND [M_使用食材選択_店舗].[KeyCD] = [M_店舗].[店舗CD]
+               AND [M_使用食材選択_店舗].[区分] = 1
+               AND [M_使用食材選択_店舗].[企業食材CD] = [M_業者企業食材].[企業食材CD]
              WHERE [M_店舗詳細].[企業CD] = TMP.[企業CD]
+               -- 店舗が閉店していない事
                AND [M_店舗詳細].[aspitデータ終了日付] >= CONVERT(VARCHAR, @varNengappi, 111)
+               -- 仕入先との取引が終了していない事
+               AND [M_店舗仕入先選択].[取引終了日] >= CONVERT(VARCHAR, @varNengappi, 111)
+               -- 店舗単位、業態単位のいずれでも取扱終了となっていない事
                AND IsNull([M_業態別食材終了日設定].[取扱終了日_発注仕入], '9999/99/99') > CONVERT(VARCHAR, @varNengappi, 111)
                AND IsNull([M_店舗別食材終了日設定].[取扱終了日_発注仕入], '9999/99/99') > CONVERT(VARCHAR, @varNengappi, 111)
+               -- 店舗単位、業態単位のいずれでも不使用となっていない事
+               AND [M_使用食材選択_業態].[企業CD] Is Null
+               AND [M_使用食材選択_店舗].[企業CD] Is Null
          )
     -- 大分類CDが700以上のデータは除く ※ウオクニ様要望対応(「事務手数料」「その他仕入」「その他　雑貨類」の文字が含まれる食材は除外する)
     AND TMP.大分類CD < 700
