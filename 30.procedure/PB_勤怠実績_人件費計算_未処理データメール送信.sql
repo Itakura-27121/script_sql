@@ -20,6 +20,7 @@ AS
  *  更新履歴    : Rev 24.6.27  help-11789 勤怠入力のエラー検索について by 白水
  *              : Rev 24.8.26  help-11789 勤怠入力のエラー検索について 宛先追加 by 白水 
  *              : Rev 24.11.10 ステータス < 3 検知対象に変更 (s-1317) by tamura
+ *              : Rev 25.1.17  V2A9-1182 抽出範囲変更（1日前→60～123分） (help-12672) by tamura
  ************************************************************************/
 SET NoCount ON
 
@@ -28,9 +29,6 @@ BEGIN
 /*------------------*/
 /*  定  義          */
 /*------------------*/
-DECLARE @dateTimeNow datetime
-SET @dateTimeNow = GETDATE()
-DECLARE @datetimeFrom datetime = DATEADD(day, -1, @dateTimeNow) --現在時刻から1日前
 DECLARE @intShoriId        int                /* 処理ID */
 DECLARE @intCount          int                /* カウント数(行番号) */
 DECLARE @strMailAddress1   varchar(500)       /* ﾒｰﾙｱﾄﾞﾚｽ */
@@ -52,7 +50,8 @@ SET @strMailAddress2 = 'aspit_system.ml@f-aspit.com'
      SELECT Convert(Numeric, Replace(コマンド, 'C:\SRC\BATCH\Kintai2Batch\Kintai2Batch.exe ', '')) 処理ID
      FROM Z_バッチ起動サービス管理 WITH(NOLOCK)
      WHERE ステータス < 3
-     AND Convert(varchar, 実行日時 ,111) = Convert(varchar, @datetimeFrom ,111)
+     AND 実行日時>= DATEADD(MINUTE, -123, GETDATE())
+     AND 実行日時< DATEADD(MINUTE, -60, GETDATE())
      AND コマンド     LIKE 'C:\SRC\BATCH\Kintai2Batch\Kintai2Batch.exe %'
     )
     AND NOT EXISTS (
