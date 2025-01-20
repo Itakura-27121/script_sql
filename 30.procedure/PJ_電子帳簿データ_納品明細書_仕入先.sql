@@ -13,7 +13,7 @@ CREATE PROCEDURE [dbo].[PJ_電子帳簿データ_納品明細書_仕入先]
     @createDateTime      VARCHAR(19)     /* 作成日時 */
     ,@userID             VARCHAR(8)      /* ﾕｰｻﾞID */
     ,@subQuery           NVARCHAR(max)   /* 対象伝票サブクエリ（企業CD、企業伝票番号） */
-    ,@uriageDateTo       VARCHAR(19)     /* 検索条件の売上日(To)*/
+    ,@uriageDateTo       VARCHAR(max)    /* 検索条件の売上日(To)*/
 AS
 /************************************************************************
  *  オブジェクト: [PJ_電子帳簿データ_納品明細書_仕入先]
@@ -28,10 +28,6 @@ AS
  ************************************************************************/
 BEGIN
     DECLARE @sqlQuery       AS NVARCHAR(MAX)  -- SQL文
-    DECLARE @sqlSELECT      AS NVARCHAR(MAX)  -- SELECT句 
-    DECLARE @sqlFROM        AS NVARCHAR(MAX)  -- FROM句 
-    DECLARE @sqlJOIN        AS NVARCHAR(MAX)  -- JOIN句 
-    DECLARE @sqlWHERE       AS NVARCHAR(MAX)  -- WHERE句 
     DECLARE @sqlParmDef     AS NVARCHAR(MAX)  -- SQLパラメータ定義
     DECLARE @intError       AS INT            -- ｴﾗｰｺｰﾄﾞ 
  
@@ -328,8 +324,7 @@ BEGIN
                         '                     END' +
                         '                END' +
                         '         END' +
-                        '  ELSE '''' ' +
-                        '  END AS MST_適格請求書発行事業者番号' +
+                        '  ELSE '''' END AS MST_適格請求書発行事業者番号' +
                         ' ,M_企業仕入先.消費税計算方法区分 AS MST_消費税計算方法区分' + 
                         ' ,M_企業仕入先.消費税計算区分 AS MST_消費税計算区分' + 
                         ' ,M_取引設定.FCｵｰﾅｰ企業名称表示区分 AS MST_FCｵｰﾅｰ企業優先ﾌﾗｸﾞ' + 
@@ -427,7 +422,7 @@ BEGIN
 
         SET @sqlParmDef = N'@userID varchar(8)'
         SET @sqlParmDef = @sqlParmDef + N',@createDateTime varchar(19)'
-        SET @sqlParmDef = @sqlParmDef + N',@uriageDateTo varchar(20)'
+        SET @sqlParmDef = @sqlParmDef + N',@uriageDateTo varchar(max)'
         SET @sqlParmDef = @sqlParmDef + N',@subQuery NVARCHAR(max)'
 
         --SELECT @sqlQuery AS [SQL文],@sqlParmDef AS [SQLパラメータ定義]
