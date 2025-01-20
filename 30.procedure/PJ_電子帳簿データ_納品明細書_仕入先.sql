@@ -152,7 +152,7 @@ BEGIN
                         '  AND SUB.企業伝票番号 = S_ﾄｰﾎｰ_入出荷.企業伝票番号' + 
                         '  AND 入出荷MF.行番号 = S_ﾄｰﾎｰ_入出荷.行番号' + 
                         '  AND RTRIM(LTRIM([S_ﾄｰﾎｰ_入出荷].[発注単位])) <> ''''' + 
-                        --売上売上
+                        --売上伝票
                         ' LEFT JOIN S_売上伝票HF AS 売上HF WITH (NOLOCK)' + 
                         '   ON SUB.企業CD = 売上HF.企業CD' + 
                         '  AND SUB.企業伝票番号 = 売上HF.企業伝票番号 ' +
