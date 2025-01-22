@@ -30,6 +30,7 @@ BEGIN
     DECLARE @sqlQuery       AS NVARCHAR(MAX)  -- SQL文
     DECLARE @sqlParmDef     AS NVARCHAR(MAX)  -- SQLパラメータ定義
     DECLARE @intError       AS INT            -- ｴﾗｰｺｰﾄﾞ 
+    DECLARE @isUpdate       AS varchar(1)     --更新ﾌﾗｸﾞ
  
 
     --トランザクション
@@ -40,11 +41,10 @@ BEGIN
     /*------------------------------------------------------------------------*/
     -- 入出荷予定伝票の行ロック
     BEGIN
-        DECLARE @isUpdate   AS varchar(1)   --更新ﾌﾗｸﾞ
         SET @sqlQuery = ' SELECT @isUpdate = CASE WHEN MAX(SUB.作成日時) < MAX(入出荷予定伝票.更新日付) THEN 1 ELSE 0 END' + 
                         ' FROM S_入出荷予定伝票HF AS 入出荷予定伝票 WITH (UPDLOCK, ROWLOCK)' + 
                         ' WHERE EXISTS ' +
-						'        (SELECT * FROM (' + @subQuery + ') AS SUB' +
+                        '        (SELECT * FROM (' + @subQuery + ') AS SUB' +
                         '         WHERE SUB.企業CD = 入出荷予定伝票.企業CD' + 
                         '           AND SUB.企業伝票番号 = 入出荷予定伝票.企業伝票番号 ' 
                         
@@ -62,10 +62,14 @@ BEGIN
 
     -- 売上伝票の行ロック
     BEGIN
+        -- 初期化
+        SET @sqlQuery = ''
+        SET @sqlParmDef = ''
+
         SET @sqlQuery = ' SELECT @isUpdate = CASE WHEN MAX(SUB.作成日時) < MAX(売上伝票.更新日付) THEN 1 ELSE 0 END' + 
                         ' FROM S_売上伝票HF AS 売上伝票 WITH (UPDLOCK, ROWLOCK)' + 
                         ' WHERE EXISTS ' +
-						'        (SELECT * FROM (' + @subQuery + ') AS SUB' +
+                        '        (SELECT * FROM (' + @subQuery + ') AS SUB' +
                         '         WHERE SUB.企業CD = 売上伝票.企業CD' + 
                         '           AND SUB.企業伝票番号 = 売上伝票.企業伝票番号 ' 
                         
@@ -162,6 +166,7 @@ BEGIN
                         ' LEFT JOIN S_売上伝票MF AS 売上MF WITH (NOLOCK)' + 
                         '   ON SUB.企業CD = 売上MF.企業CD' + 
                         '  AND SUB.企業伝票番号 = 売上MF.企業伝票番号 ' +
+                        --共通項目
                         ' LEFT JOIN [S_伝票明細備考] WITH (NOLOCK)' + 
                         '   ON S_伝票明細備考.企業CD = SUB.企業CD' + 
                         '  AND S_伝票明細備考.企業伝票番号 = SUB.企業伝票番号' + 
@@ -274,13 +279,13 @@ BEGIN
                         ' ,ISNULL(入出荷HF.伝票外税対象金額,売上HF.伝票外税対象金額) AS 伝票外税対象金額' +
                         ' ,ISNULL(入出荷HF.伝票外税消費税金額,売上HF.伝票外税消費税金額) AS 伝票外税消費税金額' +
                         ' ,ISNULL(M_取引設定.企業表示名称, M_企業.企業名称) AS MST_仕入先名' + 
-                        ' ,ISNULL(M_店舗_入出荷.店舗名称,M_店舗_売上.店舗名称) AS MST_店舗名' + 
-                        ' ,ISNULL(M_部門_入出荷.部門名称,M_部門_売上.部門名称) AS MST_部門名称' + 
+                        ' ,M_店舗.店舗名称 AS MST_店舗名' + 
+                        ' ,M_部門.部門名称 AS MST_部門名称' + 
                         ' ,M_仕入先.仕入先名称 AS MST_仕入先名' +  
-                        ' ,ISNULL(ISNULL(M_取引設定_営業所情報_入出荷.営業所名称,M_取引設定_営業所情報_売上.営業所名称), ISNULL(M_仕入先営業所_入出荷.営業所名称,M_仕入先営業所_売上.営業所名称)) AS MST_営業所名' + 
-                        ' ,ISNULL(M_科目_入出荷.科目名称,M_科目_売上.科目名称) AS MST_科目名称' + 
-                        ' ,CONCAT(M_発注基本.納品先使用フラグ , ISNULL(M_納品先_入出荷.納品先名称,M_納品先_売上.納品先名称)) AS MST_納品先名' + 
-                        ' ,CONCAT(M_発注基本.納品先使用フラグ , ISNULL(M_納品先_入出荷.納品先住所,M_納品先_売上.納品先住所)) AS MST_納品先住所' + 
+                        ' ,ISNULL(M_取引設定_営業所情報.営業所名称, M_仕入先営業所.営業所名称) AS MST_営業所名' + 
+                        ' ,M_科目.科目名称 AS MST_科目名称' + 
+                        ' ,CONCAT(M_発注基本.納品先使用フラグ , M_納品先.納品先名称) AS MST_納品先名' + 
+                        ' ,CONCAT(M_発注基本.納品先使用フラグ , M_納品先.納品先住所) AS MST_納品先住所' + 
                         ' ,CASE WHEN [M_企業仕入先].[消費税計算区分] = 1' +
                         '        AND [M_企業仕入先].[適格請求書発行事業者登録番号出力区分] = 3' +
                         '        AND [M_FC管理].[企業CD] IS NULL AND [M_FC管理].[FCｵｰﾅｰ企業CD] IS NULL' +
@@ -288,19 +293,19 @@ BEGIN
                         '       CASE WHEN ISNULL(入出荷HF.精算仕入日,売上HF.売上日) >= M_企業仕入先.企業発行適格請求書_新事業者区分開始日 THEN' +
                         '            CASE WHEN M_企業仕入先.企業発行適格請求書_新事業者区分 = 1 THEN' +
                         '                   CASE WHEN ''' + @uriageDateTo + ''' >= M_企業仕入先.企業発行適格請求書_事業者登録番号出力適用日 ' + 
-						'                        THEN M_企業仕入先.企業発行適格請求書_仕入先登録番号' +
+                        '                        THEN M_企業仕入先.企業発行適格請求書_仕入先登録番号' +
                         '                        ELSE '''' ' +
                         '                   END' +
                         '                 WHEN M_企業仕入先.企業発行適格請求書_新事業者区分 = 2 THEN '''' ' +
                         '                 WHEN M_企業仕入先.企業発行適格請求書_新事業者区分 = 0 THEN' +
                         '                   CASE WHEN ISNULL(入出荷HF.精算仕入日,売上HF.売上日) >= M_仕入先.新事業者区分開始日 THEN' +
                         '                          CASE WHEN M_仕入先.新事業者区分 = 1 AND ''' + @uriageDateTo + ''' >= M_仕入先.事業者登録番号出力適用日' +
-						'                               THEN M_仕入先.適格請求書発行事業者登録番号' +
+                        '                               THEN M_仕入先.適格請求書発行事業者登録番号' +
                         '                               ELSE ''''' +
                         '                          END' +
                         '                        ELSE' +
                         '                          CASE WHEN M_仕入先.事業者区分 = 1 AND ''' + @uriageDateTo + ''' >= M_仕入先.事業者登録番号出力適用日' +
-						'                               THEN M_仕入先.適格請求書発行事業者登録番号' +
+                        '                               THEN M_仕入先.適格請求書発行事業者登録番号' +
                         '                               ELSE ''''' +
                         '                          END' +
                         '                   END' +
@@ -308,19 +313,19 @@ BEGIN
                         '       ELSE' +
                         '         CASE WHEN M_企業仕入先.企業発行適格請求書_事業者区分 = 1 THEN' +
                         '                CASE WHEN ''' + @uriageDateTo + ''' >= M_企業仕入先.企業発行適格請求書_事業者登録番号出力適用日' +
-						'                     THEN M_企業仕入先.企業発行適格請求書_仕入先登録番号' +
+                        '                     THEN M_企業仕入先.企業発行適格請求書_仕入先登録番号' +
                         '                     ELSE '''' ' +
                         '                END' +
                         '              WHEN M_企業仕入先.企業発行適格請求書_事業者区分 = 2 THEN '''' ' +
                         '              WHEN M_企業仕入先.企業発行適格請求書_事業者区分 = 0 THEN' +
                         '                CASE WHEN ISNULL(入出荷HF.精算仕入日,売上HF.売上日) >= M_仕入先.新事業者区分開始日 THEN' +
                         '                       CASE WHEN M_仕入先.新事業者区分 = 1 AND ''' + @uriageDateTo + ''' >= M_仕入先.事業者登録番号出力適用日' +
-						'                            THEN M_仕入先.適格請求書発行事業者登録番号' +
+                        '                            THEN M_仕入先.適格請求書発行事業者登録番号' +
                         '                            ELSE '''' ' +
                         '                       END' +
                         '                     ELSE' +
                         '                       CASE WHEN M_仕入先.事業者区分 = 1 AND ''' + @uriageDateTo + ''' >= M_仕入先.事業者登録番号出力適用日' +
-						'                            THEN M_仕入先.適格請求書発行事業者登録番号' +
+                        '                            THEN M_仕入先.適格請求書発行事業者登録番号' +
                         '                            ELSE '''' ' +
                         '                       END' +
                         '                     END' +
@@ -330,11 +335,52 @@ BEGIN
                         ' ,M_企業仕入先.消費税計算方法区分 AS MST_消費税計算方法区分' + 
                         ' ,M_企業仕入先.消費税計算区分 AS MST_消費税計算区分' + 
                         ' ,M_取引設定.FCｵｰﾅｰ企業名称表示区分 AS MST_FCｵｰﾅｰ企業優先ﾌﾗｸﾞ' + 
-                        ' ,ISNULL(M_店舗_入出荷.FCｵｰﾅｰ企業CD,M_店舗_売上.FCｵｰﾅｰ企業CD) AS MST_FCｵｰﾅｰ企業CD' + 
+                        ' ,M_店舗.FCｵｰﾅｰ企業CD AS MST_FCｵｰﾅｰ企業CD' + 
                         ' ,M_企業.企業名称 AS MST_FCｵｰﾅｰ企業名' + 
                         ' FROM (' + @subQuery + ') AS SUB' +
                         ' INNER JOIN [M_仕入先] WITH (NOLOCK)' + 
                         '   ON M_仕入先.仕入先CD = SUB.仕入先CD' + 
+                        --入出荷予定伝票
+                        ' LEFT JOIN S_入出荷予定伝票HF AS 入出荷HF' + 
+                        '   ON SUB.企業CD = 入出荷HF.企業CD' + 
+                        '  AND SUB.企業伝票番号 = 入出荷HF.企業伝票番号' + 
+                        '  AND M_仕入先.電子帳簿利用開始年月_納品明細書 <= 入出荷HF.精算仕入日' +
+                        ' LEFT JOIN S_入出荷予定伝票ｻﾌﾞHF AS 入出荷ｻﾌﾞHF WITH (NOLOCK)' + 
+                        '   ON SUB.企業CD = 入出荷ｻﾌﾞHF.企業CD' + 
+                        '  AND SUB.企業伝票番号 = 入出荷ｻﾌﾞHF.企業伝票番号' +  
+                        --売上伝票
+                        ' LEFT JOIN S_売上伝票HF AS 売上HF' + 
+                        '   ON SUB.企業CD = 売上HF.企業CD' + 
+                        '  AND SUB.企業伝票番号 = 売上HF.企業伝票番号' + 
+                        '  AND M_仕入先.電子帳簿利用開始年月_納品明細書 <= 売上HF.売上日' +
+                        ' LEFT JOIN S_売上伝票ｻﾌﾞHF AS 売上ｻﾌﾞHF WITH (NOLOCK)' + 
+                        '   ON SUB.企業CD = 売上ｻﾌﾞHF.企業CD' + 
+                        '  AND SUB.企業伝票番号 = 売上ｻﾌﾞHF.企業伝票番号' + 
+                        --共通項目
+                        ' INNER JOIN [M_店舗] WITH (NOLOCK)' + 
+                        '   ON M_店舗.企業CD = SUB.企業CD' + 
+                        '  AND M_店舗.店舗CD = ISNULL(入出荷HF.店舗CD,売上HF.店舗CD)' + 
+                        ' LEFT JOIN [M_部門] WITH (NOLOCK)' + 
+                        '   ON M_部門.企業CD = SUB.企業CD' + 
+                        '  AND M_部門.店舗CD = ISNULL(入出荷HF.店舗CD,売上HF.店舗CD)' + 
+                        '  AND M_部門.部門CD = ISNULL(入出荷HF.部門CD,売上HF.部門CD)' + 
+                        ' LEFT JOIN [M_取引設定_営業所情報] WITH (NOLOCK)' + 
+                        '   ON M_取引設定_営業所情報.企業CD = SUB.企業CD' + 
+                        '  AND M_取引設定_営業所情報.仕入先CD = SUB.仕入先CD' + 
+                        '  AND M_取引設定_営業所情報.営業所CD = ISNULL(入出荷HF.仕入先営業所CD,売上HF.仕入先営業所CD)' + 
+                        ' LEFT JOIN [M_仕入先営業所] WITH (NOLOCK)' + 
+                        '   ON M_仕入先営業所.仕入先CD = SUB.仕入先CD' + 
+                        '  AND M_仕入先営業所.営業所CD = ISNULL(入出荷HF.仕入先営業所CD,売上HF.仕入先営業所CD)' + 
+                        ' INNER JOIN [M_科目] WITH (NOLOCK)' + 
+                        '   ON M_科目.企業CD = SUB.企業CD' + 
+                        '  AND M_科目.科目CD = ISNULL(入出荷HF.仕入先営業所CD,売上HF.科目CD)' + 
+                        ' LEFT JOIN [M_納品先部門関連付け] WITH (NOLOCK)' + 
+                        '   ON M_納品先部門関連付け.企業CD = SUB.企業CD' + 
+                        '  AND M_納品先部門関連付け.店舗CD = ISNULL(入出荷HF.店舗CD,売上HF.店舗CD)' + 
+                        '  AND M_納品先部門関連付け.部門CD = ISNULL(入出荷HF.部門CD,売上HF.部門CD)' + 
+                        ' LEFT JOIN [M_納品先] WITH (NOLOCK)' + 
+                        '   ON M_納品先部門関連付け.企業CD = M_納品先.企業CD' + 
+                        '  AND M_納品先部門関連付け.納品先CD = M_納品先.納品先CD' +
                         ' INNER JOIN [M_企業] WITH (NOLOCK)' + 
                         '   ON SUB.企業CD = M_企業.企業CD' + 
                         ' LEFT JOIN [M_発注基本] WITH (NOLOCK)' + 
@@ -349,70 +395,6 @@ BEGIN
                         '   ON SUB.企業CD = M_FC管理.FCｵｰﾅｰ企業CD' + 
                         ' LEFT JOIN M_FC管理2023 WITH (NOLOCK)' + 
                         '   ON SUB.企業CD = M_FC管理2023.FCｵｰﾅｰ企業CD' + 
-                        --入出荷予定伝票
-                        ' LEFT JOIN S_入出荷予定伝票HF AS 入出荷HF' + 
-                        '   ON SUB.企業CD = 入出荷HF.企業CD' + 
-                        '  AND SUB.企業伝票番号 = 入出荷HF.企業伝票番号' + 
-                        '  AND M_仕入先.電子帳簿利用開始年月_納品明細書 <= 入出荷HF.精算仕入日' +
-                        ' LEFT JOIN S_入出荷予定伝票ｻﾌﾞHF AS 入出荷ｻﾌﾞHF WITH (NOLOCK)' + 
-                        '   ON SUB.企業CD = 入出荷ｻﾌﾞHF.企業CD' + 
-                        '  AND SUB.企業伝票番号 = 入出荷ｻﾌﾞHF.企業伝票番号' + 
-                        ' INNER JOIN [M_店舗] AS M_店舗_入出荷 WITH (NOLOCK)' + 
-                        '   ON M_店舗_入出荷.企業CD = 入出荷HF.企業CD' + 
-                        '  AND M_店舗_入出荷.店舗CD = 入出荷HF.店舗CD' + 
-                        ' LEFT JOIN [M_部門] AS M_部門_入出荷 WITH (NOLOCK)' + 
-                        '   ON 入出荷HF.企業CD = M_部門_入出荷.企業CD' + 
-                        '  AND 入出荷HF.店舗CD = M_部門_入出荷.店舗CD' + 
-                        '  AND 入出荷HF.部門CD = M_部門_入出荷.部門CD' + 
-                        ' LEFT JOIN [M_取引設定_営業所情報] AS M_取引設定_営業所情報_入出荷 WITH (NOLOCK)' + 
-                        '   ON SUB.企業CD = M_取引設定_営業所情報_入出荷.企業CD' + 
-                        '  AND SUB.仕入先CD = M_取引設定_営業所情報_入出荷.仕入先CD' + 
-                        '  AND 入出荷HF.仕入先営業所CD = M_取引設定_営業所情報_入出荷.営業所CD' + 
-                        ' LEFT JOIN [M_仕入先営業所] AS M_仕入先営業所_入出荷 WITH (NOLOCK)' + 
-                        '   ON SUB.仕入先CD = M_仕入先営業所_入出荷.仕入先CD' + 
-                        '  AND 入出荷HF.仕入先営業所CD = M_仕入先営業所_入出荷.営業所CD' + 
-                        ' INNER JOIN [M_科目] AS M_科目_入出荷 WITH (NOLOCK)' + 
-                        '   ON SUB.企業CD = M_科目_入出荷.企業CD' + 
-                        '  AND 入出荷HF.科目CD = M_科目_入出荷.科目CD' + 
-                        ' LEFT JOIN [M_納品先部門関連付け] AS M_納品先部門関連付け_入出荷 WITH (NOLOCK)' + 
-                        '   ON SUB.企業CD = M_納品先部門関連付け_入出荷.企業CD' + 
-                        '  AND 入出荷HF.店舗CD = M_納品先部門関連付け_入出荷.店舗CD' + 
-                        '  AND 入出荷HF.部門CD = M_納品先部門関連付け_入出荷.部門CD' + 
-                        ' LEFT JOIN [M_納品先] AS M_納品先_入出荷 WITH (NOLOCK)' + 
-                        '   ON M_納品先部門関連付け_入出荷.企業CD = M_納品先_入出荷.企業CD' + 
-                        '  AND M_納品先部門関連付け_入出荷.納品先CD = M_納品先_入出荷.納品先CD' + 
-                        --売上伝票
-                        ' LEFT JOIN S_売上伝票HF AS 売上HF' + 
-                        '   ON SUB.企業CD = 売上HF.企業CD' + 
-                        '  AND SUB.企業伝票番号 = 売上HF.企業伝票番号' + 
-                        '  AND M_仕入先.電子帳簿利用開始年月_納品明細書 <= 売上HF.売上日' +
-                        ' LEFT JOIN S_売上伝票ｻﾌﾞHF AS 売上ｻﾌﾞHF WITH (NOLOCK)' + 
-                        '   ON SUB.企業CD = 売上ｻﾌﾞHF.企業CD' + 
-                        '  AND SUB.企業伝票番号 = 売上ｻﾌﾞHF.企業伝票番号' + 
-                        ' INNER JOIN [M_店舗] AS M_店舗_売上 WITH (NOLOCK)' + 
-                        '   ON M_店舗_売上.企業CD = 売上HF.企業CD' + 
-                        '  AND M_店舗_売上.店舗CD = 売上HF.店舗CD' + 
-                        ' LEFT JOIN [M_部門] AS M_部門_売上 WITH (NOLOCK)' + 
-                        '   ON 売上HF.企業CD = M_部門_売上.企業CD' + 
-                        '  AND 売上HF.店舗CD = M_部門_売上.店舗CD' + 
-                        '  AND 売上HF.部門CD = M_部門_売上.部門CD' + 
-                        ' LEFT JOIN [M_取引設定_営業所情報] AS M_取引設定_営業所情報_売上 WITH (NOLOCK)' + 
-                        '   ON SUB.企業CD = M_取引設定_営業所情報_売上.企業CD' + 
-                        '  AND SUB.仕入先CD = M_取引設定_営業所情報_売上.仕入先CD' + 
-                        '  AND 売上HF.仕入先営業所CD = M_取引設定_営業所情報_売上.営業所CD' + 
-                        ' LEFT JOIN [M_仕入先営業所] AS M_仕入先営業所_売上 WITH (NOLOCK)' + 
-                        '   ON SUB.仕入先CD = M_仕入先営業所_売上.仕入先CD' + 
-                        '  AND 売上HF.仕入先営業所CD = M_仕入先営業所_売上.営業所CD' + 
-                        ' INNER JOIN [M_科目] AS M_科目_売上 WITH (NOLOCK)' + 
-                        '   ON SUB.企業CD = M_科目_売上.企業CD' + 
-                        '  AND 売上HF.科目CD = M_科目_売上.科目CD' + 
-                        ' LEFT JOIN [M_納品先部門関連付け] AS M_納品先部門関連付け_売上 WITH (NOLOCK)' + 
-                        '   ON SUB.企業CD = M_納品先部門関連付け_売上.企業CD' + 
-                        '  AND 売上HF.店舗CD = M_納品先部門関連付け_売上.店舗CD' + 
-                        '  AND 売上HF.部門CD = M_納品先部門関連付け_売上.部門CD' + 
-                        ' LEFT JOIN [M_納品先] AS M_納品先_売上 WITH (NOLOCK)' + 
-                        '   ON M_納品先部門関連付け_売上.企業CD = M_納品先_売上.企業CD' + 
-                        '  AND M_納品先部門関連付け_売上.納品先CD = M_納品先_売上.納品先CD' + 
                         ' WHERE' + 
                         ' NOT EXISTS (SELECT J_電子帳簿データ.*' +
                         ' FROM J_電子帳簿データHF_納品明細書_仕入先 AS J_電子帳簿データ' + 
@@ -430,8 +412,8 @@ BEGIN
         --SELECT @sqlQuery AS [SQL文],@sqlParmDef AS [SQLパラメータ定義]
         EXEC sp_executesql @sqlQuery, @sqlParmDef, @userID
                                                  , @createDateTime
-												 , @uriageDateTo
-												 , @subQuery
+                                                 , @uriageDateTo
+                                                 , @subQuery
 
         SET @intError = @@error 
         IF @intError <> 0 GOTO Error_Proc
