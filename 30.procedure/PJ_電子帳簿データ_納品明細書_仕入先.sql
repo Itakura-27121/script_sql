@@ -134,7 +134,7 @@ BEGIN
                         ' ,MST_入数' + 
                         ' ,MST_発注単位' + 
                         ' ,MST_単価単位 )' + 
-                        ' SELECT DISTINCT' +
+                        ' SELECT' +
                         '  ISNULL(入出荷MF.企業CD,売上MF.企業CD) AS 企業CD' + 
                         ' ,ISNULL(入出荷MF.企業伝票番号,売上MF.企業伝票番号) AS 企業伝票番号' + 
                         ' ,ISNULL(入出荷MF.行番号,売上MF.行番号) AS 行番号' + 
@@ -158,7 +158,7 @@ BEGIN
                         ' ,M_企業食材.企業食材名称 AS MST_企業食材名称' + 
                         ' ,M_業者企業食材.業者食材名称 AS MST_業者食材名称' + 
                         ' ,M_業者企業食材.規格 AS MST_規格' + 
-                        ' ,ISNULL(M_業者企業食材.発注入数,S_ﾄｰﾎｰ発注伝票付加情報MF.発注単位) AS MST_入数' + 
+                        ' ,ISNULL(S_ﾄｰﾎｰ発注伝票付加情報MF.発注単位数, M_業者企業食材.発注入数) AS MST_入数' + 
                         ' ,M_業者企業食材.発注単位 AS MST_発注単位' + 
                         ' ,M_業者企業食材.単価単位 AS MST_単価単位' + 
                         ' FROM (' + @subQuery + ') AS SUB' +
@@ -168,6 +168,7 @@ BEGIN
                         ' LEFT JOIN S_入出荷予定伝票HF AS 入出荷HF WITH (NOLOCK)' + 
                         '   ON SUB.企業CD = 入出荷HF.企業CD' + 
                         '  AND SUB.企業伝票番号 = 入出荷HF.企業伝票番号 ' + 
+                        '  AND 入出荷HF.出荷確定ﾌﾗｸﾞ <> 1' + 
                         '  AND M_仕入先.電子帳簿利用開始年月_納品明細書 <= 入出荷HF.精算仕入日' +
                         ' LEFT JOIN S_入出荷予定伝票MF AS 入出荷MF WITH (NOLOCK)' + 
                         '   ON 入出荷HF.企業CD = 入出荷MF.企業CD' + 
@@ -202,7 +203,8 @@ BEGIN
                         ' NOT EXISTS (SELECT J_電子帳簿データ.*' +
                         ' FROM J_電子帳簿データHF_納品明細書_仕入先 AS J_電子帳簿データ' + 
                         ' WHERE J_電子帳簿データ.企業CD = SUB.企業CD' + 
-                        '  AND J_電子帳簿データ.企業伝票番号 = SUB.企業伝票番号 ) '
+                        '   AND J_電子帳簿データ.企業伝票番号 = SUB.企業伝票番号 ) ' + 
+                        '   AND (ISNULL(入出荷MF.企業CD, 売上MF.企業CD) IS NOT NULL)  '
 
 
         SET @intError = 0
@@ -267,7 +269,7 @@ BEGIN
                         ' ,MST_FCｵｰﾅｰ企業優先ﾌﾗｸﾞ' + 
                         ' ,MST_FCｵｰﾅｰ企業CD' + 
                         ' ,MST_FCｵｰﾅｰ企業名 )' + 
-                        ' SELECT DISTINCT' +
+                        ' SELECT' +
                         '  ISNULL(入出荷HF.企業CD,売上HF.企業CD) AS 企業CD' + 
                         ' ,ISNULL(入出荷HF.企業伝票番号,売上HF.企業伝票番号) AS 企業伝票番号' + 
                         ' ,ISNULL(入出荷HF.伝票区分,売上HF.伝票区分) AS 伝票区分' +
@@ -358,6 +360,7 @@ BEGIN
                         ' LEFT JOIN S_入出荷予定伝票HF AS 入出荷HF' + 
                         '   ON SUB.企業CD = 入出荷HF.企業CD' + 
                         '  AND SUB.企業伝票番号 = 入出荷HF.企業伝票番号' + 
+                        '  AND 入出荷HF.出荷確定ﾌﾗｸﾞ <> 1' + 
                         '  AND M_仕入先.電子帳簿利用開始年月_納品明細書 <= 入出荷HF.精算仕入日' +
                         ' LEFT JOIN S_入出荷予定伝票ｻﾌﾞHF AS 入出荷ｻﾌﾞHF WITH (NOLOCK)' + 
                         '   ON SUB.企業CD = 入出荷ｻﾌﾞHF.企業CD' + 
@@ -413,7 +416,8 @@ BEGIN
                         ' NOT EXISTS (SELECT J_電子帳簿データ.*' +
                         ' FROM J_電子帳簿データHF_納品明細書_仕入先 AS J_電子帳簿データ' + 
                         ' WHERE J_電子帳簿データ.企業CD = SUB.企業CD' + 
-                        '  AND J_電子帳簿データ.企業伝票番号 = SUB.企業伝票番号 ) '
+                        '   AND J_電子帳簿データ.企業伝票番号 = SUB.企業伝票番号 ) ' +
+                        '   AND (ISNULL(入出荷HF.企業CD,売上HF.企業CD) IS NOT NULL)  '
 
 
         SET @intError = 0
