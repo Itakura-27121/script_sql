@@ -27,10 +27,11 @@ AS
  *  更新履歴    : Rev 24.11.14  V2A9-868 納品明細書の改正電子帳簿保存法対応（s-1257） by 山下
  ************************************************************************/
 BEGIN
-    DECLARE @sqlQuery       AS NVARCHAR(MAX)  -- SQL文
-    DECLARE @sqlParmDef     AS NVARCHAR(MAX)  -- SQLパラメータ定義
-    DECLARE @intError       AS INT            -- ｴﾗｰｺｰﾄﾞ 
-    DECLARE @isUpdate       AS varchar(1)     --更新ﾌﾗｸﾞ
+    DECLARE @sqlQuery         AS NVARCHAR(MAX)  -- SQL文
+    DECLARE @sqlParmDef       AS NVARCHAR(MAX)  -- SQLパラメータ定義
+    DECLARE @intError         AS INT            -- ｴﾗｰｺｰﾄﾞ 
+	DECLARE @createDateTimeWT AS VARCHAR(19)    --サブクエリの作成日時
+    DECLARE @isUpdate         AS varchar(1)     --更新ﾌﾗｸﾞ
  
 
     --トランザクション
@@ -39,14 +40,27 @@ BEGIN
     /*------------------------------------------------------------------------*/
     /* 取得対象テーブルのロック                                               */
     /*------------------------------------------------------------------------*/
+    -- サブクエリの作成日時を取得
+    BEGIN
+        SET @sqlQuery = ' SELECT @createDateTimeWT = MAX(SUB.作成日時)' + 
+                        ' FROM (' + @subQuery + ') AS SUB'
+                        
+        SET @sqlParmDef = N' @createDateTimeWT varchar(19) OUTPUT, @subQuery NVARCHAR(max)'
+
+        --SELECT @sqlQuery AS [SQL文],@sqlParmDef AS [SQLパラメータ定義]
+        EXEC sp_executesql @sqlQuery, @sqlParmDef,@createDateTimeWT OUTPUT, @subQuery 
+
+        SET @intError = @@error 
+        IF @intError <> 0 GOTO Error_Proc
+    END
     -- 入出荷予定伝票の行ロック
     BEGIN
-        SET @sqlQuery = ' SELECT @isUpdate = CASE WHEN MAX(SUB.作成日時) < MAX(入出荷予定伝票.更新日付) THEN 1 ELSE 0 END' + 
+        SET @sqlQuery = ' SELECT @isUpdate = CASE WHEN ''' + @createDateTimeWT + ''' < MAX(入出荷予定伝票.更新日付) THEN 1 ELSE 0 END' + 
                         ' FROM S_入出荷予定伝票HF AS 入出荷予定伝票 WITH (UPDLOCK, ROWLOCK)' + 
                         ' WHERE EXISTS ' +
                         '        (SELECT * FROM (' + @subQuery + ') AS SUB' +
                         '         WHERE SUB.企業CD = 入出荷予定伝票.企業CD' + 
-                        '           AND SUB.企業伝票番号 = 入出荷予定伝票.企業伝票番号 ' 
+                        '           AND SUB.企業伝票番号 = 入出荷予定伝票.企業伝票番号) ' 
                         
         SET @sqlParmDef = N' @isUpdate varchar(1) OUTPUT, @subQuery NVARCHAR(max)'
 
@@ -66,12 +80,12 @@ BEGIN
         SET @sqlQuery = ''
         SET @sqlParmDef = ''
 
-        SET @sqlQuery = ' SELECT @isUpdate = CASE WHEN MAX(SUB.作成日時) < MAX(売上伝票.更新日付) THEN 1 ELSE 0 END' + 
+        SET @sqlQuery = ' SELECT @isUpdate = CASE WHEN ''' + @createDateTimeWT + ''' < MAX(売上伝票.更新日付) THEN 1 ELSE 0 END' + 
                         ' FROM S_売上伝票HF AS 売上伝票 WITH (UPDLOCK, ROWLOCK)' + 
                         ' WHERE EXISTS ' +
                         '        (SELECT * FROM (' + @subQuery + ') AS SUB' +
                         '         WHERE SUB.企業CD = 売上伝票.企業CD' + 
-                        '           AND SUB.企業伝票番号 = 売上伝票.企業伝票番号 ' 
+                        '           AND SUB.企業伝票番号 = 売上伝票.企業伝票番号) ' 
                         
         SET @sqlParmDef = N' @isUpdate varchar(1) OUTPUT, @subQuery NVARCHAR(max)'
 
@@ -120,7 +134,7 @@ BEGIN
                         ' ,MST_入数' + 
                         ' ,MST_発注単位' + 
                         ' ,MST_単価単位 )' + 
-                        ' SELECT' +
+                        ' SELECT DISTINCT' +
                         '  ISNULL(入出荷MF.企業CD,売上MF.企業CD) AS 企業CD' + 
                         ' ,ISNULL(入出荷MF.企業伝票番号,売上MF.企業伝票番号) AS 企業伝票番号' + 
                         ' ,ISNULL(入出荷MF.行番号,売上MF.行番号) AS 行番号' + 
@@ -156,16 +170,16 @@ BEGIN
                         '  AND SUB.企業伝票番号 = 入出荷HF.企業伝票番号 ' + 
                         '  AND M_仕入先.電子帳簿利用開始年月_納品明細書 <= 入出荷HF.精算仕入日' +
                         ' LEFT JOIN S_入出荷予定伝票MF AS 入出荷MF WITH (NOLOCK)' + 
-                        '   ON SUB.企業CD = 入出荷MF.企業CD' + 
-                        '  AND SUB.企業伝票番号 = 入出荷MF.企業伝票番号 ' + 
+                        '   ON 入出荷HF.企業CD = 入出荷MF.企業CD' + 
+                        '  AND 入出荷HF.企業伝票番号 = 入出荷MF.企業伝票番号 ' + 
                         --売上伝票
                         ' LEFT JOIN S_売上伝票HF AS 売上HF WITH (NOLOCK)' + 
                         '   ON SUB.企業CD = 売上HF.企業CD' + 
                         '  AND SUB.企業伝票番号 = 売上HF.企業伝票番号 ' +
                         '  AND M_仕入先.電子帳簿利用開始年月_納品明細書 <= 売上HF.売上日' +
                         ' LEFT JOIN S_売上伝票MF AS 売上MF WITH (NOLOCK)' + 
-                        '   ON SUB.企業CD = 売上MF.企業CD' + 
-                        '  AND SUB.企業伝票番号 = 売上MF.企業伝票番号 ' +
+                        '   ON 売上HF.企業CD = 売上MF.企業CD' + 
+                        '  AND 売上HF.企業伝票番号 = 売上MF.企業伝票番号 ' +
                         --共通項目
                         ' LEFT JOIN [S_伝票明細備考] WITH (NOLOCK)' + 
                         '   ON S_伝票明細備考.企業CD = SUB.企業CD' + 
@@ -253,7 +267,7 @@ BEGIN
                         ' ,MST_FCｵｰﾅｰ企業優先ﾌﾗｸﾞ' + 
                         ' ,MST_FCｵｰﾅｰ企業CD' + 
                         ' ,MST_FCｵｰﾅｰ企業名 )' + 
-                        ' SELECT' +
+                        ' SELECT DISTINCT' +
                         '  ISNULL(入出荷HF.企業CD,売上HF.企業CD) AS 企業CD' + 
                         ' ,ISNULL(入出荷HF.企業伝票番号,売上HF.企業伝票番号) AS 企業伝票番号' + 
                         ' ,ISNULL(入出荷HF.伝票区分,売上HF.伝票区分) AS 伝票区分' +
@@ -371,7 +385,7 @@ BEGIN
                         ' LEFT JOIN [M_仕入先営業所] WITH (NOLOCK)' + 
                         '   ON M_仕入先営業所.仕入先CD = SUB.仕入先CD' + 
                         '  AND M_仕入先営業所.営業所CD = ISNULL(入出荷HF.仕入先営業所CD,売上HF.仕入先営業所CD)' + 
-                        ' INNER JOIN [M_科目] WITH (NOLOCK)' + 
+                        ' LEFT JOIN [M_科目] WITH (NOLOCK)' + 
                         '   ON M_科目.企業CD = SUB.企業CD' + 
                         '  AND M_科目.科目CD = ISNULL(入出荷HF.仕入先営業所CD,売上HF.科目CD)' + 
                         ' LEFT JOIN [M_納品先部門関連付け] WITH (NOLOCK)' + 
