@@ -30,7 +30,7 @@ BEGIN
     DECLARE @sqlQuery         AS NVARCHAR(MAX)  -- SQL文
     DECLARE @sqlParmDef       AS NVARCHAR(MAX)  -- SQLパラメータ定義
     DECLARE @intError         AS INT            -- ｴﾗｰｺｰﾄﾞ 
-	DECLARE @createDateTimeWT AS VARCHAR(19)    --サブクエリの作成日時
+    DECLARE @createDateTimeWT AS VARCHAR(19)    --サブクエリの作成日時
     DECLARE @isUpdate         AS varchar(1)     --更新ﾌﾗｸﾞ
  
 
