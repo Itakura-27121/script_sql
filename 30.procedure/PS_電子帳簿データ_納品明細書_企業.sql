@@ -225,7 +225,7 @@ BEGIN
                         ' ,HF.伝票外税対象金額' +
                         ' ,HF.伝票外税消費税金額' +
                         ' ,1 AS 改訂番号' +
-                        ' ,' + @userID + ' AS ﾕｰｻﾞID' +
+                        ' ,''' + @userID + ''' AS ﾕｰｻﾞID' +
                         ' ,''' + @createDateTime + ''' AS 更新日付' + 
                         ' ,ISNULL(M_取引設定.企業表示名称, M_企業.企業名称) AS MST_企業名' + 
                         ' ,M_店舗.店舗名称 AS MST_店舗名' + 
