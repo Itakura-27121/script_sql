@@ -193,7 +193,6 @@ BEGIN
                         '   ON M_業者企業食材.企業CD = SUB.企業CD' + 
                         '  AND M_業者企業食材.企業食材CD = IsNull(入出荷MF.企業食材CD, 売上MF.企業食材CD)' + 
                         '  AND M_業者企業食材.業者CD = SUB.仕入先CD' + 
-                        '  AND M_業者企業食材.業者食材CD = IsNull(入出荷MF.業者食材CD, 売上MF.業者食材CD)' + 
                         ' LEFT JOIN [S_ﾄｰﾎｰ発注伝票付加情報MF] WITH (NOLOCK)' + 
                         '   ON S_ﾄｰﾎｰ発注伝票付加情報MF.企業CD = SUB.企業CD' + 
                         '  AND S_ﾄｰﾎｰ発注伝票付加情報MF.企業伝票番号 = SUB.企業伝票番号' + 
