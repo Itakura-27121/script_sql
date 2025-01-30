@@ -288,7 +288,7 @@ BEGIN
                         ' ,M_企業仕入先.企業発行適格請求書_確認メッセージ AS MST_適格請求書_確認メッセージ' + 
                         ' ,M_取引設定.FCｵｰﾅｰ企業名称表示区分 AS MST_FCｵｰﾅｰ企業優先ﾌﾗｸﾞ' + 
                         ' ,M_店舗.FCｵｰﾅｰ企業CD AS MST_FCｵｰﾅｰ企業CD' + 
-                        ' ,M_企業.企業名称 AS MST_FCｵｰﾅｰ企業名' + 
+                        ' ,M_ｵｰﾅｰ企業.企業名称 AS MST_FCｵｰﾅｰ企業名' + 
                         ' FROM S_仕入伝票HF AS HF' +
                         ' INNER JOIN (' + @subQuery + ') AS SUB' + 
                         ' ON HF.企業CD = SUB.企業CD' + 
@@ -325,6 +325,8 @@ BEGIN
                         ' ON HF.企業CD = M_FC管理.FCｵｰﾅｰ企業CD' + 
                         ' LEFT JOIN [M_FC管理2023] WITH (NOLOCK)' + 
                         ' ON HF.企業CD = M_FC管理2023.FCｵｰﾅｰ企業CD' + 
+                        ' LEFT JOIN [M_企業] AS M_ｵｰﾅｰ企業 WITH (NOLOCK)' + 
+                        ' ON M_店舗.FCｵｰﾅｰ企業CD = M_ｵｰﾅｰ企業.企業CD' + 
                         ' WHERE' +  
                         ' M_企業修正.電子帳簿利用開始年月_納品明細書 <= HF.精算仕入日' +
                         ' AND NOT EXISTS (SELECT S_電子帳簿データ.*' +
