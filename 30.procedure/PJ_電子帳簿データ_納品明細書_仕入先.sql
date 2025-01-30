@@ -352,7 +352,7 @@ BEGIN
                         ' ,M_企業仕入先.消費税計算区分 AS MST_消費税計算区分' + 
                         ' ,M_取引設定.FCｵｰﾅｰ企業名称表示区分 AS MST_FCｵｰﾅｰ企業優先ﾌﾗｸﾞ' + 
                         ' ,M_店舗.FCｵｰﾅｰ企業CD AS MST_FCｵｰﾅｰ企業CD' + 
-                        ' ,M_企業.企業名称 AS MST_FCｵｰﾅｰ企業名' + 
+                        ' ,M_ｵｰﾅｰ企業.企業名称 AS MST_FCｵｰﾅｰ企業名' + 
                         ' FROM (' + @subQuery + ') AS SUB' +
                         ' INNER JOIN [M_仕入先] WITH (NOLOCK)' + 
                         '   ON M_仕入先.仕入先CD = SUB.仕入先CD' + 
@@ -412,6 +412,8 @@ BEGIN
                         '   ON SUB.企業CD = M_FC管理.FCｵｰﾅｰ企業CD' + 
                         ' LEFT JOIN M_FC管理2023 WITH (NOLOCK)' + 
                         '   ON SUB.企業CD = M_FC管理2023.FCｵｰﾅｰ企業CD' + 
+                        ' LEFT JOIN M_企業 AS M_ｵｰﾅｰ企業 WITH (NOLOCK)' + 
+                        '   ON M_店舗.FCｵｰﾅｰ企業CD = M_ｵｰﾅｰ企業.企業CD' + 
                         ' WHERE' + 
                         ' NOT EXISTS (SELECT J_電子帳簿データ.*' +
                         ' FROM J_電子帳簿データHF_納品明細書_仕入先 AS J_電子帳簿データ' + 
