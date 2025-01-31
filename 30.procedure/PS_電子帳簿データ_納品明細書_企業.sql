@@ -227,7 +227,10 @@ BEGIN
                         ' ,1 AS 改訂番号' +
                         ' ,''' + @userID + ''' AS ﾕｰｻﾞID' +
                         ' ,''' + @createDateTime + ''' AS 更新日付' + 
-                        ' ,ISNULL(M_取引設定.企業表示名称, M_企業.企業名称) AS MST_企業名' + 
+                        ' ,CASE WHEN M_取引設定.企業表示名称 <> '''' ' + 
+                        '       THEN M_取引設定.企業表示名称' + 
+                        '       ELSE M_企業.企業名称' + 
+                        '  END AS MST_企業名' + 
                         ' ,M_店舗.店舗名称 AS MST_店舗名' + 
                         ' ,M_部門.部門名称 AS MST_部門名称' + 
                         ' ,M_仕入先.仕入先名称 AS MST_仕入先名' + 
@@ -288,7 +291,7 @@ BEGIN
                         ' ,M_企業仕入先.企業発行適格請求書_確認メッセージ AS MST_適格請求書_確認メッセージ' + 
                         ' ,M_取引設定.FCｵｰﾅｰ企業名称表示区分 AS MST_FCｵｰﾅｰ企業優先ﾌﾗｸﾞ' + 
                         ' ,M_店舗.FCｵｰﾅｰ企業CD AS MST_FCｵｰﾅｰ企業CD' + 
-                        ' ,M_企業.企業名称 AS MST_FCｵｰﾅｰ企業名' + 
+                        ' ,M_ｵｰﾅｰ企業.企業名称 AS MST_FCｵｰﾅｰ企業名' + 
                         ' FROM S_仕入伝票HF AS HF' +
                         ' INNER JOIN (' + @subQuery + ') AS SUB' + 
                         ' ON HF.企業CD = SUB.企業CD' + 
@@ -325,6 +328,8 @@ BEGIN
                         ' ON HF.企業CD = M_FC管理.FCｵｰﾅｰ企業CD' + 
                         ' LEFT JOIN [M_FC管理2023] WITH (NOLOCK)' + 
                         ' ON HF.企業CD = M_FC管理2023.FCｵｰﾅｰ企業CD' + 
+                        ' LEFT JOIN [M_企業] AS M_ｵｰﾅｰ企業 WITH (NOLOCK)' + 
+                        ' ON M_店舗.FCｵｰﾅｰ企業CD = M_ｵｰﾅｰ企業.企業CD' + 
                         ' WHERE' +  
                         ' M_企業修正.電子帳簿利用開始年月_納品明細書 <= HF.精算仕入日' +
                         ' AND NOT EXISTS (SELECT S_電子帳簿データ.*' +
