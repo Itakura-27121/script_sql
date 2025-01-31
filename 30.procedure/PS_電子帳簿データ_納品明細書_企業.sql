@@ -32,7 +32,8 @@ BEGIN
     DECLARE @sqlWHERE       AS NVARCHAR(MAX)  -- WHERE句 
     DECLARE @sqlParmDef     AS NVARCHAR(MAX)  -- SQLパラメータ定義
     DECLARE @intError       AS INT            -- ｴﾗｰｺｰﾄﾞ 
- 
+    DECLARE @createDateTimeWT AS VARCHAR(19)    --サブクエリの作成日時
+	DECLARE @isUpdate         AS varchar(1)     --更新ﾌﾗｸﾞ
 
     --トランザクション
     BEGIN TRANSACTION
@@ -40,21 +41,26 @@ BEGIN
     /*------------------------------------------------------------------------*/
     /* 取得対象テーブルのロック                                               */
     /*------------------------------------------------------------------------*/
-    -- 伝票の行ロック
-    BEGIN
-        SET @sqlQuery = ' SELECT HF.*' + 
-                        ' FROM S_仕入伝票HF AS HF WITH (UPDLOCK, ROWLOCK)' + 
-                        ' INNER JOIN (' + @subQuery + ') AS SUB' + 
-                        ' ON HF.企業CD = SUB.企業CD' + 
-                        ' AND HF.企業伝票番号 = SUB.企業伝票番号 '
 
-        SET @sqlParmDef = N' @subQuery NVARCHAR(max)'
+    -- 仕入伝票の行ロック
+    BEGIN
+        SET @sqlQuery = ' SELECT @isUpdate = CASE WHEN ''' + @createDateTime + ''' < MAX(仕入伝票.更新日付) THEN 1 ELSE 0 END' + 
+                        ' FROM S_仕入伝票HF AS 仕入伝票 WITH (UPDLOCK, ROWLOCK)' + 
+                        ' WHERE EXISTS ' +
+                        '        (SELECT * FROM (' + @subQuery + ') AS SUB' +
+                        '         WHERE SUB.企業CD = 仕入伝票.企業CD' + 
+                        '           AND SUB.企業伝票番号 = 仕入伝票.企業伝票番号) ' 
+                        
+        SET @sqlParmDef = N' @isUpdate varchar(1) OUTPUT, @subQuery NVARCHAR(max)'
 
         --SELECT @sqlQuery AS [SQL文],@sqlParmDef AS [SQLパラメータ定義]
-        EXEC sp_executesql @sqlQuery, @sqlParmDef, @subQuery 
+        EXEC sp_executesql @sqlQuery, @sqlParmDef,@isUpdate OUTPUT, @subQuery 
 
         SET @intError = @@error 
         IF @intError <> 0 GOTO Error_Proc
+
+        --更新チェック
+        IF @isUpdate = '1' GOTO Update_Error_Proc
     END
 
     /*------------------------------------------------------------------------*/
@@ -117,13 +123,13 @@ BEGIN
                         ' ,M_業者企業食材.発注入数 AS MST_入数' + 
                         ' ,M_業者企業食材.発注単位 AS MST_発注単位' + 
                         ' ,M_業者企業食材.単価単位 AS MST_単価単位' + 
-                        ' FROM S_仕入伝票HF AS HF' +
+                        ' FROM (' + @subQuery + ') AS SUB ' +
+                        ' LEFT JOIN [S_仕入伝票HF] AS HF WITH (NOLOCK)' +
+                        '   ON SUB.企業CD = HF.企業CD' + 
+                        '  AND SUB.企業伝票番号 = HF.企業伝票番号 ' + 
                         ' LEFT JOIN [S_仕入伝票MF] AS MF WITH (NOLOCK)' + 
                         ' ON MF.企業CD = HF.企業CD' + 
                         ' AND MF.企業伝票番号 = HF.企業伝票番号' + 
-                        ' INNER JOIN (' + @subQuery + ') AS SUB' + 
-                        ' ON MF.企業CD = SUB.企業CD' + 
-                        ' AND MF.企業伝票番号 = SUB.企業伝票番号' +  
                         ' LEFT JOIN [S_伝票明細備考] WITH (NOLOCK)' + 
                         ' ON S_伝票明細備考.企業CD = MF.企業CD' + 
                         ' AND S_伝票明細備考.企業伝票番号 = MF.企業伝票番号' + 
@@ -292,10 +298,10 @@ BEGIN
                         ' ,M_取引設定.FCｵｰﾅｰ企業名称表示区分 AS MST_FCｵｰﾅｰ企業優先ﾌﾗｸﾞ' + 
                         ' ,M_店舗.FCｵｰﾅｰ企業CD AS MST_FCｵｰﾅｰ企業CD' + 
                         ' ,M_ｵｰﾅｰ企業.企業名称 AS MST_FCｵｰﾅｰ企業名' + 
-                        ' FROM S_仕入伝票HF AS HF' +
-                        ' INNER JOIN (' + @subQuery + ') AS SUB' + 
-                        ' ON HF.企業CD = SUB.企業CD' + 
-                        ' AND HF.企業伝票番号 = SUB.企業伝票番号' + 
+                        ' FROM (' + @subQuery + ') AS SUB ' +
+                        ' LEFT JOIN [S_仕入伝票HF] AS HF WITH (NOLOCK)' +
+                        '   ON SUB.企業CD = HF.企業CD' + 
+                        '  AND SUB.企業伝票番号 = HF.企業伝票番号 ' + 
                         ' LEFT JOIN [S_仕入伝票ｻﾌﾞHF] AS ｻﾌﾞHF WITH (NOLOCK)' + 
                         ' ON ｻﾌﾞHF.企業CD = HF.企業CD' + 
                         ' AND ｻﾌﾞHF.企業伝票番号 = HF.企業伝票番号' + 
@@ -361,10 +367,20 @@ BEGIN
 
 END
 
+
 /* エラー時処理 */
 Error_Proc:
     --ロールバック
     ROLLBACK TRANSACTION
     RETURN 1
 
+    
+/* 更新チェックエラー時処理 */
+Update_Error_Proc:
+    --ロールバック
+    ROLLBACK TRANSACTION
+    RETURN 2
+
 GO
+
+
