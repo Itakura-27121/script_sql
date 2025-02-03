@@ -42,9 +42,22 @@ BEGIN
     /* 取得対象テーブルのロック                                               */
     /*------------------------------------------------------------------------*/
 
+    -- サブクエリの作成日時を取得
+    BEGIN
+        SET @sqlQuery = ' SELECT @createDateTimeWT = MIN(SUB.作成日時)' + 
+                        ' FROM (' + @subQuery + ') AS SUB'
+                        
+        SET @sqlParmDef = N' @createDateTimeWT varchar(19) OUTPUT, @subQuery NVARCHAR(max)'
+
+        --SELECT @sqlQuery AS [SQL文],@sqlParmDef AS [SQLパラメータ定義]
+        EXEC sp_executesql @sqlQuery, @sqlParmDef,@createDateTimeWT OUTPUT, @subQuery 
+
+        SET @intError = @@error 
+        IF @intError <> 0 GOTO Error_Proc
+    END
     -- 仕入伝票の行ロック
     BEGIN
-        SET @sqlQuery = ' SELECT @isUpdate = CASE WHEN ''' + @createDateTime + ''' < MAX(仕入伝票.更新日付) THEN 1 ELSE 0 END' + 
+        SET @sqlQuery = ' SELECT @isUpdate = CASE WHEN ''' + @createDateTimeWT + ''' < MAX(仕入伝票.更新日付) THEN 1 ELSE 0 END' + 
                         ' FROM S_仕入伝票HF AS 仕入伝票 WITH (UPDLOCK, ROWLOCK)' + 
                         ' WHERE EXISTS ' +
                         '        (SELECT * FROM (' + @subQuery + ') AS SUB' +
