@@ -42,7 +42,7 @@ BEGIN
     /*------------------------------------------------------------------------*/
     -- サブクエリの作成日時を取得
     BEGIN
-        SET @sqlQuery = ' SELECT @createDateTimeWT = MAX(SUB.作成日時)' + 
+        SET @sqlQuery = ' SELECT @createDateTimeWT = MIN(SUB.作成日時)' + 
                         ' FROM (' + @subQuery + ') AS SUB'
                         
         SET @sqlParmDef = N' @createDateTimeWT varchar(19) OUTPUT, @subQuery NVARCHAR(max)'
