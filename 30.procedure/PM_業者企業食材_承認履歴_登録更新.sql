@@ -44,19 +44,22 @@ BEGIN
 	SET @numKigyoCode = -1
 	SET @varSystemUser = 'aspit'
 	
-	-- [M_発注ｺﾝﾄﾛｰﾙ]存在チェック
-	SELECT
-		@numKigyoCode = [M_発注ｺﾝﾄﾛｰﾙ].[企業CD]
-	FROM [M_発注ｺﾝﾄﾛｰﾙ]
-	WHERE EXISTS
-	(SELECT * FROM [M_業者企業食材]
-	 WHERE [M_業者企業食材].[食材ID] = @numShokuzaiId
-	   AND [M_業者企業食材].[企業CD] = [M_発注ｺﾝﾄﾛｰﾙ].[企業CD]	   
-	)
-	IF @numKigyoCode = -1
-	BEGIN
-		RETURN 0	--[M_発注ｺﾝﾄﾛｰﾙ]にレコードが無ければ、何もしない
-	END
+    IF @varProgramId NOT LIKE 'TTP010%'
+    BEGIN
+    	-- [M_発注ｺﾝﾄﾛｰﾙ]存在チェック
+    	SELECT
+    		@numKigyoCode = [M_発注ｺﾝﾄﾛｰﾙ].[企業CD]
+    	FROM [M_発注ｺﾝﾄﾛｰﾙ]
+    	WHERE EXISTS
+    	(SELECT * FROM [M_業者企業食材]
+    	 WHERE [M_業者企業食材].[食材ID] = @numShokuzaiId
+    	   AND [M_業者企業食材].[企業CD] = [M_発注ｺﾝﾄﾛｰﾙ].[企業CD]	   
+    	)
+    	IF @numKigyoCode = -1
+    	BEGIN
+    		RETURN 0	--[M_発注ｺﾝﾄﾛｰﾙ]にレコードが無ければ、何もしない
+    	END
+    END
 
 	-- ステータス取得
 	SELECT
