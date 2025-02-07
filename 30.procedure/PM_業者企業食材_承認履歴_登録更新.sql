@@ -44,7 +44,7 @@ BEGIN
 	SET @numKigyoCode = -1
 	SET @varSystemUser = 'aspit'
 	
-    IF @varUserId <> 'TTP010'
+    IF @varProgramId NOT LIKE 'TTP010%'
     BEGIN
     	-- [M_発注ｺﾝﾄﾛｰﾙ]存在チェック
     	SELECT
