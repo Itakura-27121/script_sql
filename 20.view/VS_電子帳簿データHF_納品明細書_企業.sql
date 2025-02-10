@@ -41,6 +41,22 @@ SELECT HF3.Šé‹ÆCD
      , HF2.”z‘—ÊßÀ°ÝCD
      , HF3.Á”ïÅ—¦
      , HF3.Á”ïÅ—¦_ŒyŒ¸
+     , HF3.‰ü’ù”Ô†
+     --¥¥¥ “dŽq’ •ë•Û‘¶‚³‚ê‚Ä‚¢‚éƒ}ƒXƒ^ƒf[ƒ^ ¥¥¥
+     , HF3.MST_Šé‹Æ–¼
+     , HF3.MST_“X•Ü–¼
+     , HF3.MST_•”–å–¼
+     , HF3.MST_Žd“üæ–¼
+     , HF3.MST_Žd“üæ—ªÌ
+     , HF3.MST_‰c‹ÆŠ–¼
+     , HF3.MST_‰È–Ú–¼
+     , HF3.MST_“KŠi¿‹‘”­sŽ–‹ÆŽÒ”Ô†
+     , HF3.MST_Á”ïÅŒvŽZ•û–@‹æ•ª
+     , HF3.MST_Á”ïÅŒvŽZ‹æ•ª
+     , HF3.MST_“KŠi¿‹‘_Šm”FƒƒbƒZ[ƒW
+     , HF3.MST_FCµ°Å°Šé‹Æ—DæÌ×¸Þ
+     , HF3.MST_FCµ°Å°Šé‹ÆCD
+     , HF3.MST_FCµ°Å°Šé‹Æ–¼
      --¥¥¥ “X•Ü“`•[‹àŠzAÁ”ïÅ ¥¥¥
      , CASE WHEN HF3.“`•[‹æ•ª = 1 THEN -1 ELSE 1 END * (HF3.“X•Ü“`•[‡Œv‹àŠz                                                                                                                                             )      AS “X•Ü“`•[‹àŠz_“àÅž
      , CASE WHEN HF3.“`•[‹æ•ª = 1 THEN -1 ELSE 1 END * (HF2.“X•Ü“`•[”ñ‰ÛÅ‘ÎÛ‹àŠz                                                                                                                                       )      AS “X•Ü“`•[‹àŠz_”ñ‰ÛÅ‘ÎÛ
@@ -109,11 +125,11 @@ SELECT HF3.Šé‹ÆCD
      , CASE WHEN HF1.‹ŒÅ—¦Ì×¸Þ = 0 THEN 0 ELSE (CASE WHEN HF3.“`•[‹æ•ª = 1 THEN -1 ELSE 1 END * (HF3.“`•[‡Œv‹àŠz - HF2.“`•[”ñ‰ÛÅ‘ÎÛ‹àŠz - HF2.“`•[“àÅÁ”ïÅ‹àŠz                                                     )) END AS “`•[‹àŠz_‹ŒÅ—¦_Å”²
      , CASE WHEN HF1.‹ŒÅ—¦Ì×¸Þ = 0 THEN 0 ELSE (CASE WHEN HF3.“`•[‹æ•ª = 1 THEN -1 ELSE 1 END * (HF3.“`•[ŠOÅÁ”ïÅ‹àŠz + HF2.“`•[“àÅÁ”ïÅ‹àŠz                                                                        )) END AS “`•[‹àŠz_‹ŒÅ—¦_Á”ïÅ
      , CASE WHEN HF1.‹ŒÅ—¦Ì×¸Þ = 0 THEN 0 ELSE (CASE WHEN HF3.“`•[‹æ•ª = 1 THEN -1 ELSE 1 END * (HF3.“`•[‡Œv‹àŠz - HF2.“`•[”ñ‰ÛÅ‘ÎÛ‹àŠz + HF3.“`•[ŠOÅÁ”ïÅ‹àŠz                                                     )) END AS “`•[‹àŠz_‹ŒÅ—¦_Åž
-  FROM S_Žd“ü“`•[HF HF1
+  FROM S_“dŽq’ •ëƒf[ƒ^HF_”[•i–¾×‘_Šé‹Æ HF3
   LEFT JOIN S_Žd“ü“`•[»ÌÞHF HF2
-    ON HF1.Šé‹ÆCD = HF2.Šé‹ÆCD
-   AND HF1.Šé‹Æ“`•[”Ô† = HF2.Šé‹Æ“`•[”Ô†
-  INNER JOIN S_“dŽq’ •ëƒf[ƒ^HF_”[•i–¾×‘_Šé‹Æ HF3
+    ON HF3.Šé‹ÆCD = HF2.Šé‹ÆCD
+   AND HF3.Šé‹Æ“`•[”Ô† = HF2.Šé‹Æ“`•[”Ô†
+  INNER JOIN S_Žd“ü“`•[HF HF1
     ON HF1.Šé‹ÆCD = HF3.Šé‹ÆCD
    AND HF1.Šé‹Æ“`•[”Ô† = HF3.Šé‹Æ“`•[”Ô†
 
