@@ -28,6 +28,7 @@ AS
 ■	更新履歴	: 	2012/06/06 	開始時の「SET NOCOUNT ON」終了時の「SET NOCOUNT OFF」を追加。 by 吉村
 ■	更新履歴	: 	2014/10/29 	ｼﾌﾄﾊﾟﾀｰﾝCD、休憩時間3まで追加 by 樋野
 ■	更新履歴	: 	2018/08/24 	No.17_001 勤怠大改修PJ_1次（s-682） by 吉村み
+■	更新履歴	: 	2025/02/10 	V2A9-1198 エラー情報検知(タイムレコーダータイムアウト検知)改善対応（help-13278）by tamura
 ■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■
 */
 SET NOCOUNT ON
@@ -724,11 +725,11 @@ DECLARE @DelCnt int		/* 削除件数 */
 			FROM
 				DELETED
 			LEFT JOIN
-				M_店舗
+				M_店舗 WITH(NOLOCK)
 			ON
 				M_店舗.企業CD = DELETED.企業CD
 			LEFT JOIN
-				M_従業員別応援先店舗
+				M_従業員別応援先店舗 WITH(NOLOCK)
 			ON
 				M_従業員別応援先店舗.企業CD = DELETED.企業CD
 			AND	M_従業員別応援先店舗.社員CD = DELETED.社員CD
@@ -766,11 +767,11 @@ DECLARE @DelCnt int		/* 削除件数 */
 			FROM
 				DELETED
 			LEFT JOIN
-				M_店舗
+				M_店舗 WITH(NOLOCK)
 			ON
 				M_店舗.企業CD = DELETED.企業CD
 			LEFT JOIN
-				M_従業員別応援先店舗
+				M_従業員別応援先店舗 WITH(NOLOCK)
 			ON
 				M_従業員別応援先店舗.企業CD = DELETED.企業CD
 			AND	M_従業員別応援先店舗.社員CD = DELETED.社員CD
@@ -808,7 +809,7 @@ DECLARE @DelCnt int		/* 削除件数 */
 				,INSERTED.ﾕｰｻﾞID
 				,INSERTED.更新日付
 			FROM
-				VM_従業員別応援先店舗
+				VM_従業員別応援先店舗 WITH(NOLOCK)
 			INNER JOIN
 				INSERTED
 			ON
@@ -849,7 +850,7 @@ DECLARE @DelCnt int		/* 削除件数 */
 				,INSERTED.ﾕｰｻﾞID
 				,INSERTED.更新日付
 			FROM
-				VM_従業員別応援先店舗
+				VM_従業員別応援先店舗 WITH(NOLOCK)
 			INNER JOIN
 				INSERTED
 			ON
