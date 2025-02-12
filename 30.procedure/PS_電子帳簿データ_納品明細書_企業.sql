@@ -33,7 +33,7 @@ BEGIN
     DECLARE @sqlParmDef     AS NVARCHAR(MAX)  -- SQLパラメータ定義
     DECLARE @intError       AS INT            -- ｴﾗｰｺｰﾄﾞ 
     DECLARE @createDateTimeWT AS VARCHAR(19)    --サブクエリの作成日時
-	DECLARE @isUpdate         AS varchar(1)     --更新ﾌﾗｸﾞ
+    DECLARE @isUpdate         AS varchar(1)     --更新ﾌﾗｸﾞ
 
     --トランザクション
     BEGIN TRANSACTION
@@ -311,7 +311,7 @@ BEGIN
                         '  THEN' +
                             --新事業者区分の場合
                         '   CASE WHEN HF.精算仕入日 >= M_企業仕入先.企業発行適格請求書_新事業者区分開始日 THEN' +
-						'     CASE WHEN M_企業仕入先.企業発行適格請求書_新事業者区分 = 1 THEN' +
+                        '     CASE WHEN M_企業仕入先.企業発行適格請求書_新事業者区分 = 1 THEN' +
                         '      CASE WHEN HF.精算仕入日 >= M_企業仕入先.企業発行適格請求書_事業者登録番号出力適用日' +
                         '       THEN M_企業仕入先.企業発行適格請求書_仕入先登録番号 ELSE '''' ' +
                         '      END' +
