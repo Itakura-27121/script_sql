@@ -1833,7 +1833,6 @@ DECLARE csrKoushinDenpyo CURSOR FOR
 				AND ( 
 				    --ヘッダー情報
 					S_仕入伝票HF.精算仕入日                                != S_電子帳簿データHF_納品明細書_企業.精算仕入日 
-					OR S_仕入伝票HF.伝票区分                               != S_電子帳簿データHF_納品明細書_企業.伝票区分 
 					OR S_仕入伝票HF.仕入日                                 != S_電子帳簿データHF_納品明細書_企業.仕入日 
 					OR S_仕入伝票HF.返品元年月                             != S_電子帳簿データHF_納品明細書_企業.返品元年月 
 					OR S_仕入伝票HF.旧税率ﾌﾗｸﾞ                             != S_電子帳簿データHF_納品明細書_企業.旧税率ﾌﾗｸﾞ 
@@ -1888,7 +1887,6 @@ DECLARE csrKoushinDenpyo CURSOR FOR
 			INTO S_履歴_電子帳簿データHF_納品明細書_企業( 
 			    [企業CD]
 			    , [企業伝票番号]
-			    , [伝票区分]
 			    , [仕入日]
 			    , [精算仕入日]
 			    , [返品元年月]
@@ -1930,7 +1928,6 @@ DECLARE csrKoushinDenpyo CURSOR FOR
 			SELECT 
 			    [企業CD]
 			    , [企業伝票番号]
-			    , [伝票区分]
 			    , [仕入日]
 			    , [精算仕入日]
 			    , [返品元年月]
