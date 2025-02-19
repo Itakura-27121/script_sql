@@ -300,8 +300,14 @@ BEGIN
                         '  END AS MST_企業名' + 
                         ' ,M_店舗.店舗名称 AS MST_店舗名' + 
                         ' ,M_部門.部門名称 AS MST_部門名称' + 
-                        ' ,M_仕入先.仕入先名称 AS MST_仕入先名' + 
-                        ' ,M_企業仕入先.仕入先略称 AS MST_仕入先略称' + 
+                        ' ,CASE WHEN DATALENGTH(ISNULL([M_取引設定].[自社表示名称], '')) <> 0 ' + 
+                        '       THEN M_取引設定.自社表示名称' + 
+                        '       ELSE M_仕入先.仕入先名称' + 
+                        '  END AS MST_仕入先名' + 
+                        ' ,CASE WHEN DATALENGTH(ISNULL([M_取引設定].[自社表示名称], '')) <> 0 ' + 
+                        '       THEN M_取引設定.自社表示名称' + 
+                        '       ELSE M_企業仕入先.仕入先略称' + 
+                        '  END AS MST_仕入先略称' + 
                         ' ,M_仕入先営業所.営業所名称 AS MST_営業所名' + 
                         ' ,M_科目.科目名称 AS MST_科目名称' + 
                         ' ,CASE WHEN M_企業仕入先.消費税計算区分 = 1' + 
