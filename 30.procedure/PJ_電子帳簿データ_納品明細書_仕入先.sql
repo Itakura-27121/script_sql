@@ -348,13 +348,16 @@ BEGIN
                         ' ,ISNULL(入出荷HF.伝票発行区分, 売上HF.伝票発行区分) AS 伝票発行区分' + 
                         ' ,''' + @userID + ''' AS ﾕｰｻﾞID' +
                         ' ,''' + @createDateTime + ''' AS 更新日付' + 
-                        ' ,CASE WHEN M_取引設定.企業表示名称 <> '''' ' + 
+                        ' ,CASE WHEN DATALENGTH(ISNULL([M_取引設定].[企業表示名称], '''')) <> 0 ' + 
                         '       THEN M_取引設定.企業表示名称' + 
                         '       ELSE M_企業.企業名称' + 
                         '  END AS MST_企業名' + 
                         ' ,M_店舗.店舗名称 AS MST_店舗名' + 
                         ' ,M_部門.部門名称 AS MST_部門名称' + 
-                        ' ,M_仕入先.仕入先名称 AS MST_仕入先名' +  
+                        ' ,CASE WHEN DATALENGTH(ISNULL([M_取引設定].[自社表示名称], '''')) <> 0 ' + 
+                        '       THEN M_取引設定.自社表示名称' + 
+                        '       ELSE M_仕入先.仕入先名称' + 
+                        '  END AS MST_仕入先名' +  
                         ' ,ISNULL(M_取引設定_営業所情報.営業所名称, M_仕入先営業所.営業所名称) AS MST_営業所名' + 
                         ' ,M_科目.科目名称 AS MST_科目名称' + 
                         ' ,CONCAT(M_発注基本.納品先使用フラグ , M_納品先.納品先名称) AS MST_納品先名' + 
