@@ -354,7 +354,7 @@ BEGIN
                         '  END AS MST_企業名' + 
                         ' ,M_店舗.店舗名称 AS MST_店舗名' + 
                         ' ,M_部門.部門名称 AS MST_部門名称' + 
-                        ' ,CASE WHEN WHEN DATALENGTH(ISNULL([M_取引設定].[自社表示名称], '')) <> 0 ' + 
+                        ' ,CASE WHEN DATALENGTH(ISNULL([M_取引設定].[自社表示名称], '')) <> 0 ' + 
                         '       THEN M_取引設定.自社表示名称' + 
                         '       ELSE M_仕入先.仕入先名称' + 
                         '  END AS MST_仕入先名' +  
