@@ -348,7 +348,7 @@ BEGIN
                         ' ,ISNULL(入出荷HF.伝票発行区分, 売上HF.伝票発行区分) AS 伝票発行区分' + 
                         ' ,''' + @userID + ''' AS ﾕｰｻﾞID' +
                         ' ,''' + @createDateTime + ''' AS 更新日付' + 
-                        ' ,CASE WHEN M_取引設定.企業表示名称 <> '''' ' + 
+                        ' ,CASE WHEN DATALENGTH(ISNULL([M_取引設定].[企業表示名称], '')) <> 0 ' + 
                         '       THEN M_取引設定.企業表示名称' + 
                         '       ELSE M_企業.企業名称' + 
                         '  END AS MST_企業名' + 
