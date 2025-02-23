@@ -21,13 +21,17 @@ SELECT DISTINCT
      , IsNull(WK_店舗仕入単価設定_店舗_仕入先_食材.終了日, IsNull(WK_店舗仕入単価設定_店舗_仕入先_大分類.終了日, IsNull(WK_店舗仕入単価設定_店舗_食材.終了日, IsNull(WK_店舗仕入単価設定_店舗_大分類.終了日, IsNull(WK_店舗仕入単価設定_店舗_仕入先.終了日, WK_店舗仕入単価設定_店舗.終了日))))) AS 終了日
      , IsNull(WK_店舗仕入単価設定_店舗_仕入先_食材.UP率  , IsNull(WK_店舗仕入単価設定_店舗_仕入先_大分類.UP率  , IsNull(WK_店舗仕入単価設定_店舗_食材.UP率  , IsNull(WK_店舗仕入単価設定_店舗_大分類.UP率  , IsNull(WK_店舗仕入単価設定_店舗_仕入先.UP率  , WK_店舗仕入単価設定_店舗.UP率  ))))) AS UP率
      , IsNull(WK_店舗仕入単価設定_店舗_仕入先_食材.UP額  , IsNull(WK_店舗仕入単価設定_店舗_仕入先_大分類.UP額  , IsNull(WK_店舗仕入単価設定_店舗_食材.UP額  , IsNull(WK_店舗仕入単価設定_店舗_大分類.UP額  , IsNull(WK_店舗仕入単価設定_店舗_仕入先.UP額  , WK_店舗仕入単価設定_店舗.UP額  ))))) AS UP額
-  FROM M_企業仕入先
+  FROM M_業者企業食材 WITH(NOLOCK)
+ INNER JOIN M_企業仕入先 WITH(NOLOCK)
+      ON M_企業仕入先.企業CD = M_業者企業食材.企業CD
+	  AND M_企業仕入先.仕入先CD = M_業者企業食材.業者CD
  INNER JOIN
-       M_店舗
-    ON M_企業仕入先.企業CD = M_店舗.企業CD
+       M_店舗 WITH(NOLOCK)
+    ON M_業者企業食材.企業CD = M_店舗.企業CD
  INNER JOIN
-       M_企業食材
-    ON M_店舗.企業CD = M_企業食材.企業CD
+       M_企業食材 WITH(NOLOCK)
+    ON M_業者企業食材.企業CD = M_企業食材.企業CD
+	AND M_業者企業食材.企業食材CD = M_企業食材.企業食材CD
   /* 店舗 指定 */
   LEFT JOIN
        (SELECT *
