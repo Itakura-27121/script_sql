@@ -259,6 +259,15 @@ BEGIN
     INNER JOIN [M_店舗] WITH(NOLOCK)
         ON [M_店舗].[企業CD] = TMP.[企業CD]
         AND [M_店舗].[店舗CD] = TMP.[店舗CD]
+    --部門件数取得（オーダーブック絞り込みの条件判定に利用）
+    LEFT JOIN
+         (SELECT 企業CD, 店舗CD, COUNT(*) 部門数
+            FROM M_部門 WITH(NOLOCK)
+           WHERE 終了日付 >= CONVERT(VARCHAR, @varNengappi, 111)
+           GROUP BY 企業CD, 店舗CD
+         ) M_部門
+      ON M_部門.企業CD = TMP.[企業CD]
+     AND M_部門.店舗CD = TMP.[店舗CD]
     LEFT JOIN [M_食材店舗単価] WITH(NOLOCK)
 		ON [M_食材店舗単価].[企業CD] = [M_店舗].[企業CD]
 		AND [M_食材店舗単価].[店舗CD] = [M_店舗].[店舗CD]
@@ -284,38 +293,88 @@ BEGIN
         AND [M_業態別食材終了日設定].[業態CD] = [M_店舗].[業態CD]
         AND [M_業態別食材終了日設定].[企業食材CD] = TMP.[企業食材CD]
      WHERE
-     --オーダーブックを加味※ウオクニ様要望対応（発注入力画面と同様の食材が出力されるようにする）
-     (EXISTS
-         (SELECT *
-            FROM [M_発注分類] WITH(NOLOCK)
-            LEFT JOIN
-                 [M_ｵｰﾀﾞﾌﾞｯｸ] WITH(NOLOCK)
-              ON [M_ｵｰﾀﾞﾌﾞｯｸ].[企業CD] = [M_発注分類].[企業CD]
-             AND [M_ｵｰﾀﾞﾌﾞｯｸ].[店舗CD] = [M_発注分類].[店舗CD]
-             AND [M_ｵｰﾀﾞﾌﾞｯｸ].[発注分類CD] = [M_発注分類].[発注分類CD]
-           WHERE [M_発注分類].[企業CD] = TMP.[企業CD]
-             AND [M_発注分類].[店舗CD] = TMP.[店舗CD]
-             AND [M_発注分類].[使用開始日] <= CONVERT(VARCHAR, @varNengappi, 111)
-             AND [M_発注分類].[使用終了日] >= CONVERT(VARCHAR, @varNengappi, 111)
-             AND [M_発注分類].[使用区分] IN (0, 1)
-             AND [M_ｵｰﾀﾞﾌﾞｯｸ].[食材CD] = TMP.[企業食材CD]
+     -- ▼▼▼ オーダーブック関連の絞り込み ▼▼▼
+     (   --オーフダーブック仕入先設定が存在しない仕入先はオーダーブック食材による絞り込みを行わない
+         (NOT EXISTS
+               (SELECT *
+                  FROM [M_発注分類選択] WITH(NOLOCK)
+                  LEFT JOIN
+                       [M_発注分類] WITH(NOLOCK)
+                    ON [M_発注分類].[企業CD] = [M_発注分類選択].[企業CD]
+                   AND [M_発注分類].[店舗CD] = [M_発注分類選択].[店舗CD]
+                   AND [M_発注分類].[発注分類CD] = [M_発注分類選択].[発注分類CD]
+                   AND [M_発注分類].[使用開始日] <= CONVERT(VARCHAR, @varNengappi, 111)
+                   AND [M_発注分類].[使用終了日] >= CONVERT(VARCHAR, @varNengappi, 111)
+                   AND [M_発注分類].[使用区分] IN (0, 1)
+                   AND [M_発注分類選択].[業店判断ﾌﾗｸﾞ] = 1
+                  LEFT JOIN
+                       [M_業態発注分類] WITH(NOLOCK)
+                    ON [M_業態発注分類].[企業CD] = [M_発注分類選択].[企業CD]
+                   AND [M_業態発注分類].[業態CD] = [M_店舗].[業態CD]
+                   AND [M_業態発注分類].[発注分類CD] = [M_発注分類選択].[発注分類CD]
+                   AND [M_業態発注分類].[使用開始日] <= CONVERT(VARCHAR, @varNengappi, 111)
+                   AND [M_業態発注分類].[使用終了日] >= CONVERT(VARCHAR, @varNengappi, 111)
+                   AND [M_業態発注分類].[使用区分] IN (0, 1)
+                   AND [M_発注分類選択].[業店判断ﾌﾗｸﾞ] = 0
+                 WHERE [M_発注分類選択].[企業CD] = TMP.[企業CD]
+                   AND [M_発注分類選択].[店舗CD] = TMP.[店舗CD]
+                   AND [M_発注分類選択].[仕入先CD] = [M_業者企業食材].[業者CD]
+                   AND ([M_発注分類].[企業CD] Is Not Null OR [M_業態発注分類].[企業CD] Is Not Null)
+               )
          )
-     OR EXISTS
-         (SELECT *
-            FROM [M_業態発注分類] WITH(NOLOCK)
-            LEFT JOIN
-                 [M_業態ｵｰﾀﾞﾌﾞｯｸ] WITH(NOLOCK)
-              ON [M_業態ｵｰﾀﾞﾌﾞｯｸ].[企業CD] = [M_業態発注分類].[企業CD]
-             AND [M_業態ｵｰﾀﾞﾌﾞｯｸ].[業態CD] = [M_業態発注分類].[業態CD]
-             AND [M_業態ｵｰﾀﾞﾌﾞｯｸ].[発注分類CD] = [M_業態発注分類].[発注分類CD]
-           WHERE [M_業態発注分類].[企業CD] = TMP.[企業CD]
-             AND [M_業態発注分類].[業態CD] = [M_店舗].[業態CD]
-             AND [M_業態発注分類].[使用開始日] <= CONVERT(VARCHAR, @varNengappi, 111)
-             AND [M_業態発注分類].[使用終了日] >= CONVERT(VARCHAR, @varNengappi, 111)
-             AND [M_業態発注分類].[使用区分] IN (0, 1)
-             AND [M_業態ｵｰﾀﾞﾌﾞｯｸ].[食材CD] = TMP.[企業食材CD]
+      OR --オーダーブック食材による絞り込み
+         (   EXISTS
+                (SELECT *
+                   FROM [M_発注分類] WITH(NOLOCK)
+                   LEFT JOIN
+                        [M_ｵｰﾀﾞﾌﾞｯｸ] WITH(NOLOCK)
+                     ON [M_ｵｰﾀﾞﾌﾞｯｸ].[企業CD] = [M_発注分類].[企業CD]
+                    AND [M_ｵｰﾀﾞﾌﾞｯｸ].[店舗CD] = [M_発注分類].[店舗CD]
+                    AND [M_ｵｰﾀﾞﾌﾞｯｸ].[発注分類CD] = [M_発注分類].[発注分類CD]
+                   LEFT JOIN
+                        [M_発注分類選択] WITH(NOLOCK)
+                     ON [M_発注分類選択].[企業CD] = [M_発注分類].[企業CD]
+                    AND [M_発注分類選択].[店舗CD] = [M_発注分類].[店舗CD]
+                    AND [M_発注分類選択].[仕入先CD] = [M_業者企業食材].[業者CD]
+                    AND [M_発注分類選択].[発注分類CD] = [M_発注分類].[発注分類CD]
+                    AND [M_発注分類選択].[業店判断ﾌﾗｸﾞ] = 1
+                  WHERE [M_発注分類].[企業CD] = TMP.[企業CD]
+                    AND [M_発注分類].[店舗CD] = TMP.[店舗CD]
+                    AND [M_発注分類].[使用開始日] <= CONVERT(VARCHAR, @varNengappi, 111)
+                    AND [M_発注分類].[使用終了日] >= CONVERT(VARCHAR, @varNengappi, 111)
+                    AND [M_発注分類].[使用区分] IN (0, 1)
+                    AND [M_ｵｰﾀﾞﾌﾞｯｸ].[食材CD] = TMP.[企業食材CD]
+                    --全部門発注店舗（部門数が2件以上）の場合は仕入先選択のある発注分類のみ
+                    AND (IsNull([M_部門].[部門数], 0) <= 1 OR [M_発注分類選択].[企業CD] Is Not NULL)
+                )
+          OR EXISTS
+                (SELECT *
+                   FROM [M_業態発注分類] WITH(NOLOCK)
+                   LEFT JOIN
+                        [M_業態ｵｰﾀﾞﾌﾞｯｸ] WITH(NOLOCK)
+                     ON [M_業態ｵｰﾀﾞﾌﾞｯｸ].[企業CD] = [M_業態発注分類].[企業CD]
+                    AND [M_業態ｵｰﾀﾞﾌﾞｯｸ].[業態CD] = [M_業態発注分類].[業態CD]
+                    AND [M_業態ｵｰﾀﾞﾌﾞｯｸ].[発注分類CD] = [M_業態発注分類].[発注分類CD]
+                   LEFT JOIN
+                        [M_発注分類選択] WITH(NOLOCK)
+                     ON [M_発注分類選択].[企業CD] = [M_業態発注分類].[企業CD]
+                    AND [M_発注分類選択].[店舗CD] = [M_店舗].[店舗CD]
+                    AND [M_発注分類選択].[仕入先CD] = [M_業者企業食材].[業者CD]
+                    AND [M_発注分類選択].[発注分類CD] = [M_業態発注分類].[発注分類CD]
+                    AND [M_発注分類選択].[業店判断ﾌﾗｸﾞ] = 0
+                  WHERE [M_業態発注分類].[企業CD] = TMP.[企業CD]
+                    AND [M_業態発注分類].[業態CD] = [M_店舗].[業態CD]
+                    AND [M_業態発注分類].[使用開始日] <= CONVERT(VARCHAR, @varNengappi, 111)
+                    AND [M_業態発注分類].[使用終了日] >= CONVERT(VARCHAR, @varNengappi, 111)
+                    AND [M_業態発注分類].[使用区分] IN (0, 1)
+                    AND [M_業態ｵｰﾀﾞﾌﾞｯｸ].[食材CD] = TMP.[企業食材CD]
+                    --全部門発注店舗（部門数が2件以上）の場合は仕入先選択のある発注分類のみ
+                    AND (IsNull([M_部門].[部門数], 0) <= 1 OR [M_発注分類選択].[企業CD] Is Not NULL)
+                )
          )
      )
+     --▲▲▲ オーダーブック関連の絞り込み ▲▲▲
+     
      --現時点の閉店店舗を除外
      AND NOT EXISTS
          (SELECT * FROM [M_店舗詳細] WITH(NOLOCK)
