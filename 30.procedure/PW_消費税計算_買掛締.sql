@@ -30,6 +30,7 @@ BEGIN
  *              : Rev.23.12.12 V2A9-861 トーホー様買掛システム（2次フェーズ）（s-1263） by 鈴木
  *              : Rev 24.6.6   V2A9-869 請求書システムのFC対応（s-1268） by 川村
  *              : Rev.24.6.12  V2A9-1000 調整伝票における科目cd部門cd指定の件 by 鈴木隆士
+ *              : Rev.25.2.25  V2A9-1010 仕入先営業所毎の消費税計算対応（s-1303） by 山下
  ************************************************************************/
     DECLARE @strSQL                     NVARCHAR(MAX)  -- SQL文
     DECLARE @strParam                   NVARCHAR(MAX)  -- パラメータ
@@ -48,7 +49,7 @@ BEGIN
     DECLARE @numInAdjustmentDenpyoBumon  numeric(4,0)   -- IN_M企業仕入先_調整伝票出力部門
     DECLARE @numInAdjustmentDenpyoKamoku numeric(4,0)   -- IN_M企業仕入先_調整伝票出力科目
     DECLARE @numInTaxCalculationKubun   numeric(1,0)   -- IN_M企業仕入先_消費税計算区分（0:企業請求単位 1:伝票単位 2:店舗請求単位 3:部門請求単位 4:営業所請求単位 5:FCオーナー企業請求単位 9:帳合仕入先請求単位）
-                                                       --   ※4、5はM_企業仕入先には存在しないが、請求システム連携用に準備
+                                                       --   ※5はM_企業仕入先には存在しないが、請求システム連携用に準備
                                                        --   ※9はM_企業仕入先には存在しないが、TOHOホスト連携用に準備
     DECLARE @numTaxRoundMethodKbn       numeric(1,0)   -- IN_M企業仕入先_消費税端数処理区分
     DECLARE @numTaxRoundKeta            numeric(1,0)   -- IN_M企業仕入先_消費税端数桁数
@@ -1878,7 +1879,7 @@ BEGIN
                         SET @strSQL = @strSQL + '     , [W_消費税計算_買掛締].[IN_M企業仕入先_調整伝票出力部門] '     
                     ELSE
                         SET @strSQL = @strSQL + '     , [W_消費税計算_買掛締_計算_現行集計].[TMP_部門CD] '     
-                    IF @numInTaxCalculationKubun IN (0, 2, 3)
+                    IF @numInTaxCalculationKubun IN (0, 2, 3, 4)
                         SET @strSQL = @strSQL + '     , [W_消費税計算_買掛締].[IN_M企業仕入先_調整伝票出力科目] '     
                     ELSE
                         SET @strSQL = @strSQL + '     , NULL '
@@ -2034,7 +2035,7 @@ BEGIN
                     SET @strSQL = @strSQL + 'UPDATE [W_消費税計算_買掛締_調整伝票HF] ' 
                     SET @strSQL = @strSQL + '   SET [W_消費税計算_買掛締_調整伝票HF].[作成日時] = [W_消費税計算_買掛締_調整伝票HF].[作成日時]'
                     -- 消費税計算単位が企業請求単位・店舗請求単位・部門請求単位以外の場合、科目CDを更新する
-                    IF @numInTaxCalculationKubun NOT IN (0, 2, 3) OR
+                    IF @numInTaxCalculationKubun NOT IN (0, 2, 3, 4) OR
                        @numInAdjustmentDenpyoKamoku = 0 -- 選択無し
                         SET @strSQL = @strSQL + '     , [W_消費税計算_買掛締_調整伝票HF].[OUT_科目CD] =  最小科目.[科目CD]'
                     --消費税計算単位が企業請求単位（部門選択あり）・部門請求単位・FCオーナー部門請求単位以外の場合、部門CDを更新する
@@ -2048,7 +2049,7 @@ BEGIN
                         SET @strSQL = @strSQL + '    ,[W_消費税計算_買掛締_調整伝票HF].[OUT_FCｵｰﾅｰ企業CD] = IsNull([M_店舗].[FCｵｰﾅｰ企業CD], 0)'
                     SET @strSQL = @strSQL + '  FROM [W_消費税計算_買掛締_調整伝票HF] WITH (NOLOCK) '
                     -- 科目CD
-                    IF @numInTaxCalculationKubun NOT IN (0, 2, 3) OR
+                    IF @numInTaxCalculationKubun NOT IN (0, 2, 3, 4) OR
                        @numInAdjustmentDenpyoKamoku = 0 -- 選択無し
                     BEGIN
                     SET @strSQL = @strSQL + '  LEFT JOIN'
