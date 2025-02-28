@@ -22,7 +22,7 @@ AS
 SELECT [SVJ_納品明細書k_通常伝票].*
       ,CASE WHEN ISNULL([MST_FCｵｰﾅｰ企業優先ﾌﾗｸﾞ],[SVJ_納品明細書k_通常伝票].[FCｵｰﾅｰ企業優先ﾌﾗｸﾞ]) = '1' AND ISNULL([MST_FCｵｰﾅｰ企業CD],[SVJ_納品明細書k_通常伝票].[FCｵｰﾅｰ企業CD]) <> '0' 
             THEN ISNULL([MST_FCｵｰﾅｰ企業CD],[SVJ_納品明細書k_通常伝票].[FCｵｰﾅｰ企業CD])
-            ELSE CASE WHEN DATALENGTH(ISNULL(ISNULL([MST_企業名],[M_取引設定].[企業表示名称]), '')) <> 0
+            ELSE CASE WHEN DATALENGTH(ISNULL([M_取引設定].[企業表示名称], '')) <> 0
                       THEN 0
                       ELSE [SVJ_納品明細書k_通常伝票].[企業CD]
                  END
@@ -30,27 +30,24 @@ SELECT [SVJ_納品明細書k_通常伝票].*
       ,CASE WHEN ISNULL([MST_FCｵｰﾅｰ企業優先ﾌﾗｸﾞ],[SVJ_納品明細書k_通常伝票].[FCｵｰﾅｰ企業優先ﾌﾗｸﾞ]) = '1' AND ISNULL([MST_FCｵｰﾅｰ企業CD],[SVJ_納品明細書k_通常伝票].[FCｵｰﾅｰ企業CD]) <> '0' 
             THEN CASE WHEN ISNULL(ISNULL([MST_FCｵｰﾅｰ企業名],[SVJ_納品明細書k_通常伝票].[FCｵｰﾅｰ企業名]), '') <> ''
                       THEN ISNULL([MST_FCｵｰﾅｰ企業名],[SVJ_納品明細書k_通常伝票].[FCｵｰﾅｰ企業名])
-                      ELSE ISNULL([MST_企業名],
-					       CASE WHEN DATALENGTH(ISNULL([M_取引設定].[企業表示名称], '')) <> 0
+                      ELSE CASE WHEN DATALENGTH(ISNULL([M_取引設定].[企業表示名称], '')) <> 0
                                 THEN [M_取引設定].[企業表示名称]
                                 ELSE [SVJ_納品明細書k_通常伝票].[企業名]
-                           END)
+                           END
                  END
-            ELSE ISNULL([MST_企業名],
-			     CASE WHEN DATALENGTH(ISNULL([M_取引設定].[企業表示名称], '')) <> 0
+            ELSE CASE WHEN DATALENGTH(ISNULL([M_取引設定].[企業表示名称], '')) <> 0
                       THEN [M_取引設定].[企業表示名称]
                       ELSE [企業名]
-                 END) 
+                 END
        END AS 表示企業名
       ,CASE WHEN DATALENGTH(ISNULL([M_取引設定].[自社表示名称], '')) <> 0
             THEN 0
             ELSE [SVJ_納品明細書k_通常伝票].[仕入先CD]
        END AS 表示仕入先CD
-      ,ISNULL([MST_仕入先名],
-	   CASE WHEN DATALENGTH(ISNULL([M_取引設定].[自社表示名称], '')) <> 0
+      ,CASE WHEN DATALENGTH(ISNULL([M_取引設定].[自社表示名称], '')) <> 0
             THEN [M_取引設定].[自社表示名称]
             ELSE [SVJ_納品明細書k_通常伝票].[仕入先名]
-       END) AS 表示仕入先名
+       END AS 表示仕入先名
       ,ISNULL([M_取引設定].[自社表示区分], 1) AS 自社表示区分
       ,ISNULL([M_取引設定].[企業表示区分], 1) AS 企業表示区分
   FROM SVJ_納品明細書k_通常伝票 WITH(NOLOCK)
