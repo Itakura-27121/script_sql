@@ -154,7 +154,7 @@ BEGIN
                         ' ON M_業者企業食材.企業CD = MF.企業CD' + 
                         ' AND M_業者企業食材.企業食材CD = MF.企業食材CD' + 
                         ' AND M_業者企業食材.業者CD = HF.仕入先CD' + 
-                        ' AND M_業者企業食材.企業食材CD = MF.企業食材CD' + 
+                        ' AND M_業者企業食材.業者食材CD = MF.業者食材CD' + 
                         ' INNER JOIN [M_企業修正] WITH (NOLOCK)' + 
                         ' ON M_企業修正.企業CD = HF.企業CD' + 
                         ' WHERE' +  
