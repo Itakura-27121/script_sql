@@ -29,6 +29,7 @@ AS
 ■	更新履歴	: 	2014/10/29 	ｼﾌﾄﾊﾟﾀｰﾝCD、休憩時間3まで追加 by 樋野
 ■	更新履歴	: 	2018/08/24 	No.17_001 勤怠大改修PJ_1次（s-682） by 吉村み
 ■	更新履歴	: 	2025/02/10 	V2A9-1198 エラー情報検知(タイムレコーダータイムアウト検知)改善対応（help-13278）by tamura
+■	更新履歴	: 	2025/03/10 	V2A9-870 勤怠締プログラム強化（s-1270）M_社員同時登録対応（キー重複対応） by tamura
 ■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■
 */
 SET NOCOUNT ON
@@ -791,23 +792,19 @@ DECLARE @DelCnt int		/* 削除件数 */
 		UPDATE 
 			Z_従業員情報更新管理
 		SET
-			 ﾕｰｻﾞID = TMP.ﾕｰｻﾞID
-			,更新日付 = TMP.更新日付
+			 ﾕｰｻﾞID = 'system'
+			,更新日付 = @varSysDateFull
 		FROM
 			(
 			SELECT
 				 INSERTED.企業CD
 				,CASE WHEN INSERTED.新店舗開始日 > @varSysDate THEN INSERTED.店舗CD ELSE INSERTED.新店舗CD END AS 店舗CD
-				,INSERTED.ﾕｰｻﾞID
-				,INSERTED.更新日付
 			FROM
 				INSERTED
 			UNION
 			SELECT
 				 VM_従業員別応援先店舗.企業CD
 				,VM_従業員別応援先店舗.応援先店舗CD AS 店舗CD
-				,INSERTED.ﾕｰｻﾞID
-				,INSERTED.更新日付
 			FROM
 				VM_従業員別応援先店舗 WITH(NOLOCK)
 			INNER JOIN
@@ -832,23 +829,19 @@ DECLARE @DelCnt int		/* 削除件数 */
 		SELECT
 			 TMP.企業CD
 			,TMP.店舗CD
-			,TMP.ﾕｰｻﾞID
-			,TMP.更新日付
+			,'system'
+			,@varSysDateFull
 		FROM
 			(
 			SELECT
 				 INSERTED.企業CD
 				,CASE WHEN INSERTED.新店舗開始日 > @varSysDate THEN INSERTED.店舗CD ELSE INSERTED.新店舗CD END AS 店舗CD
-				,INSERTED.ﾕｰｻﾞID
-				,INSERTED.更新日付
 			FROM
 				INSERTED
 			UNION
 			SELECT
 				 VM_従業員別応援先店舗.企業CD
 				,VM_従業員別応援先店舗.応援先店舗CD AS 店舗CD
-				,INSERTED.ﾕｰｻﾞID
-				,INSERTED.更新日付
 			FROM
 				VM_従業員別応援先店舗 WITH(NOLOCK)
 			INNER JOIN
