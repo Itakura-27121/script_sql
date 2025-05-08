@@ -3,15 +3,16 @@ CREATE PROCEDURE [dbo].[PB_勤怠実績_人件費計算_未処理データメール送信_勤怠共通エ
 
 AS
 /************************************************************************
- *  オブジェクト: [PB_勤怠実績_人件費計算_未処理データメール送信_勤怠共通エラー]
- *  機能概要    : 前日までの人件費計算の未処理データを検知して、メールを送信する。
+ *  オブジェクト: [PB_勤怠実績_人件費計算_再処理データメール送信_勤怠共通エラー]
+ *  機能概要    : 前日までの人件費計算の再処理データを検知して、メールを送信する。
  *  引数        : 無し
  *  戻り値      : 0：正常終了、99：異常終了
- *  備考        : メールが届いた時点で、未処理データが作成された経緯を調査(実施時間以降に更新されていない事の確認)
- *              : 及び再処理を実施する。
+ *  備考        : メールが届いた時点で、再処理データが作成された経緯を調査(実施時間以降に更新されていない事の確認)
+ *              : 及び再々処理を実施する。
  *              : help-13287 の件でデッドロックが多数発生し人件費が更新されないという事象が発生したため
  *              : 緊急で検知する必要があるため特別対応のプログラム。
  *  更新履歴    : Rev 25.2.7 打刻からの勤怠共通実行で勤怠共通バッチでエラーとなった対象検知 (help-13287) by tamura
+ *              : Rev 25 4.1 V2A9-1227勤怠実績_人件費計算（Kintai2Batch）_未処理データ_メール送信自動処理 by toda
  ************************************************************************/
 SET NoCount ON
 
@@ -22,7 +23,7 @@ BEGIN
 /*------------------*/
 DECLARE @dateTimeNow datetime
 SET @dateTimeNow = GETDATE()
-DECLARE @datetimeFrom datetime = DATEADD(day, -1, @dateTimeNow) --現在時刻から1日前
+DECLARE @dateTimeFrom datetime = DATEADD(day, -2, @dateTimeNow) --現在時刻から2日前
 DECLARE @intShoriId        int                /* 処理ID */
 DECLARE @intCount          int                /* カウント数(行番号) */
 DECLARE @strMailAddress1   varchar(500)       /* ﾒｰﾙｱﾄﾞﾚｽ */
@@ -34,22 +35,23 @@ SET @strMailAddress2 = 'aspit_system.ml@f-aspit.com'
     /* 未処理データ対象情報取得                 */
     /* ---------------------------------------- */
     DECLARE csrMishoriData CURSOR FOR     
-    SELECT DISTINCT MAIN_TBL.処理ID
-    FROM L_勤怠共通管理F MAIN_TBL WITH(NOLOCK)
-    INNER JOIN WB_勤怠実績ﾃﾞｰﾀ更新F MAIN_WORK WITH(NOLOCK)
-    ON MAIN_WORK.作成日時 = MAIN_TBL.作成日時
-    AND MAIN_WORK.AspitID  = MAIN_TBL.AspitID
-    WHERE MAIN_TBL.作成日時>=@datetimeFrom 
-	AND 打刻区分>0 and 処理結果=9
-	AND 処理ID IN (
-     SELECT Convert(Numeric, Replace(コマンド, 'C:\SRC\BATCH\Kintai2Batch\Kintai2Batch.exe ', '')) 処理ID
-     FROM Z_バッチ起動サービス管理 WITH(NOLOCK)
-     WHERE ステータス = 3
-     AND Convert(varchar, 実行日時 ,111) = Convert(varchar, @datetimeFrom ,111)
-     AND コマンド     LIKE 'C:\SRC\BATCH\Kintai2Batch\Kintai2Batch.exe %'
-    )
-    
-
+SELECT DISTINCT
+    REPLACE(MAIN_TBL.AspitID, 'Kintai2BatchReboot_', '') 
+FROM
+    L_勤怠共通管理F MAIN_TBL WITH (NOLOCK) 
+WHERE
+    MAIN_TBL.作成日時 >= '$dateTimeFrom' 
+    AND (処理結果 = 9 OR 処理結果 >= 30)
+    AND MAIN_TBL.AspitID LIKE ('Kintai2BatchReboot_%') 
+    AND NOT EXISTS ( 
+        SELECT
+            * 
+        FROM
+            L_勤怠共通管理F A_TBL WITH (NOLOCK)
+        WHERE
+            A_TBL.作成日時 >= '$dateTimeFrom'
+            AND NOT (処理結果 = 9 OR 処理結果 >= 30)
+            AND MAIN_TBL.AspitID = CONCAT('Kintai2BatchReboot_', REPLACE(A_TBL.AspitID, 'Kintai2BatchReboot_', ''))) 
     /* カーソルのオープン */
     OPEN csrMishoriData
 
