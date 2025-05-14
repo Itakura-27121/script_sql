@@ -40,7 +40,7 @@ SELECT DISTINCT
 FROM
     L_勤怠共通管理F MAIN_TBL WITH (NOLOCK) 
 WHERE
-    MAIN_TBL.作成日時 >= '$dateTimeFrom' 
+    MAIN_TBL.作成日時 >= '@dateTimeFrom' 
     AND (処理結果 = 9 OR 処理結果 >= 30)
     AND MAIN_TBL.AspitID LIKE ('Kintai2BatchReboot_%') 
     AND NOT EXISTS ( 
@@ -49,7 +49,7 @@ WHERE
         FROM
             L_勤怠共通管理F A_TBL WITH (NOLOCK)
         WHERE
-            A_TBL.作成日時 >= '$dateTimeFrom'
+            A_TBL.作成日時 >= '@dateTimeFrom'
             AND NOT (処理結果 = 9 OR 処理結果 >= 30)
             AND MAIN_TBL.AspitID = CONCAT('Kintai2BatchReboot_', REPLACE(A_TBL.AspitID, 'Kintai2BatchReboot_', ''))) 
     /* カーソルのオープン */
