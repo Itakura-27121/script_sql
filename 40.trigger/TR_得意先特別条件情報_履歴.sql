@@ -99,11 +99,7 @@ AS
 			,ﾕｰｻﾞID
 			,更新日付
 			,FORMAT(getdate(), 'yyyy/MM/dd HH:mm:ss'))
-			FROM INSERTED
-			INNER JOIN 
-			DELETED 
-			ON  DELETED.申請No = INSERTED.申請No
-			AND DELETED.枝番   = INSERTED.枝番
+			FROM DELETED 
 	END
 GO
 
