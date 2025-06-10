@@ -59,7 +59,8 @@ AS
 			,コメント
 			,仕入先提示_コメント
 			,ﾕｰｻﾞID
-			,更新日付)
+			,更新日付
+			,履歴登録日時)
 		SELECT 
 			(申請NO
 			,枝番
@@ -96,7 +97,8 @@ AS
 			,コメント
 			,仕入先提示_コメント
 			,ﾕｰｻﾞID
-			,更新日付)
+			,更新日付
+			,FORMAT(getdate(), 'yyyy/MM/dd HH:mm:ss'))
 			FROM INSERTED
 			INNER JOIN 
 			DELETED 
