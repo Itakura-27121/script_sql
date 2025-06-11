@@ -1,26 +1,19 @@
-USE [aspit] 
+USE [aspit]
 GO
-
-/****** Object:  Trigger [dbo].[TR_得意先特別条件情報_連携_登録]    Script Date: 2025/06/06 17:38:22 ******/
-SET
-    ANSI_NULLS 
-        ON 
+/****** Object:  Trigger [dbo].[TR_得意先特別条件情報_連携_登録]    Script Date: 2025/06/11 10:47:12 ******/
+SET ANSI_NULLS ON
 GO
-
-SET
-    QUOTED_IDENTIFIER 
-        ON 
+SET QUOTED_IDENTIFIER ON
 GO
-
-CREATE TRIGGER [dbo].[TR_得意先特別条件情報_連携_登録] 
+ALTER TRIGGER [dbo].[TR_得意先特別条件情報_連携_登録] 
     ON [dbo].[T_WF_得意先特別条件情報] FOR 
 INSERT AS 
 /*
 ■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■
 ■    関数名      :    TR_得意先特別条件情報_連携_登録
-■    機能概要    :    T_WF_得意先特別条件情報変更時の履歴保持対応
+■    機能概要    :    T_WF_得意先特別条件情報変更時の連携対応
 ■    備考        :
-■    更新履歴    :  Rev 25.6.6 V2A9-415 V2A9-415 得意先特別条件設定を利用したリベート管理機能開発（s-1179） by 戸田     
+■    更新履歴    :  Rev 25.6.6 V2A9-415 得意先特別条件設定を利用したリベート管理機能開発（s-1179） by 戸田     
 ■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■
 */
 BEGIN 
@@ -106,8 +99,9 @@ FROM
     WHERE NOT EXISTS(
     SELECT 1 FROM DELETED WHERE DELETED.申請No = INSERTED.申請No AND DELETED.枝番 = INSERTED.枝番
     )
-	AND INSERTED.ﾕｰｻﾞID <> 'TTP120';
-GO
+    AND INSERTED.ﾕｰｻﾞID <> 'TTP120'END
+    
+    GO
 
 ALTER TABLE [dbo].[T_WF_得意先特別条件情報] ENABLE TRIGGER [TR_得意先特別条件情報_連携_登録] 
 GO
