@@ -30,7 +30,7 @@ AS
       ,[ｷｬﾝｾﾙ金額]
       ,[ﾕｰｻﾞID]
       ,[更新日付]
-  FROM [dbo].[A_日別ｸﾚｼﾞｯﾄ売上F]
+  FROM [dbo].[A_日別ｸﾚｼﾞｯﾄ売上F] WITH(NOLOCK)
   UNION ALL 
  SELECT [企業CD]
       ,[店舗CD]
@@ -43,7 +43,7 @@ AS
       ,[ｷｬﾝｾﾙ金額]
       ,[ﾕｰｻﾞID]
       ,[更新日付]
-  FROM [dbo].[BK_A_日別ｸﾚｼﾞｯﾄ売上F]
+  FROM [dbo].[BK_A_日別ｸﾚｼﾞｯﾄ売上F] WITH(NOLOCK)
   WHERE NOT EXISTS 
    (SELECT * FROM [A_日別ｸﾚｼﾞｯﾄ売上F] WITH(NOLOCK)
     WHERE [A_日別ｸﾚｼﾞｯﾄ売上F].[企業CD] = [BK_A_日別ｸﾚｼﾞｯﾄ売上F].[企業CD]
