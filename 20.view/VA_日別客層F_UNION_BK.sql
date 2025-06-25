@@ -27,7 +27,7 @@ AS
       ,[金額]
       ,[ﾕｰｻﾞID]
       ,[更新日付]
-  FROM [dbo].[A_日別客層F]
+  FROM [dbo].[A_日別客層F]WITH(NOLOCK)
   UNION ALL
   SELECT [企業CD]
       ,[店舗CD]
@@ -38,7 +38,7 @@ AS
       ,[金額]
       ,[ﾕｰｻﾞID]
       ,[更新日付]
-  FROM [dbo].[BK_A_日別客層F]
+  FROM [dbo].[BK_A_日別客層F]WITH(NOLOCK)
   WHERE NOT EXISTS 
    (SELECT * FROM [A_日別客層F] WITH(NOLOCK)
     WHERE [A_日別客層F].[企業CD] = [BK_A_日別客層F].[企業CD]
