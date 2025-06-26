@@ -29,7 +29,7 @@ AS
       ,[ﾕｰｻﾞID]
       ,[更新日付]
   FROM [dbo].[A_日別ﾁｹｯﾄ売上F] WITH(NOLOCK)
-	UNION ALL
+    UNION ALL
     SELECT 
        [企業CD]
       ,[店舗CD]
