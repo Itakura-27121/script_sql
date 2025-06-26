@@ -37,8 +37,8 @@ AS
       ,[更新日付]
   FROM [dbo].[A_日別ﾒﾆｭｰF] WITH(NOLOCK)
   UNION ALL
-	SELECT
-	   [企業CD]
+    SELECT
+       [企業CD]
       ,[店舗CD]
       ,[売上日]
       ,[ﾒﾆｭｰｸﾞﾙｰﾌﾟCD]
