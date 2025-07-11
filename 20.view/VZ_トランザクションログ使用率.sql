@@ -1,5 +1,5 @@
-if exists (select * from dbo.sysobjects where id = object_id(N'[dbo].[V_トランザクションログ使用率]') and OBJECTPROPERTY(id, N'IsView') = 1)
-    drop view [dbo].[V_トランザクションログ使用率]
+if exists (select * from dbo.sysobjects where id = object_id(N'[dbo].[VZ_トランザクションログ使用率]') and OBJECTPROPERTY(id, N'IsView') = 1)
+    drop view [dbo].[VZ_トランザクションログ使用率]
 GO
     
 
@@ -8,7 +8,7 @@ GO
 SET ANSI_NULLS ON
 GO
 /************************************************************************
- *  オブジェクト: [V_トランザクションログ使用率]
+ *  オブジェクト: [VZ_トランザクションログ使用率]
  *  備考        : 各データベースのトランザクションログ使用率（%）を返却するViewです。
  *              : 閾値を超過した場合に警告としてTWP370よりメール送信される想定です。
  *              : 閾値は当View内でなくTWP370関連のテーブルにて設定してください。
@@ -16,7 +16,7 @@ GO
  ************************************************************************/
 
 
-    CREATE VIEW V_トランザクションログ使用率
+    CREATE VIEW VZ_トランザクションログ使用率
     
     AS
     
