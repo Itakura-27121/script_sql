@@ -21,8 +21,8 @@ GO
     AS
     
     SELECT 
-       d.name
-     , ROUND((s.active_log_size_mb / s.total_log_size_mb) * 100, 2) as 使用率
+       d.name AS DB名
+     , ROUND((s.active_log_size_mb / s.total_log_size_mb) * 100, 2) AS 使用率
     FROM sys.databases AS d
     CROSS APPLY sys.dm_db_log_stats(d.database_id) AS s
 
