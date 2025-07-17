@@ -23,9 +23,9 @@ GO
     SELECT
        r.session_id
      , r.command
-     , DB_NAME(r.database_id) AS database_name
-     , r.start_time
-     , CAST(ROUND(r.total_elapsed_time / 1000.0 / 60.0, 2) AS DECIMAL(10, 2)) AS elapsed_minutes
+     , DB_NAME(r.database_id) AS DB–¼
+     , r.start_time AS ŠJŽn“úŽž
+     , CAST(ROUND(r.total_elapsed_time / 1000.0 / 60.0, 2) AS DECIMAL(10, 2)) AS Œo‰ßŽžŠÔ_•ª
     FROM sys.dm_exec_requests AS r
     OUTER APPLY sys.dm_exec_input_buffer(r.session_id, r.request_id) AS i
     WHERE r.command LIKE '%INDEX%'
