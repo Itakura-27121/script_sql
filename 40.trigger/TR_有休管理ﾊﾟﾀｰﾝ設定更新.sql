@@ -43,7 +43,7 @@ BEGIN
         ,[出勤率加味ﾌﾗｸﾞ]
         ,[ﾕｰｻﾞID]
         ,[更新日付]
-		,[自動選択区分]
+        ,[自動選択区分]
     )
     SELECT
          FORMAT(SYSDATETIME(), 'yyyy/MM/dd HH:mm:ss.ffffff') AS 変更日時
@@ -65,7 +65,7 @@ BEGIN
         ,[出勤率加味ﾌﾗｸﾞ]
         ,[ﾕｰｻﾞID]
         ,[更新日付]
-		,[自動選択区分]
+        ,[自動選択区分]
     FROM DELETED
 END
 
