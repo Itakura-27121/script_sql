@@ -26,18 +26,18 @@ SELECT @StartTime = [処理開始日時] FROM DELETED
 
 IF @StartTime <> ''
 BEGIN
-	INSERT INTO [L_再計算実行履歴] (
-		[操作日時]
-	   ,[企業CD]
-	   ,[StartTime]
-	   ,[EndTime]
-	)
-	SELECT
-		FORMAT(SYSDATETIME(), 'yyyy/MM/dd HH:mm:ss.ffffff') AS 操作日時
-	   ,[企業CD]
-	   ,[処理開始日時] AS StartTime
-	   ,FORMAT(GETDATE(), 'yyyy/MM/dd HH:mm:ss') AS EndTime
-	FROM DELETED
+    INSERT INTO [L_再計算実行履歴] (
+        [操作日時]
+       ,[企業CD]
+       ,[StartTime]
+       ,[EndTime]
+    )
+    SELECT
+        FORMAT(SYSDATETIME(), 'yyyy/MM/dd HH:mm:ss.ffffff') AS 操作日時
+       ,[企業CD]
+       ,[処理開始日時] AS StartTime
+       ,FORMAT(GETDATE(), 'yyyy/MM/dd HH:mm:ss') AS EndTime
+    FROM DELETED
 END
 
 GO
