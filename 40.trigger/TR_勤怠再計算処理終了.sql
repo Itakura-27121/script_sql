@@ -1,5 +1,5 @@
-IF EXISTS (SELECT * FROM dbo.sysobjects WHERE id = object_id(N'[dbo].[TR_勤怠共通処理終了]') AND OBJECTPROPERTY(id, N'IsTrigger') = 1)
-    DROP TRIGGER [dbo].[TR_勤怠共通処理終了]
+IF EXISTS (SELECT * FROM dbo.sysobjects WHERE id = object_id(N'[dbo].[TR_勤怠再計算処理終了]') AND OBJECTPROPERTY(id, N'IsTrigger') = 1)
+    DROP TRIGGER [dbo].[TR_勤怠再計算処理終了]
 GO
 
 SET ANSI_NULLS ON
@@ -7,12 +7,12 @@ GO
 SET QUOTED_IDENTIFIER ON
 GO
 
-CREATE TRIGGER [dbo].[TR_勤怠共通処理終了] 
+CREATE TRIGGER [dbo].[TR_勤怠再計算処理終了] 
    ON [dbo].[B_勤怠実績計算処理管理]
    FOR UPDATE
 AS
 /************************************************************************
- *  オブジェクト: [TR_勤怠共通処理終了]
+ *  オブジェクト: [TR_勤怠再計算処理終了]
  *  機能概要    : TBP330での勤怠共通処理呼出前（StartTime）と勤怠共通処理終了後（EndTime）を記録する
  *  備考        : ・[B_勤怠実績計算処理管理].[処理開始日時]は、①勤怠共通処理呼出前にシステム日時に更新され、②勤怠共通処理終了後に''に更新される動きである
  *              : ・当トリガーは上記の②に連動して動く想定
