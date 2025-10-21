@@ -24,7 +24,6 @@ DECLARE @dateTimeNow datetime
 SET @dateTimeNow = GETDATE()
 DECLARE @dateTimeFrom datetime = DATEADD(day, -1, @dateTimeNow) --現在時刻から1日前
 DECLARE @intKigyoCode        int                /* 企業CD */
-DECLARE @intCount          int                /* カウント数(行番号) */
 DECLARE @strMailAddress1   varchar(500)       /* ﾒｰﾙｱﾄﾞﾚｽ */
 SET @strMailAddress1 = 'err-aspit@cosmicb.co.jp'
 DECLARE @strMailAddress2   varchar(500)       /* ﾒｰﾙｱﾄﾞﾚｽ */
