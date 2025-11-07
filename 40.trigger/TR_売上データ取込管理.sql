@@ -29,6 +29,7 @@ AS
 ■            :  Rev 19.8.22  No.18_015 軽減税率対応(s-57) - ⑥売上管理 by 吉村み
 ■            :  Rev 20.10.19 No.182 POSCUBE日報とASPIT日報の差異解消の改修（s-1077） by 松尾
 ■            :  Rev 21.11.11 No.215 スマレジとの売上連携対応（s-1091） by 井上
+■            :  Rev 25.11.7  V2A9-1245 総売上金額算出方法の仕様改修について（s-1421） by 森口
 ■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■
 */
 DECLARE @Kigyo int
@@ -108,6 +109,7 @@ DECLARE @Kigyo int
     OR DELETED.[売上日判断基準日時]          <> INSERTED.[売上日判断基準日時]
     OR DELETED.[売上ﾁｹｯﾄﾏｽﾀ取込ﾌﾗｸﾞ]         <> INSERTED.[売上ﾁｹｯﾄﾏｽﾀ取込ﾌﾗｸﾞ]
     OR DELETED.[ﾒﾆｭｰｸﾞﾙｰﾌﾟﾏｽﾀ取込ﾌﾗｸﾞ]       <> INSERTED.[ﾒﾆｭｰｸﾞﾙｰﾌﾟﾏｽﾀ取込ﾌﾗｸﾞ]
+    OR DELETED.[日報単品値割引ﾌﾗｸﾞ]          <> INSERTED.[日報単品値割引ﾌﾗｸﾞ]
    	OR INSERTED.[企業CD] IS NULL 
   IF @Kigyo IS NOT Null
   BEGIN
@@ -179,6 +181,7 @@ DECLARE @Kigyo int
       ,[売上日判断基準日時]
       ,[売上ﾁｹｯﾄﾏｽﾀ取込ﾌﾗｸﾞ]
       ,[ﾒﾆｭｰｸﾞﾙｰﾌﾟﾏｽﾀ取込ﾌﾗｸﾞ]
+      ,[日報単品値割引ﾌﾗｸﾞ]
     )
     SELECT
        [企業CD]
@@ -248,6 +251,7 @@ DECLARE @Kigyo int
       ,[売上日判断基準日時]
       ,[売上ﾁｹｯﾄﾏｽﾀ取込ﾌﾗｸﾞ]
       ,[ﾒﾆｭｰｸﾞﾙｰﾌﾟﾏｽﾀ取込ﾌﾗｸﾞ]
+      ,[日報単品値割引ﾌﾗｸﾞ]
     FROM DELETED
   END
 GO
